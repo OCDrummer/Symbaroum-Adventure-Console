@@ -1,0 +1,128 @@
+name: Validate and publish Foundry module
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "module.json"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: adventure-console-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Materialize verified source archive (initial publication only)
+        if: ${{ hashFiles('bootstrap/source.zip.part-*') != '' }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import hashlib, io, zipfile
+          parts = sorted(Path("bootstrap").glob("source.zip.part-*"))
+          data = b"".join(p.read_bytes() for p in parts)
+          assert hashlib.sha256(data).hexdigest() == "9febb09e97aba4e09cae48e851f2a5203c0e4771fe861e8ac7b769cf5f7b7cc0", "Source archive checksum mismatch"
+          with zipfile.ZipFile(io.BytesIO(data)) as z:
+              assert z.testzip() is None
+              assert len(z.infolist()) == 218
+              for entry in z.infolist():
+                  path = PurePosixPath(entry.filename)
+                  assert not path.is_absolute() and ".." not in path.parts
+                  assert path.parts[0] not in (".git", ".github", "bootstrap", "dist")
+              z.extractall(".")
+          PY
+
+      - name: Validate source and run mock Foundry tests
+        run: |
+          set -euo pipefail
+          for file in scripts/*.mjs; do node --check "$file"; done
+          node tests/test-release-console.mjs
+          node tests/test-item-chat.mjs
+          node tests/test-cleanup.mjs
+          node tests/smoke.mjs
+
+      - name: Build module archive and verify manifest
+        id: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, re, zipfile
+          from pathlib import Path
+          module = json.loads(Path("module.json").read_text())
+          assert module["id"] == "symbaroum-adventure-console"
+          assert re.fullmatch(r"\d+\.\d+\.\d+", module["version"])
+          tag = "v" + module["version"]
+          file = module["download"].rsplit("/", 1)[-1]
+          assert re.fullmatch(r"Symbaroum_Adventure_Console_v\d+\.zip", file)
+          repository = os.environ["GITHUB_REPOSITORY"]
+          base = "https://github.com/" + repository
+          assert module["url"] == base
+          assert module["manifest"] == base + "/releases/latest/download/module.json"
+          assert module["download"] == base + "/releases/download/" + tag + "/" + file
+          cat = json.loads(Path("data/catalog.json").read_text())
+          assert len(cat["pools"]) == 44
+          assert sum(map(len, cat["pools"].values())) == 2228
+          assert len(cat["sheets"]) == 32
+          assert sum(map(len, cat["sheets"].values())) == 1831
+          assert len(json.loads(Path("data/item-catalog.json").read_text())["items"]) == 608
+          files = [Path("module.json"), Path("README.txt")]
+          for folder in ("scripts", "data", "assets", "docs"):
+              files += [p for p in Path(folder).rglob("*") if p.is_file()]
+          dist = Path("dist")
+          dist.mkdir(exist_ok=True)
+          archive = dist / file
+          with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+              for p in sorted(files):
+                  z.write(p, module["id"] + "/" + p.as_posix())
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None
+              assert z.read(module["id"] + "/module.json") == Path("module.json").read_bytes()
+              for path in cat["artwork"]["moduleFiles"] + cat["artwork"]["guideFiles"]:
+                  assert module["id"] + "/" + path in z.namelist(), path
+          (dist / "module.json").write_bytes(Path("module.json").read_bytes())
+          checksum = hashlib.sha256(archive.read_bytes()).hexdigest()
+          (dist / "SHA256SUMS.txt").write_text(checksum + "  " + file + "\n")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("tag=" + tag + "\n")
+              f.write("archive=" + str(archive) + "\n")
+          print(f"Verified {archive}, {len(files)} files, SHA-256 {checksum}")
+          PY
+
+      - name: Commit materialized source (initial publication only)
+        if: ${{ hashFiles('bootstrap/source.zip.part-*') != '' }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -r bootstrap
+          git add --all
+          git diff --cached --quiet || git commit -m "Populate complete Adventure Console source and artwork"
+          git push origin HEAD:main
+
+      - name: Publish versioned release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.build.outputs.tag }}
+          RELEASE_ZIP: ${{ steps.build.outputs.archive }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release $RELEASE_TAG already exists. Refusing to overwrite published release files."
+            exit 0
+          fi
+          gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt \
+            --target "$(git rev-parse HEAD)" \
+            --title "Symbaroum — Adventure Console $RELEASE_TAG" \
+            --notes "Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed; live Foundry testing recommended." \
+            --latest
