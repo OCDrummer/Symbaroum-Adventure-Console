@@ -132,7 +132,7 @@ function savePending(){const snapshot=pending?{...pending}:null;orientationSave=
 const opt=(pairs,selected)=>pairs.map(([v,l])=>`<option value="${esc(v)}" ${String(v)===String(selected)?'selected':''}>${esc(l)}</option>`).join('');
 const simple=(a,selected)=>opt(a.map(v=>[v,titleCase(v)]),selected);
 const checked=v=>v?'checked':'';
-const actorBushcraft=a=>{const list=Array.from(a?.items??[]);const matches=list.filter(i=>['boon','ability'].includes(i.type)&&(/bushcraft/i.test(String(i.system?.reference??''))||/^bushcraft(?:\s|$)/i.test(String(i.name??''))));if(!matches.length)return 0;return Math.max(...matches.map(i=>{const level=Number(i.system?.level?.value??i.system?.level);return Number.isInteger(level)&&level>=1&&level<=3?level:1;}));};
+const actorBushcraft=a=>{const list=Array.from(a?.items??[]);const matches=list.filter(i=>['boon','ability'].includes(i.type)&&(/bushcraft/i.test(String(i.system?.reference??''))||/^bushcraft(?:\s|$)/i.test(String(i.name??''))));if(!matches.length)return 0;return Math.min(3,matches.reduce((total,i)=>{const level=Number(i.system?.level?.value??i.system?.level);return total+(Number.isInteger(level)&&level>=1?level:1);},0));};
 const field=(id,label,control)=>`<label for="${id}">${esc(label)}${control}</label>`;
 const inp=(id,value,attrs='')=>`<input id="${id}" value="${esc(value??'')}" ${attrs}>`;
 const sel=(id,pairs,value)=>`<select id="${id}">${opt(pairs,value)}</select>`;

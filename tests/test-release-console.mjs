@@ -49,6 +49,18 @@ t=await setup({values:{vig:'0'}});await assert.rejects(t.run('orient'),/Guide Vi
 // Bushcraft tier, the existing penalties, and a stable qualified-first tie-break.
 const guidePC=(name,v,b)=>({name,id:name,uuid:'Actor.'+name,hasPlayerOwner:true,system:{attributes:{vigilant:{value:v}}},items:b?[{type:'boon',name:'Bushcraft',system:{level:b}}]:[]});
 const candidates=[guidePC('High Raw',16,1),guidePC('Qualified',14,2),guidePC('Master',13,3),guidePC('No Bushcraft',20,0)];
+// Multiple embedded Bushcraft cards stack, while unrelated cards do not.
+const stacked=guidePC('Stacked',16,1);
+stacked.items.push({type:'boon',name:'Bushcraft',system:{level:1}},{type:'boon',name:'Other Boon',system:{level:3}});
+t=await setup({values:{guide:'auto',reg:'Wild'},guideActors:[stacked,guidePC('Single',15,2)],dice:[['1d20',11]]});
+assert.equal(t.syncGuide().name,'Stacked');assert.equal(t.getField('bush').value,'2');assert.equal(t.syncGuide().target,16);
+await t.run('orient');t.done();assert.ok(t.joined().includes('Bushcraft penalty 0'));
+stacked.items.push({type:'boon',name:'Bushcraft',system:{level:2}});
+t=await setup({values:{guide:'auto',reg:'Dark'},guideActors:[stacked]});
+assert.equal(t.syncGuide().b,3);assert.equal(t.getField('bush').value,'3');assert.equal(t.syncGuide().target,16);
+await t.changeGuide(pkey(stacked));assert.equal(t.getField('bush').value,'3');
+console.log('PASS: multiple Bushcraft cards stack, unrelated boons are ignored, the effective level caps at III, and named guides use the same calculation.');
+
 t=await setup({values:{guide:'auto',reg:'Wild'},guideActors:candidates,adventure:{guide:'auto'},dice:[['1d20',9]]});
 assert.ok(t.content.includes('Automatic — Best Guide'));
 assert.equal(t.syncGuide().name,'Qualified');assert.equal(t.getField('vig').value,'14');assert.equal(t.getField('bush').value,'2');

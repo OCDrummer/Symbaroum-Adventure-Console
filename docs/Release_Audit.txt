@@ -1,5 +1,5 @@
 SYMBAROUM — ADVENTURE CONSOLE
-Package v26 / module 1.1.9 — Foundry VTT generation 13
+Package v27 / module 1.1.10 — Foundry VTT generation 13
 Fresh identity: symbaroum-adventure-console
 
 All module, API, flag, local-storage, art, macro and guide references
@@ -45,3 +45,7 @@ remain available, and selecting Automatic is saved per GM. Recalculates
 on relevant input changes and before a roll; a different automatically
 selected PC invalidates a pending Orientation result even at equal target.
 Tests cover selection, manual persistence, relaunch and guide upgrades.
+
+Bushcraft levels from multiple owned cards now stack to an effective
+maximum of III, for automatic and named guide selections. Tests cover
+stacked cards, ineligible cards and the maximum level.
