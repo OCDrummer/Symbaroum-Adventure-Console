@@ -6,8 +6,8 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum — Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = "1.1.1";
-let catalogPromise, installing, importingItems, pages, tables, artworkAudit, artworkSynced=false;
+const VERSION = "1.1.2";
+let catalogPromise, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false;
 
 function flags(values) { return {[ID]: values}; }
 function flag(doc, key) { return doc.getFlag(ID, key); }
@@ -19,51 +19,52 @@ function gmOnly() {
 }
 // Test actual image decoding in the running Foundry client. A server response
 // alone is not enough: a missing asset can return an HTML login/error page.
-function probeImage(path) {
+function probeImage(path, timeout) {
   return new Promise(resolve=>{
-    const img=new Image();
-    let done=false;
-    const finish=ok=>{if(done)return;done=true;clearTimeout(timer);img.onload=img.onerror=null;resolve(ok);};
-    const timer=setTimeout(()=>finish(false),7000);
-    img.onload=()=>finish(img.naturalWidth>0 && img.naturalHeight>0);
-    img.onerror=()=>finish(false);
-    img.src=path;
+    let img, timer, done=false;
+    const finish=ok=>{if(done)return;done=true;clearTimeout(timer);if(img)img.onload=img.onerror=null;resolve(ok);};
+    try {
+      img=new Image();
+      timer=setTimeout(()=>finish(false),timeout);
+      img.onload=()=>finish(img.naturalWidth>0 && img.naturalHeight>0);
+      img.onerror=()=>finish(false);
+      img.src=path;
+    } catch { finish(false); }
   });
 }
+// Bundled artwork was validated at build time. Prefer stock art when it decodes
+// successfully in this world, but never gate document installation on image I/O.
 async function resolveArtwork(d) {
   const illustrated=Object.values(d.cards).filter(c=>c.img);
   const guidePaths=(d.artwork?.guideFiles??[]).map(path=>`modules/${ID}/${path}`);
-  const paths=[...new Set([...illustrated.flatMap(c=>[c.img,c.preferredImage].filter(Boolean)),...guidePaths])];
-  notify(`Checking ${paths.length} image files on this Foundry installation…`);
+  const paths=[...new Set([...illustrated.map(c=>c.img),...guidePaths,...illustrated.map(c=>c.preferredImage).filter(Boolean)])];
   const available=new Map();
   let next=0;
-  const worker=async()=>{while(next<paths.length){const path=paths[next++];available.set(path,await probeImage(path));}};
-  await Promise.all(Array.from({length:Math.min(24,paths.length)},worker));
-  // Retry bundled files once if a slow host or transient connection caused a timeout.
-  const retry=[...new Set([...illustrated.map(c=>c.img),...guidePaths])].filter(path=>!available.get(path));
-  await Promise.all(retry.map(async path=>available.set(path,await probeImage(path))));
-  let fallbackCount=0,originalCount=0;
-  const unavailable=guidePaths.filter(path=>!available.get(path)).map(path=>`GM User Guide screenshot (${path})`);
+  const deadline=Date.now()+8000;
+  const worker=async()=>{
+    while(next<paths.length && Date.now()<deadline){
+      const path=paths[next++];
+      available.set(path,await probeImage(path,Math.min(1500,Math.max(1,deadline-Date.now()))));
+    }
+  };
+  await Promise.all(Array.from({length:Math.min(40,paths.length)},worker));
   for(const c of illustrated) {
-    const local=c.img;
     if(c.preferredImage && available.get(c.preferredImage)){
+      const local=c.img;
       c.img=c.preferredImage;
       c.html=c.html.replaceAll(local,c.img);
-      originalCount++;
-    } else if(available.get(local)) {
-      if(c.preferredImage) fallbackCount++;
-    } else unavailable.push(c.title+" ("+local+")");
+    }
   }
+  const unavailable=[...new Set([...illustrated.map(c=>c.img),...guidePaths])].filter(path=>available.get(path)===false);
   if(unavailable.length) {
-    console.error(LABEL,"Unavailable bundled artwork:",unavailable);
-    throw new Error(`${unavailable.length} card image(s) could not load, including ${unavailable[0]}. Re-extract the complete module assets and try again.`);
+    console.warn(LABEL,"Artwork could not be verified; retained bundled paths:",unavailable);
+    ui.notifications.warn(`${LABEL}: ${unavailable.length} artwork file(s) could not be verified. Installation will continue with bundled paths.`);
   }
-  notify(`Artwork checked: ${illustrated.length} illustrated cards; ${originalCount} working stock illustrations retained, ${fallbackCount} local fallbacks selected.`);
   return d;
 }
 async function catalog() {
   if (!catalogPromise) {
-    catalogPromise = fetch(`modules/${ID}/data/catalog.json`, {cache:"no-cache"}).then(async r => {
+    catalogPromise = fetch(new URL("../data/catalog.json",import.meta.url).href, {cache:"no-cache"}).then(async r => {
       if(!r.ok) throw new Error(`Catalog could not be loaded (HTTP ${r.status}). Check the module folder.`);
       const d=await r.json();
       if(d.version!==1 || !d.cards || !d.sheets || !d.pools) throw new Error("Invalid travel catalog.");
@@ -161,15 +162,22 @@ function patchManagedImage(content,card) {
   }
   return updated;
 }
+function upgradeGuideText(html) {
+  return html.replaceAll("v1.1.1 / PACKAGE v18","v1.1.2 / PACKAGE v19").replace("and accept the GM installation prompt.","and open the world as GM. Content installs automatically; wait for the completion notification.");
+}
 async function refreshManagedPages(entry,cards) {
   const updates=[];
   for(const page of entry.pages) {
     const c=cards[flag(page,"cardId")];
     if(c?.guidePage) {
       const before=page.text?.content;
-      if(typeof before==="string" && !before.includes("v1.1.1 / PACKAGE v18")) {
+      if(typeof before==="string" && !before.includes("v1.1.2 / PACKAGE v19")) {
         // Refresh shipped instructions once on upgrade. Preserve appended notes
         // and archive noncanonical older/edited versions instead of discarding edits.
+        if(before.includes("v1.1.1 / PACKAGE v18")) {
+          updates.push({_id:page.id,"text.content":upgradeGuideText(before)});
+          continue;
+        }
         const suffix=before.trim() ? '<details><summary>Previous Guide Page (Preserved for GM Reference)</summary>'+before+'</details>' : '';
         updates.push({_id:page.id,"text.content":c.html+suffix});
       }
@@ -219,13 +227,21 @@ async function ensureMacro(f,kind,name,command) {
 function obsoleteThalerTables() {
   return Array.from(game.tables).filter(t=>flag(t,"kind")==="table" && flag(t,"pool")==="Forgotten Thaler");
 }
-async function performInstall() {
+async function ensureLaunchers() {
+  const mf=await folder("Macro");
+  await ensureMacro(mf,"consoleMacro","Symbaroum — Adventure Console",`await game.modules.get("${ID}").api.launch();`);
+  await ensureMacro(mf,"installMacro","Symbaroum — Install Missing Content",`await game.modules.get("${ID}").api.install();`);
+  return mf;
+}
+async function performInstall({automatic=false}={}) {
   gmOnly();
   if(artworkAudit)await artworkAudit;
-  catalogPromise=undefined; artworkSynced=false;
+  if(!automatic)catalogPromise=undefined;
+  artworkSynced=false;
+  const mf=await ensureLaunchers();
   const d=await catalog();
   notify("Creating fresh Symbaroum journals. Please leave Foundry open until installation completes.");
-  const jf=await folder("JournalEntry"), tf=await folder("RollTable"), mf=await folder("Macro");
+  const jf=await folder("JournalEntry"), tf=await folder("RollTable");
   for(const [sheet,ids] of Object.entries(d.sheets)) {
     let entry=game.journal.find(j=>flag(j,"kind")==="journal" && flag(j,"sheet")===sheet);
     if(!entry) entry=await JournalEntry.create({name:sheet,folder:jf.id,ownership:{default:0},flags:flags({kind:"journal",sheet})});
@@ -239,7 +255,7 @@ async function performInstall() {
     await refreshManagedPages(entry,d.cards);
   }
   indexDocuments();
-  if(pages.size!==Object.keys(d.cards).length) throw new Error("Journal installation is incomplete. Run the installer again.");
+  if(Object.keys(d.cards).some(id=>!pages.has(id))) throw new Error("Journal installation is incomplete. Run the installer again.");
   notify("Journals installed. Creating the roll tables and journal links.");
   for(const [key,rows] of Object.entries(d.pools)) {
     let table=game.tables.find(t=>flag(t,"kind")==="table" && flag(t,"pool")===key);
@@ -257,6 +273,7 @@ async function performInstall() {
     await createBatches(table,"TableResult",missing);
     // Restore package-owned mechanics to the audited catalog on a confirmed install.
     // Never delete unfamiliar results or overwrite a GM's result description.
+    if(!automatic) {
     const byRow=new Map(rows.map(row=>[String(row.l),row])),seen=new Set(),fixes=[];
     for(const result of table.results){
       const id=flag(result,"row"),row=byRow.get(id);
@@ -277,11 +294,12 @@ async function performInstall() {
     if(table.replacement!==true)config.replacement=true;
     if(Object.keys(config).length)await table.update(config);
     if(fixes.length||Object.keys(config).length)notify(`Restored audited dice bounds in ${table.name}.`);
+    }
     await refreshManagedResults(table,d.cards);
   }
   for(const table of obsoleteThalerTables()) await table.delete();
   indexDocuments();
-  if(tables.size!==Object.keys(d.pools).length) throw new Error("Roll table installation is incomplete. Run the installer again.");
+  if(Object.keys(d.pools).some(key=>!tables.has(key))) throw new Error("Roll table installation is incomplete. Run the installer again.");
   await ensureMacro(mf,"consoleMacro","Symbaroum — Adventure Console",`await game.modules.get("${ID}").api.launch();`);
   if(game.system?.id==="symbaroum"){
     notify("Creating 608 Symbaroum find Items. Existing Items are preserved.");
@@ -291,12 +309,13 @@ async function performInstall() {
     await ensureMacro(mf,"itemMacro","Symbaroum — Import Treasure Items",`await game.modules.get("${ID}").api.importItems();`);
   } else ui.notifications.warn("Find Items were not created because this world is not using the Symbaroum system.");
   await ensureMacro(mf,"installMacro","Symbaroum — Install Missing Content",`await game.modules.get("${ID}").api.install();`);
+  if(missingContent(d))throw new Error("Some managed content is still missing; the installation can resume automatically on reload.");
   await game.settings.set(ID,"installedVersion",VERSION);
   artworkSynced=true;
   notify(`Symbaroum installed: ${pages.size} journal pages and ${tables.size} roll tables. Open the Symbaroum — Adventure Console macro.`);
   return true;
 }
-async function install({confirmed=false}={}) {
+async function install({confirmed=false,automatic=false}={}) {
   gmOnly();
   if(installing) return installing;
   if(!confirmed) {
@@ -308,7 +327,7 @@ async function install({confirmed=false}={}) {
     if(!agreed) return false;
   }
   if(installing) return installing;
-  installing=performInstall().catch(e=>{fail(e);throw e;}).finally(()=>{installing=undefined;});
+  installing=performInstall({automatic}).catch(e=>{if(!automatic)fail(e);throw e;}).finally(()=>{installing=undefined;});
   return installing;
 }
 async function importItems({confirmed=false}={}) {
@@ -324,13 +343,79 @@ async function importItems({confirmed=false}={}) {
   importingItems=(async()=>{await syncArtwork();const d=await catalog();const result=await installFindItems({id:ID,d,pageFor});await syncFindItemLinks({id:ID,d});return result;})().catch(e=>{fail(e);throw e;}).finally(()=>{importingItems=undefined;});
   return importingItems;
 }
+function primaryGM() {
+  return game.user.isGM && (!game.users.activeGM || game.users.activeGM.id===game.user.id);
+}
+function missingContent(d) {
+  // Check stable IDs instead of relying solely on a version setting or counts.
+  const journals=new Map(Array.from(game.journal).filter(j=>flag(j,"kind")==="journal").map(j=>[flag(j,"sheet"),j]));
+  for(const [sheet,ids] of Object.entries(d.sheets)){
+    const entry=journals.get(sheet);
+    if(!entry)return true;
+    const known=new Set(Array.from(entry.pages,p=>flag(p,"cardId")));
+    if(ids.some(id=>!known.has(id)))return true;
+  }
+  indexDocuments();
+  for(const [key,rows] of Object.entries(d.pools)){
+    const table=tables.get(key);
+    if(!table)return true;
+    const known=new Set(Array.from(table.results,r=>flag(r,"row")+"|"+flag(r,"cardId")));
+    if(rows.some(r=>!known.has(String(r.l)+"|"+r.cardId)))return true;
+  }
+  const required=["consoleMacro","installMacro"];
+  if(game.system?.id==="symbaroum"){
+    required.push("itemMacro");
+    const known=new Set(Array.from(game.items).filter(i=>flag(i,"kind")==="findItem").map(i=>flag(i,"cardId")));
+    if(["Curiosities","Mystical Treasures","Artifacts","Books","Monster Trophies","Debris"].some(k=>d.sheets[k].some(id=>!known.has(id))))return true;
+  }
+  return required.some(k=>!Array.from(game.macros).some(m=>flag(m,"kind")===k));
+}
+function automaticInstall() {
+  if(!primaryGM())return Promise.resolve(false);
+  if(automaticPromise)return automaticPromise;
+  automaticPromise=(async()=>{
+    gmOnly();
+    const old=game.settings.get(ID,"installedVersion");
+    if(old!==VERSION)notify(`${LABEL}: Preparing automatic installation. Leave Foundry open until complete.`);
+    for(let attempt=0;attempt<2;attempt++){
+      try {
+        if(!primaryGM())return false;
+        if(installing)await installing;
+        // Create the launchers even if catalog loading is interrupted.
+        await ensureLaunchers();
+        const d=await catalog();
+        if(!old || missingContent(d)){
+          notify(`${LABEL}: Installing or completing world content automatically…`);
+          return await install({confirmed:true,automatic:true});
+        }
+        await syncArtwork();
+        if(game.settings.get(ID,"installedVersion")!==VERSION){
+          await game.settings.set(ID,"installedVersion",VERSION);
+          notify(`${LABEL}: Updated to v${VERSION}. Your existing world content is ready.`);
+        }
+        return true;
+      } catch(error) {
+        console.error(LABEL,"Automatic installation attempt",attempt+1,error);
+        if(attempt===1){fail(error);return false;}
+        notify(`${LABEL}: Installation interrupted. Retrying automatically…`);
+        catalogPromise=undefined;
+        artworkSynced=false;
+        await new Promise(resolve=>setTimeout(resolve,1000));
+      }
+    }
+    return false;
+  })().catch(e=>{fail(e);return false;}).finally(()=>{automaticPromise=undefined;});
+  return automaticPromise;
+}
 async function launch() {
   gmOnly();
-  if(installing) await installing;
-  if(game.settings.get(ID,"installedVersion")!==VERSION) {
-    const ok=await install(); if(!ok) return;
+  if(automaticPromise && !await automaticPromise)return;
+  if(installing)await installing;
+  if(primaryGM()) {
+    if(!await automaticInstall())return;
+  } else if(game.settings.get(ID,"installedVersion")!==VERSION) {
+    ui.notifications.warn("Adventure Console is waiting for the active GM to finish automatic installation.");return;
   }
-  await syncArtwork();
   const {launch:run}=await import("./console.mjs");
   return run();
 }
@@ -340,10 +425,5 @@ Hooks.once("init",()=>{
 Hooks.on("renderChatMessageHTML",(_message,html)=>activateChatItemDrag(ID,html));
 Hooks.once("ready",async()=>{
   game.modules.get(ID).api={install,importItems,launch,pageFor,tableFor,getPoolsForConsole,getCardForConsole,getItemLinkForCard,placeItemLinkInHeader};
-  if(!game.user.isGM || (game.users.activeGM && game.users.activeGM.id!==game.user.id)) return;
-  if(game.settings.get(ID,"installedVersion")!==VERSION) {
-    try { await install(); } catch(e) { console.error(LABEL,e); }
-  } else {
-    try { await syncArtwork(); } catch(e) { fail(e); }
-  }
+  await automaticInstall();
 });

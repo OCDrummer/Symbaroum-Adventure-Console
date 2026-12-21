@@ -1,5 +1,5 @@
 SYMBAROUM — ADVENTURE CONSOLE
-Foundry VTT v13 • Complete local test installer v18 • Module version 1.1.1
+Foundry VTT v13 • Complete installer v19 • Module version 1.1.2
 
 INSTALL FRESH LOCALLY
 1. Back up your Foundry world. Exit the world and stop Foundry.
@@ -11,7 +11,9 @@ INSTALL FRESH LOCALLY
 4. Start Foundry and load your Symbaroum world as GM. Enable
        Symbaroum — Adventure Console
    in Settings > Manage Modules, if not already enabled.
-5. Accept the installation prompt and allow it to finish.
+5. Open the world as GM. Installation begins automatically; wait for
+   the completion notification. No installer macro or prompt is required.
+   Interrupted installs retry automatically and resume on reload.
 6. In the Macro Directory, locate the folder and launcher both named
        Symbaroum — Adventure Console
    Drag the macro to the hotbar if desired.
@@ -28,9 +30,10 @@ Items may still refer to art in the old module folder; keep it disabled
 but installed if needed. See the optional previous-module cleanup
 macro in docs/Remove_Previous_Travel_Console_v13.txt.
 The module must remain enabled and installed for its artwork and API.
-The Adventure Console installer is safe to rerun for its own managed
-documents. It restores audited roll table mechanics, installs missing
-content, and preserves recognized GM modifications.
+The Adventure Console automatically installs missing managed content,
+retains existing document IDs, and preserves custom table mechanics.
+The optional confirmed manual recovery macro also restores audited
+roll table mechanics.
 
 THIS IS A COMPLETE PACKAGE, NOT AN INCREMENTAL PATCH
 * 32 journals, 1,831 pages, including a 13-page GM guide.
@@ -116,14 +119,9 @@ GM TOOLS
 The obsolete Forgotten Thaler direct button/table remains removed.
 The optional reference card and Item are retained.
 
-LOCAL RELEASE STATUS
-The display name is now Symbaroum — Adventure Console. The manifest
-contains the planned future repository and release URLs:
- https://github.com/OCDrummer/Symbaroum-Adventure-Console
+GITHUB INSTALLATION AND UPDATES
+In Foundry Setup > Add-on Modules, install or update using:
  https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest/download/module.json
-These are prospective URLs, not a claim that the repository or release
-already exists. No publication has been made in this local test release.
-Install manually using the ZIP. After successful local testing, migrate
-the repository and publish v1.1.1 with the matching ZIP and module.json.
+Then enable the module in a Symbaroum world and log in as GM.
 
 See docs/Release_Audit.txt for test scope and known limits.

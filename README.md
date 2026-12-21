@@ -4,7 +4,7 @@ An independent GM companion for Symbaroum (1e) on Foundry Virtual Tabletop v13. 
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum 1e game system** • **Module version 1.1.1**
+**Foundry VTT 13** • **Symbaroum 1e game system** • **Module version 1.1.2**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 
@@ -14,7 +14,7 @@ https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest/downloa
 
 Alternatively, download the ZIP from [Releases](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases) and extract the `symbaroum-adventure-console` folder into your Foundry User Data `Data/modules` directory.
 
-Back up your world, enable **Symbaroum — Adventure Console**, and accept the GM installation prompt. Run the macro of the same name from the Macro Directory or hotbar. The GM User Guide is in the module's journal folder.
+Back up your world, enable **Symbaroum — Adventure Console**, and open the world as GM. World content installs automatically; no installer macro or confirmation is required. Wait for the completion notification. Interrupted installations retry automatically and resume on the next GM load. Run the macro of the same name from the Macro Directory or hotbar. The GM User Guide is in the module's journal folder.
 
 This is a fresh module ID. It does not migrate or automatically remove documents created by the earlier Travel Console. Disable the previous module if present, and use a clean world or deliberately remove old imports after backing up. The optional cleanup script in `docs/Remove_Previous_Travel_Console_v13.txt` only targets previous-module world documents and empty folders; it does not remove character inventory.
 

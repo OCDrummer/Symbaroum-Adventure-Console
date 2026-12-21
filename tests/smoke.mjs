@@ -45,10 +45,10 @@ function applyItemUpdate(it,u){
 }
 globalThis.Item={async createDocuments(items){const created=items.map(x=>doc("Item",x));game.items.push(...created);return created;},async updateDocuments(items){for(const u of items)applyItemUpdate(game.items.find(i=>i.id===u._id),u);return items;}};
 globalThis.ui={notifications:{info:console.log,error:console.error,warn:console.warn}};
-globalThis.foundry={applications:{api:{DialogV2:{confirm:async()=>true}}}};
+globalThis.foundry={applications:{api:{DialogV2:{confirm:async()=>{throw Error("Automatic startup must not require a confirmation dialog");}}}}};
 const goodStock=new Set([data.artwork.preferredCorePaths[0]]);
 const probes=new Set();
-const brokenBundled=new Set();
+const brokenBundled=new Set([Object.values(data.cards).find(c=>c.img && !c.preferredImage).img]);
 globalThis.Image=class {
   set src(path){probes.add(path);queueMicrotask(()=>{
     const good=(path.startsWith("modules/")&&!brokenBundled.has(path)) || goodStock.has(path);
@@ -56,12 +56,27 @@ globalThis.Image=class {
     else this.onerror?.();
   });}
 };
-globalThis.fetch=async(url)=>({ok:true,json:async()=>structuredClone(url.endsWith("item-catalog.json")?itemData:data)});
+let failFirstFetch=true;
+globalThis.fetch=async(url)=>{
+ if(failFirstFetch && url.endsWith("/catalog.json")){failFirstFetch=false;assert.equal(game.macros.length,2,"recovery launchers created before catalog fetch");return {ok:false,status:503};}
+ return {ok:true,json:async()=>structuredClone(url.endsWith("item-catalog.json")?itemData:data)};
+};
 const OLD="symbaroum-travel-console";
 const oldJ=await JournalEntry.create({name:"Books",flags:{[OLD]:{kind:"journal",sheet:"Books"},world:{old:true}}});
 const oldT=await RollTable.create({name:"Travel Console • Books",flags:{[OLD]:{kind:"table",pool:"Books"}}});
 await import(new URL("scripts/setup.mjs",base));
-callbacks.init(); await callbacks.ready();
+callbacks.init();
+game.user.isGM=false;
+await callbacks.ready();
+assert.equal(game.macros.length,0,"players never install");
+game.user.isGM=true;game.users.activeGM={id:"OtherGM"};
+await callbacks.ready();
+assert.equal(game.macros.length,0,"secondary GMs never race the active GM");
+game.users.activeGM={id:"GM"};
+await callbacks.ready();
+assert.equal(game.settings.v,"1.1.2","first-run retry after catalog interruption completes automatically");
+assert.equal(failFirstFetch,false);
+console.log("PASS: player and secondary GM skip startup writes; active GM installs without dialog, retries HTTP failure, and tolerates a missing image.");
 const api=game.modules.get(ID).api;
 const {patchFindItemLink}=await import(new URL("scripts/item-links.mjs",base));
 assert.equal(game.journal.length,33); assert.equal(game.tables.length,45);
@@ -151,7 +166,7 @@ const prior=snapshot(), newIDs=[...game.journal,...game.tables,...game.items,...
 await api.install({confirmed:true});
 assert.equal(snapshot(),prior);
 assert.deepEqual([...game.journal,...game.tables,...game.items,...game.macros,...game.folders].filter(d=>d.getFlag(ID,"kind")).map(d=>d.id).sort(),newIDs);
-assert.equal(game.settings.v,"1.1.1");
+assert.equal(game.settings.v,"1.1.2");
 assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")==="findItem").length,608);
 assert.equal(game.tables.filter(t=>t.getFlag(ID,"kind")==="table").length,44);
 assert.equal(game.journal.filter(j=>j.getFlag(ID,"kind")==="journal").length,32);
@@ -161,6 +176,24 @@ assert.equal((await api.tableFor("Bright forest")).name,"Symbaroum Adventure •
 assert.equal((await api.tableFor("Artifacts expanded")).name,"Symbaroum Adventure • Artifacts Expanded");
 assert.ok(Array.from(probes).every(p=>!p.includes(OLD)));
 console.log("PASS: separate new namespace, legacy documents untouched, 608 Items / 44 tables / 32 journals, idempotent reinstall and no old artwork paths.");
+// Simulate next GM load with a partial world despite a current version marker.
+// Preserve a custom table formula and existing document IDs while repairing it.
+const managed=game.tables.find(t=>t.getFlag(ID,"kind")==="table");
+const previousFormula=managed.formula;managed.formula="1d100000";
+const removedResult=managed.results.pop();
+const removedItem=game.items.find(i=>i.getFlag(ID,"kind")==="findItem"&&i!==ashiki&&i!==another);
+game.items.splice(game.items.indexOf(removedItem),1);
+const removedMacro=game.macros.find(i=>i.getFlag(ID,"kind")==="consoleMacro");
+game.macros.splice(game.macros.indexOf(removedMacro),1);
+await callbacks.ready();
+assert.ok(managed.results.some(r=>r.getFlag(ID,"row")===removedResult.getFlag(ID,"row")));
+assert.equal(managed.formula,"1d100000","automatic repair preserves custom table mechanics");
+assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")==="findItem").length,608);
+assert.equal(game.macros.filter(i=>i.getFlag(ID,"kind")==="consoleMacro").length,1);
+assert.equal(ashiki.id,origAshikiId);
+const count=seq; await callbacks.ready(); assert.equal(seq,count,"complete world reload creates no duplicates");
+managed.formula=previousFormula;
+console.log("PASS: automatic recovery restores missing result, Item and launcher; preserves table formula, existing IDs and avoids duplicate documents.");
 game.world={id:"mock-world"}; game.user.getFlag=()=>undefined; game.user.setFlag=async()=>{}; game.actors=[];
 globalThis.canvas={tokens:{controlled:[]}};
 globalThis.localStorage={getItem:()=>null,setItem:()=>{}};

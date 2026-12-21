@@ -6,7 +6,7 @@ const SCHEMA=2;
 let dataPromise;
 export async function loadFindItemCatalog(id){
   if(!dataPromise){
-    dataPromise=fetch(`modules/${id}/data/item-catalog.json`,{cache:"no-cache"}).then(async r=>{
+    dataPromise=fetch(new URL("../data/item-catalog.json",import.meta.url).href,{cache:"no-cache"}).then(async r=>{
       if(!r.ok)throw Error("Item catalog could not be loaded (HTTP "+r.status+").");
       const d=await r.json();
       if(d.version!==SCHEMA||!d.items||Object.keys(d.items).length!==608||!d.legacyPowerNames)throw Error("Invalid or incomplete find Item catalog.");
