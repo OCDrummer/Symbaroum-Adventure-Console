@@ -6,7 +6,7 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum — Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = "1.1.3";
+const VERSION = "1.1.4";
 let catalogPromise, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false;
 
 function flags(values) { return {[ID]: values}; }
@@ -163,7 +163,11 @@ function patchManagedImage(content,card) {
   return updated;
 }
 function upgradeGuideText(html) {
-  return html.replace(/v1\.1\.[12] \/ PACKAGE v(?:18|19)/g,"v1.1.3 / PACKAGE v20").replace("and accept the GM installation prompt.","and open the world as GM. Content installs automatically; wait for the completion notification.");
+  return html.replace(/v1\.1\.[123] \/ PACKAGE v(?:18|19|20)/g,"v1.1.4 / PACKAGE v21").replace("and accept the GM installation prompt.","and open the world as GM. Content installs automatically; wait for the completion notification.")
+    .replace("Day 2 and later automatically run the test, regardless of search resolution mode. A failure triggers a raw habitat check. The manual button runs an additional stationary test without advancing the day.","Day 2 and later automatically run the test, regardless of search resolution mode, unless Skip Automatic Stationary Discreet Tests is enabled. This per-GM preference is saved; manual stationary tests remain available. A failure triggers a raw habitat check. The manual button runs an additional stationary test without advancing the day.")
+    .replace("Click Resolve Search Day. Each recovered find immediately","Click Resolve Search Day. A Start of Search Day card shows the ruin, starting finds remaining, participating PC count (or the entered successful Vigilant test count), and whether the Day 2+ automatic stationary test is required or skipped. It appears before the rolls. Each recovered find immediately")
+    .replace("Ari and Boru pass their Vigilant tests,","The Start of Search Day 1 card announces four searching PCs and four finds remaining before any rolls. The earlier capture below omits this new opening card. Ari and Boru pass their Vigilant tests,")
+    .replace("On Day 2 and later, the console automatically runs the stationary Discreet test before the search rolls.","The Start of Search Day 2 card announces two finds remaining, four searching PCs and the required stationary test. The earlier capture below omits the opening card. On Day 2 and later, the console automatically runs the stationary Discreet test before the search rolls unless the GM disables automatic tests. This example uses the default enabled setting.");
 }
 async function refreshManagedPages(entry,cards) {
   const updates=[];
@@ -171,10 +175,10 @@ async function refreshManagedPages(entry,cards) {
     const c=cards[flag(page,"cardId")];
     if(c?.guidePage) {
       const before=page.text?.content;
-      if(typeof before==="string" && !before.includes("v1.1.3 / PACKAGE v20")) {
+      if(typeof before==="string" && !before.includes("v1.1.4 / PACKAGE v21")) {
         // Refresh shipped instructions once on upgrade. Preserve appended notes
         // and archive noncanonical older/edited versions instead of discarding edits.
-        if(/v1\.1\.[12] \/ PACKAGE v(?:18|19)/.test(before)) {
+        if(/v1\.1\.[123] \/ PACKAGE v(?:18|19|20)/.test(before)) {
           updates.push({_id:page.id,"text.content":upgradeGuideText(before)});
           continue;
         }

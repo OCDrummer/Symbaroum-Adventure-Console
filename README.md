@@ -4,7 +4,7 @@ An independent GM companion for Symbaroum (1e) on Foundry Virtual Tabletop v13. 
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum 1e game system** • **Module version 1.1.3**
+**Foundry VTT 13** • **Symbaroum 1e game system** • **Module version 1.1.4**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 
@@ -21,7 +21,7 @@ This is a fresh module ID. It does not migrate or automatically remove documents
 ## Features
 
 - **Travel:** Orientation tests, manual player-roll overrides, regional daily events, encounter checks, guaranteed encounters, misfortune, special terrain and ruin discovery.
-- **Excavation:** A tracked ruin with site capacity and remaining finds, per-character Vigilant and Discreet scores, automatic stationary checks, sparse-site handling and manual success counts.
+- **Excavation:** A tracked ruin with site capacity and remaining finds, per-character Vigilant and Discreet scores, optional automatic stationary checks (enabled by default), opening and closing search-day chat cards, sparse-site handling and manual success counts.
 - **GM Tools:** Random and category-specific finds, independent draws from all native tables, dice-expression quantities, and persistent preferences for ruin management.
 - **Chat and items:** Expandable GM-only cards with journal links, draggable native Item links, illustrations for finds, and player-facing descriptions with native artifact powers.
 - Three compact tabs, collapsible sections, saved configuration and a searchable, Title Case table dropdown.

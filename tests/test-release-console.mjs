@@ -14,20 +14,20 @@ const valdef={reg:'Wild',hab:'forest',vig:'13',bush:'2',req:'0',mod:'0',orientat
 const actors=[['Ari',13,10],['Boru',13,12],['Skip',15,20]].map(([name,v,ds],i)=>({name,id:'P'+i,uuid:'Actor.P'+i,hasPlayerOwner:true,system:{attributes:{vigilant:{value:v},discreet:{value:ds}}}}));
 function pkey(a){return encodeURIComponent(a.uuid).replace(/\./g,'%2E')}
 async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},pending=null,confirm=true}={}){
- const queue=[...dice], messages=[], rolls=[], saved={symbaroumAdventureSite:structuredClone(site),symbaroumAdventurePCPrefsV1:prefs,symbaroumAdventurePreferencesV1:adventure,symbaroumAdventureOrientationV1:pending};
+ const queue=[...dice], messages=[], rolls=[], timeline=[], saved={symbaroumAdventureSite:structuredClone(site),symbaroumAdventurePCPrefsV1:prefs,symbaroumAdventurePreferencesV1:adventure,symbaroumAdventureOrientationV1:pending};
  globalThis.game={modules:new Map([[ID,{api:{getPoolsForConsole:async()=>pools,tableFor:async k=>({name:k,results:pools[k].map(r=>({range:[r.l,r.u]}))}),pageFor:async cid=>({uuid:'JournalEntry.Journal.JournalEntryPage.'+cid.replace(/[^a-z0-9]/gi,'') }),getItemLinkForCard:()=>'',placeItemLinkInHeader:(html)=>({html,placed:false}),getCardForConsole:async cid=>({cardId:cid,n:d.cards[cid].title,html:d.cards[cid].html})}}]]),user:{isGM:true,id:'GM',getFlag:(n,k)=>saved[k],setFlag:async(n,k,v)=>{saved[k]=structuredClone(v)}},actors,users:[],world:{id:'TEST'}};
  globalThis.canvas={tokens:{controlled:[]}};globalThis.localStorage={getItem:()=>null,setItem(){}};
  globalThis.foundry={applications:{api:{DialogV2:{confirm:async()=>confirm}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t}}}},utils:{getProperty:()=>undefined},applications:{api:{DialogV2:{confirm:async()=>confirm}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t}}}}};
  globalThis.document={createElement:()=>({content:{firstElementChild:null,querySelectorAll:()=>[]},innerHTML:''})};
  globalThis.ui={notifications:{warn:()=>{},error:msg=>{throw Error(msg)}}};
- globalThis.ChatMessage={getWhisperRecipients:()=>[{id:'GM'}],getSpeaker:()=>({}),create:async m=>{assert.deepEqual(m.whisper,['GM']);messages.push(m);return m;}};
- globalThis.Roll=class{constructor(f){this.formula=f}async evaluate(){const next=queue.shift();assert.ok(next,'Unexpected roll '+this.formula);assert.equal(this.formula,next[0]);this.total=next[1];rolls.push([this.formula,this.total]);return this;}};
+ globalThis.ChatMessage={getWhisperRecipients:()=>[{id:'GM'}],getSpeaker:()=>({}),create:async m=>{assert.deepEqual(m.whisper,['GM']);messages.push(m);timeline.push({chat:m.content});return m;}};
+ globalThis.Roll=class{constructor(f){this.formula=f}async evaluate(){const next=queue.shift();assert.ok(next,'Unexpected roll '+this.formula);assert.equal(this.formula,next[0]);this.total=next[1];rolls.push([this.formula,this.total]);timeline.push({roll:this.formula});return this;}};
  const test=await execute();
  const vals={...valdef,...values};
  const rows=pcs.map(([name,v,mode])=>({cells:[{textContent:name}],querySelector(k){return {value:k==='.search-mode'?mode:String(v)}}}));
  const root={querySelector(k){return {value:String(vals[k.slice(1)]??'')}},querySelectorAll(k){assert.equal(k,'[data-search-actor]');return rows;}};
  const done=()=>assert.equal(queue.length,0,'All expected dice were used');
- return {run:(act,pool)=>test.run(root,act,pool),saved,site:test.getSite,ruinCard:test.ruinCard,content:test.content,messages,rolls,done,joined:()=>messages.map(m=>m.content).join('\n')};
+ return {run:(act,pool)=>test.run(root,act,pool),saved,site:test.getSite,ruinCard:test.ruinCard,content:test.content,messages,rolls,timeline,done,joined:()=>messages.map(m=>m.content).join('\n')};
 }
 const first=(key,n)=>pools[key].find(r=>r.n===n).l;
 // Automatic orientation margin, validation, all three thresholds, and no eligible guide.
@@ -120,3 +120,46 @@ if(process.env.AC_LAYOUT_FIXTURE){
  await fs.writeFile(process.env.AC_LAYOUT_FIXTURE,fixture);
 }
 console.log('PASS: Daily Events Only discovers Amber Hive; travel and excavation render separate compact ruin cards, active and exhausted states.');
+
+
+// Search day bookends: opening message precedes every roll and reports the
+// pre-search count. Day 1 omits stationary notice; day 2 announces it.
+t=await setup({site:{...site,name:'The Court of Whispering Pillars',total:10,remaining:9,recovered:1,day:0,sparse:false},pcs:[['Ari',13,'auto'],['Boru',13,'fail'],['Skip',15,'skip']],dice:[['1d20',14]]});
+await t.run('searchActors');t.done();
+assert.ok(t.timeline[0].chat.includes('◆ START OF SEARCH DAY 1 ◆'));
+assert.ok(t.timeline[0].chat.includes('The Court of Whispering Pillars'));
+assert.ok(t.timeline[0].chat.includes('9 finds remaining · 2 PCs searching'));
+assert.ok(!t.timeline[0].chat.includes('Stationary Discreet'));
+assert.equal(t.messages[0].rolls,undefined);assert.equal(t.timeline[1].roll,'1d20');
+assert.ok(t.messages.at(-1).content.includes('◆ END OF SEARCH DAY 1 ◆'));
+assert.equal(t.messages.filter(m=>m.content.includes('START OF SEARCH DAY')).length,1);
+t=await setup({site:{...site,day:1,sparse:false},values:{success:'1',stationPC:'manual',dis:'20'},dice:[['1d20',2],['1d20',1],['1d10',7]]});
+await t.run('search');t.done();
+assert.ok(t.timeline[0].chat.includes('◆ START OF SEARCH DAY 2 ◆'));
+assert.ok(t.timeline[0].chat.includes('1 find remaining · 1 successful Vigilant test entered'));
+assert.ok(t.timeline[0].chat.includes('Stationary Discreet test required.'));
+assert.equal(t.timeline[1].roll,'1d20');assert.ok(t.messages[1].content.includes('Stationary Discreet'));
+assert.ok(t.messages.at(-1).content.includes('◆ END OF SEARCH DAY 2 ◆'));assert.equal(t.site().remaining,0);
+t=await setup({site:{...site,day:1},values:{success:'0',stationPC:'manual',dis:''}});
+await assert.rejects(t.run('search'),/No valid Discreet target/);t.done();assert.equal(t.messages.length,0);assert.equal(t.site().day,1);
+t=await setup({site:{...site,day:0},values:{success:'0'}});
+await t.run('search');t.done();assert.equal(t.messages.length,2);assert.ok(t.messages[0].content.includes('0 successful Vigilant tests entered'));assert.ok(t.messages[1].content.includes('END OF SEARCH DAY 1'));
+t=await setup({site:{...site,day:0},values:{stationPC:'manual',dis:'20'},dice:[['1d20',2]]});
+await t.run('stationary');t.done();assert.ok(!t.joined().includes('START OF SEARCH DAY'));assert.equal(t.site().day,0);
+console.log('PASS: opening/closing search-day bookends, pre-roll ordering, active PC count, manual success count, Day 2 notice, no false start or standalone-test banner.');
+
+
+// GM preference disables only automatic stationary checks: a later search
+// proceeds without a valid target, while an explicit manual test still rolls.
+t=await setup({site:{...site,day:1,sparse:false},adventure:{skipStationary:true,method:'manual'},values:{success:'1',stationPC:'manual',dis:''},dice:[['1d20',1],['1d10',7]]});
+assert.ok(t.content.includes('id="skipStationary" type="checkbox" checked'));
+assert.ok(t.content.includes('Automatic Tests Disabled'));
+await t.run('searchDay');t.done();
+assert.equal(t.site().day,2);assert.equal(t.site().remaining,0);
+assert.ok(t.messages[0].content.includes('Automatic Stationary Discreet test skipped (GM preference).'));
+assert.ok(!t.joined().includes('Stationary Discreet —'));assert.ok(!t.joined().includes('Stationary Discreet check failed'));
+assert.equal(t.rolls.length,2);
+t=await setup({site:{...site,day:1},adventure:{skipStationary:true},values:{stationPC:'manual',dis:'20'},dice:[['1d20',2]]});
+await t.run('stationary');t.done();assert.ok(t.joined().includes('Stationary Discreet —'));assert.equal(t.site().day,1);
+t=await setup({site:{...site,day:1}});assert.ok(t.content.includes('id="skipStationary" type="checkbox" >'));
+console.log('PASS: saved skip-automatic-stationary preference defaults off, avoids rolls and target validation when enabled, and permits manual stationary tests.');
