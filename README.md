@@ -37,11 +37,3 @@ Back up your world, enable **Symbaroum — Adventure Console**, and open the wor
 | GM guide pages | 13 |
 
 The guide includes probability references, excavation examples, interface scemario examples and chat captures. See [README.txt](README.txt) for detailed local instructions and [docs](docs/) for installation macros and audit references.
-
-## Validation
-
-Source files, range coverage, simulated installation, travel and excavation rules, item-link behavior, assets, and namespace separation are checked by the automated tests in this repository. These tests use a mock Foundry client; live GM testing is still recommended. This is an unofficial community tool, not an official Foundry or Symbaroum product.
-
-## Build and release
-
-The GitHub Actions release workflow validates the module and packages the source into the correctly named module folder. The release includes the install ZIP and the matching standalone `module.json` manifest. New versions should have unique version and download values in `module.json`.
