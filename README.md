@@ -16,8 +16,6 @@ Alternatively, download the ZIP from [Releases](https://github.com/OCDrummer/Sym
 
 Back up your world, enable **Symbaroum — Adventure Console**, and open the world as GM. World content installs automatically; no installer macro or confirmation is required. Wait for the completion notification. Interrupted installations retry automatically and resume on the next GM load. Run the macro of the same name from the Macro Directory or hotbar. The GM User Guide is in the module's journal folder.
 
-This is a fresh module ID. It does not migrate or automatically remove documents created by the earlier Travel Console. Disable the previous module if present, and use a clean world or deliberately remove old imports after backing up. The optional cleanup script in `docs/Remove_Previous_Travel_Console_v13.txt` only targets previous-module world documents and empty folders; it does not remove character inventory.
-
 ## Features
 
 - **Travel:** Orientation tests, manual player-roll overrides, regional daily events, encounter checks, guaranteed encounters, misfortune, special terrain and ruin discovery.
