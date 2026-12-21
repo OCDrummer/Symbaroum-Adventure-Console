@@ -6,7 +6,7 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum — Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = "1.1.10";
+const VERSION = "1.1.11";
 let catalogPromise, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false;
 
 function flags(values) { return {[ID]: values}; }
@@ -188,8 +188,19 @@ function stripGuideArchives(html) {
 }
 function refreshGuideHTML(before,c) {
   if(typeof before!=="string")return before;
-  const clean=stripGuideArchives(before);
-  const current="v1.1.10 / PACKAGE v27",priorVersions=["v1.1.9 / PACKAGE v26","v1.1.8 / PACKAGE v25","v1.1.7 / PACKAGE v24"];
+  let clean=stripGuideArchives(before);
+  if(c.guidePage===2)clean=clean.replace("Choose a modifier and required Bushcraft (Automatic uses Bright I, Wild II, Dark III, or Underworld III).","Choose a modifier. Required Bushcraft defaults to the selected regional or habitat tier, displayed directly in the dropdown (for example, II (Wild Davokar) — Automatic). Automatic uses Bright I, Wild II, Dark III, or Underworld III. Select a GM Override to deliberately set a different requirement; this choice remains in effect until you select Automatic again.");
+  // Keep the GM's other edits and notes. Refresh only this known shipped text.
+  if(c.guidePage===3)clean=clean.replace("Resolve the flagged events; Encounter and Enemies share a required habitat draw when both are flagged. Special terrain and misfortune may trigger additional explicit follow-ups.","Resolve the flagged events; Encounter and Enemies share a required habitat draw when both are flagged. Each required scene has a Suggested Scenario (1d4) in its chat header, highlighted among the four available scenarios; the GM may choose another. Both dice are attached to the encounter message. Special terrain and misfortune may trigger additional explicit follow-ups.");
+  if(c.guidePage===3&&!clean.includes("The End of Travel Day banner lists"))clean=clean.replace("Special terrain and misfortune may trigger additional explicit follow-ups.","Special terrain and misfortune may trigger additional explicit follow-ups. The End of Travel Day banner lists the generated daily-event categories and their count (even when Encounter and Enemies share one scene). Orientation misfortunes and follow-up cards are not counted again. A skipped ruin is identified separately; no daily events produces a short no-events banner.");
+  if(c.guidePage===4){
+    const previous="Check Guarantee an Encounter to exclude the No Encounter interval. Results retain their relative weights.";
+    const revised="Draw a guaranteed encounter, excluding the No Encounter interval. Results retain their relative weights.";
+    const suggestion=" Each actual scene gets an optional Suggested Scenario (1d4) in its chat card; all four scenarios remain available. Roll-twice results suggest a scene on each resulting card.";
+    clean=clean.replace("☐ Guarantee an Encounter &nbsp; | &nbsp; Check for Encounter","Check for Encounter &nbsp; | &nbsp; Generate Encounter").replace(previous,revised);
+    if(!clean.includes("optional Suggested Scenario (1d4)"))clean=clean.replace(revised,revised+suggestion);
+  }
+  const current="v1.1.11 / PACKAGE v28",priorVersions=["v1.1.10 / PACKAGE v27","v1.1.9 / PACKAGE v26","v1.1.8 / PACKAGE v25","v1.1.7 / PACKAGE v24"];
   if(clean.includes(current))return clean;
   // Refresh the version and new guide-selection instructions in existing live guides.
   // Preserve unrelated GM edits, but do not restore any reference archive.

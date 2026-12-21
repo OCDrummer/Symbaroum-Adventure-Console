@@ -9,7 +9,9 @@ const setupSource=await fs.readFile(new URL("scripts/setup.mjs",base),"utf8");
 const refreshGuide=Function(setupSource.slice(setupSource.indexOf("function matchedElementEnd("),setupSource.indexOf("async function refreshManagedPages("))+";return refreshGuideHTML;")();
 const archive=(html)=>'<details open=""><summary>Previous Guide Page (Preserved for GM Reference)</summary>'+html+'</details>';
 const day1=data.cards["GM User Guide:05a"];
-const priorGuide=day1.html.replace("v1.1.10 / PACKAGE v27","v1.1.7 / PACKAGE v24");
+const priorGuide=day1.html.replace("v1.1.11 / PACKAGE v28","v1.1.7 / PACKAGE v24");
+const fromV27=day1.html.replace("v1.1.11 / PACKAGE v28","v1.1.10 / PACKAGE v27");
+assert.equal(refreshGuide(fromV27,day1),day1.html);
 const muchOlder=priorGuide.replace("v1.1.7 / PACKAGE v24","v1.1.6 / PACKAGE v23").replace("Ari","Old example");
 const note="<p>My GM notes</p>";
 const unrelated="<details><summary>My clues</summary><p>Keep this.</p></details>";
@@ -25,10 +27,25 @@ for (const page of Object.values(data.cards).filter(c=>c.guidePage)) {
   assert.ok(!("previousGuideHTML" in page),"no duplicate prior guide stored in catalog");
 }
 const orientationGuide=data.cards["GM User Guide:02"];
-const priorOrientation=orientationGuide.html.replace(" Levels from multiple Bushcraft cards belonging to the same PC are added together, up to an effective maximum of III.","").replace("v1.1.10 / PACKAGE v27","v1.1.8 / PACKAGE v25").replace("Select the region and habitat. Choose Automatic — Best Guide, a named PC, or Manual Guide. Automatic examines current PC Vigilant and Bushcraft values, excludes PCs without Bushcraft or valid Vigilant, and chooses the highest effective Orientation target after the selected regional or GM-required Bushcraft penalty. A tied target favors a fully qualified guide, then higher Bushcraft. The current PC, Vigilant, Bushcraft and target are shown; automatic scores are locked. The choice recalculates before a roll and when the requirement changes. Select a named PC for individual control or Manual Guide to restore your saved manual values. If no eligible PC exists, select a manual guide if appropriate.","Select the region and habitat. Select a PC guide or Manual Guide. When available, PC attributes and Bushcraft are loaded from the selected actor; review them.").replace("Guide (Automatic — Best Guide / named PC / Manual Guide) · Vigilant · Bushcraft · Required Bushcraft","Guide · Vigilant · Bushcraft · Required Bushcraft");
+const priorOrientation=orientationGuide.html.replace(" Levels from multiple Bushcraft cards belonging to the same PC are added together, up to an effective maximum of III.","").replace("v1.1.11 / PACKAGE v28","v1.1.8 / PACKAGE v25").replace("Select the region and habitat. Choose Automatic — Best Guide, a named PC, or Manual Guide. Automatic examines current PC Vigilant and Bushcraft values, excludes PCs without Bushcraft or valid Vigilant, and chooses the highest effective Orientation target after the selected regional or GM-required Bushcraft penalty. A tied target favors a fully qualified guide, then higher Bushcraft. The current PC, Vigilant, Bushcraft and target are shown; automatic scores are locked. The choice recalculates before a roll and when the requirement changes. Select a named PC for individual control or Manual Guide to restore your saved manual values. If no eligible PC exists, select a manual guide if appropriate.","Select the region and habitat. Select a PC guide or Manual Guide. When available, PC attributes and Bushcraft are loaded from the selected actor; review them.").replace("Guide (Automatic — Best Guide / named PC / Manual Guide) · Vigilant · Bushcraft · Required Bushcraft","Guide · Vigilant · Bushcraft · Required Bushcraft");
 assert.equal(refreshGuide(priorOrientation+note,orientationGuide),orientationGuide.html+note);
-const priorStacking=orientationGuide.html.replace("v1.1.10 / PACKAGE v27","v1.1.9 / PACKAGE v26").replace(" Levels from multiple Bushcraft cards belonging to the same PC are added together, up to an effective maximum of III.","");
+const priorStacking=orientationGuide.html.replace("v1.1.11 / PACKAGE v28","v1.1.9 / PACKAGE v26").replace(" Levels from multiple Bushcraft cards belonging to the same PC are added together, up to an effective maximum of III.","");
 assert.equal(refreshGuide(priorStacking+note,orientationGuide),orientationGuide.html+note);
+assert.equal(refreshGuide(orientationGuide.html.replace("Choose a modifier. Required Bushcraft defaults to the selected regional or habitat tier, displayed directly in the dropdown (for example, II (Wild Davokar) — Automatic). Automatic uses Bright I, Wild II, Dark III, or Underworld III. Select a GM Override to deliberately set a different requirement; this choice remains in effect until you select Automatic again.","Choose a modifier and required Bushcraft (Automatic uses Bright I, Wild II, Dark III, or Underworld III).")+note,orientationGuide),orientationGuide.html+note);
+for(const [id,prior,revised] of [
+  ["03","Resolve the flagged events; Encounter and Enemies share a required habitat draw when both are flagged. Special terrain and misfortune may trigger additional explicit follow-ups.","Resolve the flagged events; Encounter and Enemies share a required habitat draw when both are flagged. Each required scene has a Suggested Scenario (1d4) in its chat header, highlighted among the four available scenarios; the GM may choose another. Both dice are attached to the encounter message. Special terrain and misfortune may trigger additional explicit follow-ups."],
+  ["04","Check Guarantee an Encounter to exclude the No Encounter interval. Results retain their relative weights.","Draw a guaranteed encounter, excluding the No Encounter interval. Results retain their relative weights. Each actual scene gets an optional Suggested Scenario (1d4) in its chat card; all four scenarios remain available. Roll-twice results suggest a scene on each resulting card."]
+]){
+  const page=data.cards["GM User Guide:"+id];
+  assert.equal(refreshGuide(page.html.replace(revised,prior).replace(" The End of Travel Day banner lists the generated daily-event categories and their count (even when Encounter and Enemies share one scene). Orientation misfortunes and follow-up cards are not counted again. A skipped ruin is identified separately; no daily events produces a short no-events banner.","")+note,page),page.html+note);
+}
+const dayGuide=data.cards["GM User Guide:03"];
+assert.equal(refreshGuide(dayGuide.html.replace(" The End of Travel Day banner lists the generated daily-event categories and their count (even when Encounter and Enemies share one scene). Orientation misfortunes and follow-up cards are not counted again. A skipped ruin is identified separately; no daily events produces a short no-events banner.","")+note,dayGuide),dayGuide.html+note);
+const actionsGuide=data.cards["GM User Guide:04"];
+for(const priorText of ["Check Guarantee an Encounter to exclude the No Encounter interval. Results retain their relative weights.", "Check Guarantee an Encounter to exclude the No Encounter interval. Results retain their relative weights. Each actual scene gets an optional Suggested Scenario (1d4) in its chat card; all four scenarios remain available. Roll-twice results suggest a scene on each resulting card."]){
+  const oldActions=actionsGuide.html.replace("Draw a guaranteed encounter, excluding the No Encounter interval. Results retain their relative weights. Each actual scene gets an optional Suggested Scenario (1d4) in its chat card; all four scenarios remain available. Roll-twice results suggest a scene on each resulting card.",priorText).replace("Check for Encounter &nbsp; | &nbsp; Generate Encounter","☐ Guarantee an Encounter &nbsp; | &nbsp; Check for Encounter");
+  assert.equal(refreshGuide(oldActions+note,actionsGuide),actionsGuide.html+note);
+}
 console.log("PASS: all 13 guides remove reference archives; nested archives, GM notes and unrelated details handled.");
 let seq=0;
 function doc(type,x,parent) {
@@ -101,7 +118,7 @@ await callbacks.ready();
 assert.equal(game.macros.length,0,"secondary GMs never race the active GM");
 game.users.activeGM={id:"GM"};
 await callbacks.ready();
-assert.equal(game.settings.v,"1.1.10","first-run retry after catalog interruption completes automatically");
+assert.equal(game.settings.v,"1.1.11","first-run retry after catalog interruption completes automatically");
 assert.equal(failFirstFetch,false);
 console.log("PASS: player and secondary GM skip startup writes; active GM installs without dialog, retries HTTP failure, and tolerates a missing image.");
 const api=game.modules.get(ID).api;
@@ -200,9 +217,9 @@ await callbacks.ready();
 assert.equal(archivePage.text.content,day1.html+note+unrelated);
 assert.equal(olderPage.text.content,data.cards["GM User Guide:02"].html+note);
 assert.equal(currentPage.text.content,data.cards["GM User Guide:05b"].html);
-assert.equal(game.settings.v,"1.1.10");
+assert.equal(game.settings.v,"1.1.11");
 assert.equal(guide.pages.length,13);
-console.log("PASS: automatic v1.1.7→v1.1.10 startup removes previously archived guide pages without removing GM notes or adding documents.");
+console.log("PASS: automatic v1.1.7→v1.1.11 startup removes previously archived guide pages without removing GM notes or adding documents.");
 
 // Rerun the new installer with legacy tagged and untagged world content.
 const oldItem=(await Item.createDocuments([{name:"Old book",type:"equipment",img:"modules/"+OLD+"/assets/test.webp",system:{description:"Old untouched"},flags:{[OLD]:{kind:"findItem",cardId:data.pools.Books[0].cardId}}}]))[0];
@@ -213,7 +230,7 @@ const prior=snapshot(), newIDs=[...game.journal,...game.tables,...game.items,...
 await api.install({confirmed:true});
 assert.equal(snapshot(),prior);
 assert.deepEqual([...game.journal,...game.tables,...game.items,...game.macros,...game.folders].filter(d=>d.getFlag(ID,"kind")).map(d=>d.id).sort(),newIDs);
-assert.equal(game.settings.v,"1.1.10");
+assert.equal(game.settings.v,"1.1.11");
 assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")==="findItem").length,608);
 assert.equal(game.tables.filter(t=>t.getFlag(ID,"kind")==="table").length,44);
 assert.equal(game.journal.filter(j=>j.getFlag(ID,"kind")==="journal").length,32);

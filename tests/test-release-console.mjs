@@ -4,10 +4,34 @@ const ID='symbaroum-adventure-console';
 const base=new URL('../',import.meta.url);
 const d=JSON.parse(await fs.readFile(new URL('data/catalog.json',base),'utf8'));
 const source=await fs.readFile(new URL('scripts/console.mjs',base),'utf8');
+// Audit the real renderer against every habitat card, both heading layouts,
+// and all four recommendations. All alternatives and links must remain.
+const decorate=Function(source.slice(source.indexOf('function decorateSuggestedScenario('),source.indexOf('async function show('))+';return decorateSuggestedScenario;')();
+const habitatKeys=['Bright forest','Wild forest','Dark forest','Bright water','Wild water','Dark water','Mountain','Underworld'];
+const habitatIDs=new Set(habitatKeys.flatMap(key=>d.pools[key].map(r=>r.cardId)));
+const headingNumbers=html=>[...html.matchAll(/<(?:div|strong)\b[^>]*>\s*(?:Scenario ([1-4])|([1-4])\.\s*Scene)(?=\s*<)/gi)].map(m=>Number(m[1]??m[2]));
+for(const id of habitatIDs){
+ const original=d.cards[id].html;
+ for(let n=1;n<=4;n++){
+  const decorated=decorate(original,n,'JOURNAL_LINK');
+  assert.equal(decorated.placed,true,id);assert.equal(decorated.highlighted,true,id);assert.equal(decorated.fallback,'',id);
+  assert.equal((decorated.html.match(/data-ac-suggested-scenario=/g)||[]).length,1,id);
+  assert.ok(decorated.html.includes('data-ac-suggested-scenario="'+n+'"'),id);
+  assert.deepEqual(headingNumbers(decorated.html),[1,2,3,4],id);
+  assert.ok(decorated.html.includes('Suggested Scenario: '+n),id);
+  assert.ok(decorated.html.includes('1d4 = '+n),id);
+  assert.ok(decorated.html.indexOf('Suggested Scenario: '+n)<decorated.html.indexOf('Encounter Scenarios'),id);
+  assert.equal((decorated.html.match(/JOURNAL_LINK/g)||[]).length,1,id);
+  assert.deepEqual(decorated.html.match(/\[\[.*?\]\]/g)??[],original.match(/\[\[.*?\]\]/g)??[],id+' retain quantity rolls');
+  assert.ok(!original.includes('data-ac-suggested-scenario'),id+' original unmodified');
+ }
+}
+console.log('PASS: '+habitatIDs.size+' distinct habitat cards × four recommended scenes retain every alternative, clickable title and quantity formulas.');
+
 const pools=Object.fromEntries(Object.entries(d.pools).map(([k,rs])=>[k,rs.map(r=>({...r,html:d.cards[r.cardId].html}))]));
 // Test the real console action function before constructing the Dialog.
 // Stubs are limited to Foundry services and the HTML template boundary.
-const instrument=source.replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {run,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation};\nconst adventureDialog=new Dialog(');
+const instrument=source.replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {run,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation,requiredBushcraftLabel};\nconst adventureDialog=new Dialog(');
 const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
 const execute=new AsyncFunction(instrument+'\nreturn launch();');
 const valdef={guide:'manual',reg:'Wild',hab:'forest',vig:'13',bush:'2',req:'0',mod:'0',orientationMode:'auto',dis:'',newCap:'8',success:'3',lootQty:'1',directQty:'1',pool:'Books'};
@@ -29,6 +53,7 @@ async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},p
  const done=()=>assert.equal(queue.length,0,'All expected dice were used');
  return {run:async(act,pool)=>{if(root.querySelector('#guide').value==='auto')test.syncAutomaticGuide(root);return test.run(root,act,pool);},
  syncGuide:()=>test.syncAutomaticGuide(root),
+ requirementLabel:()=>test.requiredBushcraftLabel(root.querySelector("#reg").value,root.querySelector("#hab").value),
  setField:(k,v)=>{root.querySelector('#'+k).value=String(v);},
  getField:k=>root.querySelector('#'+k),
  changeGuide:async v=>{root.querySelector('#guide').value=v;test.changeGuide(root);test.readPrefs(root);await Promise.all([test.persistGuide(root),test.savePrefs(),test.invalidateOrientation(root)]);},
@@ -49,6 +74,16 @@ t=await setup({values:{vig:'0'}});await assert.rejects(t.run('orient'),/Guide Vi
 // Bushcraft tier, the existing penalties, and a stable qualified-first tie-break.
 const guidePC=(name,v,b)=>({name,id:name,uuid:'Actor.'+name,hasPlayerOwner:true,system:{attributes:{vigilant:{value:v}}},items:b?[{type:'boon',name:'Bushcraft',system:{level:b}}]:[]});
 const candidates=[guidePC('High Raw',16,1),guidePC('Qualified',14,2),guidePC('Master',13,3),guidePC('No Bushcraft',20,0)];
+t=await setup({values:{reg:'Bright',hab:'forest',req:'0'},adventure:{reg:'Bright',hab:'forest',req:'0'},guideActors:candidates});
+assert.ok(t.content.includes('I (Bright Davokar) — Automatic'));assert.ok(t.content.includes('III — GM Override'));
+assert.equal(t.requirementLabel(),'I (Bright Davokar) — Automatic');
+t.setField('reg','Wild');assert.equal(t.requirementLabel(),'II (Wild Davokar) — Automatic');
+t.setField('reg','Dark');assert.equal(t.requirementLabel(),'III (Dark Davokar) — Automatic');
+t.setField('reg','Bright');t.setField('hab','Underworld');assert.equal(t.requirementLabel(),'III (Underworld) — Automatic');
+t.setField('req','1');t.setField('guide','auto');assert.equal(t.syncGuide().name,'High Raw');assert.equal(t.getField('req').value,'1');assert.equal(t.requirementLabel(),'III (Underworld) — Automatic');
+await t.saveInputs();assert.equal(t.saved.symbaroumAdventurePreferencesV1.req,'1');
+console.log('PASS: regional Required Bushcraft option shows the correct tier, Underworld and GM overrides remain stable.');
+
 // Multiple embedded Bushcraft cards stack, while unrelated cards do not.
 const stacked=guidePC('Stacked',16,1);
 stacked.items.push({type:'boon',name:'Bushcraft',system:{level:1}},{type:'boon',name:'Other Boon',system:{level:3}});
@@ -92,7 +127,64 @@ console.log('PASS: automatic best guide, regional and manual requirements, tie-b
 const all=first('Orientation Success 5+ / Wild','All four events');
 const terr=first('Special Terrain / Wild','Vengeful Terrain');
 t=await setup({values:{orientationMode:'great'},dice:[['1d1000',all],['1d100',6],['1d6+2',7],['1d100',terr],['1d10',2],['1d8500+1500',1501],['1d4',2]]});
-await t.run('daily');t.done();assert.equal(t.site().remaining,7);assert.equal(t.site().region,'Wild');assert.equal(t.site().habitat,'forest');assert.equal(t.site().day,0);assert.ok(t.joined().includes('Travel day complete'));assert.ok(t.joined().includes('Maximum Finds: 7 | Remaining: 7'));assert.ok(!t.joined().includes('[[/roll 1d6+2]]'));assert.ok(!t.joined().includes('[[1d6+2]]'));
+await t.run('daily');t.done();assert.equal(t.site().remaining,7);assert.equal(t.site().region,'Wild');assert.equal(t.site().habitat,'forest');assert.equal(t.site().day,0);assert.ok(t.messages.at(-1).content.includes('END OF TRAVEL DAY'));assert.ok(t.joined().includes('Maximum Finds: 7 | Remaining: 7'));assert.ok(!t.joined().includes('[[/roll 1d6+2]]'));assert.ok(!t.joined().includes('[[1d6+2]]'));
+assert.ok(t.messages.at(-1).content.includes('4 Events Generated'));
+assert.ok(t.messages.at(-1).content.includes('Encounter · Enemies · Ruin · Special Terrain'));
+assert.ok(!t.joined().includes('Resolve cards, distance, rations and corruption'));
+assert.equal(t.messages.filter(m=>m.content.includes('END OF TRAVEL DAY')).length,1);
+// All 16 daily-event combinations: show only the generated categories,
+// without counting the shared scene or any follow-up card a second time.
+for(const row of pools['Master Daily Events / Wild']){
+ const labels=['Encounter','Enemies','Ruin','Special Terrain'];
+ const needles=[/encounter/i,/enemies/i,/ruins/i,/terrain/i];
+ const wanted=labels.filter((_,i)=>/all four/i.test(row.n)||needles[i].test(row.n));
+ const dice=[['1d1000',row.l]];
+ if(wanted.includes('Ruin'))dice.push(['1d100',6],['1d6+2',7]);
+ if(wanted.includes('Special Terrain'))dice.push(['1d100',1]);
+ if(wanted.includes('Encounter')||wanted.includes('Enemies'))dice.push(['1d8500+1500',1501],['1d4',1]);
+ t=await setup({dice});await t.run('master');t.done();
+ const end=t.messages.at(-1).content;
+ assert.ok(end.includes('END OF TRAVEL DAY'),row.n);
+ assert.ok(end.includes(wanted.length?wanted.length+' '+(wanted.length===1?'Event':'Events')+' Generated':'No Daily Events Generated'),row.n);
+ if(wanted.length)assert.ok(end.includes('>'+wanted.join(' · ')+'</p>'),row.n);
+ assert.equal(t.messages.filter(m=>m.content.includes('END OF TRAVEL DAY')).length,1);
+ assert.ok(!t.joined().includes('Resolve cards, distance, rations and corruption'));
+}
+const retained={name:'Retained ruin',cap:'1d6+2',total:4,remaining:2,recovered:2,day:1,region:'Wild',habitat:'forest'};
+t=await setup({site:retained,confirm:false,dice:[['1d1000',first('Master Daily Events / Wild','Ruins + Encounter')],['1d8500+1500',1501],['1d4',1]]});
+await t.run('master');t.done();assert.deepEqual(t.site(),retained);
+assert.ok(t.messages.at(-1).content.includes('1 Event Generated'));
+assert.ok(t.messages.at(-1).content.includes('>Encounter</p>'));
+assert.ok(t.messages.at(-1).content.includes('Ruin discovery skipped'));
+assert.equal(t.messages.filter(m=>m.content.includes('Ruin discovery skipped')).length,1);
+console.log('PASS: end-of-travel-day banner covers all 16 daily-event combinations and canceled ruin discovery, with no extra rolls or duplicate summaries.');
+// Required encounter: one card holds both native rolls, the linked title,
+// the recommendation, and all four selectable alternatives.
+const kotka=first('Mountain','Kotka at the Shattered Shrine');
+// The old guarantee checkbox preference must not change the new independent
+// actions. The ordinary check can still return No Encounter.
+t=await setup({values:{hab:'Mountain'},adventure:{guarantee:true},dice:[['1d10000',1]]});
+assert.ok(t.content.includes('data-act="habitat"')&&t.content.includes('Check for Encounter'));
+assert.ok(t.content.includes('data-act="scene"')&&t.content.includes('Generate Encounter'));
+assert.ok(!t.content.includes('id="guarantee"'));assert.ok(!t.content.includes('data-act="encounter"'));
+await t.run('habitat');t.done();assert.equal(t.messages.length,1);assert.ok(t.joined().includes('No Encounter'));assert.ok(!t.joined().includes('Suggested Scenario:'));
+
+t=await setup({values:{hab:'Mountain'},dice:[['1d7800+2200',kotka],['1d4',4]]});
+await t.run('scene');t.done();
+assert.equal(t.messages.length,1);assert.deepEqual(t.messages[0].rolls.map(r=>r.formula),['1d7800+2200','1d4']);
+assert.ok(t.joined().includes('Suggested Scenario: 4'));assert.ok(t.joined().includes('data-ac-suggested-scenario="4"'));
+assert.deepEqual(headingNumbers(t.messages[0].content),[1,2,3,4]);assert.ok(t.joined().includes('A narrow path passes behind the ruins.'));
+assert.ok(t.joined().includes('One abandons a torn pack.'));assert.ok(!t.joined().includes(': paired scenario '));
+t=await setup({values:{hab:'Mountain'},dice:[['1d10000',kotka]]});await t.run('habitat');t.done();assert.equal(t.messages.length,1);assert.ok(!t.joined().includes('Suggested Scenario:'));
+t=await setup({values:{hab:'Mountain',pool:'Mountain'},dice:[['1d10000',kotka]]});await t.run('direct');t.done();assert.equal(t.messages.length,1);assert.ok(!t.joined().includes('Suggested Scenario:'));
+// Roll-twice wrappers never receive a recommendation; each actual scene
+// receives exactly one, with duplicate table draws rejected as before.
+const twice=pools.Mountain.find(r=>/^Roll twice/i.test(r.n)).l;
+const second=pools.Mountain.find(r=>r.l>2200&&r.l!==kotka&&!/corrupted nature|roll twice/i.test(r.n)).l;
+t=await setup({values:{hab:'Mountain'},dice:[['1d7800+2200',twice],['1d7800+2200',kotka],['1d4',4],['1d7800+2200',kotka],['1d7800+2200',second],['1d4',2]]});
+await t.run('scene');t.done();assert.equal(t.messages.length,3);assert.ok(!t.messages[0].content.includes('Suggested Scenario:'));assert.ok(t.messages[1].content.includes('Suggested Scenario: 4'));assert.ok(t.messages[2].content.includes('Suggested Scenario: 2'));
+assert.equal(t.messages[1].rolls.length,2);assert.equal(t.messages[2].rolls.length,2);
+console.log('PASS: required and roll-twice encounters attach the suggested scene to the correct card; raw and direct rolls remain unchanged.');
 // Compound misfortune has two distinct results; reject recursive and duplicate draws;
 // Lair explicitly rolls raw habitat and accepts No Encounter.
 const compound=first('Misfortunes / Wild','From Bad to Worse'),lair=first('Misfortunes / Wild','Lair of Evil');
@@ -136,7 +228,7 @@ console.log('PASS: real console action paths: orientation, no guide, all-four ev
 t=await setup({dice:[['1d20',8]]});await t.run('orient');t.done();
 const recorded=t.saved.symbaroumAdventureOrientationV1;assert.equal(recorded.key,'Orientation Success 5+');
 const t2=await setup({pending:recorded,dice:[['1d1000',1]]});await t2.run('daily');t2.done();assert.equal(t2.saved.symbaroumAdventureOrientationV1,null);
-t=await setup({dice:[['1d20',20],['1d1000',1],['1d1000',1]]});await t.run('orient');await t.run('master');t.done();assert.equal(t.rolls.length,3);assert.ok(t.joined().includes('Travel day complete'));
+t=await setup({dice:[['1d20',20],['1d1000',1],['1d1000',1]]});await t.run('orient');await t.run('master');t.done();assert.equal(t.rolls.length,3);assert.ok(t.messages.at(-1).content.includes('END OF TRAVEL DAY'));
 t=await setup({dice:[['1d1000',1]]});await t.run('master');t.done();assert.equal(t.rolls.length,1);
 t=await setup({site,confirm:false});await t.run('clearRuin');assert.equal(t.site().name,site.name);
 t=await setup({site:{...site,remaining:0},confirm:false});await t.run('clearRuin');assert.equal(t.site(),null);

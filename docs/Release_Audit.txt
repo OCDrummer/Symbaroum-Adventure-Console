@@ -1,5 +1,5 @@
 SYMBAROUM — ADVENTURE CONSOLE
-Package v27 / module 1.1.10 — Foundry VTT generation 13
+Package v28 / module 1.1.11 — Foundry VTT generation 13
 Fresh identity: symbaroum-adventure-console
 
 All module, API, flag, local-storage, art, macro and guide references
@@ -49,3 +49,26 @@ Tests cover selection, manual persistence, relaunch and guide upgrades.
 Bushcraft levels from multiple owned cards now stack to an effective
 maximum of III, for automatic and named guide selections. Tests cover
 stacked cards, ineligible cards and the maximum level.
+
+required encounter recommendations share the habitat
+card, with a visible Suggested Scenario in the neutral header and one
+highlighted alternate within the expanded body. All four scenarios and
+quantity formulas are preserved. Both dice attach to the same message.
+Validated both shipped card layouts for 857 distinct habitat cards × four
+suggestions, roll-twice results, raw and direct draws, and guide refresh.
+
+Required Bushcraft displays the region/habitat tier
+in its Automatic option, and manual requirements are marked GM Override.
+Underworld and regional logic, saved overrides, and roll mechanics are
+unchanged.
+
+separate Check for Encounter and Generate Encounter
+buttons replace the Guarantee an Encounter checkbox; the first retains
+the normal habitat table including No Encounter, while the second excludes
+No Encounter and preserves relative weights. Both actions are independent
+of old saved checkbox values. Guide page 04 and its refresh path match.
+
+End-of-travel-day banner replaces the generic completion note, showing
+the generated daily-event categories and count. It does not add rolls,
+count follow-up cards or orientation misfortunes again, and distinguishes
+canceled ruin discovery. The 16 combinations and cancel path are tested.

@@ -35,6 +35,29 @@ async function page(k,x){return game.modules.get(NS).api.pageFor(x.cardId);}
 // Keep one clickable manual formula; never silently roll a second preview in the console.
 const pairedRolls=html=>html.replace(/\[\[\/roll\s+([^\]]+)\]\]\s*\[\[([^\]]+)\]\]/gi,(whole,a,b)=>a.replace(/\s/g,'')===b.replace(/\s/g,'')?'[[/roll '+a+']]':whole);
 const plainRolls=html=>pairedRolls(html).replace(/\[\[(?:\/roll\s+)?([^\]]+)\]\]/gi,'$1');
+// A suggested paired scenario is a chat presentation choice, never a change
+// to the source journal or a restriction on which scene the GM uses.
+// Both shipped layouts are supported: "Scenario N" and "N. Scene".
+function decorateSuggestedScenario(content,n,journalMarkup){
+ const suggestion=`<div data-ac-scenario-suggestion="${n}" style="border-top:1px solid #b6a88b;margin-top:7px;padding-top:5px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;font-size:12px;"><b>Suggested Scenario: ${n}</b><span style="background:#ded5c0;padding:2px 5px;border-radius:3px;font-size:11px;">1d4 = ${n}</span></div>`;
+ const badge='<span style="display:inline-block;margin-left:6px;padding:1px 5px;border:1px solid #b89a57;border-radius:3px;background:#ece0bf;color:#51442f;font-size:10px;vertical-align:middle;">Suggested</span>';
+ const scene=new RegExp('(<div\\b[^>]*style=")([^"]*)("[^>]*>\\s*)(<div\\b[^>]*>\\s*Scenario '+n+'\\s*</div>|<strong\\b[^>]*>\\s*'+n+'\\.\\s*Scene\\s*</strong>)','i');
+ let highlighted=false;
+ let html=content.replace(scene,(whole,open,style,rest,label)=>{
+   highlighted=true;
+   return open+style.replace(/;?$/,';')+'background-color:#f5eac9;border:2px solid #99762f;'+rest.replace(/>\s*$/, ' data-ac-suggested-scenario="'+n+'">')+label.replace(/<\/(?:div|strong)>$/i,m=>badge+m);
+ });
+ const guide='<div style="font-size:11px;margin-bottom:5px;">Read the opening if provided. Use the suggested scenario or choose another as appropriate. Pair its encounter and threat if indicated or provoked; combat is not automatic. Choose Experienced or Veteran quantities if opposition engages.</div>';
+ // Preserve all four scenes. Replace only standard procedural boilerplate,
+ // avoiding duplicate instructions on cards with the more detailed layout.
+ html=html.replace(/(<h3\b[^>]*>Encounter Scenarios<\/h3>)(?:<div style="font-size:11px;margin-bottom:5px;">(?:Choose one numbered scene\.|Read the opening, then choose one numbered scene\.)[\s\S]*?<\/div>)?/i,'$1'+guide);
+ const header=/^(\s*<div\b[^>]*>\s*<div\b[^>]*background(?:-color)?\s*:[^>]*>\s*)(<div\b[^>]*>(?:(?!<\/?div\b)[\s\S])*?<\/div>\s*)(<div\b[^>]*>)((?:(?!<\/?div\b)[\s\S])*?)(<\/div>\s*)((?:<div\b[^>]*>(?:(?!<\/?div\b)[\s\S])*?<\/div>\s*)?)(<\/div>)/i;
+ let placed=false;
+ html=html.replace(header,(whole,start,category,titleOpen,titleText,titleClose,subtitle,end)=>{
+   placed=true;return start+category+titleOpen+(journalMarkup??titleText)+titleClose+subtitle+suggestion+end;
+ });
+ return {html,placed:placed&&!!journalMarkup,highlighted,fallback:placed?'':suggestion};
+}
 async function show(k,x,r,t,context='',search=null,extra=null){
  const p=await page(k,x);
  // Use distinct native UUID links for the source journal and the physical Item.
@@ -43,7 +66,8 @@ async function show(k,x,r,t,context='',search=null,extra=null){
  const journalMarkup=`@UUID[${p.uuid}]{${esc(x.n.replace(/[{}]/g,''))}}`;
  const api=game.modules.get(NS).api;
  const itemMarkup=api.getItemLinkForCard(x.cardId);
- const placement=api.placeItemLinkInHeader(pairedRolls(extra?.cardHtml??x.html),itemMarkup,journalMarkup);
+ const sourceHTML=pairedRolls(extra?.cardHtml??x.html);
+ const placement=extra?.scenario?decorateSuggestedScenario(sourceHTML,extra.scenario,journalMarkup):api.placeItemLinkInHeader(sourceHTML,itemMarkup,journalMarkup);
  // In standard find cards both links are inside the colored header. If a
  // custom card has a different layout, keep the two links above the card.
  const link=placement.placed?'':await enrich(journalMarkup,{async:true});
@@ -77,7 +101,7 @@ async function show(k,x,r,t,context='',search=null,extra=null){
    a.style.setProperty('font-weight','bold');
  }
  const title=placement.placed?'':`<div style="font-size:14px;line-height:1.3;font-weight:bold;margin:3px 0;overflow-wrap:anywhere;white-space:normal">${titleTemplate.innerHTML}</div>`;
- await chat(`<div>${search?.html??''}${title}${itemLink}<p>${esc(k)} • ${r.total}${context?' • '+esc(context):''}</p>${body}${extra?.html??''}</div>`,[search?.roll,r,extra?.roll].flat().filter(Boolean));
+ await chat(`<div>${search?.html??''}${title}${itemLink}<p>${esc(k)} • ${r.total}${context?' • '+esc(context):''}</p>${placement.fallback??''}${body}${extra?.html??''}</div>`,[search?.roll,r,extra?.roll].flat().filter(Boolean));
 }
 async function draw(k,{min,exclude=()=>false,context='',quiet=false,search=null,beforeShow=null}={}){
  const rows=DATA[k],t=await table(k),lo=min??rows[0].l,hi=rows.at(-1).u;
@@ -118,8 +142,10 @@ function persistSections(root){const next={...sectionState};for(const el of root
 /* Adventure Console markup: raw keys remain immutable; only labels are title-cased. */
 const titleCase=s=>String(s).split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join('');
 const settingsKey='symbaroumAdventurePreferencesV1',orientationKey='symbaroumAdventureOrientationV1';
-const defaults={tab:'Travel',reg:'Bright',hab:'forest',guide:'manual',bush:'1',req:'0',mod:'0',orientationMode:'auto',guarantee:false,method:'actors',stationPC:'auto',dis:'',skipStationary:false,lootType:'lootRandom',lootQty:'1',pool:'Books',directQty:'1',filter:'',success:'1',confirmActive:true,confirmExhausted:false,confirmReplacement:true,autoClear:false,autoSwitch:false};
+const defaults={tab:'Travel',reg:'Bright',hab:'forest',guide:'manual',bush:'1',req:'0',mod:'0',orientationMode:'auto',method:'actors',stationPC:'auto',dis:'',skipStationary:false,lootType:'lootRandom',lootQty:'1',pool:'Books',directQty:'1',filter:'',success:'1',confirmActive:true,confirmExhausted:false,confirmReplacement:true,autoClear:false,autoSwitch:false};
 let prefs={...defaults,...(game.user.getFlag(NS,settingsKey)||{})};
+// The two encounter actions are independent; ignore the obsolete checkbox preference.
+delete prefs.guarantee;
 if(!['Travel','Excavation','GM Tools'].includes(prefs.tab))prefs.tab='Travel';
 // Migrate the previous shared guide score into independent manual defaults.
 if(!Number.isInteger(Number(prefs.manualVig))||Number(prefs.manualVig)<1||Number(prefs.manualVig)>20)prefs.manualVig=guideVigilant;
@@ -140,6 +166,8 @@ const btn=(act,name,tip='',cls='')=>`<button type="button" data-act="${act}" cla
 const section=(id,label,body,open=true,summary='')=>`<details class="ac-section" data-section="${id}" ${sectionOpen(id,open)}><summary><span>${esc(label)}</span><span class="ac-summary" id="summary-${id}">${summary}</span></summary><div class="ac-body">${body}</div></details>`;
 const partySelect=()=>opt([['auto','Automatic — Best Guide'],['manual','Manual Guide'],...partyActors().map(a=>[pcKey(a),a.name])],prefs.guide);
 const requiredBushcraft=(reg,hab,req)=>Number(req)||(hab==='Underworld'?3:reg==='Bright'?1:reg==='Wild'?2:3);
+const requiredBushcraftLabel=(reg,hab)=>`${['','I','II','III'][requiredBushcraft(reg,hab,0)]} (${hab==='Underworld'?'Underworld':reg+' Davokar'}) — Automatic`;
+
 const bushcraftPenalty=(required,actual)=>Math.max(0,required-actual)===1?3:required-actual>=2?5:0;
 function bestOrientationGuide(root){
  const get=id=>root.querySelector('#'+id)?.value??'',req=requiredBushcraft(get('reg'),get('hab'),get('req')),mod=Number(get('mod'));
@@ -216,7 +244,7 @@ ${section('orientation','Orientation Test',`<div class="ac-grid">
 ${field('guide','Guide',`<select id="guide">${partySelect()}</select>`)}
 ${field('vig','Vigilant',inp('vig',prefs.guide==='manual'?prefs.manualVig:guideVigilant,'type="number" min="1" max="20"'))}
 ${field('bush','Bushcraft',sel('bush',[['0','None / Ineligible'],['1','I'],['2','II'],['3','III']],prefs.guide==='manual'?prefs.manualBush:prefs.bush))}
-${field('req','Required Bushcraft',sel('req',[['0','Automatic'],['1','I'],['2','II'],['3','III']],prefs.req))}
+${field('req','Required Bushcraft',sel('req',[['0',requiredBushcraftLabel(prefs.reg,prefs.hab)],['1','I — GM Override'],['2','II — GM Override'],['3','III — GM Override']],prefs.req))}
 <div class="ac-span">${field('mod','Orientation Modifier',sel('mod',[['3','+3 — Excellent Maps'],['2','+2 — Familiar Territory'],['0','0 — Normal Conditions'],['-2','−2 — Heavy Rain'],['-3','−3 — Dense Fog'],['-5','−5 — Extremely Difficult Conditions']],prefs.mod))}</div>
 <div class="ac-span">${field('orientationMode','Orientation Resolution',sel('orientationMode',[['auto','Automatic — Roll 1d20'],['pass','Manual — Pass'],['great','Manual — Pass by 5+'],['fail','Manual — Fail']],prefs.orientationMode))}</div>
 </div><div id="orientationTarget" class="ac-notice" aria-live="polite"></div>${btn('resetOrient','Clear Recorded Orientation','Clear the pending result and choose a new Orientation test.','ac-reset')}`,false)}
@@ -224,7 +252,7 @@ ${field('req','Required Bushcraft',sel('req',[['0','Automatic'],['1','I'],['2','
 ${btn('daily','Run Full Travel Day','Resolve Orientation (or reuse recorded result), misfortune if required, then Daily Events and all follow-ups.','ac-primary')}
 <div class="ac-grid" style="margin-top:4px">${btn('orient','Orientation Only','Record Orientation and resolve any triggered misfortune once.')}${btn('master','Daily Events Only','Use the recorded Orientation benefit or baseline; resolve all follow-ups without rerolling Orientation.')}</div>
 <div id="travelRuin"></div>
-${section('actions','Individual Travel Actions',`<div class="ac-row"><label class="grow"><input type="checkbox" id="guarantee" ${checked(prefs.guarantee)}>Guarantee an Encounter</label>${btn('encounter','Check for Encounter','Includes No Encounter unless the guarantee is checked.','fixed')}</div><div class="ac-grid">${btn('ruin','Discover Ruin','Track a new ruin and initialize maximum finds.')}${btn('terrain','Special Terrain','Roll regional terrain and all required follow-ups.')}${btn('mis','Misfortune','Roll regional misfortune and explicit follow-ups.')}${btn('vengeful','Vengeful Terrain','Generate the elemental manifestation.')}</div>`,true)}
+${section('actions','Individual Travel Actions',`<div class="ac-grid">${btn('habitat','Check for Encounter','Roll the habitat normally, allowing No Encounter.')}${btn('scene','Generate Encounter','Guarantee an encounter by excluding No Encounter.')}${btn('ruin','Discover Ruin','Track a new ruin and initialize maximum finds.')}${btn('terrain','Special Terrain','Roll regional terrain and all required follow-ups.')}${btn('mis','Misfortune','Roll regional misfortune and explicit follow-ups.')}${btn('vengeful','Vengeful Terrain','Generate the elemental manifestation.')}</div>`,true)}
 ${section('prob','Daily Event Probabilities','<div id="probTable"></div>',false)}
 </div>
 <div data-panel="Excavation" class="ac-panel" ${prefs.tab==='Excavation'?'':'hidden'}>
@@ -242,7 +270,7 @@ ${section('options','Options',`<div class="ac-ops" style="display:grid"><b>Ruin 
 ${[['confirmActive','Confirm Clearing a Ruin with Finds Remaining'],['confirmExhausted','Confirm Clearing a Ruin with Finds Exhausted'],['confirmReplacement','Confirm Replacing a Ruin with Finds Remaining'],['autoClear','Automatically Clear Ruins When Finds Are Exhausted'],['autoSwitch','Automatically Switch to Excavation When a Ruin Is Discovered']].map(([k,l])=>`<label><input type="checkbox" id="${k}" ${checked(prefs[k])}>${l}</label>`).join('')}</div>`,false)}
 </div><p id="status" role="status" aria-live="polite"></p></div>`;
 const prefTextIds=['reg','hab','guide','bush','req','mod','orientationMode','stationPC','dis','lootType','lootQty','pool','directQty','success'];
-const prefCheckIds=['guarantee','confirmActive','confirmExhausted','confirmReplacement','autoClear','autoSwitch'];
+const prefCheckIds=['confirmActive','confirmExhausted','confirmReplacement','autoClear','autoSwitch'];
 const orientationInputs=['reg','hab','guide','vig','bush','req','mod','orientationMode'];
 const orientationSignature=root=>{
  const fields=orientationInputs.map(id=>root.querySelector('#'+id)?.value??'');
@@ -262,21 +290,26 @@ async function run(root,act,pool){
  const regional=(k,region=reg)=>k+' / '+region;
  const siteContext=async()=>{if(!site)return {region:reg,habitat:hab};if(!['Bright','Wild','Dark'].includes(site.region)||!['forest','water','Mountain','Underworld'].includes(site.habitat)){site.region=reg;site.habitat=hab;await saveSite();await note('Legacy ruin: recorded current region and habitat for subsequent excavation.');}return {region:site.region,habitat:site.habitat};};
  const orient=async()=>{const b=num('bush'),req=requiredBushcraft(reg,hab,val('req')),short=Math.max(0,req-b),pen=bushcraftPenalty(req,b),target=num('vig')+num('mod')-pen,autoName=val('guide')==='auto'?root.querySelector('#guide').dataset?.autoName:'';if(!b){const search=await orientationBanner(true,'Master Daily Events','No eligible guide — no Orientation die rolled.');return {fail:true,key:'Master Daily Events',search};}const mode=val('orientationMode');if(mode!=='auto'){const fail=mode==='fail',key=fail||short?'Master Daily Events':mode==='great'?'Orientation Success 5+':'Orientation Success';const search=await orientationBanner(fail,key,`Orientation (GM manual override${autoName?' — '+autoName:''}): ${fail?'failure':mode==='great'?'pass by 5+':'pass (0–4)'}; ${key}${short&&!fail?' (underqualified guide)':''}. No Orientation die rolled.`);return {fail,key,search};}if(!Number.isInteger(num('vig'))||num('vig')<1||num('vig')>20)throw Error('Enter a whole Guide Vigilant score from 1 to 20.');if(!Number.isInteger(num('mod')) || val('mod').trim()==='')throw Error('Select a valid Orientation modifier.');const r=await roll('1d20'),margin=target-r.total,fail=margin<0,key=fail||short?'Master Daily Events':margin>=5?'Orientation Success 5+':'Orientation Success';const search=await orientationBanner(fail,key,`Orientation${autoName?' — '+autoName:''}: ${r.total} vs ${target} (Vigilant ${num('vig')}, GM modifier ${num('mod')>=0?'+':''}${num('mod')}, Bushcraft penalty ${pen}); margin ${margin}; ${fail?'failure':key}`,r);return {fail,key,search};};
- const ruin=async(context='',search=null)=>{if(site?.remaining>0&&prefs.confirmReplacement){const ok=await confirmAction('Replace Tracked Ruin?',`<p><b>${esc(site.name)}</b> has ${site.remaining} finds remaining. Discover a new ruin and replace its excavation progress?</p>`);if(!ok){await note('Ruin discovery skipped — existing tracked ruin retained.');return null;}}const result=await draw('Ruins',{context,search,beforeShow:async x=>{const next={name:x.n,cap:x.cap,remaining:null,day:0,sparse:false,region:reg,habitat:hab};const r=await initializeSite(next);site=next;await saveSite();const capHTML=plainRolls(x.html).replace(/(<strong[^>]*>Maximum finds — GM only<\/strong>[\s\S]*?<div style="font-weight:bold;font-size:14px;">)[\s\S]*?(<\/div>)/i,(_,before,after)=>before+esc(String(site.total))+after);return {html:`<p style="margin:6px 0 0"><b>Maximum Finds: ${site.total} | Remaining: ${site.remaining}</b></p>`,roll:r,cardHtml:capHTML};}});await autoClearExhausted();if(site&&prefs.autoSwitch){prefs.tab='Excavation';await savePrefs();}return result;};
+ const ruin=async(context='',search=null,reportSkip=true)=>{if(site?.remaining>0&&prefs.confirmReplacement){const ok=await confirmAction('Replace Tracked Ruin?',`<p><b>${esc(site.name)}</b> has ${site.remaining} finds remaining. Discover a new ruin and replace its excavation progress?</p>`);if(!ok){if(reportSkip)await note('Ruin discovery skipped — existing tracked ruin retained.');return null;}}const result=await draw('Ruins',{context,search,beforeShow:async x=>{const next={name:x.n,cap:x.cap,remaining:null,day:0,sparse:false,region:reg,habitat:hab};const r=await initializeSite(next);site=next;await saveSite();const capHTML=plainRolls(x.html).replace(/(<strong[^>]*>Maximum finds — GM only<\/strong>[\s\S]*?<div style="font-weight:bold;font-size:14px;">)[\s\S]*?(<\/div>)/i,(_,before,after)=>before+esc(String(site.total))+after);return {html:`<p style="margin:6px 0 0"><b>Maximum Finds: ${site.total} | Remaining: ${site.remaining}</b></p>`,roll:r,cardHtml:capHTML};}});await autoClearExhausted();if(site&&prefs.autoSwitch){prefs.tab='Excavation';await savePrefs();}return result;};
  const corruption=async (count,region=reg)=>{await draw(regional('Corrupted Nature Forms',region));const seen=new Set();let vir=false;for(let i=0;i<count;i++){const x=await draw('Corrupted Nature dangers',{exclude:x=>seen.has(x.l)||(vir&&x.family==='Virulent Corruption')});seen.add(x.l);if(x.family==='Virulent Corruption')vir=true;}await note('One corruption zone; stagger creature waves by 1d6+5 turns, weakest first.');};
  let zone=false;
  const terrain=async()=>{const x=await draw(regional('Special Terrain'));if(/^Vengeful Terrain$/i.test(x.n))await draw('Vengeful Terrain');if(/corrupted nature/i.test(x.n)){zone=true;await corruption(/severely/i.test(x.n)?5:/slightly/i.test(x.n)?1:3);}return x;};
  const habitat=async(required,context,search=null,location={region:reg,habitat:hab})=>{
    const {region,habitat:localHab}=location, key=['forest','water'].includes(localHab)?region+' '+localHab:localHab;
    const rows=DATA[key],min=required?rows[0].u+1:undefined;
-   const x=await draw(key,{min,context,search});let scenes=[x];
+   // Roll one suggestion per actual required scene and attach that die
+   // to the same message as the habitat roll. A roll-twice wrapper is not a scene.
+   const suggest=async scene=>{
+     if(!required||/roll twice|^no encounter$/i.test(scene.n))return null;
+     const r=await roll('1d4');return {scenario:r.total,roll:r};
+   };
+   const x=await draw(key,{min,context,search,beforeShow:suggest});let scenes=[x];
    if(/roll twice/i.test(x.n)){
      scenes=[];const seen=new Set();
-     for(let i=0;i<2;i++){const next=await draw(key,{min:rows[0].u+1,exclude:r=>/roll twice/i.test(r.n)||seen.has(r.l),context:'Additional compatible scene'});seen.add(next.l);scenes.push(next);}
+     for(let i=0;i<2;i++){const next=await draw(key,{min:rows[0].u+1,exclude:r=>/roll twice/i.test(r.n)||seen.has(r.l),context:'Additional compatible scene',beforeShow:suggest});seen.add(next.l);scenes.push(next);}
    }
    for(const sc of scenes){
      if(/corrupted nature/i.test(sc.n)&&!zone){zone=true;await corruption(region==='Bright'?1:region==='Wild'?3:5,region);}
-     if(required){const r=await roll('1d4');await note(`${sc.n}: paired scenario ${r.total}; use the matching opening and/or enemy description; select Exp OR Vet quantities.`,r);}
    }
    return x;
  };
@@ -357,10 +390,18 @@ async function run(root,act,pool){
    // This prevents duplicating the same result if a later follow-up reports an error.
    pending=null;await savePending();
    const all=/all four/i.test(x.n);
-   if(all||/ruins/i.test(x.n))await ruin();
-   if(all||/terrain/i.test(x.n))await terrain();
-   if(all||/encounter|enemies/i.test(x.n))await habitat(true,all?'Encounter + Enemies':x.n);
-   await note('Travel day complete. Resolve cards, distance, rations and corruption.');break;
+   const encounter=all||/encounter/i.test(x.n),enemies=all||/enemies/i.test(x.n);
+   const events=[];let ruinSkipped=false,ruinFound=false,terrainFound=false;
+   if(all||/ruins/i.test(x.n)){ruinFound=!!await ruin('',null,false);ruinSkipped=!ruinFound;}
+   if(all||/terrain/i.test(x.n)){await terrain();terrainFound=true;}
+   if(encounter||enemies)await habitat(true,all?'Encounter + Enemies':x.n);
+   // Count completed daily-event categories, not individual follow-up cards.
+   // Encounter and Enemies remain distinct flags even when sharing a scene.
+   if(encounter)events.push('Encounter');
+   if(enemies)events.push('Enemies');
+   if(ruinFound)events.push('Ruin');
+   if(terrainFound)events.push('Special Terrain');
+   await chat(`<div style="border-top:3px double #806444;border-bottom:3px double #806444;padding:8px 4px;margin:4px 0;text-align:center"><div style="background:#594d38;color:#fff;padding:5px;font-weight:bold;letter-spacing:1px">◆ END OF TRAVEL DAY ◆</div><p style="margin:8px 0 4px;font-weight:bold">${events.length?`${events.length} ${events.length===1?'Event':'Events'} Generated`:'No Daily Events Generated'}</p>${events.length?`<p style="margin:4px 0">${esc(events.join(' · '))}</p>`:''}${ruinSkipped?'<p style="margin:4px 0;color:#704522">Ruin discovery skipped — existing site retained.</p>':''}</div>`);break;
  }
  case 'orient':{
    if(currentOrientation(root)){await note('Orientation already recorded. Continue Travel Day or clear the recorded result to roll again.');break;}
@@ -373,7 +414,6 @@ async function run(root,act,pool){
    if((site.remaining===0?prefs.confirmExhausted:prefs.confirmActive)&&!await confirmAction('Clear Tracked Ruin?',`<p>Clear <b>${esc(site.name)}</b> and its excavation progress? ${site.remaining} finds remain. Previously awarded items and chat cards will not be removed.</p>`))break;
    await clearSite('Tracked ruin cleared by GM.');break;
  }
- case 'encounter':await habitat(!!root.querySelector('#guarantee').checked,'Standalone');break;
  case 'vengeful':await draw('Vengeful Terrain');break;
  case 'mis':await misfortune();break;
  case 'habitat':await habitat(false,'Standalone');break;
@@ -428,6 +468,11 @@ const adventureDialog=new Dialog({
      $('summary-party').textContent=`${Array.from(root.querySelectorAll('.search-mode')).filter(e=>e.value!=='skip').length} Participating • ${prefs.method==='manual'?'Enter Successes':'Roll PC Tests'}`;
    };
    const refreshTarget=()=>{
+     // Keep the automatic option's text synchronized without changing its
+     // stable value or a deliberately chosen GM override.
+     const automaticRequirement=$('req').querySelector('option[value="0"]');
+     if(automaticRequirement)automaticRequirement.textContent=requiredBushcraftLabel($('reg').value,$('hab').value);
+
      const b=Number($('bush').value),req=reqLevel(),short=Math.max(0,req-b),pen=bushcraftPenalty(req,b),v=Number($('vig').value),m=Number($('mod').value),target=v+m-pen,mode=$('orientationMode').value;
      const valid=Number.isInteger(v)&&v>=1&&v<=20;const success=b&&valid?Math.max(0,Math.min(100,target*5)):0,bonus=b&&valid&&!short?Math.max(0,Math.min(100,(target-5)*5)):0;
      const box=$('orientationTarget');box.classList.toggle('warn',!b||!!short||!valid);
@@ -465,8 +510,6 @@ const adventureDialog=new Dialog({
    const updateTools=()=>{
      const k=$('lootType'),label=k.selectedOptions[0]?.textContent??'Treasure';
      root.querySelector('[data-act="loot"]').textContent='Generate '+label;
-     root.querySelector('[data-act="encounter"]').textContent=$('guarantee').checked?'Generate Encounter':'Check for Encounter';
-     root.querySelector('[data-act="encounter"]').title=$('guarantee').checked?'Exclude No Encounter.':'Include the possibility of No Encounter.';
      $('summary-treasure').textContent=label+' • '+$('lootQty').value;
      $('summary-direct').textContent=($('pool').selectedOptions[0]?.textContent??'No Matching Table')+' • '+$('directQty').value;
    };

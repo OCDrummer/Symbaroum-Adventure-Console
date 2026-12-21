@@ -42,6 +42,12 @@ jobs:
               z.extractall(".")
           PY
 
+      - name: Materialize v28 guide pages
+        run: |
+          if [ "$(python3 -c 'import json; print(json.load(open("module.json"))["version"])')" = "1.1.11" ]; then
+            python3 tools/materialize-guide-v28.py
+          fi
+
       - name: Validate source and run mock Foundry tests
         run: |
           set -euo pipefail
@@ -110,6 +116,17 @@ jobs:
           git diff --cached --quiet || git commit -m "Populate complete Adventure Console source and artwork"
           git push origin HEAD:main
 
+      - name: Commit verified v28 guide catalog
+        run: |
+          set -euo pipefail
+          if ! git diff --quiet -- data/catalog.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/catalog.json
+            git commit -m "Materialize verified v28 GM guide catalog"
+            git push origin HEAD:main
+          fi
+
       - name: Publish versioned release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -124,5 +141,6 @@ jobs:
           gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt \
             --target "$(git rev-parse HEAD)" \
             --title "Symbaroum — Adventure Console $RELEASE_TAG" \
-            --notes "Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed; live Foundry testing recommended." \
+            --notes "Foundry VTT v13. Required-scene suggestions included in encounter cards; regional Required Bushcraft display; independent Check for Encounter and Generate Encounter buttons; compact End of Travel Day banner. Complete package with 44 roll tables, 608 native find Items, artwork, and updated GM guide. Automated mock-client and archive validation completed; live Foundry testing recommended." \
             --latest
+
