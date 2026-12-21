@@ -3,6 +3,16 @@ import assert from "node:assert/strict";
 const ID="symbaroum-adventure-console", base=new URL("../",import.meta.url);
 const data=JSON.parse(await fs.readFile(new URL("data/catalog.json",base),"utf8"));
 const itemData=JSON.parse(await fs.readFile(new URL("data/item-catalog.json",base),"utf8"));
+// Test guide upgrades from 1.1.4/1.1.5 and repair of the known duplicate note.
+const setupSource=await fs.readFile(new URL("scripts/setup.mjs",base),"utf8");
+const guideUpgrade=Function(setupSource.slice(setupSource.indexOf("function upgradeGuideText("),setupSource.indexOf("async function refreshManagedPages("))+";return upgradeGuideText;")();
+const latestDay1=data.cards["GM User Guide:05a"].html;
+const note="The Start of Search Day 1 card announces four searching PCs and four finds remaining before any rolls. The earlier capture below omits this new opening card. ";
+const olderDay1=latestDay1.replace("v1.1.6 / PACKAGE v23","v1.1.4 / PACKAGE v21");
+assert.equal(guideUpgrade(olderDay1),latestDay1);
+assert.equal(guideUpgrade(olderDay1.replace(note,note+note)),latestDay1);
+assert.equal(guideUpgrade(olderDay1.replace(note,"")),latestDay1);
+console.log("PASS: guide upgrades preserve one opening-card note, including recovery of a duplicate.");
 let seq=0;
 function doc(type,x,parent) {
   const d={...x,id:String(++seq),async update(changes){Object.assign(d,changes);},getFlag:(ns,k)=>x.flags?.[ns]?.[k]};
@@ -74,7 +84,7 @@ await callbacks.ready();
 assert.equal(game.macros.length,0,"secondary GMs never race the active GM");
 game.users.activeGM={id:"GM"};
 await callbacks.ready();
-assert.equal(game.settings.v,"1.1.5","first-run retry after catalog interruption completes automatically");
+assert.equal(game.settings.v,"1.1.6","first-run retry after catalog interruption completes automatically");
 assert.equal(failFirstFetch,false);
 console.log("PASS: player and secondary GM skip startup writes; active GM installs without dialog, retries HTTP failure, and tolerates a missing image.");
 const api=game.modules.get(ID).api;
@@ -166,7 +176,7 @@ const prior=snapshot(), newIDs=[...game.journal,...game.tables,...game.items,...
 await api.install({confirmed:true});
 assert.equal(snapshot(),prior);
 assert.deepEqual([...game.journal,...game.tables,...game.items,...game.macros,...game.folders].filter(d=>d.getFlag(ID,"kind")).map(d=>d.id).sort(),newIDs);
-assert.equal(game.settings.v,"1.1.5");
+assert.equal(game.settings.v,"1.1.6");
 assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")==="findItem").length,608);
 assert.equal(game.tables.filter(t=>t.getFlag(ID,"kind")==="table").length,44);
 assert.equal(game.journal.filter(j=>j.getFlag(ID,"kind")==="journal").length,32);

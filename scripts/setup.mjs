@@ -6,7 +6,7 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum — Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = "1.1.5";
+const VERSION = "1.1.6";
 let catalogPromise, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false;
 
 function flags(values) { return {[ID]: values}; }
@@ -163,10 +163,13 @@ function patchManagedImage(content,card) {
   return updated;
 }
 function upgradeGuideText(html) {
-  return html.replace(/v1\.1\.[1234] \/ PACKAGE v(?:18|19|20|21)/g,"v1.1.5 / PACKAGE v22").replace("and accept the GM installation prompt.","and open the world as GM. Content installs automatically; wait for the completion notification.")
+  const startNote="The Start of Search Day 1 card announces four searching PCs and four finds remaining before any rolls. The earlier capture below omits this new opening card. ";
+  // Avoid duplicating this insertion on upgrades from versions that already contain it.
+  html=html.replaceAll(startNote+startNote,startNote);
+  return html.replace(/v1\.1\.[12345] \/ PACKAGE v(?:18|19|20|21|22)/g,"v1.1.6 / PACKAGE v23").replace("and accept the GM installation prompt.","and open the world as GM. Content installs automatically; wait for the completion notification.")
     .replace("Day 2 and later automatically run the test, regardless of search resolution mode. A failure triggers a raw habitat check. The manual button runs an additional stationary test without advancing the day.","Day 2 and later automatically run the test, regardless of search resolution mode, unless Skip Automatic Stationary Discreet Tests is enabled. This per-GM preference is saved; manual stationary tests remain available. A failure triggers a raw habitat check. The manual button runs an additional stationary test without advancing the day.")
     .replace("Click Resolve Search Day. Each recovered find immediately","Click Resolve Search Day. A Start of Search Day card shows the ruin, starting finds remaining, participating PC count (or the entered successful Vigilant test count), and whether the Day 2+ automatic stationary test is required or skipped. It appears before the rolls. Each recovered find immediately")
-    .replace("Ari and Boru pass their Vigilant tests,","The Start of Search Day 1 card announces four searching PCs and four finds remaining before any rolls. The earlier capture below omits this new opening card. Ari and Boru pass their Vigilant tests,")
+    .replace("Ari and Boru pass their Vigilant tests,",(phrase,offset,whole)=>whole.includes(startNote)?phrase:startNote+phrase)
     .replace("On Day 2 and later, the console automatically runs the stationary Discreet test before the search rolls.","The Start of Search Day 2 card announces two finds remaining, four searching PCs and the required stationary test. The earlier capture below omits the opening card. On Day 2 and later, the console automatically runs the stationary Discreet test before the search rolls unless the GM disables automatic tests. This example uses the default enabled setting.")
     .replace("Selected PC and Discreet score · Automatic from Day 2<br/>Manual Stationary Discreet Test</div></div>","Selected PC and Discreet score<br/>Manual Stationary Discreet Test</div></div><div style=\"font-size:12px;margin:4px 0;\">☑ Automatically Roll Stationary Discreet Tests</div>")
     .replace("Day 2 and later automatically run the test, regardless of search resolution mode, unless Skip Automatic Stationary Discreet Tests is enabled. This per-GM preference is saved; manual stationary tests remain available.","Day 2 and later automatically run the test, regardless of search resolution mode, when Automatically Roll Stationary Discreet Tests is checked immediately above Resolve Search Day (default). Uncheck it to skip automatic tests. This per-GM preference is saved; manual stationary tests remain available independently.");
@@ -177,10 +180,10 @@ async function refreshManagedPages(entry,cards) {
     const c=cards[flag(page,"cardId")];
     if(c?.guidePage) {
       const before=page.text?.content;
-      if(typeof before==="string" && !before.includes("v1.1.5 / PACKAGE v22")) {
+      if(typeof before==="string" && !before.includes("v1.1.6 / PACKAGE v23")) {
         // Refresh shipped instructions once on upgrade. Preserve appended notes
         // and archive noncanonical older/edited versions instead of discarding edits.
-        if(/v1\.1\.[1234] \/ PACKAGE v(?:18|19|20|21)/.test(before)) {
+        if(/v1\.1\.[12345] \/ PACKAGE v(?:18|19|20|21|22)/.test(before)) {
           updates.push({_id:page.id,"text.content":upgradeGuideText(before)});
           continue;
         }

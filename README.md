@@ -4,7 +4,7 @@ An independent GM companion for Symbaroum (1e) on Foundry Virtual Tabletop v13. 
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum 1e game system** • **Module version 1.1.5**
+**Foundry VTT 13** • **Symbaroum 1e game system** • **Module version 1.1.6**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 

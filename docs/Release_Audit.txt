@@ -1,5 +1,5 @@
 SYMBAROUM — ADVENTURE CONSOLE
-Package v22 / module 1.1.5 — Foundry VTT generation 13
+Package v23 / module 1.1.6 — Foundry VTT generation 13
 Fresh identity: symbaroum-adventure-console
 
 All module, API, flag, local-storage, art, macro and guide references
@@ -31,3 +31,6 @@ The automatic stationary preference now appears immediately above Resolve
 Search Day and outside the manual test section. Positive wording, checked
 by default, retains the prior saved inverse preference without migration.
 Tests verify placement, both states, and preservation across relaunches.
+
+Existing guide upgrades also avoid duplicating the previously added Day 1
+opening-card note and repair the adjacent duplicate if present.
