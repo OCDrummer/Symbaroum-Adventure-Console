@@ -1,5 +1,5 @@
 SYMBAROUM — ADVENTURE CONSOLE
-Package v23 / module 1.1.6 — Foundry VTT generation 13
+Package v24 / module 1.1.7 — Foundry VTT generation 13
 Fresh identity: symbaroum-adventure-console
 
 All module, API, flag, local-storage, art, macro and guide references
@@ -7,7 +7,7 @@ now belong to the new identity. Original pool keys, ranges, weights,
 card IDs and Item configurations remain intact; only local art paths
 and guide instructions changed. The previous module is not migrated
 or deleted. Re-running this module's installer is idempotent.
-Bundled 186 find artwork files and eight simulated example chat captures.
+Bundled 186 find artwork files and ten current GM chat examples.
 The GM guide uses current UI schematics; live Foundry testing is pending.
 
 Automatic GM startup installs or resumes missing managed content with no
@@ -32,5 +32,7 @@ Search Day and outside the manual test section. Positive wording, checked
 by default, retains the prior saved inverse preference without migration.
 Tests verify placement, both states, and preservation across relaunches.
 
-Existing guide upgrades also avoid duplicating the previously added Day 1
-opening-card note and repair the adjacent duplicate if present.
+All 13 guide pages are current. The installer refreshes prior managed
+guide pages while preserving appended GM notes and archiving custom edits.
+Ten bundled chat examples demonstrate the current card output and flows;
+fixed example dice are used. Foundry themes may vary.

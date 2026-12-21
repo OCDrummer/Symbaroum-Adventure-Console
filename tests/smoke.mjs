@@ -3,16 +3,19 @@ import assert from "node:assert/strict";
 const ID="symbaroum-adventure-console", base=new URL("../",import.meta.url);
 const data=JSON.parse(await fs.readFile(new URL("data/catalog.json",base),"utf8"));
 const itemData=JSON.parse(await fs.readFile(new URL("data/item-catalog.json",base),"utf8"));
-// Test guide upgrades from 1.1.4/1.1.5 and repair of the known duplicate note.
+// Refresh prior guides without losing GM notes or custom edits.
 const setupSource=await fs.readFile(new URL("scripts/setup.mjs",base),"utf8");
-const guideUpgrade=Function(setupSource.slice(setupSource.indexOf("function upgradeGuideText("),setupSource.indexOf("async function refreshManagedPages("))+";return upgradeGuideText;")();
-const latestDay1=data.cards["GM User Guide:05a"].html;
-const note="The Start of Search Day 1 card announces four searching PCs and four finds remaining before any rolls. The earlier capture below omits this new opening card. ";
-const olderDay1=latestDay1.replace("v1.1.6 / PACKAGE v23","v1.1.4 / PACKAGE v21");
-assert.equal(guideUpgrade(olderDay1),latestDay1);
-assert.equal(guideUpgrade(olderDay1.replace(note,note+note)),latestDay1);
-assert.equal(guideUpgrade(olderDay1.replace(note,"")),latestDay1);
-console.log("PASS: guide upgrades preserve one opening-card note, including recovery of a duplicate.");
+const refreshGuide=Function(setupSource.slice(setupSource.indexOf("function upgradeGuideText("),setupSource.indexOf("async function refreshManagedPages("))+";return refreshGuideHTML;")();
+const day1=data.cards["GM User Guide:05a"];
+const priorGuide=day1.previousGuideHTML;
+assert.equal(refreshGuide(priorGuide,day1),day1.html);
+assert.equal(refreshGuide(priorGuide+"<p>My GM notes</p>",day1),day1.html+"<p>My GM notes</p>");
+assert.equal(refreshGuide(day1.html,day1),day1.html);
+assert.ok(refreshGuide(priorGuide.replace("Ari","Custom GM name"),day1).includes("Custom GM name"));
+for (const page of Object.values(data.cards).filter(c=>c.guidePage)) {
+  assert.equal(refreshGuide(page.previousGuideHTML,page),page.html);
+}
+console.log("PASS: all 13 guide pages refresh; custom GM edits and appended notes persist.");
 let seq=0;
 function doc(type,x,parent) {
   const d={...x,id:String(++seq),async update(changes){Object.assign(d,changes);},getFlag:(ns,k)=>x.flags?.[ns]?.[k]};
@@ -84,7 +87,7 @@ await callbacks.ready();
 assert.equal(game.macros.length,0,"secondary GMs never race the active GM");
 game.users.activeGM={id:"GM"};
 await callbacks.ready();
-assert.equal(game.settings.v,"1.1.6","first-run retry after catalog interruption completes automatically");
+assert.equal(game.settings.v,"1.1.7","first-run retry after catalog interruption completes automatically");
 assert.equal(failFirstFetch,false);
 console.log("PASS: player and secondary GM skip startup writes; active GM installs without dialog, retries HTTP failure, and tolerates a missing image.");
 const api=game.modules.get(ID).api;
@@ -98,8 +101,8 @@ const guide=game.journal.find(j=>j.name==="Symbaroum — Adventure Console: GM U
 assert.ok(guide);assert.equal(guide.pages.length,13);assert.deepEqual(guide.pages.map(p=>p.sort),data.sheets[guide.getFlag(ID,"sheet")].map(id=>data.cards[id].guidePage*100000));
 assert.equal(guide.ownership.default,0);
 const guideImgs=guide.pages.flatMap(p=>Array.from(p.text.content.matchAll(/<img src="([^"]+)"/g),m=>m[1]));
-assert.equal(guideImgs.length,8);for(const img of guideImgs)assert.ok(probes.has(img));
-console.log("PASS: 13 ordered GM-only guide pages, all eight current local chat captures probed.");
+assert.equal(guideImgs.length,10);for(const img of guideImgs)assert.ok(probes.has(img));
+console.log("PASS: 13 ordered GM-only guide pages, all ten current local chat captures probed.");
 
 for(const [key,rows] of Object.entries(data.pools)){
   const t=await api.tableFor(key);
@@ -176,7 +179,7 @@ const prior=snapshot(), newIDs=[...game.journal,...game.tables,...game.items,...
 await api.install({confirmed:true});
 assert.equal(snapshot(),prior);
 assert.deepEqual([...game.journal,...game.tables,...game.items,...game.macros,...game.folders].filter(d=>d.getFlag(ID,"kind")).map(d=>d.id).sort(),newIDs);
-assert.equal(game.settings.v,"1.1.6");
+assert.equal(game.settings.v,"1.1.7");
 assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")==="findItem").length,608);
 assert.equal(game.tables.filter(t=>t.getFlag(ID,"kind")==="table").length,44);
 assert.equal(game.journal.filter(j=>j.getFlag(ID,"kind")==="journal").length,32);

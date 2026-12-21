@@ -2,7 +2,7 @@
 
 An unofficial GM module for Symbaroum TTRPG on Foundry Virtual Tabletop. The console brings regional travel, encounters, ruin discovery, excavation and treasure generation into a single workflow and provides native roll tables, illustrated player-facing finds, and reference journals for the GM. 
 
-Th compact user interface enables the GM to manage Travel, Encounters, Enemies, Special Terrain, Curiosities, Artifacts, and Mystical Items quickly and seamlessly -- automating game mechanics and enabling smooth gameplay in one convenient interface.
+The compact user interface enables the GM to manage Travel, Encounters, Enemies, Special Terrain, Curiosities, Artifacts, and Mystical Items quickly and seamlessly -- automating game mechanics and enabling smooth gameplay in one convenient interface.
 
 ## Supported Foundry Versions
 
@@ -10,7 +10,7 @@ This module has been tested on Foundry V13.
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum 1e game system** • **Module version 1.1.6**
+**Foundry VTT 13** • **Symbaroum 1e game system** • **Module version 1.1.7**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 
@@ -42,4 +42,4 @@ Back up your world, enable **Symbaroum — Adventure Console**, and open the wor
 | Bundled find artwork | 186 |
 | GM guide pages | 13 |
 
-The guide includes probability references, excavation examples, interface scemario examples and chat captures. See [README.txt](README.txt) for detailed local instructions and [docs](docs/) for installation macros and audit references.
+The guide includes probability references, excavation examples, interface examples and ten GM chat captures. See [README.txt](README.txt) for detailed local instructions and [docs](docs/) for installation macros and audit references.

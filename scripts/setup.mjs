@@ -6,7 +6,7 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum — Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = "1.1.6";
+const VERSION = "1.1.7";
 let catalogPromise, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false;
 
 function flags(values) { return {[ID]: values}; }
@@ -174,22 +174,24 @@ function upgradeGuideText(html) {
     .replace("Selected PC and Discreet score · Automatic from Day 2<br/>Manual Stationary Discreet Test</div></div>","Selected PC and Discreet score<br/>Manual Stationary Discreet Test</div></div><div style=\"font-size:12px;margin:4px 0;\">☑ Automatically Roll Stationary Discreet Tests</div>")
     .replace("Day 2 and later automatically run the test, regardless of search resolution mode, unless Skip Automatic Stationary Discreet Tests is enabled. This per-GM preference is saved; manual stationary tests remain available.","Day 2 and later automatically run the test, regardless of search resolution mode, when Automatically Roll Stationary Discreet Tests is checked immediately above Resolve Search Day (default). Uncheck it to skip automatic tests. This per-GM preference is saved; manual stationary tests remain available independently.");
 }
+function refreshGuideHTML(before,c) {
+  if(typeof before!=="string" || before.includes("v1.1.7 / PACKAGE v24")) return before;
+  const prior=c.previousGuideHTML;
+  // Update unmodified prior pages; preserve appended notes and archive other edits.
+  const normalized=upgradeGuideText(before);
+  for(const candidate of [before,normalized]) {
+    if(prior && candidate.startsWith(prior)) return c.html+candidate.slice(prior.length);
+  }
+  const suffix=before.trim() ? '<details><summary>Previous Guide Page (Preserved for GM Reference)</summary>'+before+'</details>' : '';
+  return c.html+suffix;
+}
 async function refreshManagedPages(entry,cards) {
   const updates=[];
   for(const page of entry.pages) {
     const c=cards[flag(page,"cardId")];
     if(c?.guidePage) {
-      const before=page.text?.content;
-      if(typeof before==="string" && !before.includes("v1.1.6 / PACKAGE v23")) {
-        // Refresh shipped instructions once on upgrade. Preserve appended notes
-        // and archive noncanonical older/edited versions instead of discarding edits.
-        if(/v1\.1\.[12345] \/ PACKAGE v(?:18|19|20|21|22)/.test(before)) {
-          updates.push({_id:page.id,"text.content":upgradeGuideText(before)});
-          continue;
-        }
-        const suffix=before.trim() ? '<details><summary>Previous Guide Page (Preserved for GM Reference)</summary>'+before+'</details>' : '';
-        updates.push({_id:page.id,"text.content":c.html+suffix});
-      }
+      const before=page.text?.content,after=refreshGuideHTML(before,c);
+      if(typeof after==="string" && before!==after) updates.push({_id:page.id,"text.content":after});
       continue;
     }
     if(!c?.img) continue;
