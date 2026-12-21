@@ -1,6 +1,6 @@
 # Symbaroum — Adventure Console
 
-An independent GM companion for Symbaroum TTRPG on Foundry Virtual Tabletop v13. The console brings regional travel, encounters, ruin discovery, excavation and treasure generation into a single workflow and provides native roll tables, illustrated player-facing finds, and reference journals for the GM.
+An unofficial GM companion for Symbaroum TTRPG on Foundry Virtual Tabletop v13. The console brings regional travel, encounters, ruin discovery, excavation and treasure generation into a single workflow and provides native roll tables, illustrated player-facing finds, and reference journals for the GM.
 
 ## Installation
 
