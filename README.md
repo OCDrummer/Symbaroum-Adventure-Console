@@ -30,10 +30,6 @@ Back up your world, enable **Symbaroum — Adventure Console**, and open the wor
 - **Chat and items:** Expandable GM-only cards with journal links, draggable native Item links, clickable and draggable matching world Actor links for encounter enemies, illustrations for finds, and player-facing descriptions with native artifact powers.
 - Three compact tabs, collapsible sections, saved configuration and a searchable, Title Case table dropdown.
 
-### Bushcraft on a PC
-
-A PC may have a single Bushcraft card with its level set to I, II or III, or multiple Bushcraft cards. The console adds the levels of that PC's cards, capped at effective level III. For example, one level II card or two level I cards both count as Bushcraft II; I + II counts as III. Levels are not combined across PCs.
-
 ## Included Content
 
 | Contents | Count |
