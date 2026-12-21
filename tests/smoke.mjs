@@ -9,7 +9,7 @@ const setupSource=await fs.readFile(new URL("scripts/setup.mjs",base),"utf8");
 const refreshGuide=Function(setupSource.slice(setupSource.indexOf("function matchedElementEnd("),setupSource.indexOf("async function refreshManagedPages("))+";return refreshGuideHTML;")();
 const archive=(html)=>'<details open=""><summary>Previous Guide Page (Preserved for GM Reference)</summary>'+html+'</details>';
 const day1=data.cards["GM User Guide:05a"];
-const priorGuide=day1.html.replace("v1.1.8 / PACKAGE v25","v1.1.7 / PACKAGE v24");
+const priorGuide=day1.html.replace("v1.1.9 / PACKAGE v26","v1.1.7 / PACKAGE v24");
 const muchOlder=priorGuide.replace("v1.1.7 / PACKAGE v24","v1.1.6 / PACKAGE v23").replace("Ari","Old example");
 const note="<p>My GM notes</p>";
 const unrelated="<details><summary>My clues</summary><p>Keep this.</p></details>";
@@ -24,6 +24,9 @@ for (const page of Object.values(data.cards).filter(c=>c.guidePage)) {
   assert.equal(refreshGuide(page.html+archive(muchOlder),page),page.html);
   assert.ok(!("previousGuideHTML" in page),"no duplicate prior guide stored in catalog");
 }
+const orientationGuide=data.cards["GM User Guide:02"];
+const priorOrientation=orientationGuide.html.replace("v1.1.9 / PACKAGE v26","v1.1.8 / PACKAGE v25").replace("Select the region and habitat. Choose Automatic — Best Guide, a named PC, or Manual Guide. Automatic examines current PC Vigilant and Bushcraft values, excludes PCs without Bushcraft or valid Vigilant, and chooses the highest effective Orientation target after the selected regional or GM-required Bushcraft penalty. A tied target favors a fully qualified guide, then higher Bushcraft. The current PC, Vigilant, Bushcraft and target are shown; automatic scores are locked. The choice recalculates before a roll and when the requirement changes. Select a named PC for individual control or Manual Guide to restore your saved manual values. If no eligible PC exists, select a manual guide if appropriate.","Select the region and habitat. Select a PC guide or Manual Guide. When available, PC attributes and Bushcraft are loaded from the selected actor; review them.").replace("Guide (Automatic — Best Guide / named PC / Manual Guide) · Vigilant · Bushcraft · Required Bushcraft","Guide · Vigilant · Bushcraft · Required Bushcraft");
+assert.equal(refreshGuide(priorOrientation+note,orientationGuide),orientationGuide.html+note);
 console.log("PASS: all 13 guides remove reference archives; nested archives, GM notes and unrelated details handled.");
 let seq=0;
 function doc(type,x,parent) {
@@ -96,7 +99,7 @@ await callbacks.ready();
 assert.equal(game.macros.length,0,"secondary GMs never race the active GM");
 game.users.activeGM={id:"GM"};
 await callbacks.ready();
-assert.equal(game.settings.v,"1.1.8","first-run retry after catalog interruption completes automatically");
+assert.equal(game.settings.v,"1.1.9","first-run retry after catalog interruption completes automatically");
 assert.equal(failFirstFetch,false);
 console.log("PASS: player and secondary GM skip startup writes; active GM installs without dialog, retries HTTP failure, and tolerates a missing image.");
 const api=game.modules.get(ID).api;
@@ -185,7 +188,7 @@ assert.ok(archivePage);
 archivePage.text.content=priorGuide+archive(muchOlder)+note+unrelated;
 const olderPage=guide.pages.find(p=>p.getFlag(ID,"cardId")==="GM User Guide:02");
 assert.ok(olderPage);
-olderPage.text.content=olderPage.text.content.replace("v1.1.8 / PACKAGE v25","v1.1.6 / PACKAGE v23")+note;
+olderPage.text.content=priorOrientation+note;
 const currentPage=guide.pages.find(p=>p.getFlag(ID,"cardId")==="GM User Guide:05b");
 assert.ok(currentPage);
 currentPage.text.content+=archive(muchOlder);
@@ -195,9 +198,9 @@ await callbacks.ready();
 assert.equal(archivePage.text.content,day1.html+note+unrelated);
 assert.equal(olderPage.text.content,data.cards["GM User Guide:02"].html+note);
 assert.equal(currentPage.text.content,data.cards["GM User Guide:05b"].html);
-assert.equal(game.settings.v,"1.1.8");
+assert.equal(game.settings.v,"1.1.9");
 assert.equal(guide.pages.length,13);
-console.log("PASS: automatic v1.1.7→v1.1.8 startup removes previously archived guide pages without removing GM notes or adding documents.");
+console.log("PASS: automatic v1.1.7→v1.1.9 startup removes previously archived guide pages without removing GM notes or adding documents.");
 
 // Rerun the new installer with legacy tagged and untagged world content.
 const oldItem=(await Item.createDocuments([{name:"Old book",type:"equipment",img:"modules/"+OLD+"/assets/test.webp",system:{description:"Old untouched"},flags:{[OLD]:{kind:"findItem",cardId:data.pools.Books[0].cardId}}}]))[0];
@@ -208,7 +211,7 @@ const prior=snapshot(), newIDs=[...game.journal,...game.tables,...game.items,...
 await api.install({confirmed:true});
 assert.equal(snapshot(),prior);
 assert.deepEqual([...game.journal,...game.tables,...game.items,...game.macros,...game.folders].filter(d=>d.getFlag(ID,"kind")).map(d=>d.id).sort(),newIDs);
-assert.equal(game.settings.v,"1.1.8");
+assert.equal(game.settings.v,"1.1.9");
 assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")==="findItem").length,608);
 assert.equal(game.tables.filter(t=>t.getFlag(ID,"kind")==="table").length,44);
 assert.equal(game.journal.filter(j=>j.getFlag(ID,"kind")==="journal").length,32);

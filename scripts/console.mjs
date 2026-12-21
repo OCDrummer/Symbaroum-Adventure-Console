@@ -18,7 +18,7 @@ const orientationBanner=async(fail,key,detail,r)=>{const great=!fail&&key==='Ori
 const savedGuide=Number(game.user.getFlag(NS,'symbaroumAdventureGuideVigilant'));
 let guideVigilant=Number.isInteger(savedGuide)&&savedGuide>=1&&savedGuide<=20?savedGuide:13;
 let guideSave=Promise.resolve();
-function persistGuide(root){const v=Number(root.querySelector('#vig').value);if(!Number.isInteger(v)||v<1||v>20||v===guideVigilant)return guideSave;guideVigilant=v;guideSave=guideSave.catch(()=>{}).then(()=>game.user.setFlag(NS,'symbaroumAdventureGuideVigilant',v)).catch(err=>{console.error(err);ui.notifications.warn('Could not save Guide Vigilant.');});return guideSave;}
+function persistGuide(root){if(root.querySelector('#guide')?.value==='auto')return guideSave;const v=Number(root.querySelector('#vig').value);if(!Number.isInteger(v)||v<1||v>20||v===guideVigilant)return guideSave;guideVigilant=v;guideSave=guideSave.catch(()=>{}).then(()=>game.user.setFlag(NS,'symbaroumAdventureGuideVigilant',v)).catch(err=>{console.error(err);ui.notifications.warn('Could not save Guide Vigilant.');});return guideSave;}
 let site=game.user.getFlag(NS,'symbaroumAdventureSite')||null;
 async function saveSite(){await game.user.setFlag(NS,'symbaroumAdventureSite',site);}
 async function initializeSite(s){
@@ -121,6 +121,10 @@ const settingsKey='symbaroumAdventurePreferencesV1',orientationKey='symbaroumAdv
 const defaults={tab:'Travel',reg:'Bright',hab:'forest',guide:'manual',bush:'1',req:'0',mod:'0',orientationMode:'auto',guarantee:false,method:'actors',stationPC:'auto',dis:'',skipStationary:false,lootType:'lootRandom',lootQty:'1',pool:'Books',directQty:'1',filter:'',success:'1',confirmActive:true,confirmExhausted:false,confirmReplacement:true,autoClear:false,autoSwitch:false};
 let prefs={...defaults,...(game.user.getFlag(NS,settingsKey)||{})};
 if(!['Travel','Excavation','GM Tools'].includes(prefs.tab))prefs.tab='Travel';
+// Migrate the previous shared guide score into independent manual defaults.
+if(!Number.isInteger(Number(prefs.manualVig))||Number(prefs.manualVig)<1||Number(prefs.manualVig)>20)prefs.manualVig=guideVigilant;
+if(!['0','1','2','3'].includes(String(prefs.manualBush)))prefs.manualBush=String(prefs.bush);
+
 let pending=game.user.getFlag(NS,orientationKey)||null;
 let prefsSave=Promise.resolve(),orientationSave=Promise.resolve();
 function savePrefs(){const snapshot={...prefs};prefsSave=prefsSave.catch(()=>{}).then(()=>game.user.setFlag(NS,settingsKey,snapshot));return prefsSave;}
@@ -134,7 +138,47 @@ const inp=(id,value,attrs='')=>`<input id="${id}" value="${esc(value??'')}" ${at
 const sel=(id,pairs,value)=>`<select id="${id}">${opt(pairs,value)}</select>`;
 const btn=(act,name,tip='',cls='')=>`<button type="button" data-act="${act}" class="${cls}" title="${esc(tip)}">${esc(name)}</button>`;
 const section=(id,label,body,open=true,summary='')=>`<details class="ac-section" data-section="${id}" ${sectionOpen(id,open)}><summary><span>${esc(label)}</span><span class="ac-summary" id="summary-${id}">${summary}</span></summary><div class="ac-body">${body}</div></details>`;
-const partySelect=()=>opt([['manual','Manual Guide'],...partyActors().map(a=>[pcKey(a),a.name])],prefs.guide);
+const partySelect=()=>opt([['auto','Automatic — Best Guide'],['manual','Manual Guide'],...partyActors().map(a=>[pcKey(a),a.name])],prefs.guide);
+const requiredBushcraft=(reg,hab,req)=>Number(req)||(hab==='Underworld'?3:reg==='Bright'?1:reg==='Wild'?2:3);
+const bushcraftPenalty=(required,actual)=>Math.max(0,required-actual)===1?3:required-actual>=2?5:0;
+function bestOrientationGuide(root){
+ const get=id=>root.querySelector('#'+id)?.value??'',req=requiredBushcraft(get('reg'),get('hab'),get('req')),mod=Number(get('mod'));
+ return partyActors().map(a=>{
+  const v=vigilant(a),b=actorBushcraft(a);
+  return {key:pcKey(a),name:a.name,v,b,target:v+mod-bushcraftPenalty(req,b),qualified:b>=req};
+ }).filter(g=>g.b>0&&Number.isInteger(g.v)&&g.v>=1&&g.v<=20)
+ .sort((a,b)=>b.target-a.target||Number(b.qualified)-Number(a.qualified)||b.b-a.b||b.v-a.v||a.name.localeCompare(b.name)||a.key.localeCompare(b.key))[0];
+}
+function recordManualGuide(root){
+ const v=Number(root.querySelector('#vig')?.value),b=root.querySelector('#bush')?.value;
+ if(Number.isInteger(v)&&v>=1&&v<=20)prefs.manualVig=v;
+ if(['0','1','2','3'].includes(String(b)))prefs.manualBush=String(b);
+}
+function syncAutomaticGuide(root){
+ const guide=root.querySelector('#guide'),vig=root.querySelector('#vig'),bush=root.querySelector('#bush');
+ const automatic=guide.value==='auto';
+ vig.readOnly=automatic;bush.disabled=automatic;
+ if(!automatic){delete guide.dataset.autoKey;delete guide.dataset.autoName;return;}
+ const selected=bestOrientationGuide(root);
+ guide.dataset.autoKey=selected?.key??'';
+ guide.dataset.autoName=selected?.name??'';
+ vig.value=selected?String(selected.v):'';
+ bush.value=String(selected?.b??0);
+ return selected;
+}
+function changeGuide(root){
+ const guide=root.querySelector('#guide'),vig=root.querySelector('#vig'),bush=root.querySelector('#bush');
+ // The input fields still show the previous selection here.
+ if(prefs.guide==='manual')recordManualGuide(root);
+ if(guide.value==='manual'){
+  vig.value=String(prefs.manualVig);bush.value=String(prefs.manualBush);
+ } else if(guide.value!=='auto'){
+  const a=partyActors().find(a=>pcKey(a)===guide.value);
+  vig.value=String(a?vigilant(a)??'':'');bush.value=String(actorBushcraft(a));
+ }
+ syncAutomaticGuide(root);
+}
+
 const poolOptions=filter=>{const f=String(filter??'').trim().toLowerCase();const keys=Object.keys(DATA).filter(k=>titleCase(k).toLowerCase().includes(f)).sort((a,b)=>titleCase(a).localeCompare(titleCase(b)));return simple(keys,prefs.pool);};
 const caps=()=>site?.total??site?.remaining??'';
 // The Travel and Excavation panels share the same status but have separate actions.
@@ -170,8 +214,8 @@ ${section('location','Region and Habitat',`<div class="ac-grid">${sel('reg',[['B
 <div data-panel="Travel" class="ac-panel" ${prefs.tab==='Travel'?'':'hidden'}>
 ${section('orientation','Orientation Test',`<div class="ac-grid">
 ${field('guide','Guide',`<select id="guide">${partySelect()}</select>`)}
-${field('vig','Vigilant',inp('vig',guideVigilant,'type="number" min="1" max="20"'))}
-${field('bush','Bushcraft',sel('bush',[['0','None / Ineligible'],['1','I'],['2','II'],['3','III']],prefs.bush))}
+${field('vig','Vigilant',inp('vig',prefs.guide==='manual'?prefs.manualVig:guideVigilant,'type="number" min="1" max="20"'))}
+${field('bush','Bushcraft',sel('bush',[['0','None / Ineligible'],['1','I'],['2','II'],['3','III']],prefs.guide==='manual'?prefs.manualBush:prefs.bush))}
 ${field('req','Required Bushcraft',sel('req',[['0','Automatic'],['1','I'],['2','II'],['3','III']],prefs.req))}
 <div class="ac-span">${field('mod','Orientation Modifier',sel('mod',[['3','+3 — Excellent Maps'],['2','+2 — Familiar Territory'],['0','0 — Normal Conditions'],['-2','−2 — Heavy Rain'],['-3','−3 — Dense Fog'],['-5','−5 — Extremely Difficult Conditions']],prefs.mod))}</div>
 <div class="ac-span">${field('orientationMode','Orientation Resolution',sel('orientationMode',[['auto','Automatic — Roll 1d20'],['pass','Manual — Pass'],['great','Manual — Pass by 5+'],['fail','Manual — Fail']],prefs.orientationMode))}</div>
@@ -200,10 +244,15 @@ ${[['confirmActive','Confirm Clearing a Ruin with Finds Remaining'],['confirmExh
 const prefTextIds=['reg','hab','guide','bush','req','mod','orientationMode','stationPC','dis','lootType','lootQty','pool','directQty','success'];
 const prefCheckIds=['guarantee','confirmActive','confirmExhausted','confirmReplacement','autoClear','autoSwitch'];
 const orientationInputs=['reg','hab','guide','vig','bush','req','mod','orientationMode'];
-const orientationSignature=root=>JSON.stringify(orientationInputs.map(id=>root.querySelector('#'+id)?.value??''));
+const orientationSignature=root=>{
+ const fields=orientationInputs.map(id=>root.querySelector('#'+id)?.value??'');
+ const guide=root.querySelector('#guide');
+ if(guide?.value==='auto')fields.push(guide.dataset?.autoKey??'');
+ return JSON.stringify(fields);
+};
 function currentOrientation(root){return pending?.signature===orientationSignature(root)?pending:null;}
 async function invalidateOrientation(root){if(pending&&!currentOrientation(root)){pending=null;await savePending();}}
-function readPrefs(root){for(const id of prefTextIds){const el=root.querySelector('#'+id);if(el&&(!['stationPC','pool'].includes(id)||el.value!==''))prefs[id]=el.value;}for(const id of prefCheckIds){const el=root.querySelector('#'+id);if(el)prefs[id]=!!el.checked;}const automatic=root.querySelector('#autoStationary');if(automatic)prefs.skipStationary=!automatic.checked;const f=root.querySelector('#poolFilter');if(f)prefs.filter=f.value;}
+function readPrefs(root){const selection=root.querySelector('#guide')?.value;if(selection==='manual')recordManualGuide(root);for(const id of prefTextIds){if(id==='bush'&&selection==='auto')continue;const el=root.querySelector('#'+id);if(el&&(!['stationPC','pool'].includes(id)||el.value!==''))prefs[id]=el.value;}for(const id of prefCheckIds){const el=root.querySelector('#'+id);if(el)prefs[id]=!!el.checked;}const automatic=root.querySelector('#autoStationary');if(automatic)prefs.skipStationary=!automatic.checked;const f=root.querySelector('#poolFilter');if(f)prefs.filter=f.value;}
 async function confirmAction(title,content){return foundry.applications.api.DialogV2.confirm({window:{title},content,rejectClose:false});}
 async function clearSite(reason=''){if(!site)return;const name=site.name;site=null;await saveSite();if(reason)await note(`${name}: ${reason}`);}
 async function autoClearExhausted(){if(site?.remaining===0&&prefs.autoClear)await clearSite('Finds Exhausted — tracked ruin automatically cleared.');}
@@ -212,7 +261,7 @@ async function run(root,act,pool){
  const val=id=>root.querySelector('#'+id).value, num=id=>Number(val(id)), reg=val('reg'),hab=val('hab'), hk=['forest','water'].includes(hab)?reg+' '+hab:hab;
  const regional=(k,region=reg)=>k+' / '+region;
  const siteContext=async()=>{if(!site)return {region:reg,habitat:hab};if(!['Bright','Wild','Dark'].includes(site.region)||!['forest','water','Mountain','Underworld'].includes(site.habitat)){site.region=reg;site.habitat=hab;await saveSite();await note('Legacy ruin: recorded current region and habitat for subsequent excavation.');}return {region:site.region,habitat:site.habitat};};
- const orient=async()=>{const b=num('bush'),req=num('req')||(hab==='Underworld'?3:reg==='Bright'?1:reg==='Wild'?2:3),short=Math.max(0,req-b),target=num('vig')+num('mod')-(short===1?3:short>=2?5:0);if(!b){const search=await orientationBanner(true,'Master Daily Events','No eligible guide — no Orientation die rolled.');return {fail:true,key:'Master Daily Events',search};}const mode=val('orientationMode');if(mode!=='auto'){const fail=mode==='fail',key=fail||short?'Master Daily Events':mode==='great'?'Orientation Success 5+':'Orientation Success';const search=await orientationBanner(fail,key,`Orientation (GM manual override): ${fail?'failure':mode==='great'?'pass by 5+':'pass (0–4)'}; ${key}${short&&!fail?' (underqualified guide)':''}. No Orientation die rolled.`);return {fail,key,search};}if(!Number.isInteger(num('vig'))||num('vig')<1||num('vig')>20)throw Error('Enter a whole Guide Vigilant score from 1 to 20.');if(!Number.isInteger(num('mod')) || val('mod').trim()==='')throw Error('Select a valid Orientation modifier.');const r=await roll('1d20'),margin=target-r.total,fail=margin<0,key=fail||short?'Master Daily Events':margin>=5?'Orientation Success 5+':'Orientation Success';const search=await orientationBanner(fail,key,`Orientation: ${r.total} vs ${target} (Vigilant ${num('vig')}, GM modifier ${num('mod')>=0?'+':''}${num('mod')}, Bushcraft penalty ${short===1?3:short>=2?5:0}); margin ${margin}; ${fail?'failure':key}`,r);return {fail,key,search};};
+ const orient=async()=>{const b=num('bush'),req=requiredBushcraft(reg,hab,val('req')),short=Math.max(0,req-b),pen=bushcraftPenalty(req,b),target=num('vig')+num('mod')-pen,autoName=val('guide')==='auto'?root.querySelector('#guide').dataset?.autoName:'';if(!b){const search=await orientationBanner(true,'Master Daily Events','No eligible guide — no Orientation die rolled.');return {fail:true,key:'Master Daily Events',search};}const mode=val('orientationMode');if(mode!=='auto'){const fail=mode==='fail',key=fail||short?'Master Daily Events':mode==='great'?'Orientation Success 5+':'Orientation Success';const search=await orientationBanner(fail,key,`Orientation (GM manual override${autoName?' — '+autoName:''}): ${fail?'failure':mode==='great'?'pass by 5+':'pass (0–4)'}; ${key}${short&&!fail?' (underqualified guide)':''}. No Orientation die rolled.`);return {fail,key,search};}if(!Number.isInteger(num('vig'))||num('vig')<1||num('vig')>20)throw Error('Enter a whole Guide Vigilant score from 1 to 20.');if(!Number.isInteger(num('mod')) || val('mod').trim()==='')throw Error('Select a valid Orientation modifier.');const r=await roll('1d20'),margin=target-r.total,fail=margin<0,key=fail||short?'Master Daily Events':margin>=5?'Orientation Success 5+':'Orientation Success';const search=await orientationBanner(fail,key,`Orientation${autoName?' — '+autoName:''}: ${r.total} vs ${target} (Vigilant ${num('vig')}, GM modifier ${num('mod')>=0?'+':''}${num('mod')}, Bushcraft penalty ${pen}); margin ${margin}; ${fail?'failure':key}`,r);return {fail,key,search};};
  const ruin=async(context='',search=null)=>{if(site?.remaining>0&&prefs.confirmReplacement){const ok=await confirmAction('Replace Tracked Ruin?',`<p><b>${esc(site.name)}</b> has ${site.remaining} finds remaining. Discover a new ruin and replace its excavation progress?</p>`);if(!ok){await note('Ruin discovery skipped — existing tracked ruin retained.');return null;}}const result=await draw('Ruins',{context,search,beforeShow:async x=>{const next={name:x.n,cap:x.cap,remaining:null,day:0,sparse:false,region:reg,habitat:hab};const r=await initializeSite(next);site=next;await saveSite();const capHTML=plainRolls(x.html).replace(/(<strong[^>]*>Maximum finds — GM only<\/strong>[\s\S]*?<div style="font-weight:bold;font-size:14px;">)[\s\S]*?(<\/div>)/i,(_,before,after)=>before+esc(String(site.total))+after);return {html:`<p style="margin:6px 0 0"><b>Maximum Finds: ${site.total} | Remaining: ${site.remaining}</b></p>`,roll:r,cardHtml:capHTML};}});await autoClearExhausted();if(site&&prefs.autoSwitch){prefs.tab='Excavation';await savePrefs();}return result;};
  const corruption=async (count,region=reg)=>{await draw(regional('Corrupted Nature Forms',region));const seen=new Set();let vir=false;for(let i=0;i<count;i++){const x=await draw('Corrupted Nature dangers',{exclude:x=>seen.has(x.l)||(vir&&x.family==='Virulent Corruption')});seen.add(x.l);if(x.family==='Virulent Corruption')vir=true;}await note('One corruption zone; stagger creature waves by 1d6+5 turns, weakest first.');};
  let zone=false;
@@ -332,7 +381,7 @@ async function run(root,act,pool){
  case 'terrain':await terrain();break;
  case 'ruin':await ruin();break;
  case 'cap':{if(!site)throw Error('Discover a ruin first.');const recovered=site.recovered??(site.total!=null?site.total-site.remaining:null);const raw=val('newCap').trim(),input=raw===''?NaN:Number(raw);if(!Number.isSafeInteger(input)||input<(recovered??0))throw Error(`Enter a whole-number cap of at least ${recovered??0}.`);if(recovered===null){site.remaining=input;}else{site.total=input;site.recovered=recovered;site.remaining=input-recovered;}await saveSite();await note(`${site.name}: GM override — Maximum Finds: ${site.total??'unknown'} | Recovered: ${site.recovered??'unknown'} | Remaining: ${site.remaining}`);await autoClearExhausted();break;}
- case 'refreshParty':{await persistPCs(root);for(const a of partyActors()){const v=vigilant(a),d=attribute(a,'discreet');pcPrefs[pcKey(a)]={...pcPrefs[pcKey(a)],...(v!==null?{v}:{}),...(d!==null?{d}:{})};}root.querySelector('#partyRows').innerHTML=partyRows();const snapshot={...pcPrefs};try{localStorage.setItem(pcStorageKey,JSON.stringify(snapshot));}catch(err){console.warn(err);}pcSave=pcSave.catch(()=>{}).then(()=>savePCSnapshot(snapshot));await pcSave;break;}
+ case 'refreshParty':{await persistPCs(root);for(const a of partyActors()){const v=vigilant(a),d=attribute(a,'discreet');pcPrefs[pcKey(a)]={...pcPrefs[pcKey(a)],...(v!==null?{v}:{}),...(d!==null?{d}:{})};}root.querySelector('#partyRows').innerHTML=partyRows();const guide=root.querySelector('#guide');const wanted=guide.value;guide.innerHTML=partySelect();if([...guide.options].some(o=>o.value===wanted))guide.value=wanted;else{guide.value='manual';changeGuide(root);prefs.guide='manual';}const snapshot={...pcPrefs};try{localStorage.setItem(pcStorageKey,JSON.stringify(snapshot));}catch(err){console.warn(err);}pcSave=pcSave.catch(()=>{}).then(()=>savePCSnapshot(snapshot));await pcSave;break;}
  case 'searchActors':
  case 'search':{if(!site||site.remaining===null)throw Error('Discover a ruin first.');if(site.remaining===0)throw Error('Site exhausted.');const location=await siteContext();let successes=0,stationaryFailed=false;if(act==='searchActors'){const rows=[...root.querySelectorAll('[data-search-actor]')].map(el=>({name:el.cells[0].textContent,mode:el.querySelector('.search-mode').value,v:el.querySelector('.search-vig').value})).filter(x=>x.mode!=='skip');if(!rows.length)throw Error('No participating characters. Refresh party or use manual success count.');for(const x of rows)if(x.mode==='auto'&&(!x.v||!Number.isInteger(Number(x.v))||Number(x.v)<1||Number(x.v)>20))throw Error('Enter a valid Vigilant score for '+x.name);stationaryFailed=await startSearchDay({participants:rows.length});const failures=[],failureRolls=[];for(const x of rows){const r=x.mode==='auto'?await roll('1d20'):null;const pass=r?r.total<=Number(x.v):x.mode==='pass';if(pass)successes++;const result=`${x.name}: ${r?`${r.total} vs Vigilant ${x.v}`:'Manual result'} — ${pass?'SUCCESS':'FAILURE'}`;const banner=`<div style="background:${pass?'#285b3b':'#842e2e'};color:#fff;padding:8px;border-radius:4px;font-weight:bold;margin-bottom:6px">${esc(result)}</div>`;if(!pass){failures.push(esc(result));if(r)failureRolls.push(r);}if(pass){if(site.remaining>0){if(!await sparsePass()){await chat(`${banner}<p>Sparse with Treasure — no find.</p>`,r);continue;}await find(x.name,{html:banner,roll:r},location.region);site.remaining--;if(site.recovered!=null)site.recovered++;await saveSite();}else await chat(`${banner}<p>No find — site exhausted.</p>`,r);}}if(failures.length)await chat(`<div style="background:#842e2e;color:#fff;padding:8px;border-radius:4px;font-weight:bold"><div style="margin-bottom:6px">FAILED SEARCHES (${failures.length})</div>${failures.map((f,i)=>`<div style="${i?'border-top:1px solid rgba(255,255,255,.35);padding-top:5px;margin-top:5px':''}">${f}</div>`).join('')}</div>`,failureRolls.length?failureRolls:undefined);}else{const count=num('success');if(val('success').trim()===''||!Number.isInteger(count)||count<0||count>30)throw Error('Enter a whole number of successful PC searches from 0 to 30.');successes=count;stationaryFailed=await startSearchDay({manualSuccesses:count});for(let i=0;i<successes&&site.remaining>0;i++){if(!await sparsePass()){await note('Sparse with Treasure — no find.');continue;}await find('',null,location.region);site.remaining--;if(site.recovered!=null)site.recovered++;await saveSite();}}await chat(`<div style="border-top:3px double #806444;border-bottom:3px double #806444;padding:8px 4px;margin:4px 0;text-align:center"><div style="background:#594d38;color:#fff;padding:5px;font-weight:bold;letter-spacing:1px">◆ END OF SEARCH DAY ${site.day} ◆</div><p style="margin:8px 0 4px;font-weight:bold">${successes} successful ${successes===1?"search":"searches"}.</p>${stationaryFailed?'<p style="margin:4px 0;font-weight:bold;color:#704522">⚠ Stationary Discreet check failed.</p>':''}<p style="margin:4px 0;font-weight:bold">${esc(site.name)}: ${site.remaining} finds remaining.</p></div>`);await autoClearExhausted();break;}
  case 'stationary':await stationary();break;
@@ -364,7 +413,7 @@ const adventureDialog=new Dialog({
    });};
    const report=err=>{console.error(err);status.textContent=err?.message??String(err);ui.notifications.error(status.textContent);};
    const on= (node,event,fn)=>node.addEventListener(event,(e)=>{try{Promise.resolve(fn(e)).catch(report);}catch(err){report(err);}});
-   const reqLevel=()=>Number($('req').value)||($('hab').value==='Underworld'?3:$('reg').value==='Bright'?1:$('reg').value==='Wild'?2:3);
+   const reqLevel=()=>requiredBushcraft($('reg').value,$('hab').value,$('req').value);
    const setTab=()=>{for(const el of root.querySelectorAll('[data-panel]'))el.hidden=el.dataset.panel!==prefs.tab;for(const b of root.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===prefs.tab));resizeToContent();};
    const setSearchMode=()=>{for(const b of root.querySelectorAll('[data-method]'))b.setAttribute('aria-pressed',String(b.dataset.method===prefs.method));$('manualFields').hidden=prefs.method!=='manual';$('partyFields').hidden=prefs.method==='manual'&&!editParty;};
    const refreshStation=()=>{
@@ -379,11 +428,11 @@ const adventureDialog=new Dialog({
      $('summary-party').textContent=`${Array.from(root.querySelectorAll('.search-mode')).filter(e=>e.value!=='skip').length} Participating • ${prefs.method==='manual'?'Enter Successes':'Roll PC Tests'}`;
    };
    const refreshTarget=()=>{
-     const b=Number($('bush').value),req=reqLevel(),short=Math.max(0,req-b),pen=short===1?3:short>=2?5:0,v=Number($('vig').value),m=Number($('mod').value),target=v+m-pen,mode=$('orientationMode').value;
+     const b=Number($('bush').value),req=reqLevel(),short=Math.max(0,req-b),pen=bushcraftPenalty(req,b),v=Number($('vig').value),m=Number($('mod').value),target=v+m-pen,mode=$('orientationMode').value;
      const valid=Number.isInteger(v)&&v>=1&&v<=20;const success=b&&valid?Math.max(0,Math.min(100,target*5)):0,bonus=b&&valid&&!short?Math.max(0,Math.min(100,(target-5)*5)):0;
      const box=$('orientationTarget');box.classList.toggle('warn',!b||!!short||!valid);
-     box.innerHTML=`<div class="ac-compact"><b>Target: ${b&&valid?target:'—'}</b><b>Success Chance: ${success}%</b></div><small>${!b?'No Eligible Guide — Automatic Misfortune':!valid?'Enter a Vigilant Score from 1 to 20':short?`Underqualified Guide • −${pen} • No Navigation Benefit`:`Required ${['','I','II','III'][req]} • Qualified Guide • ${bonus}% Chance of Pass by 5+`}${mode!=='auto'?' • Manual Result':''}</small>`;
-     const guide=$('guide').selectedOptions[0]?.textContent??'Manual Guide';
+     box.innerHTML=`${$('guide').value==='auto'?'<small><b>Automatic Guide: '+esc($('guide').dataset.autoName||'No Eligible PC')+'</b></small>':''}<div class="ac-compact"><b>Target: ${b&&valid?target:'—'}</b><b>Success Chance: ${success}%</b></div><small>${!b?'No Eligible Guide — Automatic Misfortune':!valid?'Enter a Vigilant Score from 1 to 20':short?`Underqualified Guide • −${pen} • No Navigation Benefit`:`Required ${['','I','II','III'][req]} • Qualified Guide • ${bonus}% Chance of Pass by 5+`}${mode!=='auto'?' • Manual Result':''}</small>`;
+     const guide=$('guide').value==='auto'?($('guide').dataset.autoName||'No Eligible PC')+' (Automatic)':$('guide').selectedOptions[0]?.textContent??'Manual Guide';
      $('summary-orientation').textContent=`${guide} • Target ${b&&valid?target:'—'} • ${mode==='auto'?'Auto':mode==='great'?'Pass 5+':titleCase(mode)}`;
      $('summary-location').textContent=`${$('reg').selectedOptions[0]?.textContent} • ${$('hab').selectedOptions[0]?.textContent}`;
      const p=currentOrientation(root),pendingStatus=$('orientationStatus');
@@ -429,13 +478,12 @@ const adventureDialog=new Dialog({
      if(busy)for(const b of root.querySelectorAll('button[data-tab],button[data-ui],button[data-method]'))b.disabled=true;
      else for(const b of root.querySelectorAll('button[data-tab],button[data-ui],button[data-method]')){b.disabled=b.dataset.ui==='goExcavation'&&site?.remaining===0;}
    };
-   const refresh=()=>{setTab();setSearchMode();refreshRuin();refreshStation();refreshTarget();updateTools();updateDisabled();resizeToContent();};
+   const refresh=()=>{syncAutomaticGuide(root);setTab();setSearchMode();refreshRuin();refreshStation();refreshTarget();updateTools();updateDisabled();resizeToContent();};
    // Persist settings on meaningful edits; do not allow edits to change the active operation's inputs.
-   const persistInputs=async()=>{readPrefs(root);await Promise.all([persistGuide(root),persistPCs(root),savePrefs(),invalidateOrientation(root)]);refreshStation();refreshTarget();updateTools();updateDisabled();resizeToContent();};
+   const persistInputs=async()=>{syncAutomaticGuide(root);readPrefs(root);await Promise.all([persistGuide(root),persistPCs(root),savePrefs(),invalidateOrientation(root)]);refreshStation();refreshTarget();updateTools();updateDisabled();resizeToContent();};
    for(const el of root.querySelectorAll('details[data-section]'))on(el,'toggle',async()=>{await persistSections(root);resizeToContent();});
    on($('guide'),'change',async()=>{
-     const a=partyActors().find(a=>pcKey(a)===$('guide').value);
-     if(a){const v=vigilant(a);if(v!==null)$('vig').value=v;$('bush').value=actorBushcraft(a);}
+     changeGuide(root);
      await persistInputs();
    });
    for(const id of [...prefTextIds.filter(id=>id!=='guide'),'vig','autoStationary',...prefCheckIds]){
@@ -465,7 +513,7 @@ const adventureDialog=new Dialog({
      if(!b.dataset.act)return;
      busy=true;operationInProgress=true;
      // Freeze form inputs during asynchronous operations; capture values before disabling controls.
-     readPrefs(root);const fields=[...root.querySelectorAll('input,select')].filter(x=>!x.disabled);
+     syncAutomaticGuide(root);readPrefs(root);const fields=[...root.querySelectorAll('input,select')].filter(x=>!x.disabled);
      fields.forEach(x=>x.disabled=true);updateDisabled();status.textContent='Rolling…';
      try{
        await Promise.all([persistGuide(root),persistPCs(root),savePrefs(),invalidateOrientation(root)]);
@@ -479,6 +527,9 @@ const adventureDialog=new Dialog({
    };
    on(root,'click',click);
    // Initial option values are restored before the first refresh; old PC and guide flags remain authoritative.
+   if(!Array.from($('guide').options).some(o=>o.value===prefs.guide)){
+     $('guide').value='manual';changeGuide(root);prefs.guide='manual';savePrefs().catch(report);
+   }
    refresh();
  }
 },{width:620,height:'auto',resizable:true});activeDialog=adventureDialog;adventureDialog.render(true);

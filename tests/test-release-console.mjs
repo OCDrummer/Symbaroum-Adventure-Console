@@ -7,15 +7,15 @@ const source=await fs.readFile(new URL('scripts/console.mjs',base),'utf8');
 const pools=Object.fromEntries(Object.entries(d.pools).map(([k,rs])=>[k,rs.map(r=>({...r,html:d.cards[r.cardId].html}))]));
 // Test the real console action function before constructing the Dialog.
 // Stubs are limited to Foundry services and the HTML template boundary.
-const instrument=source.replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {run,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs};\nconst adventureDialog=new Dialog(');
+const instrument=source.replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {run,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation};\nconst adventureDialog=new Dialog(');
 const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
 const execute=new AsyncFunction(instrument+'\nreturn launch();');
-const valdef={reg:'Wild',hab:'forest',vig:'13',bush:'2',req:'0',mod:'0',orientationMode:'auto',dis:'',newCap:'8',success:'3',lootQty:'1',directQty:'1',pool:'Books'};
+const valdef={guide:'manual',reg:'Wild',hab:'forest',vig:'13',bush:'2',req:'0',mod:'0',orientationMode:'auto',dis:'',newCap:'8',success:'3',lootQty:'1',directQty:'1',pool:'Books'};
 const actors=[['Ari',13,10],['Boru',13,12],['Skip',15,20]].map(([name,v,ds],i)=>({name,id:'P'+i,uuid:'Actor.P'+i,hasPlayerOwner:true,system:{attributes:{vigilant:{value:v},discreet:{value:ds}}}}));
 function pkey(a){return encodeURIComponent(a.uuid).replace(/\./g,'%2E')}
-async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},pending=null,confirm=true}={}){
- const queue=[...dice], messages=[], rolls=[], timeline=[], saved={symbaroumAdventureSite:structuredClone(site),symbaroumAdventurePCPrefsV1:prefs,symbaroumAdventurePreferencesV1:adventure,symbaroumAdventureOrientationV1:pending};
- globalThis.game={modules:new Map([[ID,{api:{getPoolsForConsole:async()=>pools,tableFor:async k=>({name:k,results:pools[k].map(r=>({range:[r.l,r.u]}))}),pageFor:async cid=>({uuid:'JournalEntry.Journal.JournalEntryPage.'+cid.replace(/[^a-z0-9]/gi,'') }),getItemLinkForCard:()=>'',placeItemLinkInHeader:(html)=>({html,placed:false}),getCardForConsole:async cid=>({cardId:cid,n:d.cards[cid].title,html:d.cards[cid].html})}}]]),user:{isGM:true,id:'GM',getFlag:(n,k)=>saved[k],setFlag:async(n,k,v)=>{saved[k]=structuredClone(v)}},actors,users:[],world:{id:'TEST'}};
+async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},pending=null,confirm=true,guideActors=actors,guideVig=undefined}={}){
+ const queue=[...dice], messages=[], rolls=[], timeline=[], saved={symbaroumAdventureSite:structuredClone(site),symbaroumAdventureGuideVigilant:guideVig,symbaroumAdventurePCPrefsV1:prefs,symbaroumAdventurePreferencesV1:adventure,symbaroumAdventureOrientationV1:pending};
+ globalThis.game={modules:new Map([[ID,{api:{getPoolsForConsole:async()=>pools,tableFor:async k=>({name:k,results:pools[k].map(r=>({range:[r.l,r.u]}))}),pageFor:async cid=>({uuid:'JournalEntry.Journal.JournalEntryPage.'+cid.replace(/[^a-z0-9]/gi,'') }),getItemLinkForCard:()=>'',placeItemLinkInHeader:(html)=>({html,placed:false}),getCardForConsole:async cid=>({cardId:cid,n:d.cards[cid].title,html:d.cards[cid].html})}}]]),user:{isGM:true,id:'GM',getFlag:(n,k)=>saved[k],setFlag:async(n,k,v)=>{saved[k]=structuredClone(v)}},actors:guideActors,users:[],world:{id:'TEST'}};
  globalThis.canvas={tokens:{controlled:[]}};globalThis.localStorage={getItem:()=>null,setItem(){}};
  globalThis.foundry={applications:{api:{DialogV2:{confirm:async()=>confirm}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t}}}},utils:{getProperty:()=>undefined},applications:{api:{DialogV2:{confirm:async()=>confirm}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t}}}}};
  globalThis.document={createElement:()=>({content:{firstElementChild:null,querySelectorAll:()=>[]},innerHTML:''})};
@@ -25,9 +25,15 @@ async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},p
  const test=await execute();
  const vals={...valdef,...values};
  const rows=pcs.map(([name,v,mode])=>({cells:[{textContent:name}],querySelector(k){return {value:k==='.search-mode'?mode:String(v)}}}));
- const root={querySelector(k){return {value:String(vals[k.slice(1)]??'')}},querySelectorAll(k){assert.equal(k,'[data-search-actor]');return rows;}};
+ const fields=new Map();const root={querySelector(k){if(!fields.has(k))fields.set(k,{value:String(vals[k.slice(1)]??''),dataset:{}});return fields.get(k)},querySelectorAll(k){assert.equal(k,'[data-search-actor]');return rows;}};
  const done=()=>assert.equal(queue.length,0,'All expected dice were used');
- return {run:(act,pool)=>test.run(root,act,pool),setAutomatic:async checked=>{test.readPrefs({querySelector:k=>k==="#autoStationary"?{checked}:null});await test.savePrefs();},saved,site:test.getSite,ruinCard:test.ruinCard,content:test.content,messages,rolls,timeline,done,joined:()=>messages.map(m=>m.content).join('\n')};
+ return {run:async(act,pool)=>{if(root.querySelector('#guide').value==='auto')test.syncAutomaticGuide(root);return test.run(root,act,pool);},
+ syncGuide:()=>test.syncAutomaticGuide(root),
+ setField:(k,v)=>{root.querySelector('#'+k).value=String(v);},
+ getField:k=>root.querySelector('#'+k),
+ changeGuide:async v=>{root.querySelector('#guide').value=v;test.changeGuide(root);test.readPrefs(root);await Promise.all([test.persistGuide(root),test.savePrefs(),test.invalidateOrientation(root)]);},
+ saveInputs:async()=>{test.syncAutomaticGuide(root);test.readPrefs(root);await Promise.all([test.persistGuide(root),test.savePrefs(),test.invalidateOrientation(root)]);},
+ currentOrientation:()=>test.currentOrientation(root),setAutomatic:async checked=>{test.readPrefs({querySelector:k=>k==="#autoStationary"?{checked}:null});await test.savePrefs();},saved,site:test.getSite,ruinCard:test.ruinCard,content:test.content,messages,rolls,timeline,done,joined:()=>messages.map(m=>m.content).join('\n')};
 }
 const first=(key,n)=>pools[key].find(r=>r.n===n).l;
 // Automatic orientation margin, validation, all three thresholds, and no eligible guide.
@@ -39,6 +45,37 @@ let t=await setup({values:{vig:'13',bush:'1',orientationMode:'auto'},dice:[['1d2
 await t.run('orient');t.done();assert.ok(t.joined().includes('No Misfortune; baseline events'));
 t=await setup({values:{bush:'0',orientationMode:'great'},dice:[['1d1000',1]]});await t.run('orient');t.done();assert.ok(t.joined().includes('No eligible guide'));
 t=await setup({values:{vig:'0'}});await assert.rejects(t.run('orient'),/Guide Vigilant/);t.done();
+// Automatic guide selection uses actual sheet Vigilant, the required regional
+// Bushcraft tier, the existing penalties, and a stable qualified-first tie-break.
+const guidePC=(name,v,b)=>({name,id:name,uuid:'Actor.'+name,hasPlayerOwner:true,system:{attributes:{vigilant:{value:v}}},items:b?[{type:'boon',name:'Bushcraft',system:{level:b}}]:[]});
+const candidates=[guidePC('High Raw',16,1),guidePC('Qualified',14,2),guidePC('Master',13,3),guidePC('No Bushcraft',20,0)];
+t=await setup({values:{guide:'auto',reg:'Wild'},guideActors:candidates,adventure:{guide:'auto'},dice:[['1d20',9]]});
+assert.ok(t.content.includes('Automatic — Best Guide'));
+assert.equal(t.syncGuide().name,'Qualified');assert.equal(t.getField('vig').value,'14');assert.equal(t.getField('bush').value,'2');
+assert.equal(t.getField('vig').readOnly,true);assert.equal(t.getField('bush').disabled,true);
+t.setField('reg','Bright');assert.equal(t.syncGuide().name,'High Raw');
+t.setField('reg','Dark');assert.equal(t.syncGuide().name,'Master');
+t.setField('reg','Bright');t.setField('hab','Underworld');assert.equal(t.syncGuide().name,'Master');
+t.setField('req','1');assert.equal(t.syncGuide().name,'High Raw');
+t.setField('req','0');t.setField('hab','forest');t.setField('reg','Wild');await t.run('orient');t.done();
+assert.ok(t.joined().includes('Orientation — Qualified: 9 vs 14'));
+assert.ok(t.currentOrientation());
+candidates[1].system.attributes.vigilant.value=12;candidates[2].system.attributes.vigilant.value=14;
+await t.saveInputs();assert.equal(t.getField('guide').dataset.autoName,'Master');assert.equal(t.saved.symbaroumAdventureOrientationV1,null,"same target but different guide invalidates pending Orientation");
+t=await setup({values:{guide:'auto',reg:'Wild'},guideActors:[guidePC('Unqualified',17,1),guidePC('Qualified',14,2)]});
+assert.equal(t.syncGuide().name,'Qualified','same target prefers a guide qualified for navigation benefits');
+t=await setup({values:{guide:'auto'},guideActors:[guidePC('No Bushcraft',20,0)],dice:[['1d1000',1]]});
+assert.equal(t.syncGuide(),undefined);assert.equal(t.getField('vig').value,'');assert.equal(t.getField('bush').value,'0');await t.run('orient');t.done();assert.ok(t.joined().includes('No eligible guide'));
+t=await setup({values:{guide:'manual',vig:'10',bush:'1'},adventure:{guide:'manual',bush:'1'},guideVig:10,guideActors:candidates});
+await t.changeGuide('auto');assert.equal(t.saved.symbaroumAdventurePreferencesV1.guide,'auto');assert.equal(t.saved.symbaroumAdventureGuideVigilant,10);
+await t.changeGuide('manual');assert.equal(t.getField('vig').value,'10');assert.equal(t.getField('bush').value,'1');assert.equal(t.getField('vig').readOnly,false);assert.equal(t.getField('bush').disabled,false);
+await t.changeGuide(pkey(candidates[0]));assert.equal(t.getField('vig').value,'16');assert.equal(t.getField('bush').value,'1');
+await t.changeGuide('manual');assert.equal(t.getField('vig').value,'10');assert.equal(t.getField('bush').value,'1');
+const savedManual=t.saved.symbaroumAdventurePreferencesV1;await t.changeGuide('auto');
+const relaunched=await setup({values:{guide:'auto'},adventure:t.saved.symbaroumAdventurePreferencesV1,guideVig:t.saved.symbaroumAdventureGuideVigilant,guideActors:candidates});
+assert.equal(relaunched.syncGuide().name,'Master');await relaunched.changeGuide('manual');assert.equal(relaunched.getField('vig').value,String(savedManual.manualVig));assert.equal(relaunched.getField('bush').value,savedManual.manualBush);
+console.log('PASS: automatic best guide, regional and manual requirements, tie-breaks, no eligible guide, live score refresh, pending result invalidation, manual score preservation and relaunch.');
+
 // A single full travel day, all four flags, shared habitat and terrain followup.
 const all=first('Orientation Success 5+ / Wild','All four events');
 const terr=first('Special Terrain / Wild','Vengeful Terrain');

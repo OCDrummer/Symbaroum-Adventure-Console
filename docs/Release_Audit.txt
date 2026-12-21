@@ -1,5 +1,5 @@
 SYMBAROUM — ADVENTURE CONSOLE
-Package v25 / module 1.1.8 — Foundry VTT generation 13
+Package v26 / module 1.1.9 — Foundry VTT generation 13
 Fresh identity: symbaroum-adventure-console
 
 All module, API, flag, local-storage, art, macro and guide references
@@ -37,3 +37,11 @@ guide pages, removes previous-guide reference archives, and preserves GM
 notes outside those sections. No archived guide HTML is bundled.
 Ten bundled chat examples demonstrate the current card output and flows;
 fixed example dice are used. Foundry themes may vary.
+
+Automatic — Best Guide uses current player-owned/selected actor scores,
+required Bushcraft and the same Orientation shortfall penalties as the roll.
+On ties it favors qualified guides. Manual values and explicit PC choices
+remain available, and selecting Automatic is saved per GM. Recalculates
+on relevant input changes and before a roll; a different automatically
+selected PC invalidates a pending Orientation result even at equal target.
+Tests cover selection, manual persistence, relaunch and guide upgrades.

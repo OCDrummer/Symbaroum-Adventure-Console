@@ -10,7 +10,7 @@ This module has been tested on Foundry V13.
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum 1e game system** • **Module version 1.1.8**
+**Foundry VTT 13** • **Symbaroum 1e game system** • **Module version 1.1.9**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 
@@ -24,7 +24,7 @@ Back up your world, enable **Symbaroum — Adventure Console**, and open the wor
 
 ## Features
 
-- **Travel:** Orientation tests, manual player-roll overrides, regional daily events, encounter checks, guaranteed encounters, misfortune, special terrain and ruin discovery.
+- **Travel:** Orientation tests, automatic best-guide selection, manual player-roll overrides, regional daily events, encounter checks, guaranteed encounters, misfortune, special terrain and ruin discovery.
 - **Excavation:** A tracked ruin with site capacity and remaining finds, per-character Vigilant and Discreet scores, optional automatic stationary checks (enabled by default, with a saved checkbox above Resolve Search Day), opening and closing search-day chat cards, sparse-site handling and manual success counts.
 - **GM Tools:** Random and category-specific finds, independent draws from all native tables, dice-expression quantities, and persistent preferences for ruin management.
 - **Chat and items:** Expandable GM-only cards with journal links, draggable native Item links, illustrations for finds, and player-facing descriptions with native artifact powers.

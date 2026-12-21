@@ -6,7 +6,7 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum — Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = "1.1.8";
+const VERSION = "1.1.9";
 let catalogPromise, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false;
 
 function flags(values) { return {[ID]: values}; }
@@ -189,11 +189,21 @@ function stripGuideArchives(html) {
 function refreshGuideHTML(before,c) {
   if(typeof before!=="string")return before;
   const clean=stripGuideArchives(before);
-  const current="v1.1.8 / PACKAGE v25",last="v1.1.7 / PACKAGE v24";
+  const current="v1.1.9 / PACKAGE v26",last="v1.1.8 / PACKAGE v25",previous="v1.1.7 / PACKAGE v24";
   if(clean.includes(current))return clean;
-  // v1.1.7's live guide is unchanged apart from the version label:
-  // preserve any GM edits to it, while removing only the old reference archive.
-  if(clean.includes(last))return clean.replace(last,current);
+  // Refresh the version and new guide-selection instructions in existing live guides.
+  // Preserve unrelated GM edits, but do not restore any reference archive.
+  if(clean.includes(last)||clean.includes(previous)){
+    let updated=clean.replace(last,current).replace(previous,current);
+    if(c.guidePage===2){
+      const old="Select the region and habitat. Select a PC guide or Manual Guide. When available, PC attributes and Bushcraft are loaded from the selected actor; review them.";
+      const revised="Select the region and habitat. Choose Automatic — Best Guide, a named PC, or Manual Guide. Automatic examines current PC Vigilant and Bushcraft values, excludes PCs without Bushcraft or valid Vigilant, and chooses the highest effective Orientation target after the selected regional or GM-required Bushcraft penalty. A tied target favors a fully qualified guide, then higher Bushcraft. The current PC, Vigilant, Bushcraft and target are shown; automatic scores are locked. The choice recalculates before a roll and when the requirement changes. Select a named PC for individual control or Manual Guide to restore your saved manual values. If no eligible PC exists, select a manual guide if appropriate.";
+      updated=updated.replace("Guide · Vigilant · Bushcraft · Required Bushcraft","Guide (Automatic — Best Guide / named PC / Manual Guide) · Vigilant · Bushcraft · Required Bushcraft");
+      if(updated.includes(old))updated=updated.replace(old,revised);
+      else if(!updated.includes("Automatic — Best Guide"))updated+=`<p>${revised}</p>`;
+    }
+    return updated;
+  }
   // Older shipped guides have a single outer div. Replace that guide, not
   // the sibling notes or unrelated details appended by the GM.
   const first=/^\s*<div\b[^>]*>/i.exec(clean);
