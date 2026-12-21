@@ -10,7 +10,7 @@ This module has been tested on Foundry V13.
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum 1e game system** • **Module version 1.1.11**
+**Foundry VTT 13** • **Symbaroum 1e game system** • **Module version 1.1.12**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 
@@ -24,11 +24,15 @@ Back up your world, enable **Symbaroum — Adventure Console**, and open the wor
 
 ## Features
 
-- **Travel:** Orientation tests, automatic best-guide selection (including combined Bushcraft card levels), manual player-roll overrides, regional daily events, separate Check for Encounter and Generate Encounter actions, misfortune, special terrain and ruin discovery.
-- **Excavation:** A tracked ruin with site capacity and remaining finds, per-character Vigilant and Discreet scores, optional automatic stationary checks (enabled by default, with a saved checkbox above Resolve Search Day), opening and closing search-day chat cards, sparse-site handling and manual success counts.
-- **GM Tools:** Random and category-specific finds, independent draws from all native tables, dice-expression quantities, and persistent preferences for ruin management.
+- **Travel:** Orientation tests, automatic best-guide selection (including combined Bushcraft card levels), manual player-roll overrides, regional daily events with opening and closing chat banners, Check for Encounter, Generate Encounter, Generate Ruin, Generate Special Terrain, Generate Misfortune and Generate Vengeful Terrain. Standalone actions do not create travel-day banners. Detailed daily-event probabilities remain in the GM User Guide.
+- **Excavation:** A tracked ruin with site capacity and remaining finds, per-character Vigilant and Discreet scores, optional automatic stationary checks (enabled by default, with a saved checkbox above Resolve Search Day), opening and closing search-day chat cards, sparse-site handling and manual success counts. Exhausted ruins stay tracked until the GM clears or replaces them; increasing Maximum Site Finds allows searching to resume without losing progress.
+- **GM Tools:** Random and category-specific finds, independent draws from all native tables, dice-expression quantities, generation banners with resolved quantities, numbered find cards, and persistent preferences for ruin management.
 - **Chat and items:** Expandable GM-only cards with journal links, draggable native Item links, illustrations for finds, and player-facing descriptions with native artifact powers.
 - Three compact tabs, collapsible sections, saved configuration and a searchable, Title Case table dropdown.
+
+### Bushcraft on a PC
+
+A PC may have a single Bushcraft card with its level set to I, II or III, or multiple Bushcraft cards. The console adds the levels of that PC's cards, capped at effective level III. For example, one level II card or two level I cards both count as Bushcraft II; I + II counts as III. Levels are not combined across PCs.
 
 ## Included Content
 
@@ -43,4 +47,5 @@ Back up your world, enable **Symbaroum — Adventure Console**, and open the wor
 | GM guide pages | 13 |
 
 The guide includes probability references, excavation examples, interface examples and ten GM chat captures. See the GM User Guide in Foundry for detailed instructions and [docs](docs/) for installation macros and audit references.
+
 

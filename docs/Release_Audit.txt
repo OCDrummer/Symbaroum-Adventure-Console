@@ -1,5 +1,5 @@
 SYMBAROUM — ADVENTURE CONSOLE
-Package v28 / module 1.1.11 — Foundry VTT generation 13
+Package v29 / module 1.1.12 — Foundry VTT generation 13
 Fresh identity: symbaroum-adventure-console
 
 All module, API, flag, local-storage, art, macro and guide references
@@ -50,7 +50,7 @@ Bushcraft levels from multiple owned cards now stack to an effective
 maximum of III, for automatic and named guide selections. Tests cover
 stacked cards, ineligible cards and the maximum level.
 
-required encounter recommendations share the habitat
+Required encounter recommendations share the habitat
 card, with a visible Suggested Scenario in the neutral header and one
 highlighted alternate within the expanded body. All four scenarios and
 quantity formulas are preserved. Both dice attach to the same message.
@@ -62,7 +62,7 @@ in its Automatic option, and manual requirements are marked GM Override.
 Underworld and regional logic, saved overrides, and roll mechanics are
 unchanged.
 
-separate Check for Encounter and Generate Encounter
+Separate Check for Encounter and Generate Encounter
 buttons replace the Guarantee an Encounter checkbox; the first retains
 the normal habitat table including No Encounter, while the second excludes
 No Encounter and preserves relative weights. Both actions are independent
@@ -72,3 +72,38 @@ End-of-travel-day banner replaces the generic completion note, showing
 the generated daily-event categories and count. It does not add rolls,
 count follow-up cards or orientation misfortunes again, and distinguishes
 canceled ruin discovery. The 16 combinations and cancel path are tested.
+
+Exhausted ruins are always retained until manual
+clearing or replacement. Removed the automatic-clear option and ignored
+legacy saved autoClear values. Increasing Maximum Site Finds reopens the
+site while retaining recovered finds and its day. Manual clearing posts a
+compact Ruin Cleared banner with the site name. No new rolls or automatic
+clearing. Guide pages 05, 05b and 07 and their upgrade paths are aligned.
+
+The Start of Travel Day banner precedes the first
+roll of Run Full Travel Day or Daily Events Only. It shows location and
+the applicable guide/Bushcraft, recorded Orientation, or baseline mode.
+No standalone-action banners, extra rolls or false starts on invalid
+Orientation inputs; the guide and mock tests reflect the new bookends.
+
+Discover Ruin renamed Generate Ruin in the UI and
+guide; the same guaranteed ruin draw and site initialization remain.
+
+The other guaranteed travel actions now read
+Generate Special Terrain, Generate Misfortune and Generate Vengeful
+Terrain. All six action labels and guide page 04 are consistent.
+
+Removed the informational Daily Event Probabilities
+panel from Travel and its refresh/CSS. GM guide probability reference pages
+08–10 and all roll-table data remain identical; guide pages 02–03 and
+installed-guide refresh reflect removal.
+
+Treasure-generation actions post one Generating
+category banner with quantity, including zero and dice-based results.
+The single quantity die attaches to the banner; item rolls, formulas,
+numbering, and ruin capacity remain intact. Direct Tables is unchanged.
+Guide page 06 and upgrade tests are updated.
+
+GM guide page 02 explicitly explains a single card with level I, II or III
+versus multiple Bushcraft cards with added levels, using worked numeric
+examples and an effective cap of III. Only the same PC’s cards combine.
