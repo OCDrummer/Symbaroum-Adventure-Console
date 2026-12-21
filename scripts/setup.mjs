@@ -6,7 +6,7 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum — Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = "1.1.7";
+const VERSION = "1.1.8";
 let catalogPromise, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false;
 
 function flags(values) { return {[ID]: values}; }
@@ -162,28 +162,48 @@ function patchManagedImage(content,card) {
   }
   return updated;
 }
-function upgradeGuideText(html) {
-  const startNote="The Start of Search Day 1 card announces four searching PCs and four finds remaining before any rolls. The earlier capture below omits this new opening card. ";
-  // Avoid duplicating this insertion on upgrades from versions that already contain it.
-  html=html.replaceAll(startNote+startNote,startNote);
-  return html.replace(/v1\.1\.[12345] \/ PACKAGE v(?:18|19|20|21|22)/g,"v1.1.6 / PACKAGE v23").replace("and accept the GM installation prompt.","and open the world as GM. Content installs automatically; wait for the completion notification.")
-    .replace("Day 2 and later automatically run the test, regardless of search resolution mode. A failure triggers a raw habitat check. The manual button runs an additional stationary test without advancing the day.","Day 2 and later automatically run the test, regardless of search resolution mode, unless Skip Automatic Stationary Discreet Tests is enabled. This per-GM preference is saved; manual stationary tests remain available. A failure triggers a raw habitat check. The manual button runs an additional stationary test without advancing the day.")
-    .replace("Click Resolve Search Day. Each recovered find immediately","Click Resolve Search Day. A Start of Search Day card shows the ruin, starting finds remaining, participating PC count (or the entered successful Vigilant test count), and whether the Day 2+ automatic stationary test is required or skipped. It appears before the rolls. Each recovered find immediately")
-    .replace("Ari and Boru pass their Vigilant tests,",(phrase,offset,whole)=>whole.includes(startNote)?phrase:startNote+phrase)
-    .replace("On Day 2 and later, the console automatically runs the stationary Discreet test before the search rolls.","The Start of Search Day 2 card announces two finds remaining, four searching PCs and the required stationary test. The earlier capture below omits the opening card. On Day 2 and later, the console automatically runs the stationary Discreet test before the search rolls unless the GM disables automatic tests. This example uses the default enabled setting.")
-    .replace("Selected PC and Discreet score · Automatic from Day 2<br/>Manual Stationary Discreet Test</div></div>","Selected PC and Discreet score<br/>Manual Stationary Discreet Test</div></div><div style=\"font-size:12px;margin:4px 0;\">☑ Automatically Roll Stationary Discreet Tests</div>")
-    .replace("Day 2 and later automatically run the test, regardless of search resolution mode, unless Skip Automatic Stationary Discreet Tests is enabled. This per-GM preference is saved; manual stationary tests remain available.","Day 2 and later automatically run the test, regardless of search resolution mode, when Automatically Roll Stationary Discreet Tests is checked immediately above Resolve Search Day (default). Uncheck it to skip automatic tests. This per-GM preference is saved; manual stationary tests remain available independently.");
+// Locate the end of a balanced HTML element, including any nested elements
+// with the same tag. This keeps separate GM notes and collapsible sections intact.
+function matchedElementEnd(html,tag,afterOpening) {
+  const tokens=new RegExp("<\\/?"+tag+"\\b[^>]*>","gi");
+  tokens.lastIndex=afterOpening;
+  let depth=1;
+  for(let m;(m=tokens.exec(html));){
+    if(m[0].startsWith("</")){if(--depth===0)return tokens.lastIndex;}
+    else if(!m[0].endsWith("/>"))depth++;
+  }
+  return -1;
+}
+function stripGuideArchives(html) {
+  const starts=/<details\b[^>]*>\s*<summary\b[^>]*>([\s\S]*?)<\/summary\s*>/gi;
+  for(let m;(m=starts.exec(html));){
+    const label=m[1].replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim();
+    if(label!=="Previous Guide Page (Preserved for GM Reference)")continue;
+    const end=matchedElementEnd(html,"details",starts.lastIndex);
+    if(end<0)continue;
+    html=html.slice(0,m.index)+html.slice(end);
+    starts.lastIndex=m.index;
+  }
+  return html;
 }
 function refreshGuideHTML(before,c) {
-  if(typeof before!=="string" || before.includes("v1.1.7 / PACKAGE v24")) return before;
-  const prior=c.previousGuideHTML;
-  // Update unmodified prior pages; preserve appended notes and archive other edits.
-  const normalized=upgradeGuideText(before);
-  for(const candidate of [before,normalized]) {
-    if(prior && candidate.startsWith(prior)) return c.html+candidate.slice(prior.length);
+  if(typeof before!=="string")return before;
+  const clean=stripGuideArchives(before);
+  const current="v1.1.8 / PACKAGE v25",last="v1.1.7 / PACKAGE v24";
+  if(clean.includes(current))return clean;
+  // v1.1.7's live guide is unchanged apart from the version label:
+  // preserve any GM edits to it, while removing only the old reference archive.
+  if(clean.includes(last))return clean.replace(last,current);
+  // Older shipped guides have a single outer div. Replace that guide, not
+  // the sibling notes or unrelated details appended by the GM.
+  const first=/^\s*<div\b[^>]*>/i.exec(clean);
+  if(first && /GM USER GUIDE\s*•\s*v1\.\d+\.\d+\s*\/\s*PACKAGE v\d+/.test(clean)){
+    const end=matchedElementEnd(clean,"div",first[0].length);
+    if(end>=0)return c.html+clean.slice(end);
   }
-  const suffix=before.trim() ? '<details><summary>Previous Guide Page (Preserved for GM Reference)</summary>'+before+'</details>' : '';
-  return c.html+suffix;
+  // Do not discard unmarked, standalone GM text. An empty page receives
+  // the current guide; an unmarked note is appended without an archive.
+  return c.html+clean;
 }
 async function refreshManagedPages(entry,cards) {
   const updates=[];

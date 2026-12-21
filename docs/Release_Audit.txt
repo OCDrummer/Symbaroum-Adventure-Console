@@ -1,5 +1,5 @@
 SYMBAROUM — ADVENTURE CONSOLE
-Package v24 / module 1.1.7 — Foundry VTT generation 13
+Package v25 / module 1.1.8 — Foundry VTT generation 13
 Fresh identity: symbaroum-adventure-console
 
 All module, API, flag, local-storage, art, macro and guide references
@@ -33,6 +33,7 @@ by default, retains the prior saved inverse preference without migration.
 Tests verify placement, both states, and preservation across relaunches.
 
 All 13 guide pages are current. The installer refreshes prior managed
-guide pages while preserving appended GM notes and archiving custom edits.
+guide pages, removes previous-guide reference archives, and preserves GM
+notes outside those sections. No archived guide HTML is bundled.
 Ten bundled chat examples demonstrate the current card output and flows;
 fixed example dice are used. Foundry themes may vary.

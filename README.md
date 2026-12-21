@@ -10,7 +10,7 @@ This module has been tested on Foundry V13.
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum 1e game system** • **Module version 1.1.7**
+**Foundry VTT 13** • **Symbaroum 1e game system** • **Module version 1.1.8**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 

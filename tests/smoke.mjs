@@ -3,19 +3,28 @@ import assert from "node:assert/strict";
 const ID="symbaroum-adventure-console", base=new URL("../",import.meta.url);
 const data=JSON.parse(await fs.readFile(new URL("data/catalog.json",base),"utf8"));
 const itemData=JSON.parse(await fs.readFile(new URL("data/item-catalog.json",base),"utf8"));
-// Refresh prior guides without losing GM notes or custom edits.
+// Remove old reference archives, including nested details, without
+// changing notes, unrelated details, or the live guide.
 const setupSource=await fs.readFile(new URL("scripts/setup.mjs",base),"utf8");
-const refreshGuide=Function(setupSource.slice(setupSource.indexOf("function upgradeGuideText("),setupSource.indexOf("async function refreshManagedPages("))+";return refreshGuideHTML;")();
+const refreshGuide=Function(setupSource.slice(setupSource.indexOf("function matchedElementEnd("),setupSource.indexOf("async function refreshManagedPages("))+";return refreshGuideHTML;")();
+const archive=(html)=>'<details open=""><summary>Previous Guide Page (Preserved for GM Reference)</summary>'+html+'</details>';
 const day1=data.cards["GM User Guide:05a"];
-const priorGuide=day1.previousGuideHTML;
+const priorGuide=day1.html.replace("v1.1.8 / PACKAGE v25","v1.1.7 / PACKAGE v24");
+const muchOlder=priorGuide.replace("v1.1.7 / PACKAGE v24","v1.1.6 / PACKAGE v23").replace("Ari","Old example");
+const note="<p>My GM notes</p>";
+const unrelated="<details><summary>My clues</summary><p>Keep this.</p></details>";
 assert.equal(refreshGuide(priorGuide,day1),day1.html);
-assert.equal(refreshGuide(priorGuide+"<p>My GM notes</p>",day1),day1.html+"<p>My GM notes</p>");
-assert.equal(refreshGuide(day1.html,day1),day1.html);
-assert.ok(refreshGuide(priorGuide.replace("Ari","Custom GM name"),day1).includes("Custom GM name"));
+assert.equal(refreshGuide(priorGuide+archive(muchOlder+archive("<p>Nested prior guide</p>"))+note+unrelated,day1),day1.html+note+unrelated);
+assert.equal(refreshGuide(day1.html+archive(muchOlder)+note+archive("<p>Second archive</p>"),day1),day1.html+note);
+assert.equal(refreshGuide(muchOlder+note,day1),day1.html+note);
+assert.equal(refreshGuide(priorGuide.replace("Ari","Custom GM name")+archive(muchOlder),day1),day1.html.replace("Ari","Custom GM name"));
+assert.equal(refreshGuide(day1.html+unrelated,day1),day1.html+unrelated);
+assert.equal(refreshGuide(note,day1),day1.html+note);
 for (const page of Object.values(data.cards).filter(c=>c.guidePage)) {
-  assert.equal(refreshGuide(page.previousGuideHTML,page),page.html);
+  assert.equal(refreshGuide(page.html+archive(muchOlder),page),page.html);
+  assert.ok(!("previousGuideHTML" in page),"no duplicate prior guide stored in catalog");
 }
-console.log("PASS: all 13 guide pages refresh; custom GM edits and appended notes persist.");
+console.log("PASS: all 13 guides remove reference archives; nested archives, GM notes and unrelated details handled.");
 let seq=0;
 function doc(type,x,parent) {
   const d={...x,id:String(++seq),async update(changes){Object.assign(d,changes);},getFlag:(ns,k)=>x.flags?.[ns]?.[k]};
@@ -87,7 +96,7 @@ await callbacks.ready();
 assert.equal(game.macros.length,0,"secondary GMs never race the active GM");
 game.users.activeGM={id:"GM"};
 await callbacks.ready();
-assert.equal(game.settings.v,"1.1.7","first-run retry after catalog interruption completes automatically");
+assert.equal(game.settings.v,"1.1.8","first-run retry after catalog interruption completes automatically");
 assert.equal(failFirstFetch,false);
 console.log("PASS: player and secondary GM skip startup writes; active GM installs without dialog, retries HTTP failure, and tolerates a missing image.");
 const api=game.modules.get(ID).api;
@@ -170,6 +179,26 @@ assert.ok(debris.html.includes("[[/roll 1d10]]"));
 assert.ok(debris.html.includes("debris.png"));
 assert.equal((await api.pageFor(debris.cardId)).name,"Debris");
 
+// Exercise the actual automatic upgrade in a fully installed mock world.
+const archivePage=guide.pages.find(p=>p.getFlag(ID,"cardId")==="GM User Guide:05a");
+assert.ok(archivePage);
+archivePage.text.content=priorGuide+archive(muchOlder)+note+unrelated;
+const olderPage=guide.pages.find(p=>p.getFlag(ID,"cardId")==="GM User Guide:02");
+assert.ok(olderPage);
+olderPage.text.content=olderPage.text.content.replace("v1.1.8 / PACKAGE v25","v1.1.6 / PACKAGE v23")+note;
+const currentPage=guide.pages.find(p=>p.getFlag(ID,"cardId")==="GM User Guide:05b");
+assert.ok(currentPage);
+currentPage.text.content+=archive(muchOlder);
+game.settings.v="1.1.7";
+await import(new URL("scripts/setup.mjs?guideUpgradeRegression",base));
+await callbacks.ready();
+assert.equal(archivePage.text.content,day1.html+note+unrelated);
+assert.equal(olderPage.text.content,data.cards["GM User Guide:02"].html+note);
+assert.equal(currentPage.text.content,data.cards["GM User Guide:05b"].html);
+assert.equal(game.settings.v,"1.1.8");
+assert.equal(guide.pages.length,13);
+console.log("PASS: automatic v1.1.7→v1.1.8 startup removes previously archived guide pages without removing GM notes or adding documents.");
+
 // Rerun the new installer with legacy tagged and untagged world content.
 const oldItem=(await Item.createDocuments([{name:"Old book",type:"equipment",img:"modules/"+OLD+"/assets/test.webp",system:{description:"Old untouched"},flags:{[OLD]:{kind:"findItem",cardId:data.pools.Books[0].cardId}}}]))[0];
 const oldMacro=await Macro.create({name:"Old Travel Console",command:"old",flags:{[OLD]:{kind:"consoleMacro"}}});
@@ -179,7 +208,7 @@ const prior=snapshot(), newIDs=[...game.journal,...game.tables,...game.items,...
 await api.install({confirmed:true});
 assert.equal(snapshot(),prior);
 assert.deepEqual([...game.journal,...game.tables,...game.items,...game.macros,...game.folders].filter(d=>d.getFlag(ID,"kind")).map(d=>d.id).sort(),newIDs);
-assert.equal(game.settings.v,"1.1.7");
+assert.equal(game.settings.v,"1.1.8");
 assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")==="findItem").length,608);
 assert.equal(game.tables.filter(t=>t.getFlag(ID,"kind")==="table").length,44);
 assert.equal(game.journal.filter(j=>j.getFlag(ID,"kind")==="journal").length,32);
