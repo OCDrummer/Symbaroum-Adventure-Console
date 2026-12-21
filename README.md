@@ -36,7 +36,7 @@ Back up your world, enable **Symbaroum — Adventure Console**, and open the wor
 | Bundled find artwork | 186 |
 | GM guide pages | 13 |
 
-The guide includes probability references, excavation examples, interface schematics and eight simulated GM chat captures. See [README.txt](README.txt) for detailed local instructions and [docs](docs/) for installation macros and audit references.
+The guide includes probability references, excavation examples, interface scemario examples and chat captures. See [README.txt](README.txt) for detailed local instructions and [docs](docs/) for installation macros and audit references.
 
 ## Validation
 
