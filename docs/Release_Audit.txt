@@ -1,5 +1,5 @@
 SYMBAROUM — ADVENTURE CONSOLE
-Package v21 / module 1.1.4 — Foundry VTT generation 13
+Package v22 / module 1.1.5 — Foundry VTT generation 13
 Fresh identity: symbaroum-adventure-console
 
 All module, API, flag, local-storage, art, macro and guide references
@@ -26,3 +26,8 @@ precedes all dice rolls, counts participating PCs or manual successes, and
 reports the required/skipped stationary check. The saved per-GM skip option
 is off by default; manual tests remain independent. Automated checks cover
 Day 1, Day 2, manual counts, skipped PCs, invalid targets and disabled checks.
+
+The automatic stationary preference now appears immediately above Resolve
+Search Day and outside the manual test section. Positive wording, checked
+by default, retains the prior saved inverse preference without migration.
+Tests verify placement, both states, and preservation across relaunches.

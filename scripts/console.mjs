@@ -187,7 +187,8 @@ ${section('prob','Daily Event Probabilities','<div id="probTable"></div>',false)
 <div id="excavationRuin"></div>
 ${section('ruin','Ruin Details',`<div class="ac-bar"><div id="ruinProgress"></div></div><div id="ruinDetails" class="ac-summary-text"></div><label for="newCap">Maximum Site Finds</label><div class="ac-row">${inp('newCap',caps(),'type="number" min="0" step="1" class="grow"')}${btn('cap','Adjust Maximum Finds','Set the site total (remaining for a legacy site) while preserving recovered finds.','fixed')}</div>`,false)}
 ${section('party','Search Party',`<div class="ac-row ac-mode"><button type="button" data-method="actors" aria-pressed="${prefs.method==='actors'}">Roll PC Tests</button><button type="button" data-method="manual" aria-pressed="${prefs.method==='manual'}">Enter Successes</button></div><div id="manualFields" ${prefs.method==='manual'?'':'hidden'}>${field('success','Successful Vigilant Tests',inp('success',prefs.success,'type="number" min="0" max="30" step="1"'))}<button type="button" data-ui="editParty" style="width:100%;margin-top:3px">Edit Participating PCs</button></div><div id="partyFields" ${prefs.method==='manual'?'hidden':''}><table class="ac-party"><thead><tr><th>PC</th><th>Vig.</th><th>Disc.</th><th>Resolution</th></tr></thead><tbody id="partyRows">${partyRows()}</tbody></table>${btn('refreshParty','Refresh Party and Scores','Read current player characters and selected tokens from Foundry.').replace('<button','<button style="width:100%"')}</div><label><input id="sparse" type="checkbox" ${checked(site?.sparse)}>Sparse with Treasure</label>`,true)}
-${section('station','Stationary Discreet Test',`<select id="stationPC"></select><div id="manualDiscField" hidden>${field('dis','Discreet Target',inp('dis',prefs.dis,'type="number" min="1" max="20" placeholder="1–20"'))}</div><div class="ac-compact"><span id="stationPreview"></span><small id="stationAutomaticStatus">${prefs.skipStationary?'Automatic Tests Disabled':'Automatic from Day 2'}</small></div><label><input id="skipStationary" type="checkbox" ${checked(prefs.skipStationary)}>Skip Automatic Stationary Discreet Tests</label>${btn('stationary','Manual Stationary Discreet Test','Run an additional test without advancing the search day. A failure triggers a Raw Habitat check.')}`,true)}
+${section('station','Stationary Discreet Test',`<select id="stationPC"></select><div id="manualDiscField" hidden>${field('dis','Discreet Target',inp('dis',prefs.dis,'type="number" min="1" max="20" placeholder="1–20"'))}</div><div class="ac-compact"><span id="stationPreview"></span></div>${btn('stationary','Manual Stationary Discreet Test','Run an additional test without advancing the search day. A failure triggers a Raw Habitat check.')}`,true)}
+<div class="ac-search-day-options" style="margin:6px 0"><label><input id="autoStationary" type="checkbox" ${checked(!prefs.skipStationary)}>Automatically Roll Stationary Discreet Tests</label><small id="stationAutomaticStatus" style="display:block;padding-left:20px">${prefs.skipStationary?'Automatic tests disabled. Manual tests remain available.':'Automatic checks from Day 2 onward.'}</small></div>
 ${btn('searchDay','Resolve Search Day','Resolve the configured search method and automatic stationary check if enabled, then advance the tracked excavation day.','ac-primary')}
 </div>
 <div data-panel="GM Tools" class="ac-panel" ${prefs.tab==='GM Tools'?'':'hidden'}>
@@ -197,12 +198,12 @@ ${section('options','Options',`<div class="ac-ops" style="display:grid"><b>Ruin 
 ${[['confirmActive','Confirm Clearing a Ruin with Finds Remaining'],['confirmExhausted','Confirm Clearing a Ruin with Finds Exhausted'],['confirmReplacement','Confirm Replacing a Ruin with Finds Remaining'],['autoClear','Automatically Clear Ruins When Finds Are Exhausted'],['autoSwitch','Automatically Switch to Excavation When a Ruin Is Discovered']].map(([k,l])=>`<label><input type="checkbox" id="${k}" ${checked(prefs[k])}>${l}</label>`).join('')}</div>`,false)}
 </div><p id="status" role="status" aria-live="polite"></p></div>`;
 const prefTextIds=['reg','hab','guide','bush','req','mod','orientationMode','stationPC','dis','lootType','lootQty','pool','directQty','success'];
-const prefCheckIds=['skipStationary','guarantee','confirmActive','confirmExhausted','confirmReplacement','autoClear','autoSwitch'];
+const prefCheckIds=['guarantee','confirmActive','confirmExhausted','confirmReplacement','autoClear','autoSwitch'];
 const orientationInputs=['reg','hab','guide','vig','bush','req','mod','orientationMode'];
 const orientationSignature=root=>JSON.stringify(orientationInputs.map(id=>root.querySelector('#'+id)?.value??''));
 function currentOrientation(root){return pending?.signature===orientationSignature(root)?pending:null;}
 async function invalidateOrientation(root){if(pending&&!currentOrientation(root)){pending=null;await savePending();}}
-function readPrefs(root){for(const id of prefTextIds){const el=root.querySelector('#'+id);if(el&&(!['stationPC','pool'].includes(id)||el.value!==''))prefs[id]=el.value;}for(const id of prefCheckIds){const el=root.querySelector('#'+id);if(el)prefs[id]=!!el.checked;}const f=root.querySelector('#poolFilter');if(f)prefs.filter=f.value;}
+function readPrefs(root){for(const id of prefTextIds){const el=root.querySelector('#'+id);if(el&&(!['stationPC','pool'].includes(id)||el.value!==''))prefs[id]=el.value;}for(const id of prefCheckIds){const el=root.querySelector('#'+id);if(el)prefs[id]=!!el.checked;}const automatic=root.querySelector('#autoStationary');if(automatic)prefs.skipStationary=!automatic.checked;const f=root.querySelector('#poolFilter');if(f)prefs.filter=f.value;}
 async function confirmAction(title,content){return foundry.applications.api.DialogV2.confirm({window:{title},content,rejectClose:false});}
 async function clearSite(reason=''){if(!site)return;const name=site.name;site=null;await saveSite();if(reason)await note(`${name}: ${reason}`);}
 async function autoClearExhausted(){if(site?.remaining===0&&prefs.autoClear)await clearSite('Finds Exhausted — tracked ruin automatically cleared.');}
@@ -373,8 +374,8 @@ const adventureDialog=new Dialog({
      prefs.stationPC=sel.value;$('manualDiscField').hidden=sel.value!=='manual';
      const p=selectedDiscreet(root),target=p?.v,valid=Number.isInteger(target)&&target>=1&&target<=20;
      $('stationPreview').textContent=valid?`Success Chance: ${target*5}%`:'No Valid Discreet Target';
-     $('stationAutomaticStatus').textContent=prefs.skipStationary?'Automatic Tests Disabled':'Automatic from Day 2';
-     $('summary-station').textContent=(prefs.skipStationary?'Auto Disabled • ':'')+(valid?`${p.name} • Discreet ${target}`:'No Eligible Target');
+     $('stationAutomaticStatus').textContent=prefs.skipStationary?'Automatic tests disabled. Manual tests remain available.':'Automatic checks from Day 2 onward.';
+     $('summary-station').textContent=valid?`${p.name} • Discreet ${target}`:'No Eligible Target';
      $('summary-party').textContent=`${Array.from(root.querySelectorAll('.search-mode')).filter(e=>e.value!=='skip').length} Participating • ${prefs.method==='manual'?'Enter Successes':'Roll PC Tests'}`;
    };
    const refreshTarget=()=>{
@@ -437,7 +438,7 @@ const adventureDialog=new Dialog({
      if(a){const v=vigilant(a);if(v!==null)$('vig').value=v;$('bush').value=actorBushcraft(a);}
      await persistInputs();
    });
-   for(const id of [...prefTextIds.filter(id=>id!=='guide'),'vig',...prefCheckIds]){
+   for(const id of [...prefTextIds.filter(id=>id!=='guide'),'vig','autoStationary',...prefCheckIds]){
      const el=$(id);if(!el)continue;
      on(el,'change',persistInputs);
      if(['vig','dis','success'].includes(id))on(el,'input',()=>{persistPCs(root);refreshStation();refreshTarget();});

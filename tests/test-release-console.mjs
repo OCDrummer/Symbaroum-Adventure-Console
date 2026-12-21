@@ -7,7 +7,7 @@ const source=await fs.readFile(new URL('scripts/console.mjs',base),'utf8');
 const pools=Object.fromEntries(Object.entries(d.pools).map(([k,rs])=>[k,rs.map(r=>({...r,html:d.cards[r.cardId].html}))]));
 // Test the real console action function before constructing the Dialog.
 // Stubs are limited to Foundry services and the HTML template boundary.
-const instrument=source.replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {run,getSite:()=>structuredClone(site),ruinCard,content};\nconst adventureDialog=new Dialog(');
+const instrument=source.replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {run,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs};\nconst adventureDialog=new Dialog(');
 const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
 const execute=new AsyncFunction(instrument+'\nreturn launch();');
 const valdef={reg:'Wild',hab:'forest',vig:'13',bush:'2',req:'0',mod:'0',orientationMode:'auto',dis:'',newCap:'8',success:'3',lootQty:'1',directQty:'1',pool:'Books'};
@@ -27,7 +27,7 @@ async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},p
  const rows=pcs.map(([name,v,mode])=>({cells:[{textContent:name}],querySelector(k){return {value:k==='.search-mode'?mode:String(v)}}}));
  const root={querySelector(k){return {value:String(vals[k.slice(1)]??'')}},querySelectorAll(k){assert.equal(k,'[data-search-actor]');return rows;}};
  const done=()=>assert.equal(queue.length,0,'All expected dice were used');
- return {run:(act,pool)=>test.run(root,act,pool),saved,site:test.getSite,ruinCard:test.ruinCard,content:test.content,messages,rolls,timeline,done,joined:()=>messages.map(m=>m.content).join('\n')};
+ return {run:(act,pool)=>test.run(root,act,pool),setAutomatic:async checked=>{test.readPrefs({querySelector:k=>k==="#autoStationary"?{checked}:null});await test.savePrefs();},saved,site:test.getSite,ruinCard:test.ruinCard,content:test.content,messages,rolls,timeline,done,joined:()=>messages.map(m=>m.content).join('\n')};
 }
 const first=(key,n)=>pools[key].find(r=>r.n===n).l;
 // Automatic orientation margin, validation, all three thresholds, and no eligible guide.
@@ -152,8 +152,8 @@ console.log('PASS: opening/closing search-day bookends, pre-roll ordering, activ
 // GM preference disables only automatic stationary checks: a later search
 // proceeds without a valid target, while an explicit manual test still rolls.
 t=await setup({site:{...site,day:1,sparse:false},adventure:{skipStationary:true,method:'manual'},values:{success:'1',stationPC:'manual',dis:''},dice:[['1d20',1],['1d10',7]]});
-assert.ok(t.content.includes('id="skipStationary" type="checkbox" checked'));
-assert.ok(t.content.includes('Automatic Tests Disabled'));
+assert.ok(t.content.includes('id="autoStationary" type="checkbox" >'));
+assert.ok(t.content.includes('Automatic tests disabled. Manual tests remain available.'));
 await t.run('searchDay');t.done();
 assert.equal(t.site().day,2);assert.equal(t.site().remaining,0);
 assert.ok(t.messages[0].content.includes('Automatic Stationary Discreet test skipped (GM preference).'));
@@ -161,5 +161,25 @@ assert.ok(!t.joined().includes('Stationary Discreet —'));assert.ok(!t.joined()
 assert.equal(t.rolls.length,2);
 t=await setup({site:{...site,day:1},adventure:{skipStationary:true},values:{stationPC:'manual',dis:'20'},dice:[['1d20',2]]});
 await t.run('stationary');t.done();assert.ok(t.joined().includes('Stationary Discreet —'));assert.equal(t.site().day,1);
-t=await setup({site:{...site,day:1}});assert.ok(t.content.includes('id="skipStationary" type="checkbox" >'));
+t=await setup({site:{...site,day:1}});assert.ok(t.content.includes('id="autoStationary" type="checkbox" checked'));
 console.log('PASS: saved skip-automatic-stationary preference defaults off, avoids rolls and target validation when enabled, and permits manual stationary tests.');
+
+
+// The positive checkbox belongs to the day-resolution action, not the
+// collapsible manual test section. Preserve the saved inverse flag.
+const stationSection=t.content.match(/<details class="ac-section" data-section="station"[\s\S]*?<\/details>/)?.[0];
+assert.ok(stationSection);assert.ok(!stationSection.includes('type="checkbox"'));
+assert.ok(stationSection.includes('Manual Stationary Discreet Test'));
+const stationEnd=t.content.indexOf(stationSection)+stationSection.length;
+const dayButton=t.content.indexOf('data-act="searchDay"',stationEnd);
+const dayOptions=t.content.slice(stationEnd,dayButton);
+assert.ok(dayOptions.includes('id="autoStationary" type="checkbox" checked'));
+assert.ok(dayOptions.includes('Automatically Roll Stationary Discreet Tests'));
+assert.ok(!t.content.includes('id="skipStationary"'));
+await t.setAutomatic(false);assert.equal(t.saved.symbaroumAdventurePreferencesV1.skipStationary,true);
+const reopened=await setup({site:{...site,day:1},adventure:t.saved.symbaroumAdventurePreferencesV1});
+assert.ok(reopened.content.includes('id="autoStationary" type="checkbox" >'));
+await reopened.setAutomatic(true);assert.equal(reopened.saved.symbaroumAdventurePreferencesV1.skipStationary,false);
+const enabledAgain=await setup({site:{...site,day:1},adventure:reopened.saved.symbaroumAdventurePreferencesV1});
+assert.ok(enabledAgain.content.includes('id="autoStationary" type="checkbox" checked'));
+console.log('PASS: positive auto-stationary checkbox outside the manual section, adjacent to Resolve Search Day; existing enabled/disabled settings retained across launches.');

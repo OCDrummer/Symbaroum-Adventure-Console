@@ -1,5 +1,5 @@
 SYMBAROUM — ADVENTURE CONSOLE
-Foundry VTT v13 • Complete installer v21 • Module version 1.1.4
+Foundry VTT v13 • Complete installer v22 • Module version 1.1.5
 
 INSTALL FRESH LOCALLY
 1. Back up your Foundry world. Exit the world and stop Foundry.
@@ -92,9 +92,10 @@ EXCAVATION
   test. Sparse with Treasure is next to search controls.
 * Stationary Discreet Test: automatic highest participating PC,
   a selected PC, or GM target override, with selected name/score shown.
-  Automatic from Day 2 unless the saved Skip Automatic Stationary
-  Discreet Tests option is checked. Manual Stationary Discreet Test makes an
-  additional check without advancing the day.
+  Manual Stationary Discreet Test makes an independent additional check
+  without advancing the day. Immediately above Resolve Search Day, the
+  saved Automatically Roll Stationary Discreet Tests checkbox is checked
+  by default (automatic checks from Day 2). Uncheck it to skip them.
 * Resolve Search Day: post a Start of Search Day card with the ruin,
   starting finds and PC count or entered successes; sequence enabled
   stationary and search rolls, generate
