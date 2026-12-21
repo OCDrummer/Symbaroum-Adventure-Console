@@ -1,0 +1,7 @@
+// Run as a Script macro as GM after enabling the module and installing its journal cards.
+const m = game.modules.get("symbaroum-adventure-console");
+if (!m?.active || !m.api?.importItems) {
+  ui.notifications.error("Update and enable Symbaroum — Adventure Console v1.1.1, then reload the world.");
+} else {
+  await m.api.importItems();
+}

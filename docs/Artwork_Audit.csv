@@ -1,0 +1,609 @@
+﻿Journal category,Card title,Optional preferred stock icon,Included local image,Selection
+Monster Trophies,Weak,icons/creatures/abilities/fang-tooth-venomous.webp,assets/symbaroum/fallback-art/tooth.webp,Use stock image only after successful decode; otherwise bundled fallback
+Monster Trophies,Ordinary,icons/commodities/leather/fur-pelt-spotted-brown.webp,assets/symbaroum/fallback-art/scales-fur.webp,Use stock image only after successful decode; otherwise bundled fallback
+Monster Trophies,Challenging,icons/commodities/biological/wing-insect-blue.webp,assets/symbaroum/fallback-art/insect-wing.webp,Use stock image only after successful decode; otherwise bundled fallback
+Monster Trophies,Strong,icons/commodities/leather/scales-green.webp,assets/symbaroum/fallback-art/scales-fur.webp,Use stock image only after successful decode; otherwise bundled fallback
+Monster Trophies,Mighty,icons/commodities/claws/claw-lizard-white-black.webp,assets/symbaroum/fallback-art/tooth.webp,Use stock image only after successful decode; otherwise bundled fallback
+Monster Trophies,Legendary,icons/commodities/bones/bones-dragon-grey.webp,assets/symbaroum/fallback-art/bones.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Marble Pouch,icons/sundries/gaming/dice-runed-brown.webp,assets/symbaroum/fallback-art/dice.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Silverstring Lyre,icons/tools/instruments/harp-red.webp,assets/symbaroum/fallback-art/harp.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Wolf's Grooming File,,assets/symbaroum/find-art/grooming-file.webp,Bundled
+Curiosities,Copper Stationer's Fasteners,,assets/symbaroum/find-art/copper-fasteners.webp,Bundled
+Curiosities,Castle in Glass,,assets/symbaroum/find-art/castle-in-glass.webp,Bundled
+Curiosities,Ancient Cook's Skillet,,assets/symbaroum/find-art/ancient-skillet.webp,Bundled
+Curiosities,Bronze Measuring Set,,assets/symbaroum/find-art/bronze-measures.webp,Bundled
+Curiosities,Bone Glyph Discs,icons/commodities/treasure/token-carved-stone-brown.webp,assets/symbaroum/fallback-art/token.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Greenweave Basket,icons/containers/misc/basket-simple-yellow.webp,assets/symbaroum/fallback-art/basket.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Gilded Dentition Necklace,,assets/symbaroum/find-art/gilded-dentition-necklace.webp,Bundled
+Curiosities,Wraith-Owl Clasp,icons/commodities/treasure/brooch-gold-eye-green.webp,assets/symbaroum/fallback-art/brooch.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Warrior's Porcelain Dish,,assets/symbaroum/find-art/warrior-dish.webp,Bundled
+Curiosities,Lindworm Ivory Grooming Comb,,assets/symbaroum/find-art/lindworm-comb.webp,Bundled
+Curiosities,Orchard Serving Dish,,assets/symbaroum/find-art/orchard-dish.webp,Bundled
+Curiosities,Rose-Shaped Casket,,assets/symbaroum/find-art/rose-casket.webp,Bundled
+Curiosities,Scribe's Silver Pen,icons/skills/trades/academics-scribe-quill-gray.webp,assets/symbaroum/fallback-art/quill.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Artisan's Bronze Gauge,icons/tools/fishing/weight-steel-iron.webp,assets/symbaroum/fallback-art/fishing-hook.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Daemonic Ceramic Planter,icons/sundries/misc/plant-potted.webp,assets/symbaroum/fallback-art/herbs.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Goblin Expression Collection,,assets/symbaroum/find-art/goblin-expressions.webp,Bundled
+Curiosities,Noid Brewer's Formula,icons/sundries/documents/document-writing-pink.webp,assets/symbaroum/fallback-art/scroll.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Stage Dagger,icons/weapons/daggers/dagger-serrated-black.webp,assets/symbaroum/fallback-art/dagger.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Horned Owl Visor,icons/equipment/head/mask-horned-skull.webp,assets/symbaroum/fallback-art/mask.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Labrys Seal,icons/commodities/treasure/token-worn-yang-brown.webp,assets/symbaroum/fallback-art/token.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Ochre-Smoke Candle,icons/sundries/lights/candle-pillar-lit-yellow.webp,assets/symbaroum/fallback-art/candle.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Turning-Shade Lamp,icons/sundries/lights/lantern-steel.webp,assets/symbaroum/fallback-art/lantern.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Gemmed Eye Covering,icons/equipment/head/mask-tiger-silver.webp,assets/symbaroum/fallback-art/mask.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Miniature Stone Vessel,icons/containers/kitchenware/vase-clay-cracked-white.webp,assets/symbaroum/fallback-art/vase.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Great Beast's Collar,icons/sundries/misc/pet-collar-red.webp,assets/symbaroum/fallback-art/belt.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Ancient Cherry Seeds,icons/magic/nature/seed-acorn-glowing-green.webp,assets/symbaroum/fallback-art/herbs.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Copper Mosaic Pieces,,assets/symbaroum/find-art/copper-mosaic.webp,Bundled
+Curiosities,Blackbone Eating Spoon,icons/tools/cooking/soup-ladle.webp,assets/symbaroum/find-art/ancient-skillet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Inlaid Game Board,icons/sundries/gaming/gaming-set-dice.webp,assets/symbaroum/fallback-art/dice.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Ettercopal Chime,icons/tools/instruments/chimes-wood-white.webp,assets/symbaroum/fallback-art/chimes.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Lodestone Fragment,icons/commodities/stone/stone-chunk-iron-grey.webp,assets/symbaroum/fallback-art/stone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Scribe's Chalk Kit,,assets/symbaroum/find-art/chalk-kit.webp,Bundled
+Curiosities,Andrik Warrior Miniature,,assets/symbaroum/find-art/andrik-warrior.webp,Bundled
+Curiosities,Silver Pitch Fork,,assets/symbaroum/find-art/silver-pitchfork.webp,Bundled
+Curiosities,Greenmetal Stiletto,icons/weapons/daggers/dagger-ritual-red.webp,assets/symbaroum/fallback-art/dagger.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Articulated Ox Figurine,,assets/symbaroum/find-art/articulated-ox.webp,Bundled
+Curiosities,Pearl-Topped Cane,icons/weapons/staves/staff-simple.webp,assets/symbaroum/fallback-art/staff.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Triple-Arrow Fastener,icons/equipment/waist/belt-buckle-arrow-brown.webp,assets/symbaroum/fallback-art/belt.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Patterned Spyglass,icons/tools/navigation/spyglass-telescope-brass-blue.webp,assets/symbaroum/fallback-art/spyglass.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Uneven Hourglass,icons/tools/navigation/hourglass-grey.webp,assets/symbaroum/fallback-art/hourglass.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Birdwork Watering Vessel,icons/containers/kitchenware/jug-clay-brown-sealed.webp,assets/symbaroum/fallback-art/jug.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Exalted Ferret Specimen,,assets/symbaroum/find-art/ferret-specimen.webp,Bundled
+Curiosities,Birdcall Bone Pipe,icons/sundries/misc/pipe-bone.webp,assets/symbaroum/fallback-art/pipe.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Sweet Pearl,icons/commodities/gems/pearl-swirl-blue.webp,assets/symbaroum/fallback-art/gems.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Dreamcatcher Fragments,icons/commodities/treasure/dreamcatcher-brown.webp,assets/symbaroum/fallback-art/chimes.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Sealed Vintage,icons/consumables/potions/bottle-circular-corked-labeled-green.webp,assets/symbaroum/fallback-art/potion.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Jeberaja Idol,icons/commodities/treasure/figurine-idol.webp,assets/symbaroum/fallback-art/figurine.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Iridescent Standard,icons/sundries/flags/banner-standard-green.webp,assets/symbaroum/fallback-art/cloth.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Ashstone Finger Ring,icons/equipment/finger/ring-band-worn-gold.webp,assets/symbaroum/fallback-art/ring.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Troubled Dwarf Pin,icons/commodities/treasure/brooch-lightning-gold.webp,assets/symbaroum/fallback-art/brooch.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Relief-Map Buckle,icons/equipment/waist/belt-buckle-round.webp,assets/symbaroum/fallback-art/belt.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Monster-Slayer Relief,icons/commodities/treasure/plaque-stone-hammer.webp,assets/symbaroum/fallback-art/plaque.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Incomplete Jeweled Horn,icons/commodities/treasure/horn-carved-banded.webp,assets/symbaroum/fallback-art/horn.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,One-Eyed Toad Miniature,,assets/symbaroum/find-art/one-eyed-toad.webp,Bundled
+Curiosities,Ceremonial Golden Urn,icons/containers/kitchenware/vase-clay-painted-blue-gold.webp,assets/symbaroum/fallback-art/vase.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Duet Wind Instrument,icons/tools/instruments/flute-simple-wood.webp,assets/symbaroum/fallback-art/flute.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Withering-Grove Hairclip,icons/commodities/treasure/brooch-jeweled-green.webp,assets/symbaroum/fallback-art/brooch.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Hollow-Base Candlestick,icons/sundries/lights/candle-lit-red.webp,assets/symbaroum/fallback-art/candle.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Dark Pearl Strand,icons/equipment/neck/necklace-shells-brown.webp,assets/symbaroum/fallback-art/amulet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Troll-Skull Hammer,icons/weapons/hammers/hammer-double-engraved-ruby.webp,assets/symbaroum/fallback-art/warhammer.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Herbal Effigy,icons/commodities/treasure/doll-voodoo.webp,assets/symbaroum/fallback-art/figurine.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Striped Hollow Sphere,icons/commodities/treasure/glass-crystal-green.webp,assets/symbaroum/fallback-art/gems.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Ancient Absinthe,icons/consumables/potions/bottle-round-flask-fumes-purple.webp,assets/symbaroum/fallback-art/potion.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Jade Feline,,assets/symbaroum/find-art/jade-cat.webp,Bundled
+Curiosities,Elixir Flask Collection,icons/consumables/potions/vial-ornet-silver-black.webp,assets/symbaroum/fallback-art/potion.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Inscribed Iron Orb,icons/commodities/gems/gem-faceted-round-black.webp,assets/symbaroum/fallback-art/gems.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Metalwork Puzzle Casket,icons/commodities/treasure/puzzle-box-glowing-blue.webp,assets/symbaroum/fallback-art/chest.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Lineage Gown,icons/equipment/chest/robe-layered-red.webp,assets/symbaroum/find-art/verdant-robe.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Celestial Copper Plaque,icons/commodities/treasure/plaque-skull-blue-green.webp,assets/symbaroum/fallback-art/plaque.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Troll Cellar Brew,icons/consumables/potions/bottle-round-corked-orange.webp,assets/symbaroum/fallback-art/potion.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Carved Wooden Blade,icons/weapons/swords/sword-ringed-engraved.webp,assets/symbaroum/fallback-art/sword.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Perforated Obsidian Block,icons/commodities/stone/stone-chunk-teal.webp,assets/symbaroum/fallback-art/stone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Branch-Handled Vessel,,assets/symbaroum/find-art/branch-vessel.webp,Bundled
+Curiosities,Pale Unidentified Chain,icons/commodities/metal/chain-steel.webp,assets/symbaroum/find-art/bone-chainmail.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Violing Feather Cloak,icons/equipment/back/cloak-collared-feathers-green.webp,assets/symbaroum/fallback-art/cloak.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Gilt-Thread Tapestry,icons/commodities/cloth/cloth-bolt-gold-orange.webp,assets/symbaroum/fallback-art/cloth.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Preserved Ritual Hand,icons/commodities/biological/hand-gnarled-green.webp,assets/symbaroum/fallback-art/bones.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Third-Eye Stone Portrait,icons/commodities/treasure/bust-carved-stone.webp,assets/symbaroum/fallback-art/figurine.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Twin-Lindworm Key,icons/sundries/misc/key-round-steel-grey.webp,assets/symbaroum/fallback-art/key.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Scarlet Crystal Arrowpoint,icons/commodities/metal/arrowhead-steel.webp,assets/symbaroum/fallback-art/spear.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Trollhorn Cane,icons/weapons/staves/staff-ornate-banded-purple.webp,assets/symbaroum/fallback-art/staff.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Oversized Engraved Ring,icons/equipment/finger/ring-cabochon-engraved-gold-pink.webp,assets/symbaroum/fallback-art/ring.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Forge-and-Sorcery Bowl,icons/tools/laboratory/bowl-mixing.webp,assets/symbaroum/fallback-art/mortar.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Curtained Crown,icons/equipment/head/crown-gold-red.webp,assets/symbaroum/fallback-art/crown.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Disputed Gold Coin,icons/commodities/currency/coin-embossed-star-gold.webp,assets/symbaroum/fallback-art/coins.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Citrine Spider Miniature,icons/creatures/invertebrates/spider-beetle-runed-green.webp,assets/symbaroum/find-art/brass-beetle.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Fractured Scrying Globe,icons/commodities/treasure/crystal-ball-blue-purple.webp,assets/symbaroum/fallback-art/orb.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Mourning Spirit Hilt,icons/weapons/swords/sword-hilt-steel-green.webp,assets/symbaroum/fallback-art/sword.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Dried-Sea Tablet,icons/commodities/treasure/tablet-stone-grey-pink.webp,assets/symbaroum/fallback-art/runestone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Birdbone Wand,icons/weapons/wands/wand-carved-pink.webp,assets/symbaroum/fallback-art/wand.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Four-Finger War Glove,icons/equipment/hand/glove-armored-leather-steel-brown.webp,assets/symbaroum/fallback-art/gauntlet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Lindworm Luck Dice,icons/sundries/gaming/dice-pair-white-green.webp,assets/symbaroum/fallback-art/dice.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Winged Feline Decanter,,assets/symbaroum/find-art/winged-feline-decanter.webp,Bundled
+Curiosities,Water-Reactive Crystal,icons/commodities/gems/gem-rough-tapered-blue.webp,assets/symbaroum/fallback-art/gems.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Needled Noble Effigy,icons/commodities/treasure/doll-mummy.webp,assets/symbaroum/fallback-art/figurine.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Raven Feather Cloak,icons/equipment/back/cloak-collared-feathers-green.webp,assets/symbaroum/fallback-art/cloak.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Inscribed Davokar Bark,icons/commodities/wood/bark-grey.webp,assets/symbaroum/find-art/gloaming-root.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Alberetorian Inn Tankard,icons/containers/kitchenware/mug-simple-wooden-brown.webp,assets/symbaroum/fallback-art/wooden-cup.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Forest-Carved Bone Scroll Case,icons/containers/bags/case-scroll-leather-tan.webp,assets/symbaroum/fallback-art/scroll.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Ancestral Hair Bracelet,icons/commodities/materials/hair-braid-gold.webp,assets/symbaroum/fallback-art/hair.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Unfamiliar Stone Pendant,icons/equipment/neck/pendant-rough-silver-purple.webp,assets/symbaroum/fallback-art/amulet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Double-Symbol Brass Token,icons/commodities/treasure/token-engraved-symbols-grey.webp,assets/symbaroum/fallback-art/token.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Fallen Soldier's Broken Dagger,icons/weapons/daggers/dagger-jagged-handguard-black.webp,assets/symbaroum/fallback-art/dagger.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Rage Troll Bronze Bangle,icons/equipment/wrist/bracer-straight-copper-green.webp,assets/symbaroum/fallback-art/bracer.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Kadiz Clan Brooch,icons/commodities/treasure/brooch-shield-grey.webp,assets/symbaroum/fallback-art/brooch.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Runed Stone Circlet,icons/equipment/head/crown-thorns-gold.webp,assets/symbaroum/fallback-art/crown.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Toad's Square Coin,icons/commodities/currency/coin-engraved-square-gold.webp,assets/symbaroum/fallback-art/coins.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Unknown Bronze Medal,icons/commodities/treasure/medal-brass-red.webp,assets/symbaroum/fallback-art/token.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Empty-Mount Bronze Ring,icons/equipment/finger/ring-band-copper.webp,assets/symbaroum/fallback-art/ring.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Polished Lindworm Scale Bag,icons/commodities/leather/scales-blue-white.webp,assets/symbaroum/fallback-art/scales-fur.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Old Thingstead Relief,icons/commodities/treasure/plaque-stone-hammer.webp,assets/symbaroum/fallback-art/plaque.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Feather Disease Charm,icons/commodities/materials/feather-red-.webp,assets/symbaroum/fallback-art/feather.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Davokar Soil Jar,icons/containers/kitchenware/vase-clay-brown.webp,assets/symbaroum/fallback-art/vase.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Elvish-Figure Clay Pot,icons/containers/kitchenware/vase-clay-pot-decorated-red.webp,assets/symbaroum/fallback-art/vase.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Forest Seed Pouch,icons/containers/bags/pouch-leather-brown-green.webp,assets/symbaroum/fallback-art/pouch.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Pressed Deep-Forest Flower,icons/commodities/flowers/flower-grey-orange.webp,assets/symbaroum/fallback-art/herbs.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Etterherd in Glass,,assets/symbaroum/find-art/etterherd-glass.webp,Bundled
+Curiosities,Embroidered Ruin Script,icons/commodities/cloth/cloth-bolt-embroidered-pink.webp,assets/symbaroum/fallback-art/cloth.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Alleged Elven Flint Arrowhead,icons/commodities/metal/arrowhead-steel.webp,assets/symbaroum/fallback-art/spear.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Baiagorn Eye Vial,,assets/symbaroum/find-art/baiagorn-eye.webp,Bundled
+Curiosities,Alberetorian Knight's Tabard Scrap,icons/commodities/cloth/cloth-scraps-plain.webp,assets/symbaroum/fallback-art/cloth.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Great War Bull-Horn Fragment,icons/commodities/bones/horn-worn-curved-grey.webp,assets/symbaroum/fallback-art/horn.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Lindaros Ruin Fragment,,assets/symbaroum/find-art/lindaros-fragment.webp,Bundled
+Curiosities,Dragon Fly Wing in Quartz,,assets/symbaroum/find-art/dragonfly-wing-quartz.webp,Bundled
+Curiosities,Fragrant Davokar Herb Pouch,icons/consumables/plants/herb-tied-bundle-dried-yellow.webp,assets/symbaroum/fallback-art/herbs.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Elf-Warding Hagstone,,assets/symbaroum/find-art/hagstone.webp,Bundled
+Curiosities,Halved Barbarian Mask,,assets/symbaroum/find-art/halved-mask.webp,Bundled
+Curiosities,Elf-Ward Horseshoe,icons/sundries/misc/horseshoe-iron.webp,assets/symbaroum/fallback-art/horseshoe.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Black Stone Bronze Mount,,assets/symbaroum/find-art/black-stone-mount.webp,Bundled
+Curiosities,Prios Saint's Knucklebone,icons/commodities/bones/bone-simple-white-brown.webp,assets/symbaroum/fallback-art/bones.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Unidentified Great Feather,icons/commodities/materials/feather-damaged-brown.webp,assets/symbaroum/fallback-art/feather.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Mixed Worked Stone Fragments,,assets/symbaroum/find-art/worked-stone-fragments.webp,Bundled
+Curiosities,Troll-Face Belt Buckle,icons/equipment/waist/belt-buckle-horned.webp,assets/symbaroum/fallback-art/belt.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Elves Hunting Trolls Bracelet,icons/equipment/wrist/bracelet-spiked-steel.webp,assets/symbaroum/fallback-art/bracer.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Doudram River Pebbles,icons/commodities/stone/stone-porous-blue.webp,assets/symbaroum/fallback-art/stone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Rage Troll Tooth Pendant,,assets/symbaroum/find-art/tooth-pendant.webp,Bundled
+Curiosities,Küam Zamok Coin,,assets/symbaroum/find-art/kuam-zamok-coin.webp,Bundled
+Curiosities,Wooden Lindworm Miniature,,assets/symbaroum/find-art/wooden-lindworm.webp,Bundled
+Curiosities,Disturbing Miniature Clan Mask,icons/equipment/head/mask-carved-face-orange.webp,assets/symbaroum/fallback-art/mask.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Green Vined Bronze Necklace,icons/equipment/neck/necklace-faceted-gold-green.webp,assets/symbaroum/fallback-art/amulet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Deep Davokar Seashell,icons/commodities/biological/shell-ribbed-gold.webp,assets/symbaroum/find-art/shell-diver-mask.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Stained Flint Knife,icons/weapons/daggers/knife-engraved-black.webp,assets/symbaroum/fallback-art/dagger.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Ancestor's Rusted Sword,,assets/symbaroum/find-art/rusted-sword.webp,Bundled
+Curiosities,Spider King's Brooch,icons/equipment/neck/necklace-animal-spider-silver.webp,assets/symbaroum/fallback-art/fang-necklace.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Torn Grimoire Leaf,icons/sundries/documents/document-torn-diagram-tan.webp,assets/symbaroum/fallback-art/scroll.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Scratched Script Palmstone,icons/commodities/stone/stone-chunk-grey-white.webp,assets/symbaroum/fallback-art/stone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Marked Thistle Hold Map,icons/tools/navigation/map-marked-red.webp,assets/symbaroum/fallback-art/map.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Pilgrim's Pewter Luck Charm,icons/equipment/neck/amulet-round-faceted-green.webp,assets/symbaroum/fallback-art/amulet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Symbarian Rune Pendant,icons/equipment/neck/amulet-engraved-wood.webp,assets/symbaroum/fallback-art/amulet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Spider-Engraved Chitin,icons/equipment/wrist/bracer-segmented-chitin.webp,assets/symbaroum/fallback-art/bracer.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Spider-Thread Cloth,icons/commodities/cloth/cloth-bolt-light-green.webp,assets/symbaroum/fallback-art/cloth.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Incomplete Symbarian Inscription,icons/commodities/treasure/tablet-stone-grey-pink.webp,assets/symbaroum/fallback-art/runestone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Unfamiliar Fingerbone,icons/commodities/bones/bone-joint-tan.webp,assets/symbaroum/fallback-art/bones.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Bronze-Bound Troll Horn,icons/commodities/bones/horn-carved-drinking-white.webp,assets/symbaroum/fallback-art/horn.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Colorful Giant Snail Shell,icons/commodities/biological/shell-snail.brown.webp,assets/symbaroum/find-art/shell-diver-mask.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Davokar Twig Poppet,icons/commodities/treasure/doll-voodoo.webp,assets/symbaroum/fallback-art/figurine.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Monster-Hide Pouch,icons/containers/bags/pouch-leather-yellow.webp,assets/symbaroum/fallback-art/pouch.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Violing Feather Quill,icons/tools/scribal/ink-quill-pink.webp,assets/symbaroum/fallback-art/quill.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Porcelain-Head Rag Doll,icons/commodities/treasure/doll-mummy.webp,assets/symbaroum/fallback-art/figurine.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Sketch of Unrecognized Ruin,icons/tools/navigation/map-simple-brown.webp,assets/symbaroum/fallback-art/map.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Bag of Symbarian Runestones,icons/magic/symbols/runes-carved-stone-red.webp,assets/symbaroum/fallback-art/runestone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Last Family Blood Vial,icons/consumables/potions/vial-cork-red.webp,assets/symbaroum/fallback-art/potion.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Unknown-Bone Dice Set,icons/sundries/gaming/dice-runed-tan.webp,assets/symbaroum/fallback-art/dice.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Bound Forest Twigs,icons/consumables/plants/dried-leaf-stem-twig-green.webp,assets/symbaroum/fallback-art/herbs.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Extinct Alberetorian House Signet,icons/equipment/finger/ring-signet-silver.webp,assets/symbaroum/fallback-art/ring.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Unfamiliar Thistle Hold Signet,icons/equipment/finger/ring-signet-copper.webp,assets/symbaroum/fallback-art/ring.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Miniature Rage Troll Skeleton,icons/magic/death/skeleton-glow-yellow-black.webp,assets/symbaroum/fallback-art/bones.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Pseudo-Symbarian Inscribed Skull,icons/commodities/bones/skull-hollow-worn-white.webp,assets/symbaroum/fallback-art/bones.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Clapperless Inscribed Bell,icons/tools/instruments/bell-brass.webp,assets/symbaroum/fallback-art/bell.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Alberetorian Farm Soil,icons/magic/nature/plant-sproud-hands-dirt-green.webp,assets/symbaroum/fallback-art/herbs.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Unknown-Skin Bronze Drum,icons/tools/instruments/drum-hand-tan.webp,assets/symbaroum/fallback-art/drum.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Slumbering Wrath Armor Fragment,,assets/symbaroum/find-art/armor-fragment.webp,Bundled
+Curiosities,Witch's Sealed Oddments Pouch,icons/containers/bags/pouch-leather-silver-green.webp,assets/symbaroum/fallback-art/pouch.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Ancestor's Davokar Bone Trophy,icons/commodities/bones/bone-fragments-grey.webp,assets/symbaroum/fallback-art/bones.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Petrified-Tree Grain Stone,icons/commodities/stone/stone-chunk-moss-grey.webp,assets/symbaroum/fallback-art/stone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Great War Funerary Ash Box,icons/commodities/treasure/box-jade-tassel.webp,assets/symbaroum/fallback-art/chest.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Davokar Insect Carapace Box,icons/commodities/treasure/box-jade-tassel.webp,assets/symbaroum/fallback-art/chest.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Blended-Metal Sphere,icons/commodities/gems/gem-faceted-round-black.webp,assets/symbaroum/fallback-art/gems.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Titans Summit Pebble,icons/commodities/stone/stone-pile-grey.webp,assets/symbaroum/fallback-art/stone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Skin-Leather Davokar Map,icons/tools/navigation/map-simple-tree.webp,assets/symbaroum/fallback-art/map.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Oddly Etched Steel Bangle,icons/equipment/wrist/bracelet-embossed-steel.webp,assets/symbaroum/fallback-art/bracer.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Unidentifiable Polished Metal,icons/commodities/materials/metal-liquid.webp,assets/symbaroum/find-art/copper-fasteners.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Broken Sun Talisman,icons/commodities/treasure/talisman-embossed-rune-red.webp,assets/symbaroum/fallback-art/amulet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Pre-Prios Wooden God Symbol,icons/commodities/treasure/figurine-idol.webp,assets/symbaroum/fallback-art/figurine.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Mixed Fang Necklace,icons/equipment/neck/necklace-simple-teeth.webp,assets/symbaroum/fallback-art/fang-necklace.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Forest-Carved Heartwood Box,icons/containers/chest/chest-simple-box-brown.webp,assets/symbaroum/fallback-art/chest.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Miniature Prios Scripture Scroll,icons/sundries/scrolls/scroll-yellow-teal.webp,assets/symbaroum/fallback-art/scroll.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Lost Cult Token,icons/commodities/treasure/token-engraved-symbols-grey.webp,assets/symbaroum/fallback-art/token.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Alberetor Defense Company Banner,icons/sundries/flags/banner-worn-red.webp,assets/symbaroum/fallback-art/cloth.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Torn Torch Pamphlet,icons/sundries/documents/document-torn-diagram-tan.webp,assets/symbaroum/fallback-art/scroll.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Humanoid Davokar Root,icons/magic/nature/root-vine-entangled-humanoid.webp,assets/symbaroum/find-art/gloaming-root.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Marsh Oily Liquid Vial,icons/consumables/potions/vial-cork-blue.webp,assets/symbaroum/fallback-art/potion.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Deep Davokar Hawthorn Wand,icons/weapons/wands/wand-carved-fire.webp,assets/symbaroum/fallback-art/wand.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Wax-Sealed Sacred Water Vial,icons/consumables/potions/vial-cork-green.webp,assets/symbaroum/fallback-art/potion.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Polished Davokar Heartwood Ball,icons/commodities/stone/stone-white-quartz-ball.webp,assets/symbaroum/fallback-art/stone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Polished Davokar Ash Wand,icons/weapons/wands/wand-skull-feathers.webp,assets/symbaroum/fallback-art/wand.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Inscribed Silver Serving Tray,,assets/symbaroum/find-art/silver-serving-tray.webp,Bundled
+Curiosities,Veined Scarlet Gem,icons/commodities/gems/gem-faceted-rough-red.webp,assets/symbaroum/fallback-art/gems.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Signet-Laden Gauntlet,icons/equipment/hand/gauntlet-armored-red-gold.webp,assets/symbaroum/fallback-art/gauntlet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Serpent Torc,,assets/symbaroum/find-art/serpent-torc.webp,Bundled
+Curiosities,Cat-and-Hound Rod,icons/weapons/staves/staff-engraved-wood.webp,assets/symbaroum/fallback-art/staff.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Chromatic Lantern,icons/sundries/lights/lantern-iron-yellow.webp,assets/symbaroum/fallback-art/lantern.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Cosmetic Oil Vessel,icons/containers/kitchenware/vase-clay-etched-brown.webp,assets/symbaroum/fallback-art/vase.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Trollhorn Tankard,icons/containers/kitchenware/mug-stein-grey.webp,assets/symbaroum/fallback-art/wooden-cup.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Distorted Reflection Lump,icons/sundries/survival/mirror-plain.webp,assets/symbaroum/fallback-art/mirror.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Seasonal Glass Chime,icons/tools/instruments/chimes-wood-brown.webp,assets/symbaroum/fallback-art/chimes.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Eoks Bull Miniature,,assets/symbaroum/find-art/eoks-bull.webp,Bundled
+Curiosities,Pure Magic Glass Text,,assets/symbaroum/find-art/glass-rune-text.webp,Bundled
+Curiosities,Boar-Bristle Artist's Set,icons/tools/hand/brush-paint-pink.webp,assets/symbaroum/fallback-art/quill.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Warm-Air Alto Flute,icons/tools/instruments/flute-simple-wood.webp,assets/symbaroum/fallback-art/flute.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Slumber Arrowpoint Set,icons/weapons/ammunition/arrowhead-glowing-blue.webp,assets/symbaroum/fallback-art/spear.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Yonderworld Astrolabe,,assets/symbaroum/find-art/astrolabe.webp,Bundled
+Curiosities,Stone Pyramid Game Pieces,icons/commodities/treasure/puzzle-pyramid.webp,assets/symbaroum/fallback-art/stone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Ziggurat Coffer,icons/commodities/treasure/puzzle-box-glowing-blue.webp,assets/symbaroum/fallback-art/chest.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Jeweled Apple Tree,,assets/symbaroum/find-art/jeweled-apple-tree.webp,Bundled
+Curiosities,Haman Principle Pendants,icons/equipment/neck/pendant-gold-crystal-blue.webp,assets/symbaroum/fallback-art/amulet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Memory Hand Mirror,icons/sundries/survival/mirror-plain.webp,assets/symbaroum/fallback-art/mirror.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Growth Cycle Paintings,icons/commodities/treasure/plaque-wood-tree.webp,assets/symbaroum/fallback-art/plaque.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Treeform Silver Candlestick,icons/sundries/lights/candle-unlit-white.webp,assets/symbaroum/fallback-art/candle.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Locked Refuge Chest,icons/containers/chest/chest-simple-elm-tan.webp,assets/symbaroum/fallback-art/chest.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Blue-Eyed Cat Lamp,icons/sundries/lights/lantern-iron-lit-yellow.webp,assets/symbaroum/fallback-art/lantern.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Mercy's Engraved Sickle,icons/weapons/sickles/sickle-wrapped-engraved-green.webp,assets/symbaroum/fallback-art/sickle.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Mosaic Serpent Forearm Ornaments,icons/equipment/wrist/bracelet-spiked-black.webp,assets/symbaroum/fallback-art/bracer.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Letter-Learning Blocks,,assets/symbaroum/find-art/letter-blocks.webp,Bundled
+Curiosities,Blind Vegetal Mask,icons/equipment/head/mask-carved-face-orange.webp,assets/symbaroum/fallback-art/mask.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Hidden-Heel Riding Boots,icons/equipment/feet/boots-leather-red-gold.webp,assets/symbaroum/fallback-art/boots.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Ornamented War Horn,icons/commodities/bones/horn-antler-tan.webp,assets/symbaroum/fallback-art/horn.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Monster-Jaw Comb,,assets/symbaroum/find-art/jaw-comb.webp,Bundled
+Curiosities,Prewar Alberetor Maps,icons/tools/navigation/map-marked-blue.webp,assets/symbaroum/fallback-art/map.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Painted Skull Chest,icons/containers/chest/chest-small-gold-cherry.webp,assets/symbaroum/fallback-art/chest.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Alberetorian Bronze Measures,,assets/symbaroum/find-art/bronze-measures.webp,Bundled
+Curiosities,Roaring Daemon Helmet Visor,icons/equipment/head/mask-carved-face-orange.webp,assets/symbaroum/fallback-art/mask.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Lover's Silver Armlet,icons/equipment/wrist/bracelet-spiked-black.webp,assets/symbaroum/fallback-art/bracer.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Bone-Rack Throwing Daggers,icons/weapons/daggers/dagger-bone-purple.webp,assets/symbaroum/fallback-art/dagger.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Golden Artist's Box,icons/containers/chest/chest-simple-box-brown.webp,assets/symbaroum/fallback-art/chest.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Pearlescent Chamber Vessel,icons/containers/kitchenware/vase-clay-pot-decorated-red.webp,assets/symbaroum/fallback-art/vase.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Southern Mineral Cabinet,icons/commodities/gems/gem-shattered-teal.webp,assets/symbaroum/fallback-art/gems.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Third Encyclopedic Volume,icons/sundries/books/book-symbol-triangle-silver-brown.webp,assets/symbaroum/book-art/arcane-research.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Deserted Gilded Aviary,icons/sundries/misc/cage-bird.webp,assets/symbaroum/fallback-art/chest.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Misaligned Silver Astrolabe,,assets/symbaroum/find-art/astrolabe.webp,Bundled
+Curiosities,Ebony Family Portrait Set,,assets/symbaroum/find-art/ebony-portraits.webp,Bundled
+Curiosities,Cold Obsidian Idol,icons/commodities/treasure/figurine-idol.webp,assets/symbaroum/fallback-art/figurine.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Golden-Needle Manikin,icons/commodities/treasure/doll-voodoo.webp,assets/symbaroum/fallback-art/figurine.webp,Use stock image only after successful decode; otherwise bundled fallback
+Curiosities,Jeweled Cavalry Bridle,,assets/symbaroum/find-art/jeweled-bridle.webp,Bundled
+Curiosities,Dakothnic Glass Medallion,icons/equipment/neck/amulet-round-silver-teal.webp,assets/symbaroum/fallback-art/amulet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Vase of Stilled Growth,,assets/symbaroum/find-art/stilled-growth-vase.webp,Bundled
+Mystical Treasures,Shell Diver's Mask,,assets/symbaroum/find-art/shell-diver-mask.webp,Bundled
+Mystical Treasures,Mountain Chill Fan,,assets/symbaroum/find-art/mountain-chill-fan.webp,Bundled
+Mystical Treasures,Blight-Warning Bell,,assets/symbaroum/find-art/blight-warning-bell.webp,Bundled
+Mystical Treasures,Private Journal,icons/sundries/books/book-embossed-bound-brown.webp,assets/symbaroum/book-art/arcane-research.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Powder of Youth,icons/commodities/gems/powder-raw-white.webp,assets/symbaroum/fallback-art/specimen.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Insect-Warding Amulet,icons/equipment/neck/amulet-carved-stone-bottle.webp,assets/symbaroum/fallback-art/amulet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Incense of Influence,icons/sundries/lights/candle-lit-yellow.webp,assets/symbaroum/fallback-art/candle.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Jealous Wedding Ring,icons/equipment/finger/ring-band-engraved-silver-teal.webp,assets/symbaroum/fallback-art/ring.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Hunter's Distorting Lenses,icons/equipment/head/goggles-brass-glass.webp,assets/symbaroum/fallback-art/goggles.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Beast-Head Bola,icons/weapons/thrown/bolas-stone.webp,assets/symbaroum/fallback-art/stone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Oracle's Briar Pipe,icons/sundries/misc/pipe-wooden-straight-brown.webp,assets/symbaroum/fallback-art/pipe.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Lantern of Concealed Feelings,,assets/symbaroum/find-art/concealed-feelings-lantern.webp,Bundled
+Mystical Treasures,Unyielding Right Gauntlet,icons/equipment/hand/gauntlet-tooled-leather-grey.webp,assets/symbaroum/fallback-art/gauntlet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Ring of the Cleansing One,icons/equipment/finger/ring-band-rounded-gold.webp,assets/symbaroum/fallback-art/ring.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Blackened Lock Key,icons/sundries/misc/key-ring-long-silver.webp,assets/symbaroum/fallback-art/key.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Northstar Crystal,icons/commodities/gems/gem-faceted-rough-purple.webp,assets/symbaroum/fallback-art/gems.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Silver-Fed Brewing Pot,icons/tools/laboratory/cauldron-filled-gold.webp,assets/symbaroum/fallback-art/cauldron.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Scarlet Trophy Knife,icons/weapons/daggers/dagger-curved-red.webp,assets/symbaroum/fallback-art/dagger.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Death-Rune Ruby,icons/commodities/gems/gem-faceted-radiant-red.webp,assets/symbaroum/fallback-art/gems.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Burning Nightvision Mask,icons/commodities/treasure/mask-wood-tan.webp,assets/symbaroum/fallback-art/mask.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,White-Pupil Elixir,icons/consumables/potions/potion-bottle-corked-white.webp,assets/symbaroum/fallback-art/potion.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Crown of Delayed Corruption,icons/commodities/treasure/crown-gold-laurel-wreath.webp,assets/symbaroum/fallback-art/crown.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Dazzling Mirror Shield,icons/equipment/shield/targe-steel-blue.webp,assets/symbaroum/fallback-art/shield.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Jar of Smothering Fog,icons/consumables/potions/flask-corked-purple-glow.webp,assets/symbaroum/fallback-art/potion.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Searing Bone Necklace,icons/equipment/neck/necklace-carved-bone-skull.webp,assets/symbaroum/fallback-art/fang-necklace.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Desiccant Powder,icons/commodities/materials/powder-grey.webp,assets/symbaroum/fallback-art/mortar.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Moonlit Shadow Prism,,assets/symbaroum/find-art/moonlit-prism.webp,Bundled
+Mystical Treasures,Innocence Skull,icons/commodities/bones/skull-white-purple.webp,assets/symbaroum/fallback-art/bones.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Abomination-Warning Statuette,,assets/symbaroum/find-art/abomination-statuette.webp,Bundled
+Mystical Treasures,Dread Drum,icons/tools/instruments/drum-standing-glowing-green.webp,assets/symbaroum/fallback-art/drum.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Sorcerer's Rotating Cylinder,,assets/symbaroum/find-art/rotating-cylinder.webp,Bundled
+Mystical Treasures,Serpent-Bite Medallion,icons/equipment/neck/amulet-round-engraved-gold.webp,assets/symbaroum/fallback-art/amulet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Bear-Faced Buckle,icons/equipment/waist/belt-buckle-horned.webp,assets/symbaroum/fallback-art/belt.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Eyes of Premonition,icons/commodities/biological/eye-blue-gold.webp,assets/symbaroum/find-art/baiagorn-eye.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Owl of the False Shadow,,assets/symbaroum/find-art/false-shadow-owl.webp,Bundled
+Mystical Treasures,Ever-Steady Alchemist's Pot,,assets/symbaroum/find-art/alchemists-pot.webp,Bundled
+Mystical Treasures,Acorns of Sudden Growth,icons/consumables/nuts/acorn-glowing-brown.webp,assets/symbaroum/fallback-art/herbs.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Quill of Answers,icons/tools/scribal/ink-quill-red.webp,assets/symbaroum/fallback-art/quill.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Candles of Sentiment,icons/sundries/lights/candle-lit-angelic.webp,assets/symbaroum/fallback-art/candle.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Map of True Need,icons/tools/navigation/map-marked-brown.webp,assets/symbaroum/fallback-art/map.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Akra's Ring,icons/equipment/finger/ring-band-engraved-silver.webp,assets/symbaroum/fallback-art/ring.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Glasses of Hidden Script,icons/equipment/head/goggles-leather-tan.webp,assets/symbaroum/fallback-art/goggles.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Screaming Shoulder Bag,icons/containers/bags/satchel-leather-silver-tan.webp,assets/symbaroum/fallback-art/pouch.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Idle Servant Broom,icons/tools/hand/broom-straw-brown.webp,assets/symbaroum/fallback-art/basket.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Witch Braid of Death's Reprieve,icons/commodities/materials/hair-braid-gold.webp,assets/symbaroum/fallback-art/hair.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Bell of the Fitting Mount,icons/tools/instruments/bell-silver.webp,assets/symbaroum/fallback-art/bell.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Cup of the Second Dose,icons/containers/kitchenware/goblet-skeletal-black.webp,assets/symbaroum/fallback-art/goblet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Black Plate Gauntlet of Strength,icons/equipment/hand/gauntlet-armored-black.webp,assets/symbaroum/fallback-art/gauntlet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,White-Flame Mourning Veil,icons/equipment/head/hood-cloth-blue-white.webp,assets/symbaroum/fallback-art/hood.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Watchful Eye Locket,icons/equipment/neck/amulet-carved-stone-eye.webp,assets/symbaroum/fallback-art/amulet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Urn of the Air Spirit,icons/containers/kitchenware/vase-clay-cracked-grey.webp,assets/symbaroum/fallback-art/vase.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Ritualist's Mandala,icons/magic/symbols/circle-ouroboros.webp,assets/symbaroum/fallback-art/runestone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Jade Elephant,,assets/symbaroum/find-art/jade-elephant.webp,Bundled
+Mystical Treasures,Ink for One Reader,icons/tools/scribal/ink-quill-red.webp,assets/symbaroum/fallback-art/quill.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Bestiary of Daemons and Beasts,icons/sundries/books/book-red-square.webp,assets/symbaroum/book-art/arcane-research.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Spool of the Returning Thread,icons/commodities/cloth/thread-spindle-red.webp,assets/symbaroum/fallback-art/thread.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Wax of the Last Touch,icons/sundries/lights/candle-unlit-grey.webp,assets/symbaroum/fallback-art/candle.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Farthing of the Honest Mint,icons/commodities/currency/coin-engraved-slot-one-copper.webp,assets/symbaroum/fallback-art/coins.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Thirsting Cup,icons/containers/kitchenware/goblet-worn-engraved-leaf-brown.webp,assets/symbaroum/fallback-art/goblet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Suture of the Forgotten Seamstress,icons/tools/hand/needle-thread-spool.webp,assets/symbaroum/fallback-art/thread.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Pebble of the Quiet Step,icons/commodities/stone/stone-chunk-grey-white.webp,assets/symbaroum/fallback-art/stone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Fallowwalk Insoles,icons/equipment/feet/boots-leather-red-gold.webp,assets/symbaroum/fallback-art/boots.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Lichen Hourglass,icons/tools/navigation/hourglass-yellow.webp,assets/symbaroum/fallback-art/hourglass.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Stone of the Unforgotten Name,icons/commodities/stone/stone-chunk-moss-grey.webp,assets/symbaroum/fallback-art/stone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Surveyor's Echo Chalk,,assets/symbaroum/find-art/chalk-kit.webp,Bundled
+Mystical Treasures,Copper Seal of the Untampered Pact,icons/commodities/treasure/token-engraved-eye-red.webp,assets/symbaroum/fallback-art/token.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Gravewarden's Nail,icons/tools/fasteners/nail-steel.webp,assets/symbaroum/fallback-art/fasteners.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Paired Stones of the Lost Companions,icons/commodities/stone/stone-chunk-moss-grey.webp,assets/symbaroum/fallback-art/stone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Scentfold Cloak,icons/equipment/back/cloak-layered-red-orange.webp,assets/symbaroum/fallback-art/cloak.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Copper Pin of the Steady Surgeon,icons/tools/fasteners/pin-round.webp,assets/symbaroum/fallback-art/fasteners.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Mask of the Unfamiliar Accent,icons/equipment/head/mask-carved-wood-white.webp,assets/symbaroum/fallback-art/mask.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Caskless Flask,icons/consumables/potions/flask-corked-green.webp,assets/symbaroum/fallback-art/potion.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Moth-Seam Bookwrap,,assets/symbaroum/find-art/moth-bookwrap.webp,Bundled
+Mystical Treasures,The Mason's Hollow Hammer,icons/tools/hand/hammer-mason-white-grey.webp,assets/symbaroum/fallback-art/warhammer.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Briar Fingers,icons/weapons/fist/claw-gauntlet-poison-green.webp,assets/symbaroum/fallback-art/gauntlet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Waking Shard,icons/commodities/gems/gem-fragments-rough-green.webp,assets/symbaroum/fallback-art/gems.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Lodestone of the Borrowed Needle,icons/tools/navigation/compass-worn-copper.webp,assets/symbaroum/fallback-art/compass.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Slate of the Two Scribes,,assets/symbaroum/find-art/two-scribes-slate.webp,Bundled
+Mystical Treasures,Pouch of the Preserved Specimen,icons/containers/bags/pouch-leather-silver-brown.webp,assets/symbaroum/fallback-art/pouch.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Brass Beetle of the Threshold,,assets/symbaroum/find-art/brass-beetle.webp,Bundled
+Mystical Treasures,Salt of the Unfrozen Hearth,icons/consumables/food/salt-seasoning-spice-pink.webp,assets/symbaroum/fallback-art/herbs.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Drowned Wick Lantern,icons/sundries/lights/lantern-iron-lit-yellow.webp,assets/symbaroum/fallback-art/lantern.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Whetstone of One Keen Stroke,icons/commodities/stone/stone-chunk-tan.webp,assets/symbaroum/fallback-art/stone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Rivet of the Last Shieldwall,icons/tools/fasteners/rivet-mount-post-steel.webp,assets/symbaroum/fallback-art/fasteners.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Ground-Singer's Buckle,icons/equipment/waist/belt-buckle-skull.webp,assets/symbaroum/fallback-art/belt.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Ash of the Forked Trail,icons/containers/ammunition/powder-horn-worn.webp,assets/symbaroum/fallback-art/horn.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Messenger's Clasp,icons/commodities/treasure/brooch-crown-gold.webp,assets/symbaroum/fallback-art/brooch.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Hook of Narrow Reaches,icons/tools/fishing/hook-barbed-steel-brown.webp,assets/symbaroum/fallback-art/fishing-hook.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Stain-Eater's Stone,icons/commodities/stone/stone-meterorite-glowing-yellow.webp,assets/symbaroum/fallback-art/stone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Plaque of Patient Translation,icons/commodities/treasure/plaque-wood-leaves.webp,assets/symbaroum/fallback-art/plaque.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Candle of the Hand at Rest,icons/sundries/lights/candle-unlit-grey.webp,assets/symbaroum/fallback-art/candle.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Whispering Fang of the Pack,icons/creatures/abilities/fang-tooth-blood-red.webp,assets/symbaroum/fallback-art/tooth.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Mercer's Reed Balance,icons/tools/hand/scale-balances-merchant-brown.webp,assets/symbaroum/fallback-art/scale.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Dripstone of Safe Passage,icons/commodities/stone/stone-cratered-brown.webp,assets/symbaroum/fallback-art/stone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Gloaming Root's Gift,,assets/symbaroum/find-art/gloaming-root.webp,Bundled
+Mystical Treasures,The Doorstone of Deferred Noise,,assets/symbaroum/find-art/doorstone.webp,Bundled
+Mystical Treasures,The Bell of the Empty Chair,icons/tools/instruments/bell-brass-brown.webp,assets/symbaroum/fallback-art/bell.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Cobbler's Road-Worn Stud,icons/tools/fasteners/nail-steel-grey.webp,assets/symbaroum/fallback-art/fasteners.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,The Mourner's Mirror of Kindness,icons/sundries/survival/mirror-plain.webp,assets/symbaroum/fallback-art/mirror.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Parchments of the Forgotten Cults,icons/sundries/scrolls/scroll-symbol-spiral.webp,assets/symbaroum/fallback-art/scroll.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Belt of the Blackened Shadow,icons/equipment/waist/belt-buckle-ring-leather-brown.webp,assets/symbaroum/fallback-art/belt.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Bellflower Mug of Double Potency,icons/containers/kitchenware/mug-wooden-blue.webp,assets/symbaroum/fallback-art/wooden-cup.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Spearhead of the Unbodied,icons/weapons/polearms/spear-flared-worn-grey.webp,assets/symbaroum/fallback-art/spear.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Verdant Robe of Caustic Blood,,assets/symbaroum/find-art/verdant-robe.webp,Bundled
+Mystical Treasures,Mask of Nine Reprieves,icons/equipment/head/mask-carved-wood-pink.webp,assets/symbaroum/fallback-art/mask.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Scourge of Seven Scars,icons/weapons/misc/whip-red-yellow.webp,assets/symbaroum/fallback-art/whip.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Rose-Gold Ring of the Buried Mystic,icons/equipment/finger/ring-band-copper.webp,assets/symbaroum/fallback-art/ring.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Pouch of Restless Embers,icons/containers/bags/pouch-gold-grey.webp,assets/symbaroum/fallback-art/pouch.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Staff of the Resentful Woods,icons/weapons/staves/staff-forked-wood.webp,assets/symbaroum/fallback-art/staff.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Seed of the Cleansing Grove,icons/magic/nature/seed-acorn-glowing-green.webp,assets/symbaroum/fallback-art/herbs.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Bone-Woven Chainmail,,assets/symbaroum/find-art/bone-chainmail.webp,Bundled
+Mystical Treasures,Swift Walker Rune,,assets/symbaroum/mystical-treasures/113-swift-walker-rune.png,Bundled
+Mystical Treasures,Piercing Sight Rune,,assets/symbaroum/mystical-treasures/114-piercing-sight-rune.png,Bundled
+Mystical Treasures,Rune of Ancient Knowledge,,assets/symbaroum/mystical-treasures/115-rune-of-ancient-knowledge.png,Bundled
+Mystical Treasures,Rune of the Stalwart Spine,,assets/symbaroum/mystical-treasures/116-rune-of-the-stalwart-spine.png,Bundled
+Mystical Treasures,Rune of the Lurker,,assets/symbaroum/mystical-treasures/117-rune-of-the-lurker.png,Bundled
+Mystical Treasures,Rune of the Murky Visage,,assets/symbaroum/mystical-treasures/118-rune-of-the-murky-visage.png,Bundled
+Mystical Treasures,Rune of the Dubious Charmer,,assets/symbaroum/mystical-treasures/119-rune-of-the-dubious-charmer.png,Bundled
+Mystical Treasures,Rune of the Mental Wraith,,assets/symbaroum/mystical-treasures/120-rune-of-the-mental-wraith.png,Bundled
+Mystical Treasures,Bloodbound Ring,,assets/symbaroum/mystical-treasures/121-bloodbound-ring.png,Bundled
+Mystical Treasures,Ring of Testimony,,assets/symbaroum/mystical-treasures/122-ring-of-testimony.png,Bundled
+Mystical Treasures,Ophidian Ring,,assets/symbaroum/mystical-treasures/123-ophidian-ring.png,Bundled
+Mystical Treasures,Squire’s Ring,,assets/symbaroum/mystical-treasures/124-squires-ring.png,Bundled
+Mystical Treasures,Ring of Absolution,,assets/symbaroum/mystical-treasures/125-ring-of-absolution.png,Bundled
+Mystical Treasures,Ring of Fortitude,,assets/symbaroum/mystical-treasures/126-ring-of-fortitude.png,Bundled
+Mystical Treasures,Ring of the Scholar,,assets/symbaroum/mystical-treasures/127-ring-of-the-scholar.png,Bundled
+Mystical Treasures,Catalytic Ring,,assets/symbaroum/mystical-treasures/128-catalytic-ring.png,Bundled
+Mystical Treasures,Diplomat’s Ring,,assets/symbaroum/mystical-treasures/129-diplomats-ring.png,Bundled
+Mystical Treasures,Ring of the Wayfarer,,assets/symbaroum/mystical-treasures/130-ring-of-the-wayfarer.png,Bundled
+Mystical Treasures,Veil of Concealment,,assets/symbaroum/mystical-treasures/131-veil-of-concealment.png,Bundled
+Mystical Treasures,Effigy of the Dead King,,assets/symbaroum/mystical-treasures/132-effigy-of-the-dead-king.png,Bundled
+Mystical Treasures,Chalice of Pure Silver,,assets/symbaroum/mystical-treasures/133-chalice-of-pure-silver.png,Bundled
+Mystical Treasures,Lazúlis Dagger,,assets/symbaroum/mystical-treasures/134-lazulis-dagger.png,Bundled
+Mystical Treasures,Amulet of Fury,,assets/symbaroum/mystical-treasures/135-amulet-of-fury.png,Bundled
+Mystical Treasures,Amulet of the Mystic,,assets/symbaroum/mystical-treasures/136-amulet-of-the-mystic.png,Bundled
+Mystical Treasures,Apothecary's Flask,,assets/symbaroum/mystical-treasures/137-apothecary-s-flask.png,Bundled
+Mystical Treasures,Minor Hymnal to Prios,,assets/symbaroum/mystical-treasures/138-minor-hymnal-to-prios.png,Bundled
+Mystical Treasures,Greater Hymnal to Prios,,assets/symbaroum/mystical-treasures/139-greater-hymnal-to-prios.png,Bundled
+Mystical Treasures,Lunar Disc,,assets/symbaroum/mystical-treasures/140-lunar-disc.png,Bundled
+Mystical Treasures,Tome of the Novice,,assets/symbaroum/mystical-treasures/141-tome-of-the-novice.png,Bundled
+Mystical Treasures,Tome of the Adept,,assets/symbaroum/mystical-treasures/142-tome-of-the-adept.png,Bundled
+Mystical Treasures,Tome of the Master,,assets/symbaroum/mystical-treasures/143-tome-of-the-master.png,Bundled
+Mystical Treasures,Pavilion's Beast-Soothing Flute,icons/tools/instruments/flute-simple-wood.webp,assets/symbaroum/fallback-art/flute.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Runed Iron Staff Foot,icons/weapons/staves/staff-engraved-wood.webp,assets/symbaroum/fallback-art/staff.webp,Use stock image only after successful decode; otherwise bundled fallback
+Mystical Treasures,Flesh Craft Instrument Set,,assets/symbaroum/find-art/flesh-craft-instruments.webp,Bundled
+Mystical Treasures,Serima's Radiance Ring,icons/equipment/finger/ring-eye-gold-red.webp,assets/symbaroum/fallback-art/ring.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Ashiki's Twin Blades,icons/weapons/daggers/dagger-twin-curved-black.webp,assets/symbaroum/fallback-art/dagger.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Bunefer's Death Mask,icons/equipment/head/mask-carved-wood-white.webp,assets/symbaroum/fallback-art/mask.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Wraith Mark of the Eternity Legion,icons/equipment/neck/amulet-carved-runed-othila-fehu-grey.webp,assets/symbaroum/fallback-art/amulet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Feud Crystal,icons/commodities/gems/gem-faceted-rough-purple.webp,assets/symbaroum/fallback-art/gems.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Girakosh's Steel Circle,icons/commodities/metal/fragments-steel-ring.webp,assets/symbaroum/fallback-art/fasteners.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Living Chain of Hogarz,icons/commodities/metal/chain-steel.webp,assets/symbaroum/find-art/bone-chainmail.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Iloona's Mirror Shield,icons/equipment/shield/targe-steel-blue.webp,assets/symbaroum/fallback-art/shield.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Whispering Necklace of Lapi-Esha,icons/equipment/neck/collar-rounded-gold-green.webp,assets/symbaroum/fallback-art/amulet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Nema's Orbit Statuette,icons/commodities/treasure/statuette-gargoyle-green-gold.webp,assets/symbaroum/fallback-art/figurine.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The War Horn of the Stormhowler,icons/commodities/bones/horn-worn-curved-white.webp,assets/symbaroum/fallback-art/horn.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Worldcleaver,icons/weapons/swords/greatsword-flamberge.webp,assets/symbaroum/fallback-art/sword.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Xtala's Hourglass,icons/magic/time/hourglass-tilted-glowing-gold.webp,assets/symbaroum/fallback-art/hourglass.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Map of Argond the Wanderer,icons/tools/navigation/map-marked-brown.webp,assets/symbaroum/fallback-art/map.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Desdemorgos' Icosahedron,icons/commodities/gems/gem-faceted-round-black.webp,assets/symbaroum/fallback-art/gems.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Queen Mother's Banner,icons/sundries/flags/banner-standard-tattered-red.webp,assets/symbaroum/fallback-art/cloth.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Eli's Troll Flute,icons/tools/instruments/flute-simple-wood.webp,assets/symbaroum/fallback-art/flute.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Fuglomaru's Liar Fire,icons/tools/laboratory/bowl-liquid-orange.webp,assets/symbaroum/fallback-art/mortar.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Hafmuul's Baiagorn Coat,icons/equipment/back/cloak-brown-fur-brown.webp,assets/symbaroum/fallback-art/cloak.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Hafmuul's Violing Cloak,icons/equipment/back/cloak-collared-feathers-green.webp,assets/symbaroum/fallback-art/cloak.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Hafmuul's Mare Gown,icons/commodities/leather/fur-pelt-spotted-brown.webp,assets/symbaroum/fallback-art/scales-fur.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Hagmandara's Bow of Vengeance,icons/weapons/bows/longbow-gold-pink.webp,assets/symbaroum/fallback-art/bow.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Cloak of the Sewer Queen,icons/equipment/back/cloak-heavy-black-red.webp,assets/symbaroum/fallback-art/cloak.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Blessing Gong of Malikander,icons/commodities/treasure/token-brass-round.webp,assets/symbaroum/fallback-art/token.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Nagmira's Thunder Hammer,icons/weapons/hammers/hammer-double-glowing-yellow.webp,assets/symbaroum/fallback-art/warhammer.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Eye Stone of Palamukk,icons/commodities/treasure/brooch-gold-eye-green.webp,assets/symbaroum/fallback-art/brooch.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Terrasma's Yondermirror,icons/sundries/survival/mirror-plain.webp,assets/symbaroum/fallback-art/mirror.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Rasthuul's Spirit Vessel,icons/containers/kitchenware/vase-clay-etched-brown.webp,assets/symbaroum/fallback-art/vase.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Lantern of Salamandra,icons/sundries/lights/lantern-steel.webp,assets/symbaroum/fallback-art/lantern.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Water of the Dusk,icons/consumables/potions/potion-vial-tube-yellow.webp,assets/symbaroum/fallback-art/potion.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Serpent Staff of Opadia,icons/weapons/staves/staff-simple-spiral-green.webp,assets/symbaroum/fallback-art/staff.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Avalu's Hammer and Teldaga's Anvil,icons/tools/smithing/anvil.webp,assets/symbaroum/fallback-art/anvil.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Four Rings of Minorba,icons/equipment/finger/ring-band-copper.webp,assets/symbaroum/fallback-art/ring.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Traitor Skin from Kvalgum,icons/commodities/leather/scales-green.webp,assets/symbaroum/fallback-art/scales-fur.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Prios' Light Bombs,icons/magic/fire/orb-lightning-sun.webp,assets/symbaroum/fallback-art/orb.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Mharghuddzs' Tentacle Whip,icons/weapons/misc/whip-red-yellow.webp,assets/symbaroum/fallback-art/whip.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Xaga's Serpent Tunnel,icons/magic/symbols/circle-ouroboros.webp,assets/symbaroum/fallback-art/runestone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Aloéna's Amulet,icons/equipment/neck/amulet-round-silver-blue.webp,assets/symbaroum/fallback-art/amulet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Dagger Black Edge,icons/weapons/daggers/dagger-ritual-black.webp,assets/symbaroum/fallback-art/dagger.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Eamon's Bell,icons/tools/instruments/bell-brass.webp,assets/symbaroum/fallback-art/bell.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Okran's Ring,icons/equipment/finger/ring-cabochon-white-teal.webp,assets/symbaroum/fallback-art/ring.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Peatro's Flask,icons/consumables/potions/flask-corked-blue-glow.webp,assets/symbaroum/fallback-art/potion.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Yarego's Iron Fist,icons/equipment/hand/gauntlet-iron-riveted-brown.webp,assets/symbaroum/fallback-art/gauntlet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Battle Axe Hunger,icons/weapons/axes/axe-battle-eyes-red.webp,assets/symbaroum/fallback-art/axe.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Mind Stone,icons/commodities/treasure/token-engraved-blue-glowing.webp,assets/symbaroum/fallback-art/token.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Anthem,icons/weapons/axes/axe-double-engraved-black.webp,assets/symbaroum/fallback-art/axe.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Arvalam's Blindfold,icons/equipment/head/headwrap-cloth-purple.webp,assets/symbaroum/fallback-art/hood.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Spiderbane,icons/weapons/swords/sword-broad-crystal-paired.webp,assets/symbaroum/fallback-art/sword.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Spear of Terael-Kael,icons/weapons/polearms/spear-barbed-silver.webp,assets/symbaroum/fallback-art/spear.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Cowl of Dorgvalg,icons/equipment/head/hood-cloth-white-worn.webp,assets/symbaroum/fallback-art/hood.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Urn of Natana,icons/containers/kitchenware/jug-clay-brown-sealed.webp,assets/symbaroum/fallback-art/jug.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Ramara's Fiend Axe,icons/weapons/axes/axe-battle-skull-black.webp,assets/symbaroum/fallback-art/axe.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Banner of Kavaler,icons/sundries/flags/banner-sword-blue.webp,assets/symbaroum/fallback-art/cloth.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Sun of Steel,icons/equipment/neck/necklace-astrology-sun-gold.webp,assets/symbaroum/fallback-art/amulet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Einon's Compass,icons/tools/navigation/compass-worn-copper.webp,assets/symbaroum/fallback-art/compass.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Basigor's Food Pouch,icons/containers/bags/coinpouch-simple-leather-brown.webp,assets/symbaroum/fallback-art/pouch.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Stone Cloak of Alial,icons/equipment/back/cloak-layered-green-grey.webp,assets/symbaroum/fallback-art/cloak.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Sword of Sorrows,icons/weapons/swords/sword-runed-glowing.webp,assets/symbaroum/fallback-art/sword.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Diadara's Bracelet,icons/equipment/wrist/bracelet-embossed-steel.webp,assets/symbaroum/fallback-art/bracer.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Tick of Calodar,icons/commodities/gems/gem-amber-insect-orange.webp,assets/symbaroum/fallback-art/gems.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Rosáe,icons/commodities/materials/plant-sprout-teal.webp,assets/symbaroum/fallback-art/herbs.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Dalgarg's Daemon Fur,icons/equipment/back/cloak-heavy-fur-blue.webp,assets/symbaroum/fallback-art/cloak.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Throne of Thorns,icons/equipment/head/crown-thorns-gold.webp,assets/symbaroum/fallback-art/crown.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Vile Water,icons/consumables/potions/bottle-round-flask-fumes-purple.webp,assets/symbaroum/fallback-art/potion.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Fullangra,icons/containers/chest/chest-small-gold-cherry.webp,assets/symbaroum/fallback-art/chest.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Souleater,icons/weapons/hammers/hammer-double-engraved-green.webp,assets/symbaroum/fallback-art/warhammer.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Burnreaper,icons/weapons/thrown/throwing-axe.webp,assets/symbaroum/fallback-art/axe.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Haganor Skin,icons/commodities/leather/scales-blue-white.webp,assets/symbaroum/fallback-art/scales-fur.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Troll Cross of Ella,icons/equipment/shield/buckler-iron-cross-gray.webp,assets/symbaroum/fallback-art/shield.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,"Hurian-Lo Apak, the King's Skull",icons/magic/death/skull-humanoid-crown-white-blue.webp,assets/symbaroum/fallback-art/bones.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Sargiel's Warhammer,icons/weapons/hammers/hammer-double-steel-embossed.webp,assets/symbaroum/fallback-art/warhammer.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Adalea's Bracelet,icons/equipment/wrist/bracer-ornate-gold-purple.webp,assets/symbaroum/fallback-art/bracer.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Brazier of Eldred,icons/tools/laboratory/bowl-liquid-gold.webp,assets/symbaroum/fallback-art/mortar.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Chain of Algsar-Mara,icons/commodities/metal/chain-silver.webp,assets/symbaroum/find-art/bone-chainmail.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Argondin's Bane,icons/weapons/polearms/spear-flared-bronze-teal.webp,assets/symbaroum/fallback-art/spear.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,The Stones of Redim,icons/magic/symbols/runes-carved-stone-yellow.webp,assets/symbaroum/fallback-art/runestone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Bluetongue,icons/weapons/swords/sword-guard-blue.webp,assets/symbaroum/fallback-art/sword.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Agan-Re,icons/equipment/neck/necklace-runed-sowelu-teal.webp,assets/symbaroum/fallback-art/amulet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Animal Mask,icons/equipment/head/mask-tiger-silver.webp,assets/symbaroum/fallback-art/mask.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Bark Mask,icons/equipment/head/mask-carved-wood-brown.webp,assets/symbaroum/fallback-art/mask.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Burial Shroud,icons/commodities/cloth/cloth-bolt-glow-white.webp,assets/symbaroum/fallback-art/cloth.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Death Mask,icons/commodities/treasure/mask-bone-white.webp,assets/symbaroum/fallback-art/mask.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Healing Spider,icons/commodities/treasure/token-white-spider.webp,assets/symbaroum/fallback-art/token.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Iron Crown,icons/commodities/treasure/crown-blue-gold.webp,assets/symbaroum/fallback-art/crown.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Lucky Coin,icons/commodities/currency/coin-embossed-gold-stag.webp,assets/symbaroum/fallback-art/coins.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Marlit Cape,icons/equipment/back/cape-layered-tattered-brown-grey.webp,assets/symbaroum/fallback-art/cloak.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Meeting Stone,icons/magic/symbols/runes-carved-stone-green.webp,assets/symbaroum/fallback-art/runestone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Mind Prism,icons/commodities/treasure/glass-crystal-green.webp,assets/symbaroum/fallback-art/gems.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Mystical Focus,icons/weapons/staves/staff-orb-purple.webp,assets/symbaroum/fallback-art/staff.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Order Medallion,icons/equipment/neck/amulet-round-engraved-gold.webp,assets/symbaroum/fallback-art/amulet.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Pest Mask,icons/equipment/head/mask-plague-leather-brown.webp,assets/symbaroum/fallback-art/mask.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Ritual Codex,icons/sundries/books/book-symbol-hexagram-silver-red.webp,assets/symbaroum/book-art/arcane-research.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Ritual Focus,icons/weapons/daggers/dagger-ritual-crooked-crystal.webp,assets/symbaroum/fallback-art/dagger.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Ritual Seal,icons/sundries/documents/document-sealed-brown-red.webp,assets/symbaroum/fallback-art/scroll.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Ruler's Ring,icons/equipment/finger/ring-cabochon-signet-gold-red.webp,assets/symbaroum/fallback-art/ring.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Rune Staff,icons/weapons/staves/staff-engraved-wood.webp,assets/symbaroum/fallback-art/staff.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Soul Stone,icons/magic/symbols/runes-carved-stone-purple.webp,assets/symbaroum/fallback-art/runestone.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Spark Stone,icons/commodities/gems/gem-rough-square-orange-red.webp,assets/symbaroum/fallback-art/gems.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Spell Seal,icons/sundries/scrolls/scroll-bound-sealed-red-gold.webp,assets/symbaroum/fallback-art/scroll.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Spell Scroll,icons/sundries/scrolls/scroll-magical-yellow.webp,assets/symbaroum/fallback-art/scroll.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Staff Foot,icons/weapons/staves/staff-hooked-banded.webp,assets/symbaroum/fallback-art/staff.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Staff Head,icons/weapons/staves/staff-ornate-blue-jewel.webp,assets/symbaroum/fallback-art/staff.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Sun Mask,icons/commodities/treasure/mask-jeweled-gold.webp,assets/symbaroum/fallback-art/mask.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Toad Guard,icons/creatures/amphibians/bullfrog-glass-teal.webp,assets/symbaroum/find-art/one-eyed-toad.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Transcendental Weapon,icons/magic/death/weapon-sword-skull-purple.webp,assets/symbaroum/fallback-art/sword.webp,Use stock image only after successful decode; otherwise bundled fallback
+Artifacts,Witch Braid,icons/commodities/materials/hair-braid-gold.webp,assets/symbaroum/fallback-art/hair.webp,Use stock image only after successful decode; otherwise bundled fallback
+Books,A Catalogue of Spirits,,assets/symbaroum/book-art/scholars-tome.webp,Bundled
+Books,A History of the Armed Forces,,assets/symbaroum/book-art/military-history.webp,Bundled
+Books,Alberetor the Lost,,assets/symbaroum/book-art/chronicle.webp,Bundled
+Books,Analysing the Saar-Kahn Language,,assets/symbaroum/book-art/open-scholar-book.webp,Bundled
+Books,Artefacts of Symbaroum,,assets/symbaroum/book-art/arcane-research.webp,Bundled
+Books,Barbarian Legends,,assets/symbaroum/book-art/clan-traditions.webp,Bundled
+Books,Barbarous Ways,,assets/symbaroum/book-art/clan-traditions.webp,Bundled
+Books,Beasts of Davokar,,assets/symbaroum/book-art/bestiary.webp,Bundled
+Books,Blasphemous Sorcery,,assets/symbaroum/book-art/black-grimoire.webp,Bundled
+Books,Book of Words,,assets/symbaroum/book-art/sun-scripture.webp,Bundled
+Books,Bravery and Courage in Dark Times,,assets/symbaroum/book-art/military-history.webp,Bundled
+Books,Bringing Faith to Those Who Lack It,,assets/symbaroum/book-art/sun-scripture.webp,Bundled
+Books,Call of the Wild,,assets/symbaroum/book-art/botanical-guide.webp,Bundled
+Books,Changelings: Infiltrators of the Elves,,assets/symbaroum/book-art/clan-traditions.webp,Bundled
+Books,City of God,,assets/symbaroum/book-art/sun-scripture.webp,Bundled
+Books,Cleansing Davokar,,assets/symbaroum/book-art/bound-document.webp,Bundled
+Books,Constant Vigilance,,assets/symbaroum/book-art/military-history.webp,Bundled
+Books,Curious Taboos of the Clans,,assets/symbaroum/book-art/clan-traditions.webp,Bundled
+Books,Dangers of the Forest,,assets/symbaroum/book-art/bestiary.webp,Bundled
+Books,Dark Tales of Davokar,,assets/symbaroum/book-art/black-grimoire.webp,Bundled
+Books,Deities of the Clans,,assets/symbaroum/book-art/clan-traditions.webp,Bundled
+Books,Descendants of Symbaroum,,assets/symbaroum/book-art/noble-history.webp,Bundled
+Books,Destiny of Ambria,,assets/symbaroum/book-art/noble-history.webp,Bundled
+Books,Duchies of Ambria,,assets/symbaroum/book-art/atlas.webp,Bundled
+Books,Dwarves of Küam Zamok,,assets/symbaroum/book-art/chronicle.webp,Bundled
+Books,Excavating Lindaros,,assets/symbaroum/book-art/ruin-manuscript.webp,Bundled
+Books,Fauna of Davokar,,assets/symbaroum/book-art/bestiary.webp,Bundled
+Books,Flora of the Marshes,,assets/symbaroum/book-art/botanical-guide.webp,Bundled
+Books,For the Sake of All,,assets/symbaroum/book-art/bound-document.webp,Bundled
+Books,Free Settlers: A Future Problem,,assets/symbaroum/book-art/noble-history.webp,Bundled
+Books,Guide to Thistle Hold,,assets/symbaroum/book-art/atlas.webp,Bundled
+Books,Heart of the Church,,assets/symbaroum/book-art/sun-scripture.webp,Bundled
+Books,Heroes of Davokar,,assets/symbaroum/book-art/military-history.webp,Bundled
+Books,History of Alberetor,,assets/symbaroum/book-art/chronicle.webp,Bundled
+Books,In Praise of the One,,assets/symbaroum/book-art/sun-scripture.webp,Bundled
+Books,Karvosti: Predating the Barbarians,,assets/symbaroum/book-art/ruin-manuscript.webp,Bundled
+Books,Küam Zamok,,assets/symbaroum/book-art/chronicle.webp,Bundled
+Books,Lands of Ambria,,assets/symbaroum/book-art/atlas.webp,Bundled
+Books,Legacies of Symbaroum,,assets/symbaroum/book-art/ruin-manuscript.webp,Bundled
+Books,Legend of the Spider-King,,assets/symbaroum/book-art/bestiary.webp,Bundled
+Books,Life Cycle of the Elves,,assets/symbaroum/book-art/botanical-guide.webp,Bundled
+Books,Lindaros that Was,,assets/symbaroum/book-art/ruin-manuscript.webp,Bundled
+Books,Lure of the Dark,,assets/symbaroum/book-art/black-grimoire.webp,Bundled
+Books,Markings of Symbaroum,,assets/symbaroum/book-art/open-scholar-book.webp,Bundled
+Books,Memories of the War,,assets/symbaroum/book-art/military-history.webp,Bundled
+Books,More than Matter,,assets/symbaroum/book-art/scholars-tome.webp,Bundled
+Books,Myths of the Barbarians,,assets/symbaroum/book-art/clan-traditions.webp,Bundled
+Books,Origins of the Colossi,,assets/symbaroum/book-art/ruin-manuscript.webp,Bundled
+Books,Other Ruins,,assets/symbaroum/book-art/ruin-manuscript.webp,Bundled
+Books,Parallels: An Investigation into the Similarities Between the Gods of Alberetor and Barbarian Gods,,assets/symbaroum/book-art/scholars-tome.webp,Bundled
+Books,Perils of Heresy,,assets/symbaroum/book-art/bound-document.webp,Bundled
+Books,Prios in the Past,,assets/symbaroum/book-art/sun-scripture.webp,Bundled
+Books,Ruins of Davokar,,assets/symbaroum/book-art/ruin-manuscript.webp,Bundled
+Books,Rise from the Ruins,,assets/symbaroum/book-art/ruin-manuscript.webp,Bundled
+Books,Rulers of the Realm,,assets/symbaroum/book-art/noble-history.webp,Bundled
+Books,Songs of the Clans,,assets/symbaroum/book-art/clan-traditions.webp,Bundled
+Books,Staff Mages: Reality or Myth?,,assets/symbaroum/book-art/arcane-research.webp,Bundled
+Books,Stories from Alberetor,,assets/symbaroum/book-art/chronicle.webp,Bundled
+Books,Surrounded by Enemies,,assets/symbaroum/book-art/military-history.webp,Bundled
+Books,Swallower of Fools,,assets/symbaroum/book-art/bestiary.webp,Bundled
+Books,Symbaroum and Lindaros,,assets/symbaroum/book-art/ruin-manuscript.webp,Bundled
+Books,Symbaroum's Bane,,assets/symbaroum/book-art/crimson-volume.webp,Bundled
+Books,Tales of the Lightbringers,,assets/symbaroum/book-art/sun-scripture.webp,Bundled
+Books,The Barbarian Clans,,assets/symbaroum/book-art/clan-traditions.webp,Bundled
+Books,The Blood Daughter,,assets/symbaroum/book-art/crimson-volume.webp,Bundled
+Books,The Bronze Well of Thistle Hold,,assets/symbaroum/book-art/atlas.webp,Bundled
+Books,The Building of Yndaros,,assets/symbaroum/book-art/noble-history.webp,Bundled
+Books,The Commands of Prios,,assets/symbaroum/book-art/sun-scripture.webp,Bundled
+Books,The Crypt Writings,,assets/symbaroum/book-art/black-grimoire.webp,Bundled
+Books,The Darkness of Davokar,,assets/symbaroum/book-art/black-grimoire.webp,Bundled
+Books,The Dead Land,,assets/symbaroum/book-art/ruin-manuscript.webp,Bundled
+Books,The Elder Folks,,assets/symbaroum/book-art/clan-traditions.webp,Bundled
+Books,The Fall of Symbaroum,,assets/symbaroum/book-art/ruin-manuscript.webp,Bundled
+Books,The First Father,,assets/symbaroum/book-art/botanical-guide.webp,Bundled
+Books,The Future of Ambria,,assets/symbaroum/book-art/noble-history.webp,Bundled
+Books,The Great War,,assets/symbaroum/book-art/military-history.webp,Bundled
+Books,The Guard of the Slumbering Wrath,,assets/symbaroum/book-art/black-grimoire.webp,Bundled
+Books,The Hero King,,assets/symbaroum/book-art/noble-history.webp,Bundled
+Books,The Huldra,,assets/symbaroum/book-art/clan-traditions.webp,Bundled
+Books,The Iron Pact,,assets/symbaroum/book-art/military-history.webp,Bundled
+Books,The Meaning of Masks,,assets/symbaroum/book-art/clan-traditions.webp,Bundled
+Books,The One True Faith,,assets/symbaroum/book-art/bound-document.webp,Bundled
+Books,The Ordo Magica: An Introduction,,assets/symbaroum/book-art/arcane-research.webp,Bundled
+Books,The Other Gods,,assets/symbaroum/book-art/scholars-tome.webp,Bundled
+Books,The Prophecy of Sarkomal,,assets/symbaroum/book-art/black-grimoire.webp,Bundled
+Books,The Rangers,,assets/symbaroum/book-art/atlas.webp,Bundled
+Books,The Tale of Lasifor Nightpitch,,assets/symbaroum/book-art/chronicle.webp,Bundled
+Books,The Temple on Karvosti,,assets/symbaroum/book-art/sun-scripture.webp,Bundled
+Books,The Titans,,assets/symbaroum/book-art/ruin-manuscript.webp,Bundled
+Books,The True Way,,assets/symbaroum/book-art/bound-document.webp,Bundled
+Books,The Valiant,,assets/symbaroum/book-art/military-history.webp,Bundled
+Books,The Word of Aroaleta,,assets/symbaroum/book-art/black-grimoire.webp,Bundled
+Books,To Honour the Sun God,,assets/symbaroum/book-art/sun-scripture.webp,Bundled
+Books,Toad of Toad's Square,,assets/symbaroum/book-art/bestiary.webp,Bundled
+Books,Troll-Mother Ognyx,,assets/symbaroum/book-art/clan-traditions.webp,Bundled
+Books,Trolls,,assets/symbaroum/book-art/bestiary.webp,Bundled
+Books,Waters of Symbaroum,,assets/symbaroum/book-art/atlas.webp,Bundled
+Books,Whence Went Those of Symbaroum?,,assets/symbaroum/book-art/ruin-manuscript.webp,Bundled
+Books,Witches,,assets/symbaroum/book-art/moon-and-stars.webp,Bundled
+Books,Writings of Lost Symbaroum,,assets/symbaroum/book-art/ruin-manuscript.webp,Bundled
+Curiosities,Forgotten Thaler,icons/commodities/currency/coins-assorted-mix-silver.webp,assets/symbaroum/fallback-art/coins.webp,Use stock image only after successful decode; otherwise bundled fallback
+Debris,Debris,,assets/symbaroum/find-art/debris.png,Bundled

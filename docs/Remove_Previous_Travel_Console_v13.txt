@@ -1,0 +1,60 @@
+// OPTIONAL cleanup macro. Create a Script macro and run ONLY as GM after
+// backing up your world and disabling the previous module. This is not
+// run by the Adventure Console installer.
+const OLD = "symbaroum-travel-console";
+if (!game.user.isGM || game.release.generation !== 13) {
+  ui.notifications.error("This cleanup is GM-only and intended for Foundry v13.");
+  return;
+}
+if (game.modules.get(OLD)?.active) {
+  ui.notifications.warn("Disable the previous Travel Console module and reload the world before running this cleanup.");
+  return;
+}
+const kind = d => d.flags?.[OLD]?.kind ?? d._source?.flags?.[OLD]?.kind;
+const groups = [
+  ["Journals", Array.from(game.journal).filter(d => kind(d) === "journal")],
+  ["Roll Tables", Array.from(game.tables).filter(d => kind(d) === "table")],
+  ["World Item Templates", Array.from(game.items).filter(d => kind(d) === "findItem")],
+  ["Macros", Array.from(game.macros).filter(d => ["consoleMacro","itemMacro","installMacro"].includes(kind(d)))],
+];
+const oldFolders = Array.from(game.folders).filter(f => ["folder","findItemFolder"].includes(kind(f)));
+if (!groups.some(([, docs]) => docs.length) && !oldFolders.length) {
+  ui.notifications.info("No documents tagged with the previous Travel Console module ID were found.");
+  return;
+}
+const ok = await foundry.applications.api.DialogV2.confirm({
+  window: {title: "Remove Previous Travel Console Content"},
+  content: "<p><strong>Back up your world first. This permanently deletes the previous module's tagged world documents, including any GM edits to those documents. It will not delete the new Adventure Console, untagged documents, characters, or their owned Items.</strong></p><ul>" +
+    groups.map(([label,docs]) => "<li>"+label+": "+docs.length+"</li>").join("") +
+    "<li>Old folders: "+oldFolders.length+" (empty folders only)</li></ul><p>Existing chat messages and character inventory may still refer to the old documents or artwork. Leave the old module files installed but disabled if those images are needed.</p>",
+  rejectClose: false
+});
+if (!ok) return;
+let removed = 0;
+try {
+  for (const [,docs] of groups) for (const doc of docs) {
+    await doc.delete();
+    removed++;
+  }
+  // Remove only empty, tagged old folders, starting from the leaves.
+  // Never delete or move an unrelated document or child folder.
+  const sources = {JournalEntry:game.journal,RollTable:game.tables,Item:game.items,Macro:game.macros};
+  const parentId = doc => typeof doc.folder === "string" ? doc.folder : doc.folder?.id;
+  for (let pass=0;pass<=oldFolders.length;pass++) {
+    let changed = false;
+    for (const f of oldFolders) {
+      if (!game.folders.get(f.id)) continue;
+      const collection = sources[f.type];
+      if (!collection || Array.from(collection).some(d => parentId(d) === f.id) ||
+          Array.from(game.folders).some(child => parentId(child) === f.id)) continue;
+      await f.delete({deleteSubfolders:false,deleteContents:false});
+      removed++;
+      changed = true;
+    }
+    if (!changed) break;
+  }
+  ui.notifications.info("Removed "+removed+" tagged previous-module documents and empty folders. New Adventure Console and character inventory are unchanged.");
+} catch (err) {
+  console.error("Previous Travel Console cleanup stopped",err);
+  ui.notifications.error("Cleanup stopped after "+removed+" deletions. Review your world and backup before rerunning.");
+}

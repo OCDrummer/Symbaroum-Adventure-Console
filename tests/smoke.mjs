@@ -1,0 +1,172 @@
+import fs from "node:fs/promises";
+import assert from "node:assert/strict";
+const ID="symbaroum-adventure-console", base=new URL("../",import.meta.url);
+const data=JSON.parse(await fs.readFile(new URL("data/catalog.json",base),"utf8"));
+const itemData=JSON.parse(await fs.readFile(new URL("data/item-catalog.json",base),"utf8"));
+let seq=0;
+function doc(type,x,parent) {
+  const d={...x,id:String(++seq),async update(changes){Object.assign(d,changes);},getFlag:(ns,k)=>x.flags?.[ns]?.[k]};
+  d.uuid=parent?parent.uuid+"."+type+"."+d.id:type+"."+d.id;
+  if(type==="JournalEntry") d.pages=[];
+  if(type==="RollTable") d.results=[];
+  d.createEmbeddedDocuments=async(t,items)=>{
+    const out=items.map(e=>doc(t,e,d));
+    const dest=t==="JournalEntryPage"?d.pages:d.results;
+    dest.push(...out); return out;
+  };
+  d.updateEmbeddedDocuments=async(t,items)=>{
+    const dest=t==="JournalEntryPage"?d.pages:d.results;
+    for(const item of items){
+      const target=dest.find(x=>x.id===item._id);
+      assert.ok(target,"existing embedded document");
+      for(const [key,val] of Object.entries(item)){
+        if(key==="_id") continue;
+        if(key==="text.content")target.text.content=val;
+        else target[key]=val;
+      }
+    }
+  };
+  return d;
+}
+const callbacks={};
+globalThis.Hooks={once:(k,fn)=>callbacks[k]=fn,on:(k,fn)=>callbacks[k]=fn};
+globalThis.game={user:{isGM:true,id:"GM"},users:{activeGM:{id:"GM"}},release:{generation:13},system:{id:"symbaroum",version:"6.1.6"},items:[],modules:new Map([[ID,{}]]),journal:[],tables:[],folders:[],macros:[],settings:{v:"",register(){},get(){return this.v},async set(a,b,v){this.v=v;}}};
+globalThis.CONST={TABLE_RESULT_TYPES:{TEXT:"text"},JOURNAL_ENTRY_PAGE_FORMATS:{HTML:1}};
+for(const [name,collection] of [["Folder","folders"],["JournalEntry","journal"],["RollTable","tables"],["Macro","macros"]]) globalThis[name]={async create(x){const v=doc(name,x);game[collection].push(v);return v;}};
+function applyItemUpdate(it,u){
+  for(const [key,v] of Object.entries(u)){
+    if(key==="_id")continue;
+    const path=key.split(".");
+    const leaf=path.pop();
+    let parent=it;
+    for(const part of path){if(!parent[part])parent[part]={};parent=parent[part];}
+    if(leaf.startsWith("-="))delete parent[leaf.slice(2)];else parent[leaf]=structuredClone(v);
+  }
+}
+globalThis.Item={async createDocuments(items){const created=items.map(x=>doc("Item",x));game.items.push(...created);return created;},async updateDocuments(items){for(const u of items)applyItemUpdate(game.items.find(i=>i.id===u._id),u);return items;}};
+globalThis.ui={notifications:{info:console.log,error:console.error,warn:console.warn}};
+globalThis.foundry={applications:{api:{DialogV2:{confirm:async()=>true}}}};
+const goodStock=new Set([data.artwork.preferredCorePaths[0]]);
+const probes=new Set();
+const brokenBundled=new Set();
+globalThis.Image=class {
+  set src(path){probes.add(path);queueMicrotask(()=>{
+    const good=(path.startsWith("modules/")&&!brokenBundled.has(path)) || goodStock.has(path);
+    if(good){this.naturalWidth=249;this.naturalHeight=249;this.onload?.();}
+    else this.onerror?.();
+  });}
+};
+globalThis.fetch=async(url)=>({ok:true,json:async()=>structuredClone(url.endsWith("item-catalog.json")?itemData:data)});
+const OLD="symbaroum-travel-console";
+const oldJ=await JournalEntry.create({name:"Books",flags:{[OLD]:{kind:"journal",sheet:"Books"},world:{old:true}}});
+const oldT=await RollTable.create({name:"Travel Console • Books",flags:{[OLD]:{kind:"table",pool:"Books"}}});
+await import(new URL("scripts/setup.mjs",base));
+callbacks.init(); await callbacks.ready();
+const api=game.modules.get(ID).api;
+const {patchFindItemLink}=await import(new URL("scripts/item-links.mjs",base));
+assert.equal(game.journal.length,33); assert.equal(game.tables.length,45);
+assert.equal(game.macros.length,3); assert.equal(game.folders.length,10);
+assert.equal(game.journal.slice(1).flatMap(j=>j.pages).length,1831);
+assert.equal(game.tables.slice(1).flatMap(t=>t.results).length,2228);
+assert.equal(oldJ.pages.length,0); assert.equal(oldT.results.length,0);
+const guide=game.journal.find(j=>j.name==="Symbaroum — Adventure Console: GM User Guide");
+assert.ok(guide);assert.equal(guide.pages.length,13);assert.deepEqual(guide.pages.map(p=>p.sort),data.sheets[guide.getFlag(ID,"sheet")].map(id=>data.cards[id].guidePage*100000));
+assert.equal(guide.ownership.default,0);
+const guideImgs=guide.pages.flatMap(p=>Array.from(p.text.content.matchAll(/<img src="([^"]+)"/g),m=>m[1]));
+assert.equal(guideImgs.length,8);for(const img of guideImgs)assert.ok(probes.has(img));
+console.log("PASS: 13 ordered GM-only guide pages, all eight current local chat captures probed.");
+
+for(const [key,rows] of Object.entries(data.pools)){
+  const t=await api.tableFor(key);
+  assert.equal(t.results.length,rows.length,key);
+  for(let i=0;i<rows.length;i++){
+    const r=rows[i], v=t.results[i], p=await api.pageFor(r.cardId);
+    assert.equal(v.type,"text");
+    assert.equal(v.name,r.n);
+    assert.deepEqual(v.range,[r.l,r.u]);
+    assert.ok(v.description.includes("@UUID["+p.uuid+"]{"),key);
+    const c=data.cards[r.cardId];
+    const chosen=c.preferredImage&&goodStock.has(c.preferredImage)?c.preferredImage:c.img;
+    assert.equal(v.img,chosen);
+    if(c.img){assert.ok(v.description.includes(chosen));assert.ok(p.text.content.includes(chosen));}
+  }
+}
+assert.equal(game.items.length,608);
+let linkedPages=0,linkedResults=0;
+for(const j of game.journal)for(const p of j.pages){
+ const cid=p.getFlag(ID,"cardId"),item=game.items.find(x=>x.getFlag(ID,"cardId")===cid);
+ const link=api.getItemLinkForCard(cid);
+ if(item){assert.ok(link.includes("@UUID["+item.uuid+"]"));assert.ok(p.text.content.includes(link));assert.equal(p.text.content.split(link).length,2);linkedPages++;}
+ else assert.ok(!link);
+}
+for(const table of game.tables)for(const result of table.results){
+ const cid=result.getFlag(ID,"cardId"),link=api.getItemLinkForCard(cid);
+ if(link){assert.ok(result.description.includes(link));linkedResults++;}
+ else assert.ok(!result.description.includes("Drag Item to Character Sheet"));
+}
+assert.equal(linkedPages,608);
+console.log("PASS: "+linkedPages+" unique native Item links on journal pages, "+linkedResults+" linked roll results; no links on non-item cards.");
+const typeCounts={};
+for(const item of game.items){
+ const cid=item.getFlag(ID,"cardId"), spec=itemData.items[cid], page=await api.pageFor(cid);
+ assert.ok(spec,cid);assert.equal(item.type,spec.type);
+ assert.equal(item.system.isArtifact,Object.keys(spec.system.power).length>0);
+ assert.deepEqual(item.system.power,spec.system.power);
+ assert.ok(item.system.description.startsWith("<p><strong>Appearance:</strong> "));
+ assert.ok(!/Source journal card|<strong>Source:|@UUID\[JournalEntry/i.test(item.system.description),cid);
+ assert.equal(item.img,page.text.content.match(/<img\b[^>]*?\s+src="([^"]+)"/)[1]);
+ assert.ok(item.system.description.length>100);
+ assert.ok(!/<strong>(?:Read aloud|GM rules review|GM guidance)/i.test(item.system.description),cid);
+ if(item.system.isArtifact){assert.ok(Object.keys(item.system.power).length>0);}
+ typeCounts[item.type]=(typeCounts[item.type]??0)+1;
+}
+assert.deepEqual(typeCounts,{equipment:568,weapon:33,armor:7});
+const ashiki=game.items.find(i=>i.name==="Ashiki's Twin Blades");
+assert.equal(ashiki.system.power["0"].name,"Backstab");
+assert.equal(ashiki.system.power["1"].name,"Twin Attack");
+assert.equal(ashiki.system.power["1"].corruption,"1d4");
+ashiki.system.description+="<p>GM-edited Item note</p>";
+const another=game.items.find(i=>i.name==="Iloona's Mirror Shield");
+another.img="worlds/campaign/handpicked-shield.webp";
+const origAshikiId=ashiki.id;
+const consoleData=await api.getPoolsForConsole();
+assert.equal(consoleData.Books.length,100);
+assert.equal(consoleData.Ruins.length,100);
+assert.ok(!("Forgotten Thaler" in consoleData));
+assert.equal((await api.pageFor("Curiosities:forgotten-thaler")).name,"Forgotten Thaler");
+assert.equal(Object.keys(consoleData).length,44);
+assert.ok(!("Debris" in consoleData));
+const debris=await api.getCardForConsole("Debris:salvage");
+assert.equal(debris.n,"Debris");
+assert.ok(debris.html.includes("[[/roll 1d10]]"));
+assert.ok(debris.html.includes("debris.png"));
+assert.equal((await api.pageFor(debris.cardId)).name,"Debris");
+
+// Rerun the new installer with legacy tagged and untagged world content.
+const oldItem=(await Item.createDocuments([{name:"Old book",type:"equipment",img:"modules/"+OLD+"/assets/test.webp",system:{description:"Old untouched"},flags:{[OLD]:{kind:"findItem",cardId:data.pools.Books[0].cardId}}}]))[0];
+const oldMacro=await Macro.create({name:"Old Travel Console",command:"old",flags:{[OLD]:{kind:"consoleMacro"}}});
+const oldFolder=await Folder.create({name:"Old Travel Console",type:"JournalEntry",flags:{[OLD]:{kind:"folder"}}});
+const snapshot=()=>JSON.stringify([oldJ,oldT,oldItem,oldMacro,oldFolder]);
+const prior=snapshot(), newIDs=[...game.journal,...game.tables,...game.items,...game.macros,...game.folders].filter(d=>d.getFlag(ID,"kind")).map(d=>d.id).sort();
+await api.install({confirmed:true});
+assert.equal(snapshot(),prior);
+assert.deepEqual([...game.journal,...game.tables,...game.items,...game.macros,...game.folders].filter(d=>d.getFlag(ID,"kind")).map(d=>d.id).sort(),newIDs);
+assert.equal(game.settings.v,"1.1.1");
+assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")==="findItem").length,608);
+assert.equal(game.tables.filter(t=>t.getFlag(ID,"kind")==="table").length,44);
+assert.equal(game.journal.filter(j=>j.getFlag(ID,"kind")==="journal").length,32);
+assert.equal(game.macros.filter(m=>m.getFlag(ID,"kind")==="consoleMacro")[0].command,`await game.modules.get("${ID}").api.launch();`);
+assert.ok(game.tables.filter(t=>t.getFlag(ID,"kind")==="table").every(t=>t.name.startsWith("Symbaroum Adventure • ")));
+assert.equal((await api.tableFor("Bright forest")).name,"Symbaroum Adventure • Bright Forest");
+assert.equal((await api.tableFor("Artifacts expanded")).name,"Symbaroum Adventure • Artifacts Expanded");
+assert.ok(Array.from(probes).every(p=>!p.includes(OLD)));
+console.log("PASS: separate new namespace, legacy documents untouched, 608 Items / 44 tables / 32 journals, idempotent reinstall and no old artwork paths.");
+game.world={id:"mock-world"}; game.user.getFlag=()=>undefined; game.user.setFlag=async()=>{}; game.actors=[];
+globalThis.canvas={tokens:{controlled:[]}};
+globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
+let dialogRendered=false;
+globalThis.Dialog=class {constructor(data){assert.ok(!data.content.includes("Forgotten Thaler"));assert.ok(data.content.includes("Orientation"));assert.ok(data.content.includes("Direct Tables"));assert.equal(data.title,"Symbaroum — Adventure Console");const rawOptions=data.content.match(/<select id="pool">([\s\S]*?)<\/select>/)[1];const labels=Array.from(rawOptions.matchAll(/<option value="([^"]+)"[^>]*>([^<]+)<\/option>/g),m=>[m[1],m[2]]);assert.equal(labels.length,44);assert.deepEqual(labels.find(([key])=>key==="Bright forest"),["Bright forest","Bright Forest"]);assert.deepEqual(labels.find(([key])=>key==="Curiosities knick-knacks"),["Curiosities knick-knacks","Curiosities Knick-Knacks"]);assert.ok(labels.some(([key,label])=>key==="Corrupted Nature dangers"&&label==="Corrupted Nature Dangers"));console.log("PASS: all 44 direct table options; immutable keys, correctly capitalized labels.");} render(){dialogRendered=true;return this;}};
+await api.launch();
+assert.equal(dialogRendered,true,"console startup");
+console.log("PASS: console startup reaches Dialog.render with the new catalog.");
+

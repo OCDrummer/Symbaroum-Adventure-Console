@@ -1,0 +1,8 @@
+// Run as a Script macro in Foundry VTT 13 after enabling the module.
+// This installs fresh documents or completes an interrupted install.
+const m = game.modules.get("symbaroum-adventure-console");
+if (!m?.active || !m.api) {
+  ui.notifications.error("Enable Symbaroum — Adventure Console, then reload the world.");
+} else {
+  await m.api.install();
+}

@@ -1,0 +1,101 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const ID='symbaroum-adventure-console';
+const base=new URL('../',import.meta.url);
+const d=JSON.parse(await fs.readFile(new URL('data/catalog.json',base),'utf8'));
+const source=await fs.readFile(new URL('scripts/console.mjs',base),'utf8');
+const pools=Object.fromEntries(Object.entries(d.pools).map(([k,rs])=>[k,rs.map(r=>({...r,html:d.cards[r.cardId].html}))]));
+// Test the real console action function before constructing the Dialog.
+// Stubs are limited to Foundry services and the HTML template boundary.
+const instrument=source.replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {run,getSite:()=>structuredClone(site)};\nconst adventureDialog=new Dialog(');
+const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+const execute=new AsyncFunction(instrument+'\nreturn launch();');
+const valdef={reg:'Wild',hab:'forest',vig:'13',bush:'2',req:'0',mod:'0',orientationMode:'auto',dis:'',newCap:'8',success:'3',lootQty:'1',directQty:'1',pool:'Books'};
+const actors=[['Ari',13,10],['Boru',13,12],['Skip',15,20]].map(([name,v,ds],i)=>({name,id:'P'+i,uuid:'Actor.P'+i,hasPlayerOwner:true,system:{attributes:{vigilant:{value:v},discreet:{value:ds}}}}));
+function pkey(a){return encodeURIComponent(a.uuid).replace(/\./g,'%2E')}
+async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},pending=null,confirm=true}={}){
+ const queue=[...dice], messages=[], rolls=[], saved={symbaroumAdventureSite:structuredClone(site),symbaroumAdventurePCPrefsV1:prefs,symbaroumAdventurePreferencesV1:adventure,symbaroumAdventureOrientationV1:pending};
+ globalThis.game={modules:new Map([[ID,{api:{getPoolsForConsole:async()=>pools,tableFor:async k=>({name:k,results:pools[k].map(r=>({range:[r.l,r.u]}))}),pageFor:async cid=>({uuid:'JournalEntry.Journal.JournalEntryPage.'+cid.replace(/[^a-z0-9]/gi,'') }),getItemLinkForCard:()=>'',placeItemLinkInHeader:(html)=>({html,placed:false}),getCardForConsole:async cid=>({cardId:cid,n:d.cards[cid].title,html:d.cards[cid].html})}}]]),user:{isGM:true,id:'GM',getFlag:(n,k)=>saved[k],setFlag:async(n,k,v)=>{saved[k]=structuredClone(v)}},actors,users:[],world:{id:'TEST'}};
+ globalThis.canvas={tokens:{controlled:[]}};globalThis.localStorage={getItem:()=>null,setItem(){}};
+ globalThis.foundry={applications:{api:{DialogV2:{confirm:async()=>confirm}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t}}}},utils:{getProperty:()=>undefined},applications:{api:{DialogV2:{confirm:async()=>confirm}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t}}}}};
+ globalThis.document={createElement:()=>({content:{firstElementChild:null,querySelectorAll:()=>[]},innerHTML:''})};
+ globalThis.ui={notifications:{warn:()=>{},error:msg=>{throw Error(msg)}}};
+ globalThis.ChatMessage={getWhisperRecipients:()=>[{id:'GM'}],getSpeaker:()=>({}),create:async m=>{assert.deepEqual(m.whisper,['GM']);messages.push(m);return m;}};
+ globalThis.Roll=class{constructor(f){this.formula=f}async evaluate(){const next=queue.shift();assert.ok(next,'Unexpected roll '+this.formula);assert.equal(this.formula,next[0]);this.total=next[1];rolls.push([this.formula,this.total]);return this;}};
+ const test=await execute();
+ const vals={...valdef,...values};
+ const rows=pcs.map(([name,v,mode])=>({cells:[{textContent:name}],querySelector(k){return {value:k==='.search-mode'?mode:String(v)}}}));
+ const root={querySelector(k){return {value:String(vals[k.slice(1)]??'')}},querySelectorAll(k){assert.equal(k,'[data-search-actor]');return rows;}};
+ const done=()=>assert.equal(queue.length,0,'All expected dice were used');
+ return {run:(act,pool)=>test.run(root,act,pool),saved,site:test.getSite,messages,rolls,done,joined:()=>messages.map(m=>m.content).join('\n')};
+}
+const first=(key,n)=>pools[key].find(r=>r.n===n).l;
+// Automatic orientation margin, validation, all three thresholds, and no eligible guide.
+for(const [die,key,fail] of [[8,'SUCCESS BY 5+',false],[9,'SUCCESS',false],[13,'SUCCESS',false],[14,'FAILURE',true]]){
+ const t=await setup({dice:[['1d20',die],...(fail?[['1d1000',1]]:[])]});
+ await t.run('orient');t.done();assert.ok(t.joined().includes('ORIENTATION — '+key));
+}
+let t=await setup({values:{vig:'13',bush:'1',orientationMode:'auto'},dice:[['1d20',10]]});
+await t.run('orient');t.done();assert.ok(t.joined().includes('No Misfortune; baseline events'));
+t=await setup({values:{bush:'0',orientationMode:'great'},dice:[['1d1000',1]]});await t.run('orient');t.done();assert.ok(t.joined().includes('No eligible guide'));
+t=await setup({values:{vig:'0'}});await assert.rejects(t.run('orient'),/Guide Vigilant/);t.done();
+// A single full travel day, all four flags, shared habitat and terrain followup.
+const all=first('Orientation Success 5+ / Wild','All four events');
+const terr=first('Special Terrain / Wild','Vengeful Terrain');
+t=await setup({values:{orientationMode:'great'},dice:[['1d1000',all],['1d100',6],['1d6+2',7],['1d100',terr],['1d10',2],['1d8500+1500',1501],['1d4',2]]});
+await t.run('daily');t.done();assert.equal(t.site().remaining,7);assert.equal(t.site().region,'Wild');assert.equal(t.site().habitat,'forest');assert.equal(t.site().day,0);assert.ok(t.joined().includes('Travel day complete'));assert.ok(t.joined().includes('Maximum Finds: 7 | Remaining: 7'));assert.ok(!t.joined().includes('[[/roll 1d6+2]]'));assert.ok(!t.joined().includes('[[1d6+2]]'));
+// Compound misfortune has two distinct results; reject recursive and duplicate draws;
+// Lair explicitly rolls raw habitat and accepts No Encounter.
+const compound=first('Misfortunes / Wild','From Bad to Worse'),lair=first('Misfortunes / Wild','Lair of Evil');
+t=await setup({values:{orientationMode:'fail'},dice:[['1d1000',compound],['1d1000',compound],['1d1000',1],['1d1000',1],['1d1000',lair],['1d10000',1],['1d1000',1]]});
+await t.run('daily');t.done();assert.ok(t.joined().includes('Lair of Evil — additional raw habitat check'));assert.ok(t.joined().includes('No Encounter'));assert.equal(t.rolls.filter(x=>x[0]==='1d1000').length,6);
+// Corrupted terrain: three dangers, disallow second Virulent family and duplicate.
+const corrupted=first('Special Terrain / Wild','Corrupted nature');
+t=await setup({dice:[['1d100',corrupted],['1d100',1],['1d20',1],['1d20',2],['1d20',1],['1d20',5],['1d20',5],['1d20',6]]});
+await t.run('terrain');t.done();assert.ok(t.joined().includes('One corruption zone'));
+// Persisted tracked locale survives the travel selector's default on reopen;
+// sparse manual attempts continue after misses (previous bug).
+const site={name:'Test ruin',cap:'1d6+2',total:4,remaining:1,recovered:3,day:1,sparse:true,region:'Dark',habitat:'water'};
+const prefs={[pkey(actors[2])]:{mode:'skip',d:20,v:15}};
+t=await setup({values:{reg:'Bright',hab:'forest',success:'3'},site,prefs,dice:[['1d20',20],['1d10000',1],['1d2',2],['1d2',2],['1d2',1],['1d20',19],['1d12',1]]});
+await t.run('search');t.done();assert.equal(t.site().remaining,0);assert.equal(t.site().recovered,4);assert.equal(t.site().day,2);assert.ok(t.joined().includes('Dark water'));assert.ok(t.joined().includes('Boru'));assert.ok(t.joined().includes('Artifact'));assert.ok(t.joined().includes('Stationary Discreet check failed'));assert.ok(t.messages.some(m=>m.rolls?.length===2&&m.rolls[0].formula==='1d20'&&m.rolls[1].formula==='1d12'));
+t=await setup({site:{...site,day:0},values:{success:'2.5'}});await assert.rejects(t.run('search'),/whole number of successful/);t.done();assert.equal(t.site().day,0);
+// Two PC search tests, with first success and second failed test, skip third.
+t=await setup({site:{...site,day:0,sparse:false,region:'Wild',remaining:3,recovered:1},pcs:[['Ari',13,'auto'],['Boru',13,'auto'],['Skip',15,'skip']],dice:[['1d20',11],['1d20',9],['1d199',1],['1d20',20]]});
+await t.run('searchActors');t.done();assert.equal(t.site().remaining,2);assert.equal(t.site().day,1);assert.ok(t.joined().includes('Ari: 11 vs Vigilant 13 — SUCCESS'));assert.ok(t.joined().includes('FAILED SEARCHES (1)'));assert.ok(t.joined().includes('Boru: 20 vs Vigilant 13 — FAILURE'));assert.ok(!t.joined().includes('Skip:'));
+t=await setup({site,values:{newCap:'8'}});await t.run('cap');assert.equal(t.site().total,8);assert.equal(t.site().remaining,5);
+t=await setup({site,values:{newCap:'2'}});await assert.rejects(t.run('cap'),/at least 3/);assert.equal(t.site().remaining,1);
+// Every regional find-type outcome; category die retained alongside direct item roll.
+const thresholds={Bright:[5,15,19],Wild:[4,13,18],Dark:[2,11,18]};
+for(const [reg,[db,cur,mys]] of Object.entries(thresholds))for(let die=1;die<=20;die++){
+ const type=die<=db?'Debris':die<=cur?'Curiosities':die<=mys?'Mystical Treasures':'Artifacts';
+ const formula={Debris:'1d10',Curiosities:'1d199','Mystical Treasures':'1d143',Artifacts:'1d12'}[type];
+ t=await setup({values:{reg},dice:[['1d20',die],[formula,die<=db?7:1]]});
+ await t.run('lootRandom');t.done();assert.ok(t.joined().includes(type));
+ assert.equal(t.messages.length,1);assert.equal(t.messages[0].rolls.length,2);
+ if(type==='Debris')assert.ok(t.joined().includes('Appraised value: 7 thaler'));
+}
+// Quantity dice evaluated once; 1 of n on each result; exact regional subpool offset.
+t=await setup({values:{directQty:'1d6',pool:'Artifacts southern'},dice:[['1d6',3],['1d6+30',31],['1d6+30',32],['1d6+30',36]]});
+await t.run('direct');t.done();assert.equal(t.messages.length,3);
+for(let i=0;i<3;i++)assert.ok(t.messages[i].content.includes((i+1)+' of 3 (1d6 = 3)'));
+assert.equal(t.messages[0].rolls.length,2);assert.equal(t.messages[1].rolls.length,1);
+t=await setup({values:{directQty:'100000d6'}});await assert.rejects(t.run('direct'),/100 dice/);t.done();
+console.log('PASS: real console action paths: orientation, no guide, all-four event sequence, one shared habitat, compound misfortune, Lair extra raw check, corruption deduplication, persisted site locale, sparse manual cap, PC rolls/exclusions, cap overrides, all 60 find-type results including attached rolls, quantity and offset tables.');
+
+// New workflows, including saved orientation and real outcomes after relaunch.
+t=await setup({dice:[['1d20',8]]});await t.run('orient');t.done();
+const recorded=t.saved.symbaroumAdventureOrientationV1;assert.equal(recorded.key,'Orientation Success 5+');
+const t2=await setup({pending:recorded,dice:[['1d1000',1]]});await t2.run('daily');t2.done();assert.equal(t2.saved.symbaroumAdventureOrientationV1,null);
+t=await setup({dice:[['1d20',20],['1d1000',1],['1d1000',1]]});await t.run('orient');await t.run('master');t.done();assert.equal(t.rolls.length,3);assert.ok(t.joined().includes('Travel day complete'));
+t=await setup({dice:[['1d1000',1]]});await t.run('master');t.done();assert.equal(t.rolls.length,1);
+t=await setup({site,confirm:false});await t.run('clearRuin');assert.equal(t.site().name,site.name);
+t=await setup({site:{...site,remaining:0},confirm:false});await t.run('clearRuin');assert.equal(t.site(),null);
+t=await setup({site,confirm:false});await t.run('ruin');t.done();assert.equal(t.site().name,site.name);
+t=await setup({site,adventure:{confirmReplacement:false,autoSwitch:true},dice:[['1d100',6],['1d6+2',7]]});await t.run('ruin');t.done();assert.equal(t.site().remaining,7);assert.equal(t.saved.symbaroumAdventurePreferencesV1.tab,'Excavation');
+t=await setup({site:{...site,day:0,sparse:false},adventure:{autoClear:true,method:'manual'},values:{success:'1'},dice:[['1d20',1],['1d10',5]]});await t.run('searchDay');t.done();assert.equal(t.site(),null);assert.ok(t.joined().includes('END OF SEARCH DAY 1'));
+t=await setup({site:{...site,day:0},values:{stationPC:pkey(actors[0])},dice:[['1d20',11],['1d10000',1]]});await t.run('stationary');t.done();assert.ok(t.joined().includes('Ari'));assert.equal(t.site().day,0);
+t=await setup({site,values:{stationPC:'manual',dis:'20'},dice:[['1d20',19]]});await t.run('stationary');t.done();assert.ok(t.joined().includes('GM Override'));
+t=await setup({values:{lootType:'lootDebris',lootQty:'2'},dice:[['1d10',3],['1d10',9]]});await t.run('loot');t.done();assert.equal(t.messages.length,2);
+t=await setup({values:{lootType:'lootBooks',lootQty:'1'},dice:[['1d100',1]]});await t.run('loot');t.done();assert.ok(t.joined().includes('Books'));
+console.log('PASS: pending Orientation survives relaunch and is consumed once; saved manual pass/fail, daily event follow-ups, confirmation, auto-switch, auto-clear, manual stationary PC override, Books/Debris generation.');

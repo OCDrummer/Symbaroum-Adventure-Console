@@ -1,0 +1,27 @@
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+const OLD="symbaroum-travel-console", NEW="symbaroum-adventure-console";
+class Collection extends Array{get(id){return this.find(d=>d.id===id);}}
+let seq=0;
+const mk=(col,scope,kind,extra={})=>{const d={id:String(++seq),flags:scope?{[scope]:{kind}}:{},...extra,async delete(){col.splice(col.indexOf(d),1)}};col.push(d);return d};
+const journals=new Collection(),tables=new Collection(),items=new Collection(),macros=new Collection(),folders=new Collection(),owned=new Collection();
+const game={user:{isGM:true},release:{generation:13},modules:new Map([[OLD,{active:false}]]),journal:journals,tables,items,macros,folders,actors:[{items:owned}]};
+const root=mk(folders,OLD,"folder",{type:"JournalEntry"});
+const child=mk(folders,OLD,"folder",{type:"JournalEntry",folder:root});
+const protectedChild=mk(folders,NEW,"folder",{type:"JournalEntry",folder:root});
+const itemFolder=mk(folders,OLD,"findItemFolder",{type:"Item"});
+const old=[mk(journals,OLD,"journal",{folder:child}),mk(tables,OLD,"table"),mk(items,OLD,"findItem",{folder:itemFolder}),mk(macros,OLD,"consoleMacro")];
+const keep=[mk(journals,NEW,"journal"),mk(tables,NEW,"table"),mk(items,NEW,"findItem"),mk(macros,NEW,"consoleMacro"),mk(items,null,null),mk(owned,OLD,"findItem"),root,protectedChild];
+globalThis.game=game;
+globalThis.ui={notifications:{info:()=>{},warn:()=>{},error:()=>{throw Error("cleanup error")}}};
+let confirm=false;
+globalThis.foundry={applications:{api:{DialogV2:{confirm:async()=>confirm}}}};
+const source=await fs.readFile(new URL("../docs/Remove_Previous_Travel_Console_v13.txt",import.meta.url),"utf8");
+const run=new (Object.getPrototypeOf(async function(){}).constructor)(source);
+const all=()=>[...journals,...tables,...items,...macros,...folders,...owned];
+await run();assert.ok(old.every(d=>all().includes(d)));
+confirm=true;await run();
+assert.ok(old.every(d=>!all().includes(d)));
+assert.ok(keep.every(d=>all().includes(d)));
+assert.ok(!folders.includes(child));assert.ok(!folders.includes(itemFolder));
+console.log("PASS: cancellation leaves world unchanged; confirmation deletes only tagged old world documents and empty folders; preserves new and owned items and unrelated folders.");

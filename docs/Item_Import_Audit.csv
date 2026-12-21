@@ -1,0 +1,609 @@
+﻿Card ID,Item name,Category,Foundry type,Weapon class,Base damage,Base protection,Bonus protection,Artifact,Native powers,GM review,Bundled source image
+Curiosities:2,Marble Pouch,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/dice.webp
+Curiosities:3,Silverstring Lyre,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/harp.webp
+Curiosities:4,Wolf's Grooming File,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/grooming-file.webp
+Curiosities:5,Copper Stationer's Fasteners,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/copper-fasteners.webp
+Curiosities:6,Castle in Glass,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/castle-in-glass.webp
+Curiosities:7,Ancient Cook's Skillet,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/find-art/ancient-skillet.webp
+Curiosities:8,Bronze Measuring Set,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/bronze-measures.webp
+Curiosities:9,Bone Glyph Discs,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/token.webp
+Curiosities:10,Greenweave Basket,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/basket.webp
+Curiosities:11,Gilded Dentition Necklace,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/gilded-dentition-necklace.webp
+Curiosities:12,Wraith-Owl Clasp,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/brooch.webp
+Curiosities:13,Warrior's Porcelain Dish,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/warrior-dish.webp
+Curiosities:14,Lindworm Ivory Grooming Comb,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/find-art/lindworm-comb.webp
+Curiosities:15,Orchard Serving Dish,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/orchard-dish.webp
+Curiosities:16,Rose-Shaped Casket,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/find-art/rose-casket.webp
+Curiosities:17,Scribe's Silver Pen,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/quill.webp
+Curiosities:18,Artisan's Bronze Gauge,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/fishing-hook.webp
+Curiosities:19,Daemonic Ceramic Planter,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/herbs.webp
+Curiosities:20,Goblin Expression Collection,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/goblin-expressions.webp
+Curiosities:21,Noid Brewer's Formula,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/scroll.webp
+Curiosities:22,Stage Dagger,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/dagger.webp
+Curiosities:23,Horned Owl Visor,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mask.webp
+Curiosities:24,Labrys Seal,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/token.webp
+Curiosities:25,Ochre-Smoke Candle,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/candle.webp
+Curiosities:26,Turning-Shade Lamp,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/lantern.webp
+Curiosities:27,Gemmed Eye Covering,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mask.webp
+Curiosities:28,Miniature Stone Vessel,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/vase.webp
+Curiosities:29,Great Beast's Collar,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/belt.webp
+Curiosities:30,Ancient Cherry Seeds,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/herbs.webp
+Curiosities:31,Copper Mosaic Pieces,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/find-art/copper-mosaic.webp
+Curiosities:32,Blackbone Eating Spoon,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/find-art/ancient-skillet.webp
+Curiosities:33,Inlaid Game Board,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/dice.webp
+Curiosities:34,Ettercopal Chime,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/chimes.webp
+Curiosities:35,Lodestone Fragment,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/stone.webp
+Curiosities:36,Scribe's Chalk Kit,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/find-art/chalk-kit.webp
+Curiosities:37,Andrik Warrior Miniature,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/andrik-warrior.webp
+Curiosities:38,Silver Pitch Fork,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/silver-pitchfork.webp
+Curiosities:39,Greenmetal Stiletto,Curiosities,weapon,short,1d6,,,No,,"Base damage is the standard short weapon die, provisional because the card does not give the specific base damage.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/dagger.webp
+Curiosities:40,Articulated Ox Figurine,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/find-art/articulated-ox.webp
+Curiosities:41,Pearl-Topped Cane,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/staff.webp
+Curiosities:42,Triple-Arrow Fastener,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/belt.webp
+Curiosities:43,Patterned Spyglass,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/spyglass.webp
+Curiosities:44,Uneven Hourglass,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/hourglass.webp
+Curiosities:45,Birdwork Watering Vessel,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/jug.webp
+Curiosities:46,Exalted Ferret Specimen,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/ferret-specimen.webp
+Curiosities:47,Birdcall Bone Pipe,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/pipe.webp
+Curiosities:48,Sweet Pearl,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gems.webp
+Curiosities:49,Dreamcatcher Fragments,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/chimes.webp
+Curiosities:50,Sealed Vintage,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/potion.webp
+Curiosities:51,Jeberaja Idol,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/figurine.webp
+Curiosities:52,Iridescent Standard,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/cloth.webp
+Curiosities:53,Ashstone Finger Ring,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/ring.webp
+Curiosities:54,Troubled Dwarf Pin,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/brooch.webp
+Curiosities:55,Relief-Map Buckle,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/belt.webp
+Curiosities:56,Monster-Slayer Relief,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/plaque.webp
+Curiosities:57,Incomplete Jeweled Horn,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/horn.webp
+Curiosities:58,One-Eyed Toad Miniature,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/one-eyed-toad.webp
+Curiosities:59,Ceremonial Golden Urn,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/vase.webp
+Curiosities:60,Duet Wind Instrument,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/flute.webp
+Curiosities:61,Withering-Grove Hairclip,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/brooch.webp
+Curiosities:62,Hollow-Base Candlestick,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/candle.webp
+Curiosities:63,Dark Pearl Strand,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/amulet.webp
+Curiosities:64,Troll-Skull Hammer,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/warhammer.webp
+Curiosities:65,Herbal Effigy,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/figurine.webp
+Curiosities:66,Striped Hollow Sphere,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gems.webp
+Curiosities:67,Ancient Absinthe,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/potion.webp
+Curiosities:68,Jade Feline,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/find-art/jade-cat.webp
+Curiosities:69,Elixir Flask Collection,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/potion.webp
+Curiosities:70,Inscribed Iron Orb,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gems.webp
+Curiosities:71,Metalwork Puzzle Casket,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/chest.webp
+Curiosities:72,Lineage Gown,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/find-art/verdant-robe.webp
+Curiosities:73,Celestial Copper Plaque,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/plaque.webp
+Curiosities:74,Troll Cellar Brew,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/potion.webp
+Curiosities:75,Carved Wooden Blade,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/sword.webp
+Curiosities:76,Perforated Obsidian Block,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/stone.webp
+Curiosities:77,Branch-Handled Vessel,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/branch-vessel.webp
+Curiosities:78,Pale Unidentified Chain,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/bone-chainmail.webp
+Curiosities:79,Violing Feather Cloak,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/cloak.webp
+Curiosities:80,Gilt-Thread Tapestry,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/cloth.webp
+Curiosities:81,Preserved Ritual Hand,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bones.webp
+Curiosities:82,Third-Eye Stone Portrait,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/figurine.webp
+Curiosities:83,Twin-Lindworm Key,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/key.webp
+Curiosities:84,Scarlet Crystal Arrowpoint,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/spear.webp
+Curiosities:85,Trollhorn Cane,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/staff.webp
+Curiosities:86,Oversized Engraved Ring,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/ring.webp
+Curiosities:87,Forge-and-Sorcery Bowl,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mortar.webp
+Curiosities:88,Curtained Crown,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/crown.webp
+Curiosities:89,Disputed Gold Coin,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/coins.webp
+Curiosities:90,Citrine Spider Miniature,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/brass-beetle.webp
+Curiosities:91,Fractured Scrying Globe,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/orb.webp
+Curiosities:92,Mourning Spirit Hilt,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/sword.webp
+Curiosities:93,Dried-Sea Tablet,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/runestone.webp
+Curiosities:94,Birdbone Wand,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/wand.webp
+Curiosities:95,Four-Finger War Glove,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gauntlet.webp
+Curiosities:96,Lindworm Luck Dice,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/dice.webp
+Curiosities:97,Winged Feline Decanter,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/winged-feline-decanter.webp
+Curiosities:98,Water-Reactive Crystal,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gems.webp
+Curiosities:99,Needled Noble Effigy,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/figurine.webp
+Curiosities:100,Raven Feather Cloak,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/cloak.webp
+Curiosities:101,Inscribed Davokar Bark,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/gloaming-root.webp
+Curiosities:102,Alberetorian Inn Tankard,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/wooden-cup.webp
+Curiosities:103,Forest-Carved Bone Scroll Case,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/scroll.webp
+Curiosities:104,Ancestral Hair Bracelet,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/hair.webp
+Curiosities:105,Unfamiliar Stone Pendant,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/amulet.webp
+Curiosities:106,Double-Symbol Brass Token,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/token.webp
+Curiosities:107,Fallen Soldier's Broken Dagger,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/dagger.webp
+Curiosities:108,Rage Troll Bronze Bangle,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bracer.webp
+Curiosities:109,Kadiz Clan Brooch,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/brooch.webp
+Curiosities:110,Runed Stone Circlet,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/crown.webp
+Curiosities:111,Toad's Square Coin,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/coins.webp
+Curiosities:112,Unknown Bronze Medal,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/token.webp
+Curiosities:113,Empty-Mount Bronze Ring,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/ring.webp
+Curiosities:114,Polished Lindworm Scale Bag,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/scales-fur.webp
+Curiosities:115,Old Thingstead Relief,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/plaque.webp
+Curiosities:116,Feather Disease Charm,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/feather.webp
+Curiosities:117,Davokar Soil Jar,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/vase.webp
+Curiosities:118,Elvish-Figure Clay Pot,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/vase.webp
+Curiosities:119,Forest Seed Pouch,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/pouch.webp
+Curiosities:120,Pressed Deep-Forest Flower,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/herbs.webp
+Curiosities:121,Etterherd in Glass,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/etterherd-glass.webp
+Curiosities:122,Embroidered Ruin Script,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/cloth.webp
+Curiosities:123,Alleged Elven Flint Arrowhead,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/spear.webp
+Curiosities:124,Baiagorn Eye Vial,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/baiagorn-eye.webp
+Curiosities:125,Alberetorian Knight's Tabard Scrap,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/cloth.webp
+Curiosities:126,Great War Bull-Horn Fragment,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/horn.webp
+Curiosities:127,Lindaros Ruin Fragment,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/lindaros-fragment.webp
+Curiosities:128,Dragon Fly Wing in Quartz,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/dragonfly-wing-quartz.webp
+Curiosities:129,Fragrant Davokar Herb Pouch,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/herbs.webp
+Curiosities:130,Elf-Warding Hagstone,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/hagstone.webp
+Curiosities:131,Halved Barbarian Mask,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/halved-mask.webp
+Curiosities:132,Elf-Ward Horseshoe,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/horseshoe.webp
+Curiosities:133,Black Stone Bronze Mount,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/black-stone-mount.webp
+Curiosities:134,Prios Saint's Knucklebone,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bones.webp
+Curiosities:135,Unidentified Great Feather,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/feather.webp
+Curiosities:136,Mixed Worked Stone Fragments,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/worked-stone-fragments.webp
+Curiosities:137,Troll-Face Belt Buckle,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/belt.webp
+Curiosities:138,Elves Hunting Trolls Bracelet,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bracer.webp
+Curiosities:139,Doudram River Pebbles,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/stone.webp
+Curiosities:140,Rage Troll Tooth Pendant,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/tooth-pendant.webp
+Curiosities:141,Küam Zamok Coin,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/kuam-zamok-coin.webp
+Curiosities:142,Wooden Lindworm Miniature,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/wooden-lindworm.webp
+Curiosities:143,Disturbing Miniature Clan Mask,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mask.webp
+Curiosities:144,Green Vined Bronze Necklace,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/amulet.webp
+Curiosities:145,Deep Davokar Seashell,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/shell-diver-mask.webp
+Curiosities:146,Stained Flint Knife,Curiosities,weapon,short,1d6,,,No,,"Base damage is the standard short weapon die, provisional because the card does not give the specific base damage.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/dagger.webp
+Curiosities:147,Ancestor's Rusted Sword,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/rusted-sword.webp
+Curiosities:148,Spider King's Brooch,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/fang-necklace.webp
+Curiosities:149,Torn Grimoire Leaf,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/scroll.webp
+Curiosities:150,Scratched Script Palmstone,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/stone.webp
+Curiosities:151,Marked Thistle Hold Map,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/map.webp
+Curiosities:152,Pilgrim's Pewter Luck Charm,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/amulet.webp
+Curiosities:153,Symbarian Rune Pendant,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/amulet.webp
+Curiosities:154,Spider-Engraved Chitin,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bracer.webp
+Curiosities:155,Spider-Thread Cloth,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/cloth.webp
+Curiosities:156,Incomplete Symbarian Inscription,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/runestone.webp
+Curiosities:157,Unfamiliar Fingerbone,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bones.webp
+Curiosities:158,Bronze-Bound Troll Horn,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/horn.webp
+Curiosities:159,Colorful Giant Snail Shell,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/shell-diver-mask.webp
+Curiosities:160,Davokar Twig Poppet,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/figurine.webp
+Curiosities:161,Monster-Hide Pouch,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/pouch.webp
+Curiosities:162,Violing Feather Quill,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/quill.webp
+Curiosities:163,Porcelain-Head Rag Doll,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/figurine.webp
+Curiosities:164,Sketch of Unrecognized Ruin,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/map.webp
+Curiosities:165,Bag of Symbarian Runestones,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/runestone.webp
+Curiosities:166,Last Family Blood Vial,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/potion.webp
+Curiosities:167,Unknown-Bone Dice Set,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/dice.webp
+Curiosities:168,Bound Forest Twigs,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/herbs.webp
+Curiosities:169,Extinct Alberetorian House Signet,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/ring.webp
+Curiosities:170,Unfamiliar Thistle Hold Signet,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/ring.webp
+Curiosities:171,Miniature Rage Troll Skeleton,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bones.webp
+Curiosities:172,Pseudo-Symbarian Inscribed Skull,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bones.webp
+Curiosities:173,Clapperless Inscribed Bell,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bell.webp
+Curiosities:174,Alberetorian Farm Soil,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/herbs.webp
+Curiosities:175,Unknown-Skin Bronze Drum,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/drum.webp
+Curiosities:176,Slumbering Wrath Armor Fragment,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/armor-fragment.webp
+Curiosities:177,Witch's Sealed Oddments Pouch,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/pouch.webp
+Curiosities:178,Ancestor's Davokar Bone Trophy,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bones.webp
+Curiosities:179,Petrified-Tree Grain Stone,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/stone.webp
+Curiosities:180,Great War Funerary Ash Box,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/chest.webp
+Curiosities:181,Davokar Insect Carapace Box,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/chest.webp
+Curiosities:182,Blended-Metal Sphere,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gems.webp
+Curiosities:183,Titans Summit Pebble,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/stone.webp
+Curiosities:184,Skin-Leather Davokar Map,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/map.webp
+Curiosities:185,Oddly Etched Steel Bangle,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bracer.webp
+Curiosities:186,Unidentifiable Polished Metal,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/copper-fasteners.webp
+Curiosities:187,Broken Sun Talisman,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/amulet.webp
+Curiosities:188,Pre-Prios Wooden God Symbol,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/figurine.webp
+Curiosities:189,Mixed Fang Necklace,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/fang-necklace.webp
+Curiosities:190,Forest-Carved Heartwood Box,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/chest.webp
+Curiosities:191,Miniature Prios Scripture Scroll,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/scroll.webp
+Curiosities:192,Lost Cult Token,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/token.webp
+Curiosities:193,Alberetor Defense Company Banner,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/cloth.webp
+Curiosities:194,Torn Torch Pamphlet,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/scroll.webp
+Curiosities:195,Humanoid Davokar Root,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/gloaming-root.webp
+Curiosities:196,Marsh Oily Liquid Vial,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/potion.webp
+Curiosities:197,Deep Davokar Hawthorn Wand,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/wand.webp
+Curiosities:198,Wax-Sealed Sacred Water Vial,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/potion.webp
+Curiosities:199,Polished Davokar Heartwood Ball,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/stone.webp
+Curiosities:200,Polished Davokar Ash Wand,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/wand.webp
+Curiosities:201,Inscribed Silver Serving Tray,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/silver-serving-tray.webp
+Curiosities:202,Veined Scarlet Gem,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gems.webp
+Curiosities:203,Signet-Laden Gauntlet,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gauntlet.webp
+Curiosities:204,Serpent Torc,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/serpent-torc.webp
+Curiosities:205,Cat-and-Hound Rod,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/staff.webp
+Curiosities:206,Chromatic Lantern,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/lantern.webp
+Curiosities:207,Cosmetic Oil Vessel,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/vase.webp
+Curiosities:208,Trollhorn Tankard,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/wooden-cup.webp
+Curiosities:209,Distorted Reflection Lump,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mirror.webp
+Curiosities:210,Seasonal Glass Chime,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/chimes.webp
+Curiosities:211,Eoks Bull Miniature,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/find-art/eoks-bull.webp
+Curiosities:212,Pure Magic Glass Text,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/glass-rune-text.webp
+Curiosities:213,Boar-Bristle Artist's Set,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/quill.webp
+Curiosities:214,Warm-Air Alto Flute,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/flute.webp
+Curiosities:215,Slumber Arrowpoint Set,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/spear.webp
+Curiosities:216,Yonderworld Astrolabe,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/find-art/astrolabe.webp
+Curiosities:217,Stone Pyramid Game Pieces,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/stone.webp
+Curiosities:218,Ziggurat Coffer,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/chest.webp
+Curiosities:219,Jeweled Apple Tree,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/find-art/jeweled-apple-tree.webp
+Curiosities:220,Haman Principle Pendants,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/amulet.webp
+Curiosities:221,Memory Hand Mirror,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mirror.webp
+Curiosities:222,Growth Cycle Paintings,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/plaque.webp
+Curiosities:223,Treeform Silver Candlestick,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/candle.webp
+Curiosities:224,Locked Refuge Chest,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/chest.webp
+Curiosities:225,Blue-Eyed Cat Lamp,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/lantern.webp
+Curiosities:226,Mercy's Engraved Sickle,Curiosities,equipment,,,,,No,,Original card flags an unusual function but gives no verified mechanics. Identify from GM journal before assigning a power; no fabricated power.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/sickle.webp
+Curiosities:227,Mosaic Serpent Forearm Ornaments,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bracer.webp
+Curiosities:228,Letter-Learning Blocks,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/letter-blocks.webp
+Curiosities:229,Blind Vegetal Mask,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mask.webp
+Curiosities:230,Hidden-Heel Riding Boots,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/boots.webp
+Curiosities:231,Ornamented War Horn,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/horn.webp
+Curiosities:232,Monster-Jaw Comb,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/jaw-comb.webp
+Curiosities:233,Prewar Alberetor Maps,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/map.webp
+Curiosities:234,Painted Skull Chest,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/chest.webp
+Curiosities:235,Alberetorian Bronze Measures,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/bronze-measures.webp
+Curiosities:236,Roaring Daemon Helmet Visor,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mask.webp
+Curiosities:237,Lover's Silver Armlet,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bracer.webp
+Curiosities:238,Bone-Rack Throwing Daggers,Curiosities,weapon,thrown,1d6,,,No,,"Base damage is the standard thrown weapon die, provisional because the card does not give the specific base damage.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/dagger.webp
+Curiosities:239,Golden Artist's Box,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/chest.webp
+Curiosities:240,Pearlescent Chamber Vessel,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/vase.webp
+Curiosities:241,Southern Mineral Cabinet,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gems.webp
+Curiosities:242,Third Encyclopedic Volume,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/arcane-research.webp
+Curiosities:243,Deserted Gilded Aviary,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/chest.webp
+Curiosities:244,Misaligned Silver Astrolabe,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/astrolabe.webp
+Curiosities:245,Ebony Family Portrait Set,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/ebony-portraits.webp
+Curiosities:246,Cold Obsidian Idol,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/figurine.webp
+Curiosities:247,Golden-Needle Manikin,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/figurine.webp
+Curiosities:248,Jeweled Cavalry Bridle,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/jeweled-bridle.webp
+Curiosities:249,Dakothnic Glass Medallion,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/amulet.webp
+Curiosities:forgotten-thaler,Forgotten Thaler,Curiosities,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/coins.webp
+Mystical Treasures:2,Vase of Stilled Growth,Mystical Treasures,equipment,,,,,Yes,Stilled growth,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/stilled-growth-vase.webp
+Mystical Treasures:3,Shell Diver's Mask,Mystical Treasures,equipment,,,,,Yes,Extended submersion,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/shell-diver-mask.webp
+Mystical Treasures:4,Mountain Chill Fan,Mystical Treasures,equipment,,,,,Yes,Chilling breeze,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/mountain-chill-fan.webp
+Mystical Treasures:5,Blight-Warning Bell,Mystical Treasures,equipment,,,,,Yes,Abomination alarm,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/blight-warning-bell.webp
+Mystical Treasures:6,Private Journal,Mystical Treasures,equipment,,,,,Yes,Private writing,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/arcane-research.webp
+Mystical Treasures:7,Powder of Youth,Mystical Treasures,equipment,,,,,Yes,Illusion of youth,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/specimen.webp
+Mystical Treasures:8,Insect-Warding Amulet,Mystical Treasures,equipment,,,,,Yes,Insect ward,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/amulet.webp
+Mystical Treasures:9,Incense of Influence,Mystical Treasures,equipment,,,,,Yes,Negotiation incense,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/candle.webp
+Mystical Treasures:10,Jealous Wedding Ring,Mystical Treasures,equipment,,,,,Yes,Defense retry,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/ring.webp
+Mystical Treasures:11,Hunter's Distorting Lenses,Mystical Treasures,equipment,,,,,Yes,Tracking lenses,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/goggles.webp
+Mystical Treasures:12,Beast-Head Bola,Mystical Treasures,weapon,thrown,1d6,,,Yes,Beast-hunting bola,"Base damage is the standard thrown weapon die, provisional because the card does not give the specific base damage.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/stone.webp
+Mystical Treasures:13,Oracle's Briar Pipe,Mystical Treasures,equipment,,,,,Yes,Oracle enhancement,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/pipe.webp
+Mystical Treasures:14,Lantern of Concealed Feelings,Mystical Treasures,equipment,,,,,Yes,Read suppressed emotion,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/concealed-feelings-lantern.webp
+Mystical Treasures:15,Unyielding Right Gauntlet,Mystical Treasures,equipment,,,,,Yes,Unyielding grip,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gauntlet.webp
+Mystical Treasures:16,Ring of the Cleansing One,Mystical Treasures,equipment,,,,,Yes,Conceal skin markings,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/ring.webp
+Mystical Treasures:17,Blackened Lock Key,Mystical Treasures,equipment,,,,,Yes,Mystical Unlocking,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/key.webp
+Mystical Treasures:18,Northstar Crystal,Mystical Treasures,equipment,,,,,Yes,Northward orientation,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gems.webp
+Mystical Treasures:19,Silver-Fed Brewing Pot,Mystical Treasures,equipment,,,,,Yes,Silver-fed alchemy,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/cauldron.webp
+Mystical Treasures:20,Scarlet Trophy Knife,Mystical Treasures,equipment,,,,,Yes,Trophy harvesting,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/dagger.webp
+Mystical Treasures:21,Death-Rune Ruby,Mystical Treasures,equipment,,,,,Yes,Empowered Death Rune,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gems.webp
+Mystical Treasures:22,Burning Nightvision Mask,Mystical Treasures,equipment,,,,,Yes,Night vision,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mask.webp
+Mystical Treasures:23,White-Pupil Elixir,Mystical Treasures,equipment,,,,,Yes,Permanent night vision,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/potion.webp
+Mystical Treasures:24,Crown of Delayed Corruption,Mystical Treasures,equipment,,,,,Yes,Corruption reservoir,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/crown.webp
+Mystical Treasures:25,Dazzling Mirror Shield,Mystical Treasures,weapon,shield,1d4,,,Yes,Dazzling reflection,"Base damage is the standard shield weapon die, provisional because the card does not give the specific base damage.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/shield.webp
+Mystical Treasures:26,Jar of Smothering Fog,Mystical Treasures,equipment,,,,,Yes,Smothering fog,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/potion.webp
+Mystical Treasures:27,Searing Bone Necklace,Mystical Treasures,equipment,,,,,Yes,Absorb corruption,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/fang-necklace.webp
+Mystical Treasures:28,Desiccant Powder,Mystical Treasures,equipment,,,,,Yes,Desiccate water; Strangler attack,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mortar.webp
+Mystical Treasures:29,Moonlit Shadow Prism,Mystical Treasures,equipment,,,,,Yes,Moonlit Witchsight,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/moonlit-prism.webp
+Mystical Treasures:30,Innocence Skull,Mystical Treasures,equipment,,,,,Yes,Sense innocence,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bones.webp
+Mystical Treasures:31,Abomination-Warning Statuette,Mystical Treasures,equipment,,,,,Yes,Detect hidden abominations,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/abomination-statuette.webp
+Mystical Treasures:32,Dread Drum,Mystical Treasures,equipment,,,,,Yes,Terrifying drum,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/drum.webp
+Mystical Treasures:33,Sorcerer's Rotating Cylinder,Mystical Treasures,equipment,,,,,Yes,Sorcerous ritual enhancement,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/rotating-cylinder.webp
+Mystical Treasures:34,Serpent-Bite Medallion,Mystical Treasures,equipment,,,,,Yes,Serpent bite,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/amulet.webp
+Mystical Treasures:35,Bear-Faced Buckle,Mystical Treasures,equipment,,,,,Yes,Suppress beast abilities,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/belt.webp
+Mystical Treasures:36,Eyes of Premonition,Mystical Treasures,equipment,,,,,Yes,Sense ambush,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/baiagorn-eye.webp
+Mystical Treasures:37,Owl of the False Shadow,Mystical Treasures,equipment,,,,,Yes,False shadow,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/false-shadow-owl.webp
+Mystical Treasures:38,Ever-Steady Alchemist's Pot,Mystical Treasures,equipment,,,,,Yes,Steady heat; Alchemy bonus,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/alchemists-pot.webp
+Mystical Treasures:39,Acorns of Sudden Growth,Mystical Treasures,equipment,,,,,Yes,Sudden oak growth,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/herbs.webp
+Mystical Treasures:40,Quill of Answers,Mystical Treasures,equipment,,,,,Yes,Automatic transcription; Mystery clue,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/quill.webp
+Mystical Treasures:41,Candles of Sentiment,Mystical Treasures,equipment,,,,,Yes,Emotional influence,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/candle.webp
+Mystical Treasures:42,Map of True Need,Mystical Treasures,equipment,,,,,Yes,Guide to true need,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/map.webp
+Mystical Treasures:43,Akra's Ring,Mystical Treasures,equipment,,,,,Yes,Summon Akra,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/ring.webp
+Mystical Treasures:44,Glasses of Hidden Script,Mystical Treasures,equipment,,,,,Yes,Read concealed writing,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/goggles.webp
+Mystical Treasures:45,Screaming Shoulder Bag,Mystical Treasures,equipment,,,,,Yes,Unauthorized-opening alarm,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/pouch.webp
+Mystical Treasures:46,Idle Servant Broom,Mystical Treasures,equipment,,,,,Yes,Animated cleaning,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/basket.webp
+Mystical Treasures:47,Witch Braid of Death's Reprieve,Mystical Treasures,equipment,,,,,Yes,Death test reprieve,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/hair.webp
+Mystical Treasures:48,Bell of the Fitting Mount,Mystical Treasures,equipment,,,,,Yes,Summon a fitting mount,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bell.webp
+Mystical Treasures:49,Cup of the Second Dose,Mystical Treasures,equipment,,,,,Yes,Double an elixir,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/goblet.webp
+Mystical Treasures:50,Black Plate Gauntlet of Strength,Mystical Treasures,equipment,,,,,Yes,Arm strength,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gauntlet.webp
+Mystical Treasures:51,White-Flame Mourning Veil,Mystical Treasures,equipment,,,,,Yes,Corruption absorption,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/hood.webp
+Mystical Treasures:52,Watchful Eye Locket,Mystical Treasures,equipment,,,,,Yes,Watchful eye,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/amulet.webp
+Mystical Treasures:53,Urn of the Air Spirit,Mystical Treasures,equipment,,,,,Yes,Deflect projectiles,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/vase.webp
+Mystical Treasures:54,Ritualist's Mandala,Mystical Treasures,equipment,,,,,Yes,Ritual retry,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/runestone.webp
+Mystical Treasures:55,Jade Elephant,Mystical Treasures,equipment,,,,,Yes,Elephant transformation,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/jade-elephant.webp
+Mystical Treasures:56,Ink for One Reader,Mystical Treasures,equipment,,,,,Yes,Private message ink,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/quill.webp
+Mystical Treasures:57,Bestiary of Daemons and Beasts,Mystical Treasures,equipment,,,,,Yes,Learn Beast Lore,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/arcane-research.webp
+Mystical Treasures:58,The Spool of the Returning Thread,Mystical Treasures,equipment,,,,,Yes,Retrace a route,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/thread.webp
+Mystical Treasures:59,Wax of the Last Touch,Mystical Treasures,equipment,,,,,Yes,Last handler's impression,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/candle.webp
+Mystical Treasures:60,Farthing of the Honest Mint,Mystical Treasures,equipment,,,,,Yes,Detect false coinage,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/coins.webp
+Mystical Treasures:61,The Thirsting Cup,Mystical Treasures,equipment,,,,,Yes,Detect contamination,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/goblet.webp
+Mystical Treasures:62,Suture of the Forgotten Seamstress,Mystical Treasures,equipment,,,,,Yes,Mend fabric or leather,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/thread.webp
+Mystical Treasures:63,Pebble of the Quiet Step,Mystical Treasures,equipment,,,,,Yes,Quiet step,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/stone.webp
+Mystical Treasures:64,Fallowwalk Insoles,Mystical Treasures,equipment,,,,,Yes,Light-footed movement,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/boots.webp
+Mystical Treasures:65,The Lichen Hourglass,Mystical Treasures,equipment,,,,,Yes,Measure elapsed time,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/hourglass.webp
+Mystical Treasures:66,Stone of the Unforgotten Name,Mystical Treasures,equipment,,,,,Yes,Recall a forgotten memory,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/stone.webp
+Mystical Treasures:67,Surveyor's Echo Chalk,Mystical Treasures,equipment,,,,,Yes,Recall observations,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/chalk-kit.webp
+Mystical Treasures:68,Copper Seal of the Untampered Pact,Mystical Treasures,equipment,,,,,Yes,Detect document tampering,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/token.webp
+Mystical Treasures:69,The Gravewarden's Nail,Mystical Treasures,equipment,,,,,Yes,Deathless terrors ward,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/fasteners.webp
+Mystical Treasures:70,Paired Stones of the Lost Companions,Mystical Treasures,equipment,,,,,Yes,Companion direction,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/stone.webp
+Mystical Treasures:71,The Scentfold Cloak,Mystical Treasures,equipment,,,,,Yes,Mask ordinary scent,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/cloak.webp
+Mystical Treasures:72,Copper Pin of the Steady Surgeon,Mystical Treasures,equipment,,,,,Yes,Steady treatment,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/fasteners.webp
+Mystical Treasures:73,The Mask of the Unfamiliar Accent,Mystical Treasures,equipment,,,,,Yes,Mimic regional accent,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mask.webp
+Mystical Treasures:74,The Caskless Flask,Mystical Treasures,equipment,,,,,Yes,Preserve liquid temperature,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/potion.webp
+Mystical Treasures:75,Moth-Seam Bookwrap,Mystical Treasures,equipment,,,,,Yes,Protect a book,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/moth-bookwrap.webp
+Mystical Treasures:76,The Mason's Hollow Hammer,Mystical Treasures,equipment,,,,,Yes,Detect a nearby cavity,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/warhammer.webp
+Mystical Treasures:77,Briar Fingers,Mystical Treasures,equipment,,,,,Yes,Shape loose vegetation,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gauntlet.webp
+Mystical Treasures:78,The Waking Shard,Mystical Treasures,equipment,,,,,Yes,Store and release daylight,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gems.webp
+Mystical Treasures:79,The Lodestone of the Borrowed Needle,Mystical Treasures,equipment,,,,,Yes,Locate a handled object,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/compass.webp
+Mystical Treasures:80,The Slate of the Two Scribes,Mystical Treasures,equipment,,,,,Yes,Paired written messages,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/two-scribes-slate.webp
+Mystical Treasures:81,Pouch of the Preserved Specimen,Mystical Treasures,equipment,,,,,Yes,Preserve a harvested specimen,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/pouch.webp
+Mystical Treasures:82,Brass Beetle of the Threshold,Mystical Treasures,equipment,,,,,Yes,Threshold probe,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/brass-beetle.webp
+Mystical Treasures:83,Salt of the Unfrozen Hearth,Mystical Treasures,equipment,,,,,Yes,Steady campfire warmth,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/herbs.webp
+Mystical Treasures:84,Drowned Wick Lantern,Mystical Treasures,equipment,,,,,Yes,Underwater light,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/lantern.webp
+Mystical Treasures:85,The Whetstone of One Keen Stroke,Mystical Treasures,equipment,,,,,Yes,One keen strike,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/stone.webp
+Mystical Treasures:86,Rivet of the Last Shieldwall,Mystical Treasures,equipment,,,,,Yes,Shieldwall damage reduction,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/fasteners.webp
+Mystical Treasures:87,The Ground-Singer's Buckle,Mystical Treasures,equipment,,,,,Yes,Sense weak ground,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/belt.webp
+Mystical Treasures:88,Ash of the Forked Trail,Mystical Treasures,equipment,,,,,Yes,False trail,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/horn.webp
+Mystical Treasures:89,The Messenger's Clasp,Mystical Treasures,equipment,,,,,Yes,Record and replay a message,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/brooch.webp
+Mystical Treasures:90,The Hook of Narrow Reaches,Mystical Treasures,equipment,,,,,Yes,Retrieve a small object,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/fishing-hook.webp
+Mystical Treasures:91,The Stain-Eater's Stone,Mystical Treasures,equipment,,,,,Yes,Remove a stain,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/stone.webp
+Mystical Treasures:92,The Plaque of Patient Translation,Mystical Treasures,equipment,,,,,Yes,Interpret a passage,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/plaque.webp
+Mystical Treasures:93,The Candle of the Hand at Rest,Mystical Treasures,equipment,,,,,Yes,Ward against terror,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/candle.webp
+Mystical Treasures:94,Whispering Fang of the Pack,Mystical Treasures,equipment,,,,,Yes,Discern group tracks,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/tooth.webp
+Mystical Treasures:95,The Mercer's Reed Balance,Mystical Treasures,equipment,,,,,Yes,Detect adulteration,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/scale.webp
+Mystical Treasures:96,The Dripstone of Safe Passage,Mystical Treasures,equipment,,,,,Yes,Warn of hidden currents,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/stone.webp
+Mystical Treasures:97,Gloaming Root's Gift,Mystical Treasures,equipment,,,,,Yes,Memorial flower,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/gloaming-root.webp
+Mystical Treasures:98,The Doorstone of Deferred Noise,Mystical Treasures,equipment,,,,,Yes,Quiet door,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/doorstone.webp
+Mystical Treasures:99,The Bell of the Empty Chair,Mystical Treasures,equipment,,,,,Yes,Sense occupancy changes,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bell.webp
+Mystical Treasures:100,The Cobbler's Road-Worn Stud,Mystical Treasures,equipment,,,,,Yes,March endurance,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/fasteners.webp
+Mystical Treasures:101,The Mourner's Mirror of Kindness,Mystical Treasures,equipment,,,,,Yes,Comforting reflection,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mirror.webp
+Mystical Treasures:102,Parchments of the Forgotten Cults,Mystical Treasures,equipment,,,,,Yes,Decipher cult parchment,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/scroll.webp
+Mystical Treasures:103,Belt of the Blackened Shadow,Mystical Treasures,equipment,,,,,Yes,Raise corruption threshold,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/belt.webp
+Mystical Treasures:104,Bellflower Mug of Double Potency,Mystical Treasures,equipment,,,,,Yes,Double drink potency,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/wooden-cup.webp
+Mystical Treasures:105,Spearhead of the Unbodied,Mystical Treasures,weapon,long,1d12,,,Yes,Strike incorporeal beings,Only damages creatures with Spirit Form; enforce this restriction manually. The spearhead needs a suitable haft to wield as a spear.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/spear.webp
+Mystical Treasures:106,Verdant Robe of Caustic Blood,Mystical Treasures,armor,,,1d4,,Yes,Acidic Blood II,Standard light armor protection; card explicitly identifies light armor.,modules/symbaroum-adventure-console/assets/symbaroum/find-art/verdant-robe.webp
+Mystical Treasures:107,Mask of Nine Reprieves,Mystical Treasures,equipment,,,,,Yes,Death test reprieve,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mask.webp
+Mystical Treasures:108,Scourge of Seven Scars,Mystical Treasures,weapon,1handed,1d8,,,Yes,Scarred healing,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/whip.webp
+Mystical Treasures:109,Rose-Gold Ring of the Buried Mystic,Mystical Treasures,equipment,,,,,Yes,Contact the buried mystic,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/ring.webp
+Mystical Treasures:110,Pouch of Restless Embers,Mystical Treasures,equipment,,,,,Yes,Erupting embers,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/pouch.webp
+Mystical Treasures:111,Staff of the Resentful Woods,Mystical Treasures,weapon,long,1d6,,,Yes,Speak with trees,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/staff.webp
+Mystical Treasures:112,Seed of the Cleansing Grove,Mystical Treasures,equipment,,,,,Yes,Cleansing tree,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/herbs.webp
+Mystical Treasures:113,Bone-Woven Chainmail,Mystical Treasures,armor,,,1d8,1,Yes,Bone-woven protection,"Protection is explicitly 1d8+1 on the source card, which calls this medium armor. The system derives heavy armor from a 1d8 base die; adjudicate the medium-armor classification manually.",modules/symbaroum-adventure-console/assets/symbaroum/find-art/bone-chainmail.webp
+Mystical Treasures:114,Swift Walker Rune,Mystical Treasures,equipment,,,,,Yes,Quick bonus,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/113-swift-walker-rune.png
+Mystical Treasures:115,Piercing Sight Rune,Mystical Treasures,equipment,,,,,Yes,Vigilant bonus,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/114-piercing-sight-rune.png
+Mystical Treasures:116,Rune of Ancient Knowledge,Mystical Treasures,equipment,,,,,Yes,Cunning bonus,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/115-rune-of-ancient-knowledge.png
+Mystical Treasures:117,Rune of the Stalwart Spine,Mystical Treasures,equipment,,,,,Yes,Strong bonus,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/116-rune-of-the-stalwart-spine.png
+Mystical Treasures:118,Rune of the Lurker,Mystical Treasures,equipment,,,,,Yes,Accurate bonus,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/117-rune-of-the-lurker.png
+Mystical Treasures:119,Rune of the Murky Visage,Mystical Treasures,equipment,,,,,Yes,Discreet bonus,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/118-rune-of-the-murky-visage.png
+Mystical Treasures:120,Rune of the Dubious Charmer,Mystical Treasures,equipment,,,,,Yes,Persuasive bonus,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/119-rune-of-the-dubious-charmer.png
+Mystical Treasures:121,Rune of the Mental Wraith,Mystical Treasures,equipment,,,,,Yes,Resolute bonus,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/120-rune-of-the-mental-wraith.png
+Mystical Treasures:122,Bloodbound Ring,Mystical Treasures,equipment,,,,,Yes,Bloodbound recovery,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/121-bloodbound-ring.png
+Mystical Treasures:123,Ring of Testimony,Mystical Treasures,equipment,,,,,Yes,Detect deception,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/122-ring-of-testimony.png
+Mystical Treasures:124,Ophidian Ring,Mystical Treasures,equipment,,,,,Yes,Rise from prone,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/123-ophidian-ring.png
+Mystical Treasures:125,Squire’s Ring,Mystical Treasures,equipment,,,,,Yes,Shield counterattack,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/124-squires-ring.png
+Mystical Treasures:126,Ring of Absolution,Mystical Treasures,equipment,,,,,Yes,Prevent permanent corruption,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/125-ring-of-absolution.png
+Mystical Treasures:127,Ring of Fortitude,Mystical Treasures,equipment,,,,,Yes,Increased Toughness,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/126-ring-of-fortitude.png
+Mystical Treasures:128,Ring of the Scholar,Mystical Treasures,equipment,,,,,Yes,Scholarly knowledge,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/127-ring-of-the-scholar.png
+Mystical Treasures:129,Catalytic Ring,Mystical Treasures,equipment,,,,,Yes,Mystical casting,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/128-catalytic-ring.png
+Mystical Treasures:130,Diplomat’s Ring,Mystical Treasures,equipment,,,,,Yes,Diplomatic advantage,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/129-diplomats-ring.png
+Mystical Treasures:131,Ring of the Wayfarer,Mystical Treasures,equipment,,,,,Yes,Difficult terrain; Trap avoidance,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/130-ring-of-the-wayfarer.png
+Mystical Treasures:132,Veil of Concealment,Mystical Treasures,equipment,,,,,Yes,Concealment advantage,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/131-veil-of-concealment.png
+Mystical Treasures:133,Effigy of the Dead King,Mystical Treasures,equipment,,,,,Yes,Survive death,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/132-effigy-of-the-dead-king.png
+Mystical Treasures:134,Chalice of Pure Silver,Mystical Treasures,equipment,,,,,Yes,Neutralize poison,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/133-chalice-of-pure-silver.png
+Mystical Treasures:135,Lazúlis Dagger,Mystical Treasures,weapon,short,1d6,,,Yes,Sacrifice Toughness,"Base damage is the standard short weapon die, provisional because the card does not give the specific base damage.",modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/134-lazulis-dagger.png
+Mystical Treasures:136,Amulet of Fury,Mystical Treasures,equipment,,,,,Yes,Melee attack reroll,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/135-amulet-of-fury.png
+Mystical Treasures:137,Amulet of the Mystic,Mystical Treasures,equipment,,,,,Yes,Mystical attack reroll,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/136-amulet-of-the-mystic.png
+Mystical Treasures:138,Apothecary's Flask,Mystical Treasures,equipment,,,,,Yes,Elixir brewing advantage; Extra elixir dose,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/137-apothecary-s-flask.png
+Mystical Treasures:139,Minor Hymnal to Prios,Mystical Treasures,equipment,,,,,Yes,Minor healing enhancement,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/138-minor-hymnal-to-prios.png
+Mystical Treasures:140,Greater Hymnal to Prios,Mystical Treasures,equipment,,,,,Yes,Greater healing enhancement,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/139-greater-hymnal-to-prios.png
+Mystical Treasures:141,Lunar Disc,Mystical Treasures,equipment,,,,,Yes,See in darkness; Night Vigilance,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/140-lunar-disc.png
+Mystical Treasures:142,Tome of the Novice,Mystical Treasures,equipment,,,,,Yes,Novice ability slot,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/141-tome-of-the-novice.png
+Mystical Treasures:143,Tome of the Adept,Mystical Treasures,equipment,,,,,Yes,Adept ability slot,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/142-tome-of-the-adept.png
+Mystical Treasures:144,Tome of the Master,Mystical Treasures,equipment,,,,,Yes,Master ability slot,,modules/symbaroum-adventure-console/assets/symbaroum/mystical-treasures/143-tome-of-the-master.png
+Mystical Treasures:145,Pavilion's Beast-Soothing Flute,Mystical Treasures,equipment,,,,,Yes,Calm agitated beasts,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/flute.webp
+Mystical Treasures:146,Runed Iron Staff Foot,Mystical Treasures,equipment,,,,,Yes,Empowered staff strike,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/staff.webp
+Mystical Treasures:147,Flesh Craft Instrument Set,Mystical Treasures,equipment,,,,,Yes,Flesh Craft enhancement,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/flesh-craft-instruments.webp
+Mystical Treasures:148,Serima's Radiance Ring,Mystical Treasures,equipment,,,,,Yes,Persuasive charm; Healthy radiance,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/ring.webp
+Artifacts:2,Ashiki's Twin Blades,Artifacts,weapon,short,1d6,,,Yes,Backstab; Twin Attack,"Base damage is the standard short weapon die, provisional because the card does not give the specific base damage.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/dagger.webp
+Artifacts:3,Bunefer's Death Mask,Artifacts,equipment,,,,,Yes,Armor penetration; War cry,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mask.webp
+Artifacts:4,The Wraith Mark of the Eternity Legion,Artifacts,equipment,,,,,Yes,Wraith defender,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/amulet.webp
+Artifacts:5,Feud Crystal,Artifacts,equipment,,,,,Yes,Locate foes; Crystal strike,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gems.webp
+Artifacts:6,Girakosh's Steel Circle,Artifacts,weapon,thrown,1d6,,,Yes,Returning circle; Steel Throw,"Base damage is the standard thrown weapon die, provisional because the card does not give the specific base damage.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/fasteners.webp
+Artifacts:7,The Living Chain of Hogarz,Artifacts,weapon,1handed,1d8,,,Yes,Animated restraint; Reactive melee entanglement,"Base damage is the standard 1handed weapon die, provisional because the card does not give the specific base damage.",modules/symbaroum-adventure-console/assets/symbaroum/find-art/bone-chainmail.webp
+Artifacts:8,Iloona's Mirror Shield,Artifacts,weapon,shield,1d4,,,Yes,Mirror ward; Shield throw,"Base damage is the standard shield weapon die, provisional because the card does not give the specific base damage.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/shield.webp
+Artifacts:9,The Whispering Necklace of Lapi-Esha,Artifacts,equipment,,,,,Yes,Reveal weaknesses; Serpent poison,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/amulet.webp
+Artifacts:10,Nema's Orbit Statuette,Artifacts,equipment,,,,,Yes,Daylight dragon fly / night kanaran,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/figurine.webp
+Artifacts:11,The War Horn of the Stormhowler,Artifacts,equipment,,,,,Yes,Danger alarm; Fear blast,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/horn.webp
+Artifacts:12,Worldcleaver,Artifacts,weapon,heavy,1d10,,,Yes,Summon Intruder; Banish enemy,"Base damage is the standard heavy weapon die, provisional because the card does not give the specific base damage.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/sword.webp
+Artifacts:13,Xtala's Hourglass,Artifacts,equipment,,,,,Yes,Stop time,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/hourglass.webp
+Artifacts:14,The Map of Argond the Wanderer,Artifacts,equipment,,,,,Yes,Navigation; Locate untouched ruins,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/map.webp
+Artifacts:15,Desdemorgos' Icosahedron,Artifacts,equipment,,,,,Yes,Ambient corruption barrier; Negate corruptive attack; Store and expend corruption,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gems.webp
+Artifacts:16,The Queen Mother's Banner,Artifacts,equipment,,,,,Yes,Rally; Group healing,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/cloth.webp
+Artifacts:17,Eli's Troll Flute,Artifacts,equipment,,,,,Yes,Performance; Beast command,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/flute.webp
+Artifacts:18,Fuglomaru's Liar Fire,Artifacts,equipment,,,,,Yes,Trial of truth; Involuntary interrogation,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mortar.webp
+Artifacts:19,Hafmuul's Baiagorn Coat,Artifacts,equipment,,,,,Yes,Baiagorn transformation,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/cloak.webp
+Artifacts:20,Hafmuul's Violing Cloak,Artifacts,equipment,,,,,Yes,Violings transformation,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/cloak.webp
+Artifacts:21,Hafmuul's Mare Gown,Artifacts,equipment,,,,,Yes,Mare cat transformation,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/scales-fur.webp
+Artifacts:22,Hagmandara's Bow of Vengeance,Artifacts,weapon,ranged,1d8,,,Yes,Armor-piercing arrows; Fire pin,"Base damage is the standard ranged weapon die, provisional because the card does not give the specific base damage. Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bow.webp
+Artifacts:23,The Cloak of the Sewer Queen,Artifacts,equipment,,,,,Yes,Evasive teleportation,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/cloak.webp
+Artifacts:24,The Blessing Gong of Malikander,Artifacts,equipment,,,,,Yes,Sacred repulsion; Theurgic destruction,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/token.webp
+Artifacts:25,Nagmira's Thunder Hammer,Artifacts,weapon,heavy,1d10,,,Yes,Thunder blow; Lightning strike,"Base damage is the standard heavy weapon die, provisional because the card does not give the specific base damage.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/warhammer.webp
+Artifacts:26,The Eye Stone of Palamukk,Artifacts,equipment,,,,,Yes,Alter tests; Conjure items,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/brooch.webp
+Artifacts:27,Terrasma's Yondermirror,Artifacts,equipment,,,,,Yes,Yonderworld sight; Yonderworld passage,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mirror.webp
+Artifacts:28,Rasthuul's Spirit Vessel,Artifacts,equipment,,,,,Yes,Soul shelter; Recall and repel,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/vase.webp
+Artifacts:29,The Lantern of Salamandra,Artifacts,equipment,,,,,Yes,Darkness; Shadow travel,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/lantern.webp
+Artifacts:30,Water of the Dusk,Artifacts,equipment,,,,,Yes,Sunlight; Cleansing; Theurgic potency; Holy light,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/potion.webp
+Artifacts:31,The Serpent Staff of Opadia,Artifacts,weapon,long,1d8,,,Yes,Venomous strike; Animate serpent,"Base damage is the standard long weapon die, provisional because the card does not give the specific base damage.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/staff.webp
+Artifacts:32,Avalu's Hammer and Teldaga's Anvil,Artifacts,equipment,,,,,Yes,Enhanced blacksmithing,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/anvil.webp
+Artifacts:33,The Four Rings of Minorba,Artifacts,equipment,,,,,Yes,Parry reroll; Extra unarmed attack,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/ring.webp
+Artifacts:34,The Traitor Skin from Kvalgum,Artifacts,armor,,,0,,Yes,Blight-born human; Primal blight beast,"Transformation garment; apply the transformation profile, not additional armor.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/scales-fur.webp
+Artifacts:35,Prios' Light Bombs,Artifacts,equipment,,,,,Yes,Renewing light bombs; Purification,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/orb.webp
+Artifacts:36,Mharghuddzs' Tentacle Whip,Artifacts,weapon,1handed,1d8,,,Yes,Thunderous blow; Pull and strike,"Base damage is the standard 1handed weapon die, provisional because the card does not give the specific base damage.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/whip.webp
+Artifacts:37,Xaga's Serpent Tunnel,Artifacts,equipment,,,,,Yes,Serpent passage; Ensnare,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/runestone.webp
+Artifacts:38,Aloéna's Amulet,Artifacts,equipment,,,,,Yes,Spirit dance; Projectile ward; Spirit sacrifice,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/amulet.webp
+Artifacts:39,The Dagger Black Edge,Artifacts,weapon,short,1d6,,,Yes,Suppress abilities; Paralysis,"Base damage is the standard short weapon die, provisional because the card does not give the specific base damage. Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/dagger.webp
+Artifacts:40,Eamon's Bell,Artifacts,equipment,,,,,Yes,Bewilderment; Defensive ringing,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bell.webp
+Artifacts:41,Okran's Ring,Artifacts,equipment,,,,,Yes,Reveal abomination weaknesses; Abomination-searing light,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/ring.webp
+Artifacts:42,Peatro's Flask,Artifacts,equipment,,,,,Yes,Poison medicine; Healing medicine,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/potion.webp
+Artifacts:43,Yarego's Iron Fist,Artifacts,weapon,unarmed,1d4,,,Yes,Combat and Defense enhancement; Stunning blow; Knockdown; Break weapon,"Base damage is the standard unarmed weapon die, provisional because the card does not give the specific base damage. Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gauntlet.webp
+Artifacts:44,The Battle Axe Hunger,Artifacts,weapon,1handed,1d8,,,Yes,Corruptive blows,"Base damage is the standard 1handed weapon die, provisional because the card does not give the specific base damage. Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/axe.webp
+Artifacts:45,Mind Stone,Artifacts,equipment,,,,,Yes,Linked telepathy,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/token.webp
+Artifacts:46,Anthem,Artifacts,weapon,heavy,1d10,,,Yes,Strengthen allies; Combat Hymn,"Base damage is the standard heavy weapon die, provisional because the card does not give the specific base damage. Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/axe.webp
+Artifacts:47,Arvalam's Blindfold,Artifacts,equipment,,,,,Yes,Daemon subjugation; Empowered Exorcize,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/hood.webp
+Artifacts:48,Spiderbane,Artifacts,weapon,1handed,1d8,,,Yes,Change weapon form; Counter poison; Spiderbane,"Base damage is the standard 1handed weapon die, provisional because the card does not give the specific base damage. Confirm weapon form or thrown-attack behavior when the power is used. Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/sword.webp
+Artifacts:49,The Spear of Terael-Kael,Artifacts,weapon,long,1d8,,,Yes,Returning spear; Ground strike,"Base damage is the standard long weapon die, provisional because the card does not give the specific base damage. Confirm weapon form or thrown-attack behavior when the power is used. Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/spear.webp
+Artifacts:50,The Cowl of Dorgvalg,Artifacts,armor,,,0,,Yes,Reactive protection; Wings,"Reactive protection is a power, not an additional invented base armor rating.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/hood.webp
+Artifacts:51,The Urn of Natana,Artifacts,equipment,,,,,Yes,Bound spirit reconnaissance,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/jug.webp
+Artifacts:52,Ramara's Fiend Axe,Artifacts,weapon,1handed,1d8,,,Yes,Sweeping strikes; Fiend-slaying damage,"Base damage is the standard 1handed weapon die, provisional because the card does not give the specific base damage.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/axe.webp
+Artifacts:53,The Banner of Kavaler,Artifacts,equipment,,,,,Yes,Bolster courage; Allied recovery; Final push,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/cloth.webp
+Artifacts:54,The Sun of Steel,Artifacts,equipment,,,,,Yes,Sun flash,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/amulet.webp
+Artifacts:55,Einon's Compass,Artifacts,equipment,,,,,Yes,Locate abominations,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/compass.webp
+Artifacts:56,Basigor's Food Pouch,Artifacts,equipment,,,,,Yes,Conjure provisions,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/pouch.webp
+Artifacts:57,The Stone Cloak of Alial,Artifacts,armor,,,0,,Yes,Stone shell; Concealment,"Protective shell is an activated power, not extra always-on armor.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/cloak.webp
+Artifacts:58,The Sword of Sorrows,Artifacts,weapon,1handed,1d8,,,Yes,Return swing; Armor bypass,"Base damage is the standard 1handed weapon die, provisional because the card does not give the specific base damage. Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/sword.webp
+Artifacts:59,Diadara's Bracelet,Artifacts,equipment,,,,,Yes,Convert damage to corruption; Transfer accumulated corruption,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bracer.webp
+Artifacts:60,The Tick of Calodar,Artifacts,equipment,,,,,Yes,Mental defense; Mental retaliation,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gems.webp
+Artifacts:61,Rosáe,Artifacts,equipment,,,,,Yes,Living mystical conduit,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/herbs.webp
+Artifacts:62,Dalgarg's Daemon Fur,Artifacts,armor,,,1d10,,Yes,Protective fur; Insulation,Provisional PC protection die inferred from source NPC Armor 5; verify full artifact rules. Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/cloak.webp
+Artifacts:63,The Throne of Thorns,Artifacts,equipment,,,,,Yes,Transformative mystical node,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/crown.webp
+Artifacts:64,The Vile Water,Artifacts,equipment,,,,,Yes,Darken surroundings; Experience-granting drops; Corruption release,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/potion.webp
+Artifacts:65,Fullangra,Artifacts,equipment,,,,,Yes,Summon bound servant,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/chest.webp
+Artifacts:66,The Souleater,Artifacts,weapon,heavy,1d10,,,Yes,Capture mystical power; Use stored power,"Base damage is the standard heavy weapon die, provisional because the card does not give the specific base damage. Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/warhammer.webp
+Artifacts:67,Burnreaper,Artifacts,weapon,thrown,1d6,,,Yes,Returning axe; Fiery throw; Chained attacks,"Base damage is the standard thrown weapon die, provisional because the card does not give the specific base damage. Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/axe.webp
+Artifacts:68,The Haganor Skin,Artifacts,armor,,,0,,Yes,Lindworm protection; Enthrall listeners; Control a foe,Source describes added protection but does not state the amount; consult source before play. Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/scales-fur.webp
+Artifacts:69,The Troll Cross of Ella,Artifacts,weapon,shield,1d4,,,Yes,Mental defense; Reflect mysticism,"Base damage is the standard shield weapon die, provisional because the card does not give the specific base damage. Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/shield.webp
+Artifacts:70,"Hurian-Lo Apak, the King's Skull",Artifacts,equipment,,,,,Yes,Cursed ruler's spirit,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bones.webp
+Artifacts:71,Sargiel's Warhammer,Artifacts,weapon,heavy,1d10,,,Yes,Disrupt actions; Internal injury,"Base damage is the standard heavy weapon die, provisional because the card does not give the specific base damage. Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/warhammer.webp
+Artifacts:72,Adalea's Bracelet,Artifacts,equipment,,,,,Yes,Defense reroll,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bracer.webp
+Artifacts:73,The Brazier of Eldred,Artifacts,equipment,,,,,Yes,Test sincerity; Restore memories,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mortar.webp
+Artifacts:74,The Chain of Algsar-Mara,Artifacts,equipment,,,,,Yes,Animated area alarm,,modules/symbaroum-adventure-console/assets/symbaroum/find-art/bone-chainmail.webp
+Artifacts:75,Argondin's Bane,Artifacts,weapon,1handed,1d8,,,Yes,Precise and Holy qualities,"Base damage is the standard 1handed weapon die, provisional because the card does not give the specific base damage. Holy is listed in the source; check the specific Holy quality in the cited adventure. No separate activated power.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/spear.webp
+Artifacts:76,The Stones of Redim,Artifacts,equipment,,,,,Yes,Exorcism,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/runestone.webp
+Artifacts:77,Bluetongue,Artifacts,weapon,1handed,1d8,,,Yes,Armor-ignoring strike,"Base damage is the standard 1handed weapon die, provisional because the card does not give the specific base damage.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/sword.webp
+Artifacts:78,Agan-Re,Artifacts,equipment,,,,,Yes,Corruptive transfer,,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/amulet.webp
+Artifacts:79,Animal Mask,Artifacts,equipment,,,,,Yes,Animal attribute bonus,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mask.webp
+Artifacts:80,Bark Mask,Artifacts,equipment,,,,,Yes,Plant-related test reroll,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mask.webp
+Artifacts:81,Burial Shroud,Artifacts,equipment,,,,,Yes,Spirit dealings bonus,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/cloth.webp
+Artifacts:82,Death Mask,Artifacts,equipment,,,,,Yes,Life-and-death magic bonus,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mask.webp
+Artifacts:83,Healing Spider,Artifacts,equipment,,,,,Yes,Wound treatment,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/token.webp
+Artifacts:84,Iron Crown,Artifacts,equipment,,,,,Yes,Reality magic bonus,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/crown.webp
+Artifacts:85,Lucky Coin,Artifacts,equipment,,,,,Yes,Lucky test bonus,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/coins.webp
+Artifacts:86,Marlit Cape,Artifacts,equipment,,,,,Yes,Concealment bonus,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/cloak.webp
+Artifacts:87,Meeting Stone,Artifacts,equipment,,,,,Yes,Find sender,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/runestone.webp
+Artifacts:88,Mind Prism,Artifacts,equipment,,,,,Yes,Illusion test bonus,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gems.webp
+Artifacts:89,Mystical Focus,Artifacts,equipment,,,,,Yes,Tradition power focus,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/staff.webp
+Artifacts:90,Order Medallion,Artifacts,equipment,,,,,Yes,Order rank and access,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/amulet.webp
+Artifacts:91,Pest Mask,Artifacts,equipment,,,,,Yes,Poison and illness resistance,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mask.webp
+Artifacts:92,Ritual Codex,Artifacts,equipment,,,,,Yes,Inscribed ritual,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/book-art/arcane-research.webp
+Artifacts:93,Ritual Focus,Artifacts,equipment,,,,,Yes,Ritual test bonus,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/dagger.webp
+Artifacts:94,Ritual Seal,Artifacts,equipment,,,,,Yes,Release prepared ritual,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/scroll.webp
+Artifacts:95,Ruler's Ring,Artifacts,equipment,,,,,Yes,Will-influencing wizardry bonus,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/ring.webp
+Artifacts:96,Rune Staff,Artifacts,weapon,long,1d8,,,Yes,Additional Armor; Staff magic,"Base damage is the standard long weapon die, provisional because the card does not give the specific base damage. Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.",modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/staff.webp
+Artifacts:97,Soul Stone,Artifacts,equipment,,,,,Yes,Soul Stone ritual focus,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/runestone.webp
+Artifacts:98,Spark Stone,Artifacts,equipment,,,,,Yes,Fire power bonus,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/gems.webp
+Artifacts:99,Spell Seal,Artifacts,equipment,,,,,Yes,Release prepared power,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/scroll.webp
+Artifacts:100,Spell Scroll,Artifacts,equipment,,,,,Yes,Written wizard power,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/scroll.webp
+Artifacts:101,Staff Foot,Artifacts,equipment,,,,,Yes,Staff attack bonus,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/staff.webp
+Artifacts:102,Staff Head,Artifacts,equipment,,,,,Yes,Staff magic test bonus,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/staff.webp
+Artifacts:103,Sun Mask,Artifacts,equipment,,,,,Yes,Illumination; Holy and banishing magic,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/mask.webp
+Artifacts:104,Toad Guard,Artifacts,equipment,,,,,Yes,Condition warning,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/find-art/one-eyed-toad.webp
+Artifacts:105,Transcendental Weapon,Artifacts,equipment,,,,,Yes,Distant melee attack,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/sword.webp
+Artifacts:106,Witch Braid,Artifacts,equipment,,,,,Yes,Death test bonus,Some activation or corruption costs are conditional or not specified in the source summary; follow the power description and cited entry.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/hair.webp
+Books:2,A Catalogue of Spirits,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/scholars-tome.webp
+Books:3,A History of the Armed Forces,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/military-history.webp
+Books:4,Alberetor the Lost,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/chronicle.webp
+Books:5,Analysing the Saar-Kahn Language,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/open-scholar-book.webp
+Books:6,Artefacts of Symbaroum,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/arcane-research.webp
+Books:7,Barbarian Legends,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/clan-traditions.webp
+Books:8,Barbarous Ways,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/clan-traditions.webp
+Books:9,Beasts of Davokar,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/bestiary.webp
+Books:10,Blasphemous Sorcery,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/black-grimoire.webp
+Books:11,Book of Words,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/sun-scripture.webp
+Books:12,Bravery and Courage in Dark Times,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/military-history.webp
+Books:13,Bringing Faith to Those Who Lack It,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/sun-scripture.webp
+Books:14,Call of the Wild,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/botanical-guide.webp
+Books:15,Changelings: Infiltrators of the Elves,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/clan-traditions.webp
+Books:16,City of God,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/sun-scripture.webp
+Books:17,Cleansing Davokar,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/bound-document.webp
+Books:18,Constant Vigilance,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/military-history.webp
+Books:19,Curious Taboos of the Clans,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/clan-traditions.webp
+Books:20,Dangers of the Forest,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/bestiary.webp
+Books:21,Dark Tales of Davokar,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/black-grimoire.webp
+Books:22,Deities of the Clans,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/clan-traditions.webp
+Books:23,Descendants of Symbaroum,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/noble-history.webp
+Books:24,Destiny of Ambria,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/noble-history.webp
+Books:25,Duchies of Ambria,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/atlas.webp
+Books:26,Dwarves of Küam Zamok,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/chronicle.webp
+Books:27,Excavating Lindaros,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/ruin-manuscript.webp
+Books:28,Fauna of Davokar,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/bestiary.webp
+Books:29,Flora of the Marshes,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/botanical-guide.webp
+Books:30,For the Sake of All,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/bound-document.webp
+Books:31,Free Settlers: A Future Problem,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/noble-history.webp
+Books:32,Guide to Thistle Hold,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/atlas.webp
+Books:33,Heart of the Church,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/sun-scripture.webp
+Books:34,Heroes of Davokar,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/military-history.webp
+Books:35,History of Alberetor,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/chronicle.webp
+Books:36,In Praise of the One,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/sun-scripture.webp
+Books:37,Karvosti: Predating the Barbarians,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/ruin-manuscript.webp
+Books:38,Küam Zamok,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/chronicle.webp
+Books:39,Lands of Ambria,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/atlas.webp
+Books:40,Legacies of Symbaroum,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/ruin-manuscript.webp
+Books:41,Legend of the Spider-King,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/bestiary.webp
+Books:42,Life Cycle of the Elves,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/botanical-guide.webp
+Books:43,Lindaros that Was,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/ruin-manuscript.webp
+Books:44,Lure of the Dark,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/black-grimoire.webp
+Books:45,Markings of Symbaroum,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/open-scholar-book.webp
+Books:46,Memories of the War,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/military-history.webp
+Books:47,More than Matter,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/scholars-tome.webp
+Books:48,Myths of the Barbarians,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/clan-traditions.webp
+Books:49,Origins of the Colossi,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/ruin-manuscript.webp
+Books:50,Other Ruins,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/ruin-manuscript.webp
+Books:51,Parallels: An Investigation into the Similarities Between the Gods of Alberetor and Barbarian Gods,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/scholars-tome.webp
+Books:52,Perils of Heresy,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/bound-document.webp
+Books:53,Prios in the Past,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/sun-scripture.webp
+Books:54,Ruins of Davokar,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/ruin-manuscript.webp
+Books:55,Rise from the Ruins,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/ruin-manuscript.webp
+Books:56,Rulers of the Realm,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/noble-history.webp
+Books:57,Songs of the Clans,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/clan-traditions.webp
+Books:58,Staff Mages: Reality or Myth?,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/arcane-research.webp
+Books:59,Stories from Alberetor,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/chronicle.webp
+Books:60,Surrounded by Enemies,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/military-history.webp
+Books:61,Swallower of Fools,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/bestiary.webp
+Books:62,Symbaroum and Lindaros,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/ruin-manuscript.webp
+Books:63,Symbaroum's Bane,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/crimson-volume.webp
+Books:64,Tales of the Lightbringers,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/sun-scripture.webp
+Books:65,The Barbarian Clans,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/clan-traditions.webp
+Books:66,The Blood Daughter,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/crimson-volume.webp
+Books:67,The Bronze Well of Thistle Hold,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/atlas.webp
+Books:68,The Building of Yndaros,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/noble-history.webp
+Books:69,The Commands of Prios,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/sun-scripture.webp
+Books:70,The Crypt Writings,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/black-grimoire.webp
+Books:71,The Darkness of Davokar,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/black-grimoire.webp
+Books:72,The Dead Land,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/ruin-manuscript.webp
+Books:73,The Elder Folks,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/clan-traditions.webp
+Books:74,The Fall of Symbaroum,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/ruin-manuscript.webp
+Books:75,The First Father,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/botanical-guide.webp
+Books:76,The Future of Ambria,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/noble-history.webp
+Books:77,The Great War,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/military-history.webp
+Books:78,The Guard of the Slumbering Wrath,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/black-grimoire.webp
+Books:79,The Hero King,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/noble-history.webp
+Books:80,The Huldra,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/clan-traditions.webp
+Books:81,The Iron Pact,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/military-history.webp
+Books:82,The Meaning of Masks,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/clan-traditions.webp
+Books:83,The One True Faith,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/bound-document.webp
+Books:84,The Ordo Magica: An Introduction,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/arcane-research.webp
+Books:85,The Other Gods,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/scholars-tome.webp
+Books:86,The Prophecy of Sarkomal,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/black-grimoire.webp
+Books:87,The Rangers,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/atlas.webp
+Books:88,The Tale of Lasifor Nightpitch,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/chronicle.webp
+Books:89,The Temple on Karvosti,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/sun-scripture.webp
+Books:90,The Titans,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/ruin-manuscript.webp
+Books:91,The True Way,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/bound-document.webp
+Books:92,The Valiant,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/military-history.webp
+Books:93,The Word of Aroaleta,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/black-grimoire.webp
+Books:94,To Honour the Sun God,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/sun-scripture.webp
+Books:95,Toad of Toad's Square,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/bestiary.webp
+Books:96,Troll-Mother Ognyx,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/clan-traditions.webp
+Books:97,Trolls,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/bestiary.webp
+Books:98,Waters of Symbaroum,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/atlas.webp
+Books:99,Whence Went Those of Symbaroum?,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/ruin-manuscript.webp
+Books:100,Witches,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/moon-and-stars.webp
+Books:101,Writings of Lost Symbaroum,Books,equipment,,,,,No,,,modules/symbaroum-adventure-console/assets/symbaroum/book-art/ruin-manuscript.webp
+Monster Trophies:2,Weak,Monster Trophies,equipment,,,,,No,,Select the actual creature part and good/poor condition before assigning a sale price.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/tooth.webp
+Monster Trophies:3,Ordinary,Monster Trophies,equipment,,,,,No,,Select the actual creature part and good/poor condition before assigning a sale price.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/scales-fur.webp
+Monster Trophies:4,Challenging,Monster Trophies,equipment,,,,,No,,Select the actual creature part and good/poor condition before assigning a sale price.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/insect-wing.webp
+Monster Trophies:5,Strong,Monster Trophies,equipment,,,,,No,,Select the actual creature part and good/poor condition before assigning a sale price.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/scales-fur.webp
+Monster Trophies:6,Mighty,Monster Trophies,equipment,,,,,No,,Select the actual creature part and good/poor condition before assigning a sale price.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/tooth.webp
+Monster Trophies:7,Legendary,Monster Trophies,equipment,,,,,No,,Select the actual creature part and good/poor condition before assigning a sale price.,modules/symbaroum-adventure-console/assets/symbaroum/fallback-art/bones.webp
+Debris:salvage,Debris,Debris,equipment,,,,,No,,Set the awarded Item cost to the appraisal rolled in chat.,modules/symbaroum-adventure-console/assets/symbaroum/find-art/debris.png
