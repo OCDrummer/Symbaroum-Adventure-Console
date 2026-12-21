@@ -74,7 +74,7 @@ await callbacks.ready();
 assert.equal(game.macros.length,0,"secondary GMs never race the active GM");
 game.users.activeGM={id:"GM"};
 await callbacks.ready();
-assert.equal(game.settings.v,"1.1.2","first-run retry after catalog interruption completes automatically");
+assert.equal(game.settings.v,"1.1.3","first-run retry after catalog interruption completes automatically");
 assert.equal(failFirstFetch,false);
 console.log("PASS: player and secondary GM skip startup writes; active GM installs without dialog, retries HTTP failure, and tolerates a missing image.");
 const api=game.modules.get(ID).api;
@@ -166,7 +166,7 @@ const prior=snapshot(), newIDs=[...game.journal,...game.tables,...game.items,...
 await api.install({confirmed:true});
 assert.equal(snapshot(),prior);
 assert.deepEqual([...game.journal,...game.tables,...game.items,...game.macros,...game.folders].filter(d=>d.getFlag(ID,"kind")).map(d=>d.id).sort(),newIDs);
-assert.equal(game.settings.v,"1.1.2");
+assert.equal(game.settings.v,"1.1.3");
 assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")==="findItem").length,608);
 assert.equal(game.tables.filter(t=>t.getFlag(ID,"kind")==="table").length,44);
 assert.equal(game.journal.filter(j=>j.getFlag(ID,"kind")==="journal").length,32);

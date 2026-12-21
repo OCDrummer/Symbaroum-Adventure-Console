@@ -1,5 +1,5 @@
 SYMBAROUM — ADVENTURE CONSOLE
-Foundry VTT v13 • Complete installer v19 • Module version 1.1.2
+Foundry VTT v13 • Complete installer v20 • Module version 1.1.3
 
 INSTALL FRESH LOCALLY
 1. Back up your Foundry world. Exit the world and stop Foundry.

@@ -7,7 +7,7 @@ const source=await fs.readFile(new URL('scripts/console.mjs',base),'utf8');
 const pools=Object.fromEntries(Object.entries(d.pools).map(([k,rs])=>[k,rs.map(r=>({...r,html:d.cards[r.cardId].html}))]));
 // Test the real console action function before constructing the Dialog.
 // Stubs are limited to Foundry services and the HTML template boundary.
-const instrument=source.replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {run,getSite:()=>structuredClone(site)};\nconst adventureDialog=new Dialog(');
+const instrument=source.replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {run,getSite:()=>structuredClone(site),ruinCard,content};\nconst adventureDialog=new Dialog(');
 const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
 const execute=new AsyncFunction(instrument+'\nreturn launch();');
 const valdef={reg:'Wild',hab:'forest',vig:'13',bush:'2',req:'0',mod:'0',orientationMode:'auto',dis:'',newCap:'8',success:'3',lootQty:'1',directQty:'1',pool:'Books'};
@@ -27,7 +27,7 @@ async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},p
  const rows=pcs.map(([name,v,mode])=>({cells:[{textContent:name}],querySelector(k){return {value:k==='.search-mode'?mode:String(v)}}}));
  const root={querySelector(k){return {value:String(vals[k.slice(1)]??'')}},querySelectorAll(k){assert.equal(k,'[data-search-actor]');return rows;}};
  const done=()=>assert.equal(queue.length,0,'All expected dice were used');
- return {run:(act,pool)=>test.run(root,act,pool),saved,site:test.getSite,messages,rolls,done,joined:()=>messages.map(m=>m.content).join('\n')};
+ return {run:(act,pool)=>test.run(root,act,pool),saved,site:test.getSite,ruinCard:test.ruinCard,content:test.content,messages,rolls,done,joined:()=>messages.map(m=>m.content).join('\n')};
 }
 const first=(key,n)=>pools[key].find(r=>r.n===n).l;
 // Automatic orientation margin, validation, all three thresholds, and no eligible guide.
@@ -99,3 +99,24 @@ t=await setup({site,values:{stationPC:'manual',dis:'20'},dice:[['1d20',19]]});aw
 t=await setup({values:{lootType:'lootDebris',lootQty:'2'},dice:[['1d10',3],['1d10',9]]});await t.run('loot');t.done();assert.equal(t.messages.length,2);
 t=await setup({values:{lootType:'lootBooks',lootQty:'1'},dice:[['1d100',1]]});await t.run('loot');t.done();assert.ok(t.joined().includes('Books'));
 console.log('PASS: pending Orientation survives relaunch and is consumed once; saved manual pass/fail, daily event follow-ups, confirmation, auto-switch, auto-clear, manual stationary PC override, Books/Debris generation.');
+
+
+// Reproduce the reported transition from Daily Events Only to new tracked ruin.
+t=await setup({dice:[['1d1000',first('Master Daily Events / Wild','Ruins')],['1d100',69],['2d10+2',16]]});
+await t.run('master');t.done();
+assert.equal(t.site().name,'The Amber Hive');assert.equal(t.site().remaining,16);assert.equal(t.site().day,0);
+const travelCard=t.ruinCard(t.site(),true),excavationCard=t.ruinCard(t.site());
+assert.ok(travelCard.includes('The Amber Hive'));assert.ok(travelCard.includes('16/16 Finds Remaining'));
+assert.ok(travelCard.includes('class="ac-ruin-actions"'));assert.ok(travelCard.includes('data-ui="goExcavation"'));
+assert.ok(travelCard.includes('title="Clear Ruin"'));assert.ok(!excavationCard.includes('data-ui="goExcavation"'));
+assert.ok(t.ruinCard({...t.site(),remaining:0},true).includes('Finds Exhausted'));
+assert.ok(t.ruinCard({...t.site(),remaining:0},true).includes('disabled'));
+assert.equal(t.ruinCard(null,true),'');
+assert.ok(t.content.includes('grid-template-columns:16px minmax(0,1fr) max-content'));
+assert.ok(t.content.includes('width:auto!important;min-width:0!important;flex:0 0 auto!important'));
+assert.ok(t.content.includes('@container (max-width:340px)'));
+if(process.env.AC_LAYOUT_FIXTURE){
+ const fixture=t.content.replace('<div id="travelRuin"></div>','<div id="travelRuin">'+travelCard+'</div>').replace('<div id="excavationRuin"></div>','<div id="excavationRuin">'+excavationCard+'</div>');
+ await fs.writeFile(process.env.AC_LAYOUT_FIXTURE,fixture);
+}
+console.log('PASS: Daily Events Only discovers Amber Hive; travel and excavation render separate compact ruin cards, active and exhausted states.');

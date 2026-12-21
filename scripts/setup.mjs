@@ -6,7 +6,7 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum — Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = "1.1.2";
+const VERSION = "1.1.3";
 let catalogPromise, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false;
 
 function flags(values) { return {[ID]: values}; }
@@ -163,7 +163,7 @@ function patchManagedImage(content,card) {
   return updated;
 }
 function upgradeGuideText(html) {
-  return html.replaceAll("v1.1.1 / PACKAGE v18","v1.1.2 / PACKAGE v19").replace("and accept the GM installation prompt.","and open the world as GM. Content installs automatically; wait for the completion notification.");
+  return html.replace(/v1\.1\.[12] \/ PACKAGE v(?:18|19)/g,"v1.1.3 / PACKAGE v20").replace("and accept the GM installation prompt.","and open the world as GM. Content installs automatically; wait for the completion notification.");
 }
 async function refreshManagedPages(entry,cards) {
   const updates=[];
@@ -171,10 +171,10 @@ async function refreshManagedPages(entry,cards) {
     const c=cards[flag(page,"cardId")];
     if(c?.guidePage) {
       const before=page.text?.content;
-      if(typeof before==="string" && !before.includes("v1.1.2 / PACKAGE v19")) {
+      if(typeof before==="string" && !before.includes("v1.1.3 / PACKAGE v20")) {
         // Refresh shipped instructions once on upgrade. Preserve appended notes
         // and archive noncanonical older/edited versions instead of discarding edits.
-        if(before.includes("v1.1.1 / PACKAGE v18")) {
+        if(/v1\.1\.[12] \/ PACKAGE v(?:18|19)/.test(before)) {
           updates.push({_id:page.id,"text.content":upgradeGuideText(before)});
           continue;
         }
