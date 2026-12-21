@@ -22,6 +22,8 @@ Alternatively, download the ZIP from [Releases](https://github.com/OCDrummer/Sym
 
 Back up your world, enable **Symbaroum — Adventure Console**, and open the world as GM. World content installs automatically; no installer macro or confirmation is required. Wait for the completion notification. Interrupted installations retry automatically and resume on the next GM load. Run the macro of the same name from the Macro Directory or hotbar. The GM User Guide is in the module's journal folder.
 
+<img width="618" height="735" alt="image" src="https://github.com/user-attachments/assets/38d0c3fe-aecc-4560-a83a-bbbd77f0a0d1" />
+
 ## Features
 
 - **Travel:** Orientation tests, automatic best-guide selection (including combined Bushcraft card levels), manual player-roll overrides, regional daily events with opening and closing chat banners, Check for Encounter, Generate Encounter, Generate Ruin, Generate Special Terrain, Generate Misfortune and Generate Vengeful Terrain. Standalone actions do not create travel-day banners. Detailed daily-event probabilities remain in the GM User Guide.
