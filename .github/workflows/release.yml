@@ -76,7 +76,7 @@ jobs:
           assert len(cat["sheets"]) == 32
           assert sum(map(len, cat["sheets"].values())) == 1831
           assert len(json.loads(Path("data/item-catalog.json").read_text())["items"]) == 608
-          files = [Path("module.json"), Path("README.txt")]
+          files = [Path("module.json"), Path("README.md")]
           for folder in ("scripts", "data", "assets", "docs"):
               files += [p for p in Path(folder).rglob("*") if p.is_file()]
           dist = Path("dist")
