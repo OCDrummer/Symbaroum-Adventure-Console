@@ -66,7 +66,7 @@ async function show(k,x,r,t,context='',search=null,extra=null){
  const journalMarkup=`@UUID[${p.uuid}]{${esc(x.n.replace(/[{}]/g,''))}}`;
  const api=game.modules.get(NS).api;
  const itemMarkup=api.getItemLinkForCard(x.cardId);
- const sourceHTML=pairedRolls(extra?.cardHtml??x.html);
+ const sourceHTML=api.linkEncounterActors(pairedRolls(extra?.cardHtml??x.html));
  const placement=extra?.scenario?decorateSuggestedScenario(sourceHTML,extra.scenario,journalMarkup):api.placeItemLinkInHeader(sourceHTML,itemMarkup,journalMarkup);
  // In standard find cards both links are inside the colored header. If a
  // custom card has a different layout, keep the two links above the card.
@@ -284,10 +284,13 @@ function currentOrientation(root){return pending?.signature===orientationSignatu
 async function invalidateOrientation(root){if(pending&&!currentOrientation(root)){pending=null;await savePending();}}
 function readPrefs(root){const selection=root.querySelector('#guide')?.value;if(selection==='manual')recordManualGuide(root);for(const id of prefTextIds){if(id==='bush'&&selection==='auto')continue;const el=root.querySelector('#'+id);if(el&&(!['stationPC','pool'].includes(id)||el.value!==''))prefs[id]=el.value;}for(const id of prefCheckIds){const el=root.querySelector('#'+id);if(el)prefs[id]=!!el.checked;}const automatic=root.querySelector('#autoStationary');if(automatic)prefs.skipStationary=!automatic.checked;const f=root.querySelector('#poolFilter');if(f)prefs.filter=f.value;}
 async function confirmAction(title,content){return foundry.applications.api.DialogV2.confirm({window:{title},content,rejectClose:false});}
+async function ruinStatus(title,name,details=''){
+ await chat(`<div style="border:1px solid #aaa79e;border-radius:4px;overflow:hidden;margin:4px 0;text-align:center"><div style="background:#dedacf;color:#39362d;border-bottom:1px solid #aaa79e;padding:4px 6px;font-weight:bold;font-size:13px;line-height:1.3">${esc(title.toUpperCase())}</div><div style="padding:6px;font-size:13px;line-height:1.4;overflow-wrap:anywhere"><div style="font-weight:bold">${esc(name)}</div>${details}</div></div>`);
+}
 async function clearSite(){
  if(!site)return;
  const name=site.name;site=null;await saveSite();
- await chat(`<div style="border:1px solid #b7a486;border-radius:4px;overflow:hidden;margin:4px 0;text-align:center"><div style="background:#594d38;color:#fff;padding:4px 6px;font-weight:bold;font-size:13px;line-height:1.3">Ruin Cleared</div><div style="padding:6px;font-weight:bold;font-size:13px;line-height:1.4;overflow-wrap:anywhere">${esc(name)}</div></div>`);
+ await ruinStatus('Ruin Cleared',name);
 }
 function selectedDiscreet(root){const raw=root.querySelector('#dis')?.value??'',mode=root.querySelector('#stationPC')?.value|| (raw.trim()!==''?'manual':'auto');const list=eligibleDiscreet();if(mode==='manual')return {name:'GM Override',v:raw.trim()===''?NaN:Number(raw)};if(mode==='auto')return list[0];return list.find(p=>p.key===mode);}
 async function run(root,act,pool){
@@ -349,7 +352,7 @@ async function run(root,act,pool){
    return first;
  };
  const requireStationaryTarget=()=>{const best=selectedDiscreet(root),target=best?.v;if(!Number.isInteger(target)||target<1||target>20)throw Error('No valid Discreet target. Set a searching PC’s Discreet or enter a manual override.');return best;};
- const stationary=async(tester=null)=>{if(!site)throw Error('Discover a ruin first.');const location=await siteContext(),best=tester??requireStationaryTarget(),target=best.v;const r=await roll('1d20'),pass=r.total<=target;const detail=esc(`${best?.name?best.name+' — ':''}${r.total} vs ${target}`);const banner=pass?`<div style="background:#285b3b;color:white;padding:8px;border-radius:4px;font-weight:bold">Stationary Discreet — ${detail} — SUCCESS</div>`:`<div style="background:#704522;color:#fff;border:1px solid #a77943;border-left:5px solid #d6a65e;padding:8px;border-radius:4px;margin-bottom:6px"><div style="font-weight:bold;letter-spacing:.5px">⚠ STATIONARY DISCREET — FAILURE</div><div style="margin-top:4px">${detail}</div><div style="font-size:11px;margin-top:4px">Habitat encounter check triggered</div></div>`;if(pass)await chat(banner,r);else await habitat(false,'Stationary day 2+',{html:banner,roll:r},location);return !pass;};
+ const stationary=async(tester=null)=>{if(!site)throw Error('Discover a ruin first.');const location=await siteContext(),best=tester??requireStationaryTarget(),target=best.v;const r=await roll('1d20'),pass=r.total<=target;const detail=esc(`${best?.name?best.name+' — ':''}${r.total} vs ${target}`);const banner=pass?`<div style="background:#285b3b;color:white;padding:8px;border-radius:4px;font-weight:bold"><div>STATIONARY DISCREET — SUCCESS</div><div style="margin-top:4px;font-weight:normal">${detail}</div></div>`:`<div style="background:#704522;color:#fff;border:1px solid #a77943;border-left:5px solid #d6a65e;padding:8px;border-radius:4px;margin-bottom:6px"><div style="font-weight:bold;letter-spacing:.5px">⚠ STATIONARY DISCREET — FAILURE</div><div style="margin-top:4px">${detail}</div><div style="font-size:11px;margin-top:4px">Habitat encounter check triggered</div></div>`;if(pass)await chat(banner,r);else await habitat(false,'Stationary day 2+',{html:banner,roll:r},location);return !pass;};
  const startSearchDay=async({participants=null,manualSuccesses=null}={})=>{
    const day=(site.day??0)+1;
    // Validate the required target before announcing a day that cannot proceed.
@@ -370,6 +373,13 @@ async function run(root,act,pool){
  };
  const validateQuantityFormula=f=>{const m=f.match(/^(\d*)d(\d+)(?:[+-]\d+)?$/i);if(m&&(Number(m[1]||1)<1||Number(m[1]||1)>100||Number(m[2])<1||Number(m[2])>10000))throw Error('Use 1–100 dice, with 1–10,000 sides each.');};
  const quantityHeader=(i,n,f,r)=>({html:`<p style="margin:3px 0;font-weight:bold">${i+1} of ${n}${r?' ('+esc(f)+' = '+n+')':''}</p>`,roll:i===0?r:null});
+ // Batch separators are distinct from day bookends. Single results need
+ // no separate message; the quantity die remains attached to their card.
+ const batchBanner=async(title,n,f,r,detail='')=>{
+   if(n===1)return false;
+   await chat(`<div style="border:1px solid #8798a6;border-radius:4px;overflow:hidden;margin:4px 0;text-align:center"><div style="background:#596d7b;color:#fff;padding:5px;font-weight:bold;letter-spacing:.5px">◆ ${esc(title)} ◆</div>${detail?`<p style="margin:6px 0 2px;font-weight:bold">${esc(detail)}</p>`:''}<p style="margin:6px 0;font-weight:bold">Quantity: ${n}${r?' ('+esc(f)+')':''}${n===0?' — No Results':''}</p></div>`,r);
+   return true;
+ };
  const lootPools={lootCuriosities:'Curiosities',lootMystical:'Mystical Treasures',lootArtifacts:'Artifacts',lootBooks:'Books',lootDebris:'Debris'};
  if(act==='loot')act=val('lootType');
  if(act==='lootRandom'||Object.hasOwn(lootPools,act)){
@@ -378,20 +388,24 @@ async function run(root,act,pool){
    validateQuantityFormula(f);const fixed=/^\d+$/.test(f),r=fixed?null:await roll(f),n=fixed?Number(f):r.total;
    if(!Number.isInteger(n)||n<0||n>100)throw Error('Find quantity must be between 0 and 100.');
    const k=lootPools[act], label=k??'Random Finds';
-   // Put the evaluated quantity die on the batch banner exactly once,
-   // before any item draws. Per-item numbering and formula text remain.
-   await chat(`<div style="border-top:3px double #806444;border-bottom:3px double #806444;padding:8px 4px;margin:4px 0;text-align:center"><div style="background:#594d38;color:#fff;padding:5px;font-weight:bold;letter-spacing:1px">◆ GENERATING ${esc(label.toUpperCase())} ◆</div><p style="margin:8px 0 4px;font-weight:bold">Quantity: ${n}${r?' ('+esc(f)+')':''}</p></div>`,r);
-   for(let i=0;i<n;i++){const search=quantityHeader(i,n,f,r);search.roll=null;if(k==='Debris')await debris('',search);else if(k)await draw(k,{search});else await find('',search);}
+   const hasBanner=await batchBanner('GENERATING '+label.toUpperCase(),n,f,r);
+   for(let i=0;i<n;i++){const search=quantityHeader(i,n,f,r);if(hasBanner)search.roll=null;if(k==='Debris')await debris('',search);else if(k)await draw(k,{search});else await find('',search);}
    return;
  }
  const directDraw=async k=>{
    const f=val('directQty').trim().replace(/\s+/g,'');
    if(!/^(?:\d+|\d*d\d+(?:[+-]\d+)?)$/i.test(f))throw Error('Enter a whole number or dice formula such as 1d4+1.');
    validateQuantityFormula(f);const fixed=/^\d+$/.test(f),r=fixed?null:await roll(f),n=fixed?Number(f):r.total;
-   if(!Number.isInteger(n)||n<1||n>100)throw Error('Direct table quantity must be between 1 and 100.');
+   if(!Number.isInteger(n)||n<0||n>100)throw Error('Direct table quantity must be between 0 and 100.');
+   const hasBanner=await batchBanner('DIRECT TABLE DRAW',n,f,r,titleCase(k));
    for(let i=0;i<n;i++){
-     const search=quantityHeader(i,n,f,r);
-     if(k==='Ruins'){if(!await ruin('',search))break;}else await draw(k,{search});
+     const search=quantityHeader(i,n,f,r);if(hasBanner)search.roll=null;
+     if(k==='Ruins'){
+       if(!await ruin('',search,false)){
+         await note('Ruin discovery skipped — existing tracked ruin retained'+(n>1?`; ${i} of ${n} results drawn.`:'.'),search.roll);
+         break;
+       }
+     }else await draw(k,{search});
    }
  };
  if(pool)return directDraw(pool);
@@ -445,7 +459,7 @@ async function run(root,act,pool){
  case 'scene':await habitat(true,'Required scene');break;
  case 'terrain':await terrain();break;
  case 'ruin':await ruin();break;
- case 'cap':{if(!site)throw Error('Discover a ruin first.');const recovered=site.recovered??(site.total!=null?site.total-site.remaining:null);const raw=val('newCap').trim(),input=raw===''?NaN:Number(raw);if(!Number.isSafeInteger(input)||input<(recovered??0))throw Error(`Enter a whole-number cap of at least ${recovered??0}.`);if(recovered===null){site.remaining=input;}else{site.total=input;site.recovered=recovered;site.remaining=input-recovered;}await saveSite();await note(`${site.name}: GM override — Maximum Finds: ${site.total??'unknown'} | Recovered: ${site.recovered??'unknown'} | Remaining: ${site.remaining}`);break;}
+ case 'cap':{if(!site)throw Error('Discover a ruin first.');const recovered=site.recovered??(site.total!=null?site.total-site.remaining:null);const raw=val('newCap').trim(),input=raw===''?NaN:Number(raw);if(!Number.isSafeInteger(input)||input<(recovered??0))throw Error(`Enter a whole-number cap of at least ${recovered??0}.`);if(recovered===null){site.remaining=input;}else{site.total=input;site.recovered=recovered;site.remaining=input-recovered;}await saveSite();await ruinStatus('Maximum Finds Updated',site.name,`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:5px">${[['Maximum',site.total??'Unknown'],['Recovered',site.recovered??'Unknown'],['Remaining',site.remaining]].map(([label,value])=>`<div><div style="font-size:11px">${label}</div><b${label==='Remaining'?` style="color:${site.remaining===0?'#842e2e':'#285b3b'}"`:''}>${esc(value)}</b></div>`).join('')}</div>`);break;}
  case 'refreshParty':{await persistPCs(root);for(const a of partyActors()){const v=vigilant(a),d=attribute(a,'discreet');pcPrefs[pcKey(a)]={...pcPrefs[pcKey(a)],...(v!==null?{v}:{}),...(d!==null?{d}:{})};}root.querySelector('#partyRows').innerHTML=partyRows();const guide=root.querySelector('#guide');const wanted=guide.value;guide.innerHTML=partySelect();if([...guide.options].some(o=>o.value===wanted))guide.value=wanted;else{guide.value='manual';changeGuide(root);prefs.guide='manual';}const snapshot={...pcPrefs};try{localStorage.setItem(pcStorageKey,JSON.stringify(snapshot));}catch(err){console.warn(err);}pcSave=pcSave.catch(()=>{}).then(()=>savePCSnapshot(snapshot));await pcSave;break;}
  case 'searchActors':
  case 'search':{if(!site||site.remaining===null)throw Error('Discover a ruin first.');if(site.remaining===0)throw Error('Site exhausted.');const location=await siteContext();let successes=0,stationaryFailed=false;if(act==='searchActors'){const rows=[...root.querySelectorAll('[data-search-actor]')].map(el=>({name:el.cells[0].textContent,mode:el.querySelector('.search-mode').value,v:el.querySelector('.search-vig').value})).filter(x=>x.mode!=='skip');if(!rows.length)throw Error('No participating characters. Refresh party or use manual success count.');for(const x of rows)if(x.mode==='auto'&&(!x.v||!Number.isInteger(Number(x.v))||Number(x.v)<1||Number(x.v)>20))throw Error('Enter a valid Vigilant score for '+x.name);stationaryFailed=await startSearchDay({participants:rows.length});const failures=[],failureRolls=[];for(const x of rows){const r=x.mode==='auto'?await roll('1d20'):null;const pass=r?r.total<=Number(x.v):x.mode==='pass';if(pass)successes++;const result=`${x.name}: ${r?`${r.total} vs Vigilant ${x.v}`:'Manual result'} — ${pass?'SUCCESS':'FAILURE'}`;const banner=`<div style="background:${pass?'#285b3b':'#842e2e'};color:#fff;padding:8px;border-radius:4px;font-weight:bold;margin-bottom:6px">${esc(result)}</div>`;if(!pass){failures.push(esc(result));if(r)failureRolls.push(r);}if(pass){if(site.remaining>0){if(!await sparsePass()){await chat(`${banner}<p>Sparse with Treasure — no find.</p>`,r);continue;}await find(x.name,{html:banner,roll:r},location.region);site.remaining--;if(site.recovered!=null)site.recovered++;await saveSite();}else await chat(`${banner}<p>No find — site exhausted.</p>`,r);}}if(failures.length)await chat(`<div style="background:#842e2e;color:#fff;padding:8px;border-radius:4px;font-weight:bold"><div style="margin-bottom:6px">FAILED SEARCHES (${failures.length})</div>${failures.map((f,i)=>`<div style="${i?'border-top:1px solid rgba(255,255,255,.35);padding-top:5px;margin-top:5px':''}">${f}</div>`).join('')}</div>`,failureRolls.length?failureRolls:undefined);}else{const count=num('success');if(val('success').trim()===''||!Number.isInteger(count)||count<0||count>30)throw Error('Enter a whole number of successful PC searches from 0 to 30.');successes=count;stationaryFailed=await startSearchDay({manualSuccesses:count});for(let i=0;i<successes&&site.remaining>0;i++){if(!await sparsePass()){await note('Sparse with Treasure — no find.');continue;}await find('',null,location.region);site.remaining--;if(site.recovered!=null)site.recovered++;await saveSite();}}await chat(`<div style="border-top:3px double #806444;border-bottom:3px double #806444;padding:8px 4px;margin:4px 0;text-align:center"><div style="background:#594d38;color:#fff;padding:5px;font-weight:bold;letter-spacing:1px">◆ END OF SEARCH DAY ${site.day} ◆</div><p style="margin:8px 0 4px;font-weight:bold">${successes} successful ${successes===1?"search":"searches"}.</p>${stationaryFailed?'<p style="margin:4px 0;font-weight:bold;color:#704522">⚠ Stationary Discreet check failed.</p>':''}<p style="margin:4px 0;font-weight:bold">${esc(site.name)}: ${site.remaining} finds remaining.</p></div>`);break;}

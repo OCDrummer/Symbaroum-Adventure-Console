@@ -42,10 +42,10 @@ jobs:
               z.extractall(".")
           PY
 
-      - name: Materialize v29 guide pages
+      - name: Materialize v30 guide pages
         run: |
-          if [ "$(python3 -c 'import json; print(json.load(open("module.json"))["version"])')" = "1.1.12" ]; then
-            python3 tools/materialize-guide-v29.py
+          if [ "$(python3 -c 'import json; print(json.load(open("module.json"))["version"])')" = "1.1.13" ]; then
+            python3 tools/materialize-guide-v30.py
           fi
 
       - name: Validate source and run mock Foundry tests
@@ -116,14 +116,14 @@ jobs:
           git diff --cached --quiet || git commit -m "Populate complete Adventure Console source and artwork"
           git push origin HEAD:main
 
-      - name: Commit verified v29 guide catalog
+      - name: Commit verified v30 guide catalog
         run: |
           set -euo pipefail
           if ! git diff --quiet -- data/catalog.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data/catalog.json
-            git commit -m "Materialize verified v29 GM guide catalog"
+            git commit -m "Materialize verified v30 GM guide catalog"
             git push origin HEAD:main
           fi
 
@@ -141,7 +141,7 @@ jobs:
           gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt \
             --target "$(git rev-parse HEAD)" \
             --title "Symbaroum — Adventure Console $RELEASE_TAG" \
-            --notes "Foundry VTT v13. Matching start/end travel-day banners; consistent Generate action labels; exhausted ruins retained for GM overrides and compact Ruin Cleared cards; standalone treasure batch banners with resolved quantity; streamlined Travel interface with probability references retained in the GM guide. The guide explains single or multiple Bushcraft cards and combined levels. Complete package with 44 roll tables, 608 native find Items, artwork, and updated documentation. Automated mock-client and archive validation completed; live Foundry testing recommended." \
+            --notes "Foundry VTT v13. Encounter composition links open existing matched world Actors and support dragging to the canvas. Slate-blue batch cards distinguish zero and multiple treasure or table draws; single results carry their own quantity roll. Neutral-gray RUIN CLEARED and MAXIMUM FINDS UPDATED cards, uppercase Stationary Discreet headings, and the refreshed 13-page GM guide with 14 chat examples. Complete package with 44 roll tables, 608 native find Items and bundled artwork. Automated mock-client and archive validation completed; live Foundry testing recommended." \
             --latest
 
 

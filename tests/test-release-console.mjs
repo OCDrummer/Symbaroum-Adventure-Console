@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import {linkEncounterActors} from '../scripts/actor-links.mjs';
 const ID='symbaroum-adventure-console';
 const base=new URL('../',import.meta.url);
 const d=JSON.parse(await fs.readFile(new URL('data/catalog.json',base),'utf8'));
@@ -9,6 +10,33 @@ const source=await fs.readFile(new URL('scripts/console.mjs',base),'utf8');
 const decorate=Function(source.slice(source.indexOf('function decorateSuggestedScenario('),source.indexOf('async function show('))+';return decorateSuggestedScenario;')();
 const habitatKeys=['Bright forest','Wild forest','Dark forest','Bright water','Wild water','Dark water','Mountain','Underworld'];
 const habitatIDs=new Set(habitatKeys.flatMap(key=>d.pools[key].map(r=>r.cardId)));
+// Audit every shipped composition table with a synthetic world Actor for
+// every non-placeholder primary/secondary row. Stripping generated links
+// must recover the byte-identical original HTML, including all dice.
+const compositionNames=html=>[...html.matchAll(/<table\b[^>]*>[\s\S]*?<\/table>/gi)].flatMap(t=>{
+ const rows=[...t[0].matchAll(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi)];
+ if(!rows.length)return [];
+ const header=[...rows[0][0].matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/gi)].map(x=>x[1].trim());
+ if(header.join('|')!=='Enemy|Exp.|Vet.')return [];
+ return rows.slice(1).map(r=>/<td\b[^>]*>([\s\S]*?)<\/td>/i.exec(r[0])?.[1]).filter(Boolean);
+});
+const placeholder=name=>/^(?:none\b|conditional manifestations\b|corrupted nature\b)/i.test(name);
+const compositionCards=new Set([...habitatIDs,...Object.entries(d.cards).filter(([id,c])=>!id.startsWith("GM User Guide:")&&compositionNames(c.html).length>0).map(([id])=>id)]);
+const nameSet=new Set([...compositionCards].flatMap(id=>compositionNames(d.cards[id].html)).filter(n=>!placeholder(n)));
+const syntheticActors=[...nameSet].map((name,i)=>({name,uuid:'Actor.Test'+i}));
+let rowCount=0,linkCount=0;
+const unlinked=html=>html.replace(/<span class="ac-enemy-actor">@UUID\[Actor\.[A-Za-z0-9]+\]\{([^}]+)\}<\/span>/g,'$1');
+for(const id of compositionCards){
+ const raw=d.cards[id].html,names=compositionNames(raw).filter(n=>!placeholder(n));
+ const linked=linkEncounterActors(raw,syntheticActors);
+ assert.equal(unlinked(linked),raw,id+' preserve entire card');
+ assert.equal(linkEncounterActors(raw,[]),raw,id+' no actors unchanged');
+ assert.equal(linkEncounterActors(linked,syntheticActors),linked,id+' idempotent');
+ assert.equal((linked.match(/class="ac-enemy-actor"/g)||[]).length,names.length,id+' link all explicit rows');
+ rowCount+=compositionNames(raw).length;linkCount+=names.length;
+}
+console.log('PASS: actor links reviewed across '+compositionCards.size+' encounter cards, '+rowCount+' enemy rows and '+linkCount+' named composition rows; source content and dice unchanged.');
+
 const headingNumbers=html=>[...html.matchAll(/<(?:div|strong)\b[^>]*>\s*(?:Scenario ([1-4])|([1-4])\.\s*Scene)(?=\s*<)/gi)].map(m=>Number(m[1]??m[2]));
 for(const id of habitatIDs){
  const original=d.cards[id].html;
@@ -39,7 +67,7 @@ const actors=[['Ari',13,10],['Boru',13,12],['Skip',15,20]].map(([name,v,ds],i)=>
 function pkey(a){return encodeURIComponent(a.uuid).replace(/\./g,'%2E')}
 async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},pending=null,confirm=true,guideActors=actors,guideVig=undefined}={}){
  const queue=[...dice], messages=[], rolls=[], timeline=[], saved={symbaroumAdventureSite:structuredClone(site),symbaroumAdventureGuideVigilant:guideVig,symbaroumAdventurePCPrefsV1:prefs,symbaroumAdventurePreferencesV1:adventure,symbaroumAdventureOrientationV1:pending};
- globalThis.game={modules:new Map([[ID,{api:{getPoolsForConsole:async()=>pools,tableFor:async k=>({name:k,results:pools[k].map(r=>({range:[r.l,r.u]}))}),pageFor:async cid=>({uuid:'JournalEntry.Journal.JournalEntryPage.'+cid.replace(/[^a-z0-9]/gi,'') }),getItemLinkForCard:()=>'',placeItemLinkInHeader:(html)=>({html,placed:false}),getCardForConsole:async cid=>({cardId:cid,n:d.cards[cid].title,html:d.cards[cid].html})}}]]),user:{isGM:true,id:'GM',getFlag:(n,k)=>saved[k],setFlag:async(n,k,v)=>{saved[k]=structuredClone(v)}},actors:guideActors,users:[],world:{id:'TEST'}};
+ globalThis.game={modules:new Map([[ID,{api:{getPoolsForConsole:async()=>pools,tableFor:async k=>({name:k,results:pools[k].map(r=>({range:[r.l,r.u]}))}),pageFor:async cid=>({uuid:'JournalEntry.Journal.JournalEntryPage.'+cid.replace(/[^a-z0-9]/gi,'') }),getItemLinkForCard:()=>'',linkEncounterActors,placeItemLinkInHeader:(html)=>({html,placed:false}),getCardForConsole:async cid=>({cardId:cid,n:d.cards[cid].title,html:d.cards[cid].html})}}]]),user:{isGM:true,id:'GM',getFlag:(n,k)=>saved[k],setFlag:async(n,k,v)=>{saved[k]=structuredClone(v)}},actors:guideActors,users:[],world:{id:'TEST'}};
  globalThis.canvas={tokens:{controlled:[]}};globalThis.localStorage={getItem:()=>null,setItem(){}};
  globalThis.foundry={applications:{api:{DialogV2:{confirm:async()=>confirm}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t}}}},utils:{getProperty:()=>undefined},applications:{api:{DialogV2:{confirm:async()=>confirm}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t}}}}};
  globalThis.document={createElement:()=>({content:{firstElementChild:null,querySelectorAll:()=>[]},innerHTML:''})};
@@ -203,6 +231,21 @@ assert.ok(t.messages.at(-1).content.includes('>Encounter</p>'));
 assert.ok(t.messages.at(-1).content.includes('Ruin discovery skipped'));
 assert.equal(t.messages.filter(m=>m.content.includes('Ruin discovery skipped')).length,1);
 console.log('PASS: end-of-travel-day banner covers all 16 daily-event combinations and canceled ruin discovery, with no extra rolls or duplicate summaries.');
+// A real Wraith Owl row resolves a world actor in every console draw mode.
+const owl=first('Mountain','Wraith Owl Over the Silent Camp');
+const owlActor={name:'Wraith Owl',uuid:'Actor.WraithOwl',id:'WraithOwl'};
+for(const [act,dice] of [['scene',[['1d7800+2200',owl],['1d4',3]]],['habitat',[['1d10000',owl]]],['direct',[['1d10000',owl]]]]){
+ t=await setup({values:{hab:'Mountain',pool:'Mountain'},guideActors:[owlActor],dice});
+ await t.run(act);t.done();
+ assert.ok(t.joined().includes('@UUID[Actor.WraithOwl]{Wraith Owl}'),act);
+ assert.equal(t.messages.length,1);
+ assert.ok(t.joined().includes('[[/roll 1d2]]'));
+}
+t=await setup({values:{hab:'Mountain'},guideActors:[],dice:[['1d7800+2200',owl],['1d4',3]]});await t.run('scene');t.done();assert.ok(!t.joined().includes('@UUID[Actor.WraithOwl]'));assert.ok(t.joined().includes('>Wraith Owl</td>'));
+// Renames/imports are evaluated when the next encounter is generated.
+t=await setup({values:{hab:'Mountain'},guideActors:[owlActor],dice:[['1d7800+2200',owl],['1d4',1],['1d7800+2200',owl],['1d4',2]]});
+await t.run('scene');owlActor.name='Something Else';await t.run('scene');t.done();assert.ok(t.messages[0].content.includes('@UUID[Actor.WraithOwl]'));assert.ok(!t.messages[1].content.includes('@UUID[Actor.WraithOwl]'));owlActor.name='Wraith Owl';
+console.log('PASS: required, raw and direct World Actor links, missing actor fallback and live world changes.');
 // Required encounter: one card holds both native rolls, the linked title,
 // the recommendation, and all four selectable alternatives.
 const kotka=first('Mountain','Kotka at the Shattered Shrine');
@@ -261,7 +304,7 @@ for(const [reg,[db,cur,mys]] of Object.entries(thresholds))for(let die=1;die<=20
  const formula={Debris:'1d10',Curiosities:'1d199','Mystical Treasures':'1d143',Artifacts:'1d12'}[type];
  t=await setup({values:{reg},dice:[['1d20',die],[formula,die<=db?7:1]]});
  await t.run('lootRandom');t.done();assert.ok(t.joined().includes(type));
- assert.equal(t.messages.length,2);assert.ok(t.messages[0].content.includes('GENERATING RANDOM FINDS'));assert.equal(t.messages[0].rolls,undefined);assert.equal(t.messages[1].rolls.length,2);
+ assert.equal(t.messages.length,1);assert.ok(!t.messages[0].content.includes('GENERATING RANDOM FINDS'));assert.equal(t.messages[0].rolls.length,2);
  if(type==='Debris')assert.ok(t.joined().includes('Appraised value: 7 thaler'));
 }
 // All six standalone treasure choices get one batch banner; dice-based
@@ -274,6 +317,14 @@ for(const [act,label,itemDice,itemRollCount] of [
  ['lootBooks','BOOKS',[['1d100',1]],1],
  ['lootDebris','DEBRIS',[['1d10',5]],1]
 ]){
+ for(const qty of ['1','1d6']){
+  t=await setup({values:{lootType:act,lootQty:qty},site,dice:[...(qty==='1d6'?[['1d6',1]]:[]),...itemDice]});
+  await t.run('loot');t.done();assert.deepEqual(t.site(),site);assert.equal(t.messages.length,1,act);
+  assert.ok(!t.messages[0].content.includes('GENERATING '+label),act);
+  assert.ok(t.messages[0].content.includes('1 of 1'));
+  assert.equal(t.messages[0].rolls.length,itemRollCount+(qty==='1d6'?1:0));
+  if(qty==='1d6')assert.ok(t.messages[0].rolls.some(r=>r.formula==='1d6'));
+ }
  for(const qty of ['2','1d6']){
   t=await setup({values:{lootType:act,lootQty:qty},site,dice:[...(qty==='1d6'?[['1d6',2]]:[]),...itemDice,...itemDice]});
   await t.run('loot');t.done();assert.deepEqual(t.site(),site);
@@ -300,9 +351,20 @@ t=await setup({values:{lootType:'lootBooks',lootQty:'101'}});await assert.reject
 console.log('PASS: all six treasure batch banners, fixed and dice quantities, zero and invalid counts, per-item rolls and numbering, no site-cap consumption.');
 // Quantity dice evaluated once; 1 of n on each result; exact regional subpool offset.
 t=await setup({values:{directQty:'1d6',pool:'Artifacts southern'},dice:[['1d6',3],['1d6+30',31],['1d6+30',32],['1d6+30',36]]});
-await t.run('direct');t.done();assert.equal(t.messages.length,3);
-for(let i=0;i<3;i++)assert.ok(t.messages[i].content.includes((i+1)+' of 3 (1d6 = 3)'));
-assert.equal(t.messages[0].rolls.length,2);assert.equal(t.messages[1].rolls.length,1);
+await t.run('direct');t.done();assert.equal(t.messages.length,4);
+assert.ok(t.messages[0].content.includes('DIRECT TABLE DRAW'));assert.ok(t.messages[0].content.includes('Artifacts Southern'));assert.ok(t.messages[0].content.includes('Quantity: 3 (1d6)'));
+assert.equal(t.messages[0].rolls.length,1);assert.equal(t.messages[0].rolls[0].formula,'1d6');
+for(let i=1;i<=3;i++){assert.ok(t.messages[i].content.includes(i+' of 3 (1d6 = 3)'));assert.equal(t.messages[i].rolls.length,1);}
+for(const [qty,dice] of [['1',[['1d100',1]]],['1d6',[['1d6',1],['1d100',1]]],['0',[]],['1d6-1',[['1d6-1',0]]]]){
+ t=await setup({values:{directQty:qty,pool:'Books'},site,dice});await t.run('direct');t.done();
+ assert.deepEqual(t.site(),site);assert.equal(t.messages.length,1);
+ const zero=qty==='0'||qty==='1d6-1';assert.equal(t.joined().includes('DIRECT TABLE DRAW'),zero);
+ assert.equal(t.messages[0].rolls?.length??0,zero?(qty==='0'?0:1):(qty==='1'?1:2));
+ if(zero)assert.ok(t.joined().includes('No Results'));
+}
+t=await setup({values:{directQty:'1d6',pool:'Ruins'},site,confirm:false,dice:[['1d6',1]]});await t.run('direct');t.done();assert.equal(t.messages.length,1);assert.ok(t.joined().includes('Ruin discovery skipped'));assert.equal(t.messages[0].rolls[0].formula,'1d6');
+t=await setup({values:{directQty:'3',pool:'Ruins'},site,confirm:false});await t.run('direct');t.done();assert.equal(t.messages.length,2);assert.ok(t.joined().includes('0 of 3 results drawn'));
+console.log('PASS: direct batches and single/zero results, dice attached exactly once, and canceled ruin draws reported without false results.');
 t=await setup({values:{directQty:'100000d6'}});await assert.rejects(t.run('direct'),/100 dice/);t.done();
 console.log('PASS: real console action paths: orientation, no guide, all-four event sequence, one shared habitat, compound misfortune, Lair extra raw check, corruption deduplication, persisted site locale, sparse manual cap, PC rolls/exclusions, cap overrides, all 60 find-type results including attached rolls, quantity and offset tables.');
 
@@ -313,7 +375,7 @@ const t2=await setup({pending:recorded,dice:[['1d1000',1]]});await t2.run('daily
 t=await setup({dice:[['1d20',20],['1d1000',1],['1d1000',1]]});await t.run('orient');await t.run('master');t.done();assert.equal(t.rolls.length,3);assert.ok(t.messages.at(-1).content.includes('END OF TRAVEL DAY'));
 t=await setup({dice:[['1d1000',1]]});await t.run('master');t.done();assert.equal(t.rolls.length,1);
 t=await setup({site,confirm:false});await t.run('clearRuin');assert.equal(t.site().name,site.name);assert.equal(t.messages.length,0);
-t=await setup({site:{...site,remaining:0},confirm:false});await t.run('clearRuin');assert.equal(t.site(),null);assert.equal(t.messages.length,1);assert.ok(t.joined().includes('>Ruin Cleared</div>'));assert.ok(t.joined().includes(site.name));assert.ok(!t.joined().includes('Tracked ruin cleared by GM'));
+t=await setup({site:{...site,remaining:0},confirm:false});await t.run('clearRuin');assert.equal(t.site(),null);assert.equal(t.messages.length,1);assert.ok(t.joined().includes('>RUIN CLEARED</div>'));assert.ok(t.joined().includes(site.name));assert.ok(!t.joined().includes('Tracked ruin cleared by GM'));
 t=await setup({site,confirm:false});await t.run('ruin');t.done();assert.equal(t.site().name,site.name);
 t=await setup({site,adventure:{confirmReplacement:false,autoSwitch:true},dice:[['1d100',6],['1d6+2',7]]});await t.run('ruin');t.done();assert.equal(t.site().remaining,7);assert.equal(t.saved.symbaroumAdventurePreferencesV1.tab,'Excavation');
 // A legacy automatic-clear preference must no longer delete a ruin.
@@ -321,15 +383,16 @@ t=await setup({site:{...site,day:0,sparse:false},adventure:{autoClear:true,metho
 assert.ok(!t.content.includes('Automatically Clear Ruins When Finds Are Exhausted'));
 await t.run('searchDay');t.done();
 assert.equal(t.site().remaining,0);assert.equal(t.site().total,4);assert.equal(t.site().recovered,4);assert.equal(t.site().day,1);
-assert.ok(t.joined().includes('END OF SEARCH DAY 1'));assert.ok(!t.joined().includes('Ruin Cleared'));assert.ok(t.ruinCard(t.site(),true).includes('Finds Exhausted'));
+assert.ok(t.joined().includes('END OF SEARCH DAY 1'));assert.ok(!t.joined().includes('RUIN CLEARED'));assert.ok(t.ruinCard(t.site(),true).includes('Finds Exhausted'));
 const exhaustedSite=t.site();
 t=await setup({site:exhaustedSite,adventure:{autoClear:true},values:{newCap:'6'}});
 await t.run('cap');t.done();assert.equal(t.site().remaining,2);assert.equal(t.site().total,6);assert.equal(t.site().recovered,4);assert.equal(t.site().day,1);
 assert.ok(t.ruinCard(t.site(),true).includes('Finds Remain'));assert.ok(!t.ruinCard(t.site(),true).includes('Finds Exhausted'));
-t.setField('newCap','4');await t.run('cap');assert.equal(t.site().remaining,0);assert.ok(t.site());assert.ok(!t.joined().includes('Ruin Cleared'));
+assert.ok(t.joined().includes('>MAXIMUM FINDS UPDATED</div>'));assert.ok(t.joined().includes('Maximum</div><b>6</b>'));assert.ok(t.joined().includes('Recovered</div><b>4</b>'));assert.ok(t.joined().includes('Remaining</div><b style="color:#285b3b">2</b>'));
+t.setField('newCap','4');await t.run('cap');assert.equal(t.site().remaining,0);assert.ok(t.site());assert.ok(!t.joined().includes('RUIN CLEARED'));
 await t.saveInputs();assert.ok(!Object.hasOwn(t.saved.symbaroumAdventurePreferencesV1,'autoClear'));
 t=await setup({site:{...exhaustedSite,name:'Rune-covered <Obelisk>'},adventure:{confirmExhausted:true},confirm:true});
-await t.run('clearRuin');t.done();assert.equal(t.site(),null);assert.equal(t.messages.length,1);assert.ok(t.joined().includes('Rune-covered &lt;Obelisk&gt;'));assert.ok(t.joined().includes('>Ruin Cleared</div>'));
+await t.run('clearRuin');t.done();assert.equal(t.site(),null);assert.equal(t.messages.length,1);assert.ok(t.joined().includes('Rune-covered &lt;Obelisk&gt;'));assert.ok(t.joined().includes('>RUIN CLEARED</div>'));
 console.log('PASS: exhausted ruins survive search and cap adjustment, legacy autoClear is ignored, GM overrides reopen the site, and manual clearing posts one compact escaped card.');
 t=await setup({site:{...site,day:0},values:{stationPC:pkey(actors[0])},dice:[['1d20',11],['1d10000',1]]});await t.run('stationary');t.done();assert.ok(t.joined().includes('Ari'));assert.equal(t.site().day,0);
 t=await setup({site,values:{stationPC:'manual',dis:'20'},dice:[['1d20',19]]});await t.run('stationary');t.done();assert.ok(t.joined().includes('GM Override'));
@@ -375,7 +438,7 @@ await t.run('search');t.done();
 assert.ok(t.timeline[0].chat.includes('◆ START OF SEARCH DAY 2 ◆'));
 assert.ok(t.timeline[0].chat.includes('1 find remaining · 1 successful Vigilant test entered'));
 assert.ok(t.timeline[0].chat.includes('Stationary Discreet test required.'));
-assert.equal(t.timeline[1].roll,'1d20');assert.ok(t.messages[1].content.includes('Stationary Discreet'));
+assert.equal(t.timeline[1].roll,'1d20');assert.ok(t.messages[1].content.includes('STATIONARY DISCREET — SUCCESS'));
 assert.ok(t.messages.at(-1).content.includes('◆ END OF SEARCH DAY 2 ◆'));assert.equal(t.site().remaining,0);
 t=await setup({site:{...site,day:1},values:{success:'0',stationPC:'manual',dis:''}});
 await assert.rejects(t.run('search'),/No valid Discreet target/);t.done();assert.equal(t.messages.length,0);assert.equal(t.site().day,1);
@@ -394,10 +457,10 @@ assert.ok(t.content.includes('Automatic tests disabled. Manual tests remain avai
 await t.run('searchDay');t.done();
 assert.equal(t.site().day,2);assert.equal(t.site().remaining,0);
 assert.ok(t.messages[0].content.includes('Automatic Stationary Discreet test skipped (GM preference).'));
-assert.ok(!t.joined().includes('Stationary Discreet —'));assert.ok(!t.joined().includes('Stationary Discreet check failed'));
+assert.ok(!t.joined().includes('STATIONARY DISCREET — SUCCESS'));assert.ok(!t.joined().includes('Stationary Discreet check failed'));
 assert.equal(t.rolls.length,2);
 t=await setup({site:{...site,day:1},adventure:{skipStationary:true},values:{stationPC:'manual',dis:'20'},dice:[['1d20',2]]});
-await t.run('stationary');t.done();assert.ok(t.joined().includes('Stationary Discreet —'));assert.equal(t.site().day,1);
+await t.run('stationary');t.done();assert.ok(t.joined().includes('STATIONARY DISCREET — SUCCESS'));assert.equal(t.site().day,1);
 t=await setup({site:{...site,day:1}});assert.ok(t.content.includes('id="autoStationary" type="checkbox" checked'));
 console.log('PASS: saved skip-automatic-stationary preference defaults off, avoids rolls and target validation when enabled, and permits manual stationary tests.');
 

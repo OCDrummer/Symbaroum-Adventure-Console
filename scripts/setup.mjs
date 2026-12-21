@@ -1,3 +1,4 @@
+import {linkEncounterActors, activateChatActorDrag} from "./actor-links.mjs";
 import {patchFindAppearance} from "./find-appearance.mjs";
 import {sanitizeExistingFindItems} from "./player-item-text.mjs";
 import {itemIndex, itemLinkMarkup, placeItemLinkInHeader, syncFindItemLinks, activateChatItemDrag} from "./item-links.mjs";
@@ -6,7 +7,7 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum — Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = "1.1.12";
+const VERSION = "1.1.13";
 let catalogPromise, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false;
 
 function flags(values) { return {[ID]: values}; }
@@ -210,7 +211,38 @@ function refreshGuideHTML(before,c) {
   if(c.guidePage===5.5)clean=clean.replace("By default, the exhausted ruin remains tracked until the GM clears it with the trash icon or discovers a replacement. Automatic clearing is an optional preference in GM Tools → Options.","The exhausted ruin remains tracked until the GM clears it with the trash icon or discovers a replacement. Increase Maximum Site Finds to resume searching if the GM decides more finds are available.");
   if(c.guidePage===6)clean=clean.replace("Click Generate Treasure. The quantity die is evaluated once; results are numbered 1 of n and have collapsible cards.","Click the Generate button for the selected find type. A Generating banner shows the resolved quantity (including its dice formula, if used) before item cards appear. The quantity die is evaluated once and attached to that banner; results are numbered 1 of n and have collapsible cards. A quantity of zero shows only the banner.").replace("Quantity or Dice Formula: 1d6<br/>Generate Treasure","Quantity or Dice Formula: 1d6<br/>Generate Random Finds");
   if(c.guidePage===2)clean=clean.replace("Levels from multiple Bushcraft cards belonging to the same PC are added together, up to an effective maximum of III.","A PC can have one Bushcraft card with its level set to I, II or III, or multiple Bushcraft cards with individual levels. The console adds the levels of cards belonging to the same PC, up to an effective maximum of III. For example, one level II card and two level I cards both count as Bushcraft II; a level I card plus a level II card counts as Bushcraft III. Levels from different PCs are never combined. A recognized Bushcraft card without a valid level counts as level I.");
-  const current="v1.1.12 / PACKAGE v29",priorVersions=["v1.1.11 / PACKAGE v28","v1.1.10 / PACKAGE v27","v1.1.9 / PACKAGE v26","v1.1.8 / PACKAGE v25","v1.1.7 / PACKAGE v24"];
+  if(c.guidePage===4&&!clean.includes("enemy composition names become clickable Actor links"))clean=clean.replace("These actions are useful when improvising or resolving only one part of the day. They do not roll a full day of travel. Exact raw and required habitat probabilities are listed on page 09.","These actions are useful when improvising or resolving only one part of the day. They do not roll a full day of travel. Exact raw and required habitat probabilities are listed on page 09. In generated encounter chat cards, enemy composition names become clickable Actor links when the matching Actor already exists in your world. Click the name to open its sheet, or drag the link to the canvas to place its prototype token. Exact names are preferred; recognized plural variants and separately listed enemies are supported. If there is no unique match, the name stays plain text. Actors added or renamed are recognized in subsequent draws; no Actors are installed by the console.");
+  if(c.guidePage===3&&!clean.includes("Enemy composition names link to matching world Actors"))clean=clean.replace("Both dice are attached to the encounter message.","Both dice are attached to the encounter message. Enemy composition names link to matching world Actors when available; see page 04.");
+  if(c.guidePage===6)clean=clean.replace("A Generating banner shows the resolved quantity (including its dice formula, if used) before item cards appear. The quantity die is evaluated once and attached to that banner; results are numbered 1 of n and have collapsible cards. A quantity of zero shows only the banner.","A muted slate-blue Generating banner appears for two or more finds, showing the resolved quantity and dice formula if used. A quantity of zero shows only a no-results banner; a single find appears without a separate banner. The quantity die is evaluated once and attached to the banner when present, or to the single result otherwise. Result cards keep their 1 of n numbering and collapsible contents.");
+  if(c.guidePage===7)clean=clean.replace("Use a quantity or dice formula resolving to 1\u2013100. Draw Selected Table produces independent raw results, with no procedural follow-ups except that the Ruins table initializes the tracked site.","Use a quantity or dice formula resolving to 0\u2013100. Draw Selected Table produces independent raw results, with no procedural follow-ups except that the Ruins table initializes the tracked site. A slate-blue Direct Table Draw banner names the selected table and resolved quantity for two or more results, or reports no results for zero. A single result appears without a separate banner. The quantity die is attached once, to the banner when present or the single result otherwise. No closing banner is needed.");
+  if(c.guidePage===6.5)clean=clean.replace("The quantity die is rolled once, yielding two. Each card is numbered 1 of 2 or 2 of 2 and identifies the quantity result. The per-card table rolls are attached to their respective messages.","The quantity die is rolled once, yielding two. A Direct Table Draw banner names Books and displays Quantity: 2 (1d6), with the quantity die attached. Each result card is numbered 1 of 2 or 2 of 2 and identifies the quantity result. Individual table rolls remain attached to their respective messages.");
+  if(c.guidePage===5)clean=clean.replace("a compact Ruin Cleared card identifies the site in chat.","a compact neutral-gray RUIN CLEARED card identifies the site in chat.").replace("In Ruin Details, adjust the maximum when needed; recovered finds are retained and the cap cannot be set below the number recovered.</li>","In Ruin Details, adjust the maximum when needed; recovered finds are retained and the cap cannot be set below the number recovered. A matching MAXIMUM FINDS UPDATED card shows the maximum, recovered and remaining finds.</li>");
+  if(c.guidePage===5.25)clean=clean.replace("The guide has Vigilant 13 and meets the selected Bushcraft requirement.","The Manual Guide has Vigilant 13 and Bushcraft II, meeting the Wild Davokar requirement.");
+  if(c.guidePage===5.25)clean=clean.replace("Chat 1.</b> Orientation → daily event → ruin discovery → Maximum Finds: 4 | Remaining: 4. No extra roll on an unrelated event table is necessary.","Chat 1.</b> START OF TRAVEL DAY → Orientation success by 5+ → daily event → ruin discovery (Maximum Finds: 4 | Remaining: 4) → END OF TRAVEL DAY. The ruin is tracked, with one event generated; searching has not begun.");
+  if(c.guidePage===5.5)clean=clean.replace("The Rope in the Broken Well; The console","The Rope in the Broken Well. The console");
+  if(c.guidePage===5.5)clean=clean.replace("Chat 5.</b> Two physical finds consume the last two capacity slots.","Chat 5.</b> START OF SEARCH DAY 2 → stationary failure and habitat card → PC search results → END OF SEARCH DAY 2. Two physical finds consume the last two capacity slots.");
+  if(c.guidePage===5.5)clean=clean.replace("Chat 10.</b> The manual test passes on a roll of 7 against Discreet 12.","Chat 10.</b> STATIONARY DISCREET — SUCCESS appears on the green header; Boru passes with a roll of 7 against Discreet 12.");
+  if(c.guidePage===6.5)clean=clean.replace("Chat 8.</b> Each result has a separate clickable title and draggable Item link.","Chat 8.</b> One slate-blue DIRECT TABLE DRAW banner precedes both numbered cards. Each result has a separate clickable title and draggable Item link.");
+  // Insert new worked examples in old managed guide pages; leave GM notes intact.
+  const addedExamples={3:"daily-events",4:"actor-link",5.5:"ruin-management",6.5:"treasure-batch"};
+  const example=addedExamples[c.guidePage];
+  if(example && !clean.includes('data-ac-guide-v30="'+example+'"') && /GM USER GUIDE\s*•\s*v1\.\d+\.\d+\s*\/\s*PACKAGE v\d+/.test(clean)){
+    const marker='<div data-ac-guide-v30="'+example+'">', start=c.html.indexOf(marker);
+    if(start>=0){
+      const end=matchedElementEnd(c.html,"div",start+marker.length);
+      const first=/^\s*<div\b[^>]*>/i.exec(clean);
+      if(end>=0&&first){
+        let at=-1;
+        if(example==="ruin-management"){
+          const heading=clean.indexOf("Optional: Disable Automatic Stationary Tests");
+          if(heading>=0)at=clean.lastIndexOf("<h2",heading);
+        }
+        if(at<0){const boundary=matchedElementEnd(clean,"div",first[0].length);if(boundary>=0)at=boundary-6;}
+        if(at>=0)clean=clean.slice(0,at)+c.html.slice(start,end)+clean.slice(at);
+      }
+    }
+  }
+  const current="v1.1.13 / PACKAGE v30",priorVersions=["v1.1.12 / PACKAGE v29","v1.1.11 / PACKAGE v28","v1.1.10 / PACKAGE v27","v1.1.9 / PACKAGE v26","v1.1.8 / PACKAGE v25","v1.1.7 / PACKAGE v24"];
   if(clean.includes(current))return clean;
   // Refresh the version and new guide-selection instructions in existing live guides.
   // Preserve unrelated GM edits, but do not restore any reference archive.
@@ -487,8 +519,8 @@ async function launch() {
 Hooks.once("init",()=>{
   game.settings.register(ID,"installedVersion",{name:"Installed content version",scope:"world",config:false,type:String,default:""});
 });
-Hooks.on("renderChatMessageHTML",(_message,html)=>activateChatItemDrag(ID,html));
+Hooks.on("renderChatMessageHTML",(_message,html)=>{activateChatItemDrag(ID,html);activateChatActorDrag(html);});
 Hooks.once("ready",async()=>{
-  game.modules.get(ID).api={install,importItems,launch,pageFor,tableFor,getPoolsForConsole,getCardForConsole,getItemLinkForCard,placeItemLinkInHeader};
+  game.modules.get(ID).api={install,importItems,launch,pageFor,tableFor,getPoolsForConsole,getCardForConsole,getItemLinkForCard,placeItemLinkInHeader,linkEncounterActors};
   await automaticInstall();
 });

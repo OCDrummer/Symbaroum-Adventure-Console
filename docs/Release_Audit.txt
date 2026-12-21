@@ -1,5 +1,5 @@
 SYMBAROUM — ADVENTURE CONSOLE
-Package v29 / module 1.1.12 — Foundry VTT generation 13
+Package v30 / module 1.1.13 — Foundry VTT generation 13
 Fresh identity: symbaroum-adventure-console
 
 All module, API, flag, local-storage, art, macro and guide references
@@ -7,7 +7,7 @@ now belong to the new identity. Original pool keys, ranges, weights,
 card IDs and Item configurations remain intact; only local art paths
 and guide instructions changed. The previous module is not migrated
 or deleted. Re-running this module's installer is idempotent.
-Bundled 186 find artwork files and ten current GM chat examples.
+Bundled 186 find artwork files and fourteen current GM chat examples.
 The GM guide uses current UI schematics; live Foundry testing is pending.
 
 Automatic GM startup installs or resumes missing managed content with no
@@ -107,3 +107,36 @@ Guide page 06 and upgrade tests are updated.
 GM guide page 02 explicitly explains a single card with level I, II or III
 versus multiple Bushcraft cards with added levels, using worked numeric
 examples and an effective cap of III. Only the same PC’s cards combine.
+
+Included in v1.1.13: dynamically link named primary/secondary enemy
+composition cells to unambiguous Actors in the current world when chat
+cards are generated (raw, required, daily-event and direct draws). Native
+UUID links open Actor sheets and emit standard Actor drag data. Matching
+prefers exact names, handles known spelling/plural variants and lists,
+and preserves contextual annotations, roll quantities, and unmatched or
+ambiguous names. No actors are installed or static journal data changed.
+Guide pages 03 and 04 explain the behavior; mock audits preserve all
+original card HTML and verify link enrichment and drag payloads.
+
+Included in v1.1.13: treasure generation and Direct Tables use a slate-
+blue opening batch banner only for zero or multiple results. A single
+result carries its quantity die directly, with no separate banner.
+Direct-table quantities now accept zero, which posts only the no-results
+banner. Canceled ruin draws report the actual count without extra draws.
+Guide pages 06, 06a and 07 and installed-guide refresh are aligned.
+
+Included in v1.1.13: normalize ruin-management banner headings to uppercase.
+RUIN CLEARED and MAXIMUM FINDS UPDATED share compact neutral-gray headers
+with ordinary capitalization for the site name and detail labels. Cap
+adjustment reports maximum, recovered and remaining finds, with remaining
+green or red according to exhaustion. Stationary Discreet success uses an
+uppercase heading, with the PC and roll details on a separate line.
+Excavation math and state transitions are unchanged; guide page 05 and
+upgrade tests reflect the new management cards.
+
+All ten preceding chat examples were regenerated from the current console
+renderer with deterministic dice and mock Foundry services. Four new examples
+show baseline daily events, Actor links and suggested scenarios, ruin
+management, and treasure batches. All 14 were visually inspected, artwork
+paths verified, and 13 guide pages refreshed without duplicate archives.
+Live Foundry UI testing remains outstanding.
