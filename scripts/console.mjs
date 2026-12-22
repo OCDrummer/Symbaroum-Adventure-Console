@@ -7,20 +7,50 @@ if(launching||operationInProgress)return;
 launching=true;
 // Symbaroum GM Adventure Console — Foundry v13 module
 try {
-const DATA = await game.modules.get('symbaroum-adventure-console').api.getPoolsForConsole();
 if (!game.user.isGM) return ui.notifications.warn('GM only.');
+const DATA = await game.modules.get('symbaroum-adventure-console').api.getPoolsForConsole();
 const NS='symbaroum-adventure-console';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=x=>structuredClone(x);
-const expeditionKey='symbaroumAdventureExpeditionV1',operationKey='symbaroumAdventureOperationV1';
+const expeditionKey='symbaroumAdventureExpeditionV1',operationKey='symbaroumAdventureOperationV1',operationBaseKey='symbaroumAdventureOperationBaseV1';
 const parseFlag=(key,fallback)=>{const raw=game.user.getFlag(NS,key);try{return typeof raw==='string'?JSON.parse(raw):raw??fallback;}catch{return fallback;}};
+const flagWriter=(key,encode=value=>value)=>{
+ let previous=JSON.stringify(game.user.getFlag(NS,key)??null),queue=Promise.resolve();
+ return value=>{
+   const snapshot=clone(value),payload=encode(snapshot),stamp=JSON.stringify(payload);
+   queue=queue.catch(()=>{}).then(async()=>{if(stamp===previous)return;await game.user.setFlag(NS,key,payload);previous=stamp;});
+   return queue;
+ };
+};
+const writeExpedition=flagWriter(expeditionKey,JSON.stringify),writeSite=flagWriter('symbaroumAdventureSite');
 const id=()=>globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
-let expedition={day:0,roster:null,ruins:[],activeRuin:null,undo:null,history:[],conditions:[],favorites:[],...parseFlag(expeditionKey,{})};
-let interrupted=parseFlag(operationKey,null),operation=null,cursor=0,replayLimit=0;
+let expedition={day:0,roster:null,ruins:[],activeRuin:null,undo:null,history:[],conditions:[],...parseFlag(expeditionKey,{})};
+delete expedition.favorites; // Retire legacy table pins without touching other expedition data.
+let interrupted=parseFlag(operationKey,null),operationBase=parseFlag(operationBaseKey,null),operation=null,cursor=0,replayLimit=0;
+// Older checkpoints embedded the entire initial expedition in every write.
+// Hydrate newer checkpoints from their immutable starting snapshot.
+if(interrupted&&!interrupted.initial&&operationBase?.id===interrupted.id&&operationBase.version===interrupted.version){
+ interrupted={...interrupted,initial:operationBase.initial,root:operationBase.root};
+}
 let progress=()=>{};
-const saveOperation=async()=>game.user.setFlag(NS,operationKey,operation?JSON.stringify(operation):null);
+async function saveOperationBase(){
+ if(operationBase?.id===operation.id&&operationBase.version===operation.version&&operationBase.initial&&operationBase.root)return;
+ const base={id:operation.id,version:operation.version,initial:operation.initial,root:operation.root};
+ await game.user.setFlag(NS,operationBaseKey,JSON.stringify(base));operationBase=base;
+}
+const saveOperation=async()=>{
+ const {id,version,act,pool,events}=operation;
+ await game.user.setFlag(NS,operationKey,JSON.stringify({id,version,act,pool,events}));
+};
+async function clearOperation(){
+ await game.user.setFlag(NS,operationKey,null);interrupted=null;
+ // The active checkpoint is already cleared; failure to remove the unused
+ // snapshot must not turn a completed operation into a pending recovery.
+ try{await game.user.setFlag(NS,operationBaseKey,null);operationBase=null;}
+ catch(error){console.warn('Adventure Console: Could not remove the inactive recovery snapshot.',error);}
+}
 const replaying=()=>operation&&cursor<replayLimit;
-const saveExpedition=async()=>{if(!replaying())await game.user.setFlag(NS,expeditionKey,JSON.stringify(expedition));};
+const saveExpedition=async()=>{if(!replaying())await writeExpedition(expedition);};
 function record(event){expedition.history.push({day:expedition.day+(operation&&prefs.countDays&&['daily','master'].includes(operation.act)?1:0),time:new Date().toISOString(),...event});if(expedition.history.length>500)expedition.history.splice(0,expedition.history.length-500);}
 function nextEvent(type,key){const e=operation?.events[cursor];if(e&&(e.type!==type||e.key!==key))throw Error('Recovery sequence no longer matches. Discard the interrupted operation or restore the original module version.');return e;}
 async function commitEvent(event){operation.events.push(event);await saveOperation();cursor++;}
@@ -39,7 +69,7 @@ const chat=async (html,r)=>{
  if(old?.done){cursor++;return {id:old.messageId};}
  const marker=operation.id+':'+index;
  if(!old){operation.events.push({type:'chat',key:'message',done:false});await saveOperation();}
- const existing=Array.from(game.messages??[]).find(m=>m.getFlag?.(NS,'operationStep')===marker);
+ const existing=old?Array.from(game.messages??[]).find(m=>m.getFlag?.(NS,'operationStep')===marker):undefined;
  const message=existing??await ChatMessage.create({...payload,flags:{[NS]:{operationStep:marker}}});
  Object.assign(operation.events[index],{done:true,messageId:message?.id??null});await saveOperation();cursor++;return message;
 };
@@ -52,7 +82,7 @@ function persistGuide(root){if(root.querySelector('#guide')?.value==='auto')retu
 let site=game.user.getFlag(NS,'symbaroumAdventureSite')||null;
 function activeRuin(){return expedition.ruins.find(r=>r.id===expedition.activeRuin);}
 function rememberSite(){if(!site)return;if(!activeRuin()){expedition.activeRuin=id();expedition.ruins.push({id:expedition.activeRuin,site:clone(site)});}else activeRuin().site=clone(site);}
-async function saveSite(){rememberSite();if(!replaying()){await game.user.setFlag(NS,'symbaroumAdventureSite',site);await saveExpedition();}}
+async function saveSite(){rememberSite();if(!replaying()){await writeSite(site);await saveExpedition();}}
 async function activateSite(next,existingId=null){
  rememberSite();const previous=expedition.activeRuin;
  expedition.activeRuin=existingId??(next?(operation?operation.id+':ruin:'+cursor:id()):null);
@@ -212,8 +242,14 @@ async function draw(k,{min,exclude=()=>false,context='',quiet=false,search=null,
 let busy=false;
 const options=(a)=>a.map(x=>`<option>${esc(x)}</option>`).join('');
 // Player-owned world actors plus selected scene actors; deduplicate linked actors.
-const allActors=()=>{const list=new Map();for(const a of game.actors)list.set(a.uuid,a);for(const t of canvas?.tokens?.controlled??[]){const a=t.actor;if(a)list.set(a.uuid,a);}return [...list.values()].sort((a,b)=>a.name.localeCompare(b.name));};
-const partyActors=()=>{const actors=allActors();if(expedition.roster!==null)return actors.filter(a=>expedition.roster.includes(a.uuid));const controlled=new Set((canvas?.tokens?.controlled??[]).map(t=>t.actor?.uuid));return actors.filter(a=>a.hasPlayerOwner||game.users.some(u=>!u.isGM&&u.character?.id===a.id)||controlled.has(a.uuid));};
+const collectActors=()=>{const list=new Map();for(const a of game.actors)list.set(a.uuid,a);for(const t of canvas?.tokens?.controlled??[]){const a=t.actor;if(a)list.set(a.uuid,a);}return [...list.values()];};
+const sortActors=actors=>actors.sort((a,b)=>a.name.localeCompare(b.name));
+const partyActors=(actors=collectActors())=>{
+ if(expedition.roster!==null){const saved=new Set(expedition.roster);return sortActors(actors.filter(a=>saved.has(a.uuid)));}
+ const controlled=new Set((canvas?.tokens?.controlled??[]).map(t=>t.actor?.uuid));
+ const assigned=new Set(Array.from(game.users).filter(u=>!u.isGM&&u.character?.id).map(u=>u.character.id));
+ return sortActors(actors.filter(a=>a.hasPlayerOwner||assigned.has(a.id)||controlled.has(a.uuid)));
+};
 const attribute=(a,key)=>{const s=a.system??{};for(const v of [s.attributes?.[key]?.value,s.attributes?.[key]?.total,s.attributes?.[key],s.attribute?.[key]?.value,s[key]?.value,s[key]]){if((typeof v==='number'||typeof v==='string')&&String(v).trim()&&Number.isFinite(Number(v))&&Number(v)>=1&&Number(v)<=20)return Number(v);}return null;};
 const vigilant=a=>attribute(a,'vigilant');
 const eligibleDiscreet=()=>partyActors().map(a=>{const saved=pcPrefs[pcKey(a)];return {key:pcKey(a),name:a.name,v:Number(saved?.d??attribute(a,'discreet')),mode:saved?.mode??(vigilant(a)===null?'skip':'auto')};}).filter(a=>a.mode!=='skip'&&Number.isInteger(a.v)&&a.v>=1&&a.v<=20).sort((a,b)=>b.v-a.v);
@@ -247,9 +283,9 @@ if(!Number.isInteger(Number(prefs.manualVig))||Number(prefs.manualVig)<1||Number
 if(!['0','1','2','3'].includes(String(prefs.manualBush)))prefs.manualBush=String(prefs.bush);
 
 let pending=game.user.getFlag(NS,orientationKey)||null;
-let prefsSave=Promise.resolve(),orientationSave=Promise.resolve();
-function savePrefs(){if(replaying())return Promise.resolve();const snapshot={...prefs};prefsSave=prefsSave.catch(()=>{}).then(()=>game.user.setFlag(NS,settingsKey,snapshot));return prefsSave;}
-function savePending(){if(replaying())return Promise.resolve();const snapshot=pending?{...pending}:null;orientationSave=orientationSave.catch(()=>{}).then(()=>game.user.setFlag(NS,orientationKey,snapshot));return orientationSave;}
+const writePrefs=flagWriter(settingsKey),writePending=flagWriter(orientationKey);
+function savePrefs(){return replaying()?Promise.resolve():writePrefs(prefs);}
+function savePending(){return replaying()?Promise.resolve():writePending(pending);}
 const opt=(pairs,selected)=>pairs.map(([v,l])=>`<option value="${esc(v)}" ${String(v)===String(selected)?'selected':''}>${esc(l)}</option>`).join('');
 const simple=(a,selected)=>opt(a.map(v=>[v,titleCase(v)]),selected);
 const checked=v=>v?'checked':'';
@@ -303,11 +339,27 @@ function changeGuide(root){
  syncAutomaticGuide(root);
 }
 
-const poolOptions=filter=>{const f=String(filter??'').trim().toLowerCase();const keys=Object.keys(DATA).filter(k=>titleCase(k).toLowerCase().includes(f)).sort((a,b)=>titleCase(a).localeCompare(titleCase(b)));const fav=keys.filter(k=>expedition.favorites.includes(k)),rest=keys.filter(k=>!expedition.favorites.includes(k));return (fav.length?'<optgroup label="Favorites">'+simple(fav,prefs.pool)+'</optgroup>':'')+simple(rest,prefs.pool);};
-const rosterHTML=()=>allActors().map(a=>`<label><input type="checkbox" data-roster="${esc(a.uuid)}" ${checked(partyActors().some(p=>p.uuid===a.uuid))}>${esc(a.name)}</label>`).join('')||'<p>No available Actors.</p>';
+const tableChoices=Object.keys(DATA).map(key=>[key,titleCase(key)]).sort((a,b)=>a[1].localeCompare(b[1]));
+const poolOptions=filter=>{const f=String(filter??'').trim().toLowerCase();return opt(tableChoices.filter(([,label])=>label.toLowerCase().includes(f)),prefs.pool);};
+const rosterHTML=()=>{const actors=collectActors(),selected=new Set(partyActors(actors).map(a=>a.uuid));return sortActors(actors).map(a=>`<label><input type="checkbox" data-roster="${esc(a.uuid)}" ${checked(selected.has(a.uuid))}>${esc(a.name)}</label>`).join('')||'<p>No available Actors.</p>';};
 const ruinsHTML=()=>expedition.ruins.slice().reverse().map(r=>`<div class="ac-row"><div class="grow"><b>${esc(r.site.name)}</b><div class="ac-summary-text">Day ${r.site.day??0} · ${r.site.remaining}/${r.site.total??'?'} Finds Remaining</div></div>${r.id===expedition.activeRuin?'<b>Active</b>':`<button type="button" class="fixed" data-act="selectRuin" data-id="${esc(r.id)}">Activate</button>`}</div>`).join('')||'<p>No discovered ruins.</p>';
 const resultHTML=(recent=false)=>{const list=expedition.history.filter(e=>!recent||e.kind==='result'&&(/forest|water|Mountain|Underworld|Settlements|Ruins|Curiosities|Mystical Treasures|Artifacts|Books|Debris|Vengeful Terrain/i.test(e.pool))).slice(-(recent?12:30)).reverse();return list.map(e=>`<div class="ac-row"><div class="grow"><b>${esc(e.title??e.kind)}</b><div class="ac-summary-text">Day ${e.day} · ${esc(e.pool??e.kind)}${e.total==null?'':' · Roll '+e.total}</div></div>${e.cardId?`<button type="button" class="fixed" data-card="${esc(e.cardId)}" title="Open journal card">Journal</button>`:''}${e.messageId?`<button type="button" class="fixed" data-chat="${esc(e.messageId)}" title="View original chat result">Chat</button>`:''}</div>`).join('')||'<p>No recorded results.</p>';};
-const conditionsHTML=()=>expedition.conditions.map(c=>`<div class="ac-notice"><b>${esc(c.name)} — ${esc(c.type)}</b><div class="ac-summary-text">Day ${c.day} · ${esc(c.attribute||'GM tracked')}${c.score==null?'':' '+c.score+' / '+c.initial} · ${c.status}</div>${c.notes?`<small>${esc(c.notes)}</small>`:''}<div class="ac-row ac-inline-buttons">${['Active','Recovering'].includes(c.status)?`<button type="button" data-act="conditionDay" data-id="${esc(c.id)}">Resolve Day</button>${c.status==='Active'&&/Disease|Spite Sickness/.test(c.type)?`<select data-condition-loss="${esc(c.id)}" aria-label="Actual daily attribute loss">${(c.type==='Strong Disease'?[1,2]:c.type==='Weak Disease'?[0,1]:[0,1,2]).map(n=>`<option value="${n}">Loss ${n}</option>`).join('')}</select><button type="button" data-act="conditionManual" data-id="${esc(c.id)}">Enter Loss</button>`:''}<button type="button" data-act="conditionRecover" data-id="${esc(c.id)}">Mark Recovered</button>`:''}<button type="button" data-act="conditionRemove" data-id="${esc(c.id)}">Remove</button></div></div>`).join('')||'<p>No tracked conditions.</p>';
+const conditionsHTML=()=>expedition.conditions.map(c=>{
+ const active=['Active','Recovering'].includes(c.status);
+ const allowManual=c.status==='Active'&&/Disease|Spite Sickness/.test(c.type);
+ const id=esc(c.id),name=esc(c.name);
+ const losses=c.type==='Strong Disease'?[1,2]:c.type==='Weak Disease'?[0,1]:[0,1,2];
+ return `<div class="ac-notice ac-condition-card">
+ <b class="ac-condition-name">${name} — ${esc(c.type)}</b>
+ <div class="ac-summary-text">Day ${c.day} · ${esc(c.attribute||'GM tracked')}${c.score==null?'':' '+c.score+' / '+c.initial} · ${c.status}</div>
+ ${c.notes?`<small class="ac-condition-notes">${esc(c.notes)}</small>`:''}
+ <div class="ac-condition-actions">
+ ${active?`<button type="button" data-act="conditionDay" data-id="${id}">Resolve Day</button>
+ ${allowManual?`<div class="ac-condition-manual" role="group" aria-label="Manual daily loss for ${name}"><select data-condition-loss="${id}" aria-label="Actual daily attribute loss" title="Enter the actual daily loss after manual checks">${losses.map(n=>`<option value="${n}">Loss ${n}</option>`).join('')}</select><button type="button" data-act="conditionManual" data-id="${id}">Enter Loss</button></div>`:''}
+ <button type="button" data-act="conditionRecover" data-id="${id}">Mark Recovered</button>`:''}
+ <button type="button" data-act="conditionRemove" data-id="${id}">Remove</button>
+ </div></div>`;
+}).join('')||'<p>No tracked conditions.</p>';
 const caps=()=>site?.total??site?.remaining??'';
 // The Travel and Excavation panels share the same status but have separate actions.
 const ruinCard=(s,travel=false)=>{
@@ -332,7 +384,25 @@ const content=`<div class="sym-adventure-console ac" aria-label="Symbaroum Adven
   .ac .ac-ruin-card{grid-template-columns:16px minmax(0,1fr)}
   .ac .ac-ruin-card .ac-ruin-actions{grid-column:2;justify-self:end}
 }
-.ac .ac-bar{height:6px;border-radius:4px;background:rgba(120,112,98,.25);overflow:hidden}.ac .ac-bar>div{height:100%;background:#a58a50}.ac .ac-compact{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}.ac table{width:100%;border-collapse:collapse;margin:0;table-layout:fixed}.ac td,.ac th{padding:2px 3px;overflow-wrap:anywhere;text-align:left}.ac .ac-party th:nth-child(1){width:30%}.ac .ac-party th:nth-child(2),.ac .ac-party th:nth-child(3){width:15%}.ac .ac-party th:nth-child(4){width:40%}.ac .ac-party input,.ac .ac-party select{width:100%!important;min-width:0}.ac .ac-mode button[aria-pressed=true]{background:#315a40;color:white}.ac .ac-mode button{flex:1}.ac .ac-notice{border-left:3px solid #315a40;background:rgba(49,90,64,.1);padding:4px 6px}.ac .ac-notice.warn{border-color:#aa6b25}.ac #status{font-size:11px;margin:3px 0 0;min-height:0;overflow-wrap:anywhere}.ac .ac-ops label{display:flex;align-items:flex-start;gap:3px}.ac .ac-ops input[type=checkbox]{margin:1px 2px 0 0}.ac .ac-ops{gap:6px}.ac #stationPreview{font-size:12px}.ac .ac-footer{font-size:10px;opacity:.8}.ac .ac-clear-symbol{font-size:14px}.ac .ac-inline-buttons button{flex:1}.ac .ac-panel{min-width:0}
+.ac .ac-bar{height:6px;border-radius:4px;background:rgba(120,112,98,.25);overflow:hidden}.ac .ac-bar>div{height:100%;background:#a58a50}.ac .ac-compact{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}.ac table{width:100%;border-collapse:collapse;margin:0;table-layout:fixed}.ac td,.ac th{padding:2px 3px;overflow-wrap:anywhere;text-align:left}.ac .ac-party th:nth-child(1){width:30%}.ac .ac-party th:nth-child(2),.ac .ac-party th:nth-child(3){width:15%}.ac .ac-party th:nth-child(4){width:40%}.ac .ac-party input,.ac .ac-party select{width:100%!important;min-width:0}.ac .ac-mode button[aria-pressed=true]{background:#315a40;color:white}.ac .ac-mode button{flex:1}.ac .ac-notice{border-left:3px solid #315a40;background:rgba(49,90,64,.1);padding:4px 6px}.ac .ac-notice.warn{border-color:#aa6b25}.ac #status{font-size:11px;margin:3px 0 0;min-height:0;overflow-wrap:anywhere}.ac .ac-ops label{display:flex;align-items:flex-start;gap:3px}.ac .ac-ops input[type=checkbox]{margin:1px 2px 0 0}.ac .ac-ops{gap:6px}.ac #stationPreview{font-size:12px}.ac .ac-footer{font-size:10px;opacity:.8}.ac .ac-clear-symbol{font-size:14px}.ac .ac-inline-buttons button{flex:1} .ac .ac-panel{min-width:0}
+.ac .ac-history-actions{flex-wrap:wrap;gap:5px;margin-bottom:5px}
+.ac .ac-history-actions button{flex:1 1 145px;min-width:0;white-space:normal;height:auto;min-height:28px}
+.ac .ac-history-actions button[data-act="clearHistory"]{color:#842e2e;border-color:#a56b6b}
+/* Each condition owns its control sizes. Never put a full-width select
+ * in the shared flex-1 button row: Foundry and system themes can otherwise
+ * shrink the adjacent buttons until their labels overlap. */
+.ac #conditionList{display:grid;gap:6px;min-width:0;max-width:100%}
+.ac .ac-condition-card{min-width:0;max-width:100%;padding:6px 8px;border-radius:3px;overflow-wrap:anywhere}
+.ac .ac-condition-name,.ac .ac-condition-notes{display:block;min-width:0;overflow-wrap:anywhere}
+.ac .ac-condition-notes{margin-top:3px;white-space:pre-wrap}
+.ac .ac-condition-actions,.ac .ac-condition-manual{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0;max-width:100%}
+.ac .ac-condition-actions{margin-top:6px}
+.ac .ac-condition-manual{flex:0 1 auto}
+.ac .ac-condition-actions button{flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:28px;white-space:normal!important;overflow-wrap:normal;line-height:1.2}
+.ac .ac-condition-manual select{flex:0 0 90px!important;width:90px!important;min-width:0!important;max-width:100%!important;height:28px}
+.ac.compact-mode #conditionList{gap:4px}
+.ac.compact-mode .ac-condition-card{padding:4px 6px}
+.ac.compact-mode .ac-condition-actions{gap:4px;margin-top:4px}
 </style>
 <div class="ac-header"><span id="expeditionDayTop" class="grow" style="margin-right:auto"></span><button type="button" data-ui="compact" class="ac-icon" title="Toggle Compact Mode" aria-label="Toggle Compact Mode"><i class="fas fa-compress"></i></button><button type="button" data-ui="expand" class="ac-icon" title="Expand All" aria-label="Expand All"><i class="fas fa-angles-down"></i></button><button type="button" data-ui="collapse" class="ac-icon" title="Collapse All" aria-label="Collapse All"><i class="fas fa-angles-up"></i></button></div>
 <nav class="ac-tabs" role="tablist" aria-label="Adventure Console">
@@ -363,16 +433,16 @@ ${section('station','Stationary Discreet Test',`<select id="stationPC"></select>
 ${btn('searchDay','Resolve Search Day','Resolve the configured search method and automatic stationary check if enabled, then advance the tracked excavation day.','ac-primary')}
 </div>
 <div data-panel="Expedition" class="ac-panel" ${prefs.tab==='Expedition'?'':'hidden'}>
-${section('expedition','Expedition Day',`<div class="ac-grid">${field('expDay','Completed Travel Days',inp('expDay',expedition.day,'type="number" min="0" step="1"'))}${btn('setDay','Set Day Count','Does not change excavation days or roll events.')}</div><label><input id="countDays" type="checkbox" ${checked(prefs.countDays)}>Count Completed Travel Days Automatically</label><div class="ac-row ac-inline-buttons">${btn('advanceDay','Advance Day Manually')}${btn('exportHistory','Export Expedition Record')}</div>`,true)}
-${section('roster','Party Roster',`<div id="rosterMode" class="ac-summary-text"></div><div id="rosterList">${rosterHTML()}</div><div class="ac-row ac-inline-buttons">${btn('saveRoster','Save Selected PCs')}${btn('autoRoster','Use Automatic Party')}</div>`,false)}
-${section('ruinHistory','Discovered Ruins',`<div id="ruinHistoryList">${ruinsHTML()}</div>${btn('undoRuin','Undo Last Clear or Switch','Restore previous active site without reversing awards.')}`,true)}
+${section('expedition','Expedition Day',`<div class="ac-grid">${field('expDay','Completed Travel Days',inp('expDay',expedition.day,'type="number" min="0" step="1"'))}${btn('setDay','Set Day Count','Does not change excavation days or roll events.')}</div><label><input id="countDays" type="checkbox" ${checked(prefs.countDays)}>Count Completed Travel Days Automatically</label><div class="ac-row ac-inline-buttons">${btn('advanceDay','Advance Day Manually')}</div>`,true)}
+${section('roster','Party Roster',`<div id="rosterMode" class="ac-summary-text"></div><div id="rosterList"></div><div class="ac-row ac-inline-buttons">${btn('saveRoster','Save Selected PCs')}${btn('autoRoster','Use Automatic Party')}</div>`,false)}
+${section('ruinHistory','Discovered Ruins',`<div id="ruinHistoryList"></div>${btn('undoRuin','Undo Last Clear or Switch','Restore previous active site without reversing awards.')}`,true)}
 ${section('conditions','Diseases and Infestations',`<div id="conditionList">${conditionsHTML()}</div><div class="ac-grid">${field('condName','Character',inp('condName','','type="text" list="ac-party-names" placeholder="PC name"'))}<datalist id="ac-party-names">${partyActors().map(a=>`<option value="${esc(a.name)}"></option>`).join('')}</datalist>${field('condType','Condition',sel('condType',[['Weak Disease','Weak Disease'],['Moderate Disease','Moderate Disease'],['Strong Disease','Strong Disease'],['Spite Sickness','Spite Sickness'],['Glint Infestation','Glint Infestation'],['Spite Infestation','Spite Infestation'],['Other','Other / GM Tracked']],'Weak Disease'))}${field('condAttr','Affected Attribute',sel('condAttr',['Accurate','Cunning','Discreet','Persuasive','Quick','Resolute','Strong','Vigilant'].map(x=>[x,x]),'Strong'))}${field('condScore','Current Attribute Score',inp('condScore','','type="number" min="1" max="20" placeholder="1–20"'))}<div class="ac-span">${field('condNotes','Notes / Treatment / Deadline',inp('condNotes','','type="text"'))}</div></div>${btn('addCondition','Add Condition','Conditions are GM tracked; no actor attributes are changed.')}`,false)}
-${section('history','Expedition History',`<div id="historyList">${resultHTML()}</div><small>Showing last 30 entries. Export includes up to 500 retained results and all saved ruins and conditions.</small>`,false)}
+${section('history','Expedition History',`<div class="ac-row ac-inline-buttons ac-history-actions">${btn('exportHistory','Export Expedition Record','Download your saved expedition before clearing history.')}${btn('clearHistory','Clear History','Clear only the recorded history and Recent Results after confirmation.')}</div><div id="historyList"></div><small>Showing last 30 entries. Export includes up to 500 retained results and all saved ruins and conditions.</small>`,false)}
 </div>
 <div data-panel="GM Tools" class="ac-panel" ${prefs.tab==='GM Tools'?'':'hidden'}>
 ${section('treasure','Treasure Generation',`<div class="ac-grid">${field('lootType','Find Type',sel('lootType',[['lootRandom','Random Finds'],['lootCuriosities','Curiosities'],['lootMystical','Mystical Treasures'],['lootArtifacts','Artifacts'],['lootBooks','Books'],['lootDebris','Debris']],prefs.lootType))}${field('lootQty','Quantity or Dice Formula',inp('lootQty',prefs.lootQty,'type="text"'))}</div>${btn('loot','Generate Treasure','Standalone draws do not alter the tracked ruin.','ac-primary')}`,true)}
-${section('direct','Direct Tables',`<input id="poolFilter" type="search" value="${esc(prefs.filter)}" placeholder="Search Tables" aria-label="Search Tables"><div class="ac-grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">${field('pool','Roll Table',`<select id="pool">${poolOptions(prefs.filter)}</select>`)}${field('directQty','Quantity',inp('directQty',prefs.directQty,'type="text"'))}</div>${btn('direct','Draw Selected Table','Draw directly, without procedural follow-ups except for tracked ruins.','ac-primary')}${btn('favorite','Favorite Table','Pin or unpin the selected table in the dropdown.')}`,true)}
-${section('recent','Recent Results',`<div id="recentList">${resultHTML(true)}</div>`,false)}
+${section('direct','Direct Tables',`<input id="poolFilter" type="search" value="${esc(prefs.filter)}" placeholder="Search Tables" aria-label="Search Tables"><div class="ac-grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">${field('pool','Roll Table',`<select id="pool">${poolOptions(prefs.filter)}</select>`)}${field('directQty','Quantity',inp('directQty',prefs.directQty,'type="text"'))}</div>${btn('direct','Draw Selected Table','Draw directly, without procedural follow-ups except for tracked ruins.','ac-primary')}`,true)}
+${section('recent','Recent Results',`<div id="recentList"></div>`,false)}
 ${section('options','Options',`<div class="ac-ops" style="display:grid"><b>Ruin Management</b>
 ${[['confirmActive','Confirm Clearing a Ruin with Finds Remaining'],['confirmExhausted','Confirm Clearing a Ruin with Finds Exhausted'],['confirmReplacement','Confirm Replacing a Ruin with Finds Remaining'],['autoSwitch','Automatically Switch to Excavation When a Ruin Is Discovered'],['compact','Compact Mode'],['scaleEncounters','Suggest Encounter Scaling (Optional House Rule)'],['disposition','Suggest Disposition for Suitable Encounters']].map(([k,l])=>`<label><input type="checkbox" id="${k}" ${checked(prefs[k])}>${l}</label>`).join('')}${field('scaleSize','Optional Party Size Override (1–30)',inp('scaleSize',prefs.scaleSize,'type="number" min="1" max="30" placeholder="Use Saved Party"'))}</div>`,false)}
 </div><div id="recoveryBox" class="ac-notice warn" hidden><b>Interrupted Operation</b><p id="recoverySummary"></p><div class="ac-row ac-inline-buttons">${btn('resume','Resume Operation')}${btn('discard','Discard Recovery')}</div></div><p id="status" role="status" aria-live="polite"></p></div>`;
@@ -392,6 +462,17 @@ async function confirmAction(title,content){
  const old=operation?nextEvent('confirm',title):null;if(old){cursor++;return old.value;}
  const value=!!await foundry.applications.api.DialogV2.confirm({window:{title},content,rejectClose:false});
  if(operation)await commitEvent({type:'confirm',key:title,value});return value;
+}
+async function clearHistory(){
+ if(interrupted||operation)throw Error('Resolve or discard the interrupted operation before clearing history.');
+ const count=expedition.history.length;
+ if(!count)return false;
+ if(!await confirmAction('Clear Expedition History?',`<p>Permanently clear <b>${count} recorded ${count===1?'entry':'entries'}</b> from Expedition History and Recent Results?</p><p>Export Expedition Record first if you want an archive. Travel days, party roster, saved ruins and remaining finds, tracked conditions, chat messages and awarded Items will not change.</p>`))return false;
+ // Publish the new record only after persistence succeeds; preserve the original
+ // history if a write fails, and never add a new activity entry for the clear.
+ await writeExpedition({...expedition,history:[]});
+ expedition.history=[];
+ return true;
 }
 async function ruinStatus(title,name,details=''){
  await chat(`<div style="border:1px solid #aaa79e;border-radius:4px;overflow:hidden;margin:4px 0;text-align:center"><div style="background:#dedacf;color:#39362d;border-bottom:1px solid #aaa79e;padding:4px 6px;font-weight:bold;font-size:13px;line-height:1.3">${esc(title.toUpperCase())}</div><div style="padding:6px;font-size:13px;line-height:1.4;overflow-wrap:anywhere"><div style="font-weight:bold">${esc(name)}</div>${details}</div></div>`);
@@ -606,7 +687,7 @@ async function run(root,act,pool){
 // Recovery stores the original inputs, dice, confirmations and chat delivery markers.
 // Re-execution uses the recorded tape, not newly rolled outcomes. Existing state
 // is not overwritten while replaying the completed prefix.
-const recoveryVersion='1.1.15';
+const recoveryVersion='1.1.16';
 function snapshotRoot(root){
  const fields={};for(const el of root.querySelectorAll('input[id],select[id]'))fields[el.id]={value:el.value,checked:el.checked,dataset:{...el.dataset}};
  const rows=Array.from(root.querySelectorAll('[data-search-actor]')).map(el=>({name:el.cells[0].textContent,v:el.querySelector('.search-vig').value,mode:el.querySelector('.search-mode').value}));
@@ -619,20 +700,21 @@ async function runRecoverable(root,act,pool){
  if(act==='resume'){
    if(!interrupted)throw Error('No interrupted operation.');
    if(interrupted.version!==recoveryVersion)throw Error('Recovery was recorded by another release. Discard recovery to retain current progress.');
-   operation=clone(interrupted);site=clone(operation.initial.site);pending=clone(operation.initial.pending);expedition=clone(operation.initial.expedition);prefs=clone(operation.initial.prefs);
+   if(!interrupted.initial||!interrupted.root)throw Error('Recovery starting snapshot missing. Discard recovery to retain saved progress.');
+   operation=clone(interrupted);site=clone(operation.initial.site);pending=clone(operation.initial.pending);expedition=clone(operation.initial.expedition);delete expedition.favorites;prefs=clone(operation.initial.prefs);
  }else{
    if(interrupted)throw Error('Resume or discard the interrupted operation first.');
    operation={id:id(),version:recoveryVersion,act,pool:pool??null,root:snapshotRoot(root),initial:{site:clone(site),pending:clone(pending),expedition:clone(expedition),prefs:clone(prefs)},events:[]};
  }
  cursor=0;replayLimit=operation.events.length;
  try{
-   await saveOperation();progress(act==='resume'?'Resuming recorded operation…':'Starting operation…');
+   await saveOperationBase();await saveOperation();progress(act==='resume'?'Resuming recorded operation…':'Starting operation…');
    await run(restoreRoot(operation.root),operation.act,operation.pool);
    if(cursor!==operation.events.length)throw Error('Recovery did not consume the entire recorded sequence.');
-   replayLimit=0;await saveSite();await savePending();await savePrefs();await saveExpedition();
-   await game.user.setFlag(NS,operationKey,null);interrupted=null;
+   replayLimit=0;await saveSite();await savePending();await savePrefs();
+   await clearOperation();
  }catch(err){
-   interrupted=operation.events.length?clone(operation):null;if(!interrupted)await game.user.setFlag(NS,operationKey,null);site=game.user.getFlag(NS,'symbaroumAdventureSite')??null;pending=game.user.getFlag(NS,orientationKey)??null;expedition=parseFlag(expeditionKey,operation.initial.expedition);prefs={...defaults,...(game.user.getFlag(NS,settingsKey)??operation.initial.prefs)};
+   interrupted=operation.events.length?clone(operation):null;if(!interrupted)await clearOperation();site=game.user.getFlag(NS,'symbaroumAdventureSite')??null;pending=game.user.getFlag(NS,orientationKey)??null;expedition=parseFlag(expeditionKey,operation.initial.expedition);delete expedition.favorites;prefs={...defaults,...(game.user.getFlag(NS,settingsKey)??operation.initial.prefs)};
    throw err;
  }finally{operation=null;cursor=0;replayLimit=0;}
 }
@@ -737,28 +819,47 @@ const adventureDialog=new Dialog({
    const updateDisabled=()=>{for(const el of root.querySelectorAll('input,select'))if(interrupted)el.disabled=true;
      for(const b of root.querySelectorAll('button[data-act]')){
        const act=b.dataset.act;
-       b.disabled=busy||!!interrupted&&!['resume','discard'].includes(act)||(['cap','stationary','clearRuin'].includes(act)&&!site)||(act==='searchDay'&&(!site||site.remaining===0))||(act==='direct'&&!$('pool').value)||(act==='resetOrient'&&!currentOrientation(root))||(act==='undoRuin'&&(!expedition.undo||expedition.undo.after!==expedition.activeRuin||expedition.undo.snapshot!==JSON.stringify(site)));
+       b.disabled=busy||!!interrupted&&!['resume','discard'].includes(act)||(['cap','stationary','clearRuin'].includes(act)&&!site)||(act==='searchDay'&&(!site||site.remaining===0))||(act==='clearHistory'&&!expedition.history.length)||(act==='direct'&&!$('pool').value)||(act==='resetOrient'&&!currentOrientation(root))||(act==='undoRuin'&&(!expedition.undo||expedition.undo.after!==expedition.activeRuin||expedition.undo.snapshot!==JSON.stringify(site)));
      }
      if(busy)for(const b of root.querySelectorAll('button[data-tab],button[data-ui],button[data-method]'))b.disabled=true;
      else for(const b of root.querySelectorAll('button[data-tab],button[data-ui],button[data-method]')){b.disabled=false;}
    };
+   const renderedLists=new Map(),previewCache=new Map();let previewActorStamp=null;
+   const refreshList=(id,renderer)=>{
+     const el=$(id),section=el.closest('details[data-section]'),panel=el.closest('[data-panel]');
+     if(panel?.dataset.panel!==prefs.tab||!section?.open)return;
+     const html=renderer();
+     if(renderedLists.get(id)!==html){el.innerHTML=html;renderedLists.set(id,html);}
+   };
+   const refreshQuickPreferences=()=>{
+     root.classList.toggle('compact-mode',!!prefs.compact);
+     $('expeditionDayTop').textContent=prefs.countDays?'Travel Days: '+expedition.day:'Travel Days: '+expedition.day+' (Manual)';
+     if(prefs.tab!=='Travel')return;
+     const habitat=['forest','water'].includes($('hab').value)?$('reg').value+' '+$('hab').value:$('hab').value;
+     const actors=Array.from(game.actors),stamp=JSON.stringify(actors.map(a=>[a.uuid,a.name]));
+     if(stamp!==previewActorStamp){previewCache.clear();previewActorStamp=stamp;}
+     if(!previewCache.has(habitat)){
+       const scenes=(DATA[habitat]??[]).filter(x=>!/no encounter|roll twice/i.test(x.n));
+       const matched=game.modules.get(NS).api.countEncounterActorMatches(scenes,actors);
+       previewCache.set(habitat,matched+' of '+scenes.length+' habitat results have matching world Actor links.');
+     }
+     $('encounterPreview').textContent=previewCache.get(habitat);
+   };
+   const listRenderers={roster:['rosterList',rosterHTML],ruinHistory:['ruinHistoryList',ruinsHTML],conditions:['conditionList',conditionsHTML],history:['historyList',resultHTML],recent:['recentList',()=>resultHTML(true)]};
    const refreshExpedition=()=>{
-     root.classList.toggle('compact-mode',!!prefs.compact);$('expeditionDayTop').textContent=prefs.countDays?'Travel Days: '+expedition.day:'Travel Days: '+expedition.day+' (Manual)';$('expDay').value=String(expedition.day);
-     $('rosterMode').textContent=expedition.roster===null?'Automatic Party · '+partyActors().length+' PCs':'Saved Party · '+partyActors().length+' Available PCs'+(expedition.roster.length!==partyActors().length?' · Some saved Actors unavailable (select their scene tokens or edit roster)':'');
-     $('rosterList').innerHTML=rosterHTML();$('ruinHistoryList').innerHTML=ruinsHTML();$('conditionList').innerHTML=conditionsHTML();$('historyList').innerHTML=resultHTML();$('recentList').innerHTML=resultHTML(true);
-     $('summary-expedition').textContent='Day '+expedition.day;$('summary-roster').textContent=partyActors().length+' PCs';$('summary-ruinHistory').textContent=expedition.ruins.length+' Saved';$('summary-conditions').textContent=expedition.conditions.filter(c=>c.status!=='Recovered').length+' Tracked';
+     refreshQuickPreferences();$('expDay').value=String(expedition.day);
+     const party=partyActors(),count=party.length;
+     const names=party.map(a=>`<option value="${esc(a.name)}"></option>`).join('');if(renderedLists.get('partyNames')!==names){$('ac-party-names').innerHTML=names;renderedLists.set('partyNames',names);}
+     $('rosterMode').textContent=expedition.roster===null?'Automatic Party · '+count+' PCs':'Saved Party · '+count+' Available PCs'+(expedition.roster.length!==count?' · Some saved Actors unavailable (select their scene tokens or edit roster)':'');
+     for(const args of Object.values(listRenderers))refreshList(...args);
+     $('summary-expedition').textContent='Day '+expedition.day;$('summary-roster').textContent=count+' PCs';$('summary-ruinHistory').textContent=expedition.ruins.length+' Saved';$('summary-conditions').textContent=expedition.conditions.filter(c=>c.status!=='Recovered').length+' Tracked';
      $('summary-history').textContent=expedition.history.length+' Entries';$('summary-recent').textContent='Last 12';
      $('recoveryBox').hidden=!interrupted;$('recoverySummary').textContent=interrupted?titleCase(interrupted.act)+' · '+interrupted.events.length+' Recorded Steps. Resume uses original inputs and rolls; discard retains completed progress.':'';
-     const habitat=['forest','water'].includes($('hab').value)?$('reg').value+' '+$('hab').value:$('hab').value;
-     const scenes=(DATA[habitat]??[]).filter(x=>!/no encounter|roll twice/i.test(x.n));
-     const matched=scenes.filter(x=>game.modules.get(NS).api.linkEncounterActors(x.html).includes('ac-enemy-actor')).length;
-     $('encounterPreview').textContent=matched+' of '+scenes.length+' habitat results have matching world Actor links.';
-     root.querySelector('[data-act="favorite"]').textContent=expedition.favorites.includes($('pool').value)?'Remove Favorite':'Favorite Table';
    };
    const refresh=()=>{syncAutomaticGuide(root);setTab();setSearchMode();refreshRuin();refreshStation();refreshTarget();updateTools();refreshExpedition();updateDisabled();resizeToContent();};
-   // Persist settings on meaningful edits; do not allow edits to change the active operation's inputs.
-   const persistInputs=async()=>{syncAutomaticGuide(root);readPrefs(root);await Promise.all([persistGuide(root),persistPCs(root),savePrefs(),invalidateOrientation(root)]);refreshStation();refreshTarget();updateTools();refreshExpedition();updateDisabled();resizeToContent();};
-   for(const el of root.querySelectorAll('details[data-section]'))on(el,'toggle',async()=>{await persistSections(root);resizeToContent();});
+   // Update visible controls before waiting for persistence; don't rebuild hidden lists.
+   const persistInputs=async()=>{syncAutomaticGuide(root);readPrefs(root);const guideWrite=persistGuide(root),pcWrite=persistPCs(root),orientationWrite=invalidateOrientation(root);refreshStation();refreshTarget();updateTools();refreshQuickPreferences();updateDisabled();resizeToContent();await Promise.all([guideWrite,pcWrite,orientationWrite,savePrefs()]);};
+   for(const el of root.querySelectorAll('details[data-section]'))on(el,'toggle',async()=>{if(el.open&&listRenderers[el.dataset.section]){refreshList(...listRenderers[el.dataset.section]);updateDisabled();}resizeToContent();await persistSections(root);});
    on($('guide'),'change',async()=>{
      changeGuide(root);
      await persistInputs();
@@ -768,12 +869,15 @@ const adventureDialog=new Dialog({
      on(el,'change',persistInputs);
      if(['vig','dis','success'].includes(id))on(el,'input',()=>{persistPCs(root);refreshStation();refreshTarget();});
    }
-   on($('poolFilter'),'input',async()=>{
-     const before=$('pool').value;readPrefs(root);
-     $('pool').innerHTML=poolOptions($('poolFilter').value);
+   on($('poolFilter'),'input',()=>{
+     const before=$('pool').value;prefs.filter=$('poolFilter').value;
+     $('pool').innerHTML=poolOptions(prefs.filter);
      if([...$('pool').options].some(o=>o.value===before))$('pool').value=before;
-     await persistInputs();
+     if($('pool').value)prefs.pool=$('pool').value;
+     updateTools();refreshQuickPreferences();updateDisabled();
    });
+   // A search is local until the input is committed, the dialog closes, or an action runs.
+   on($('poolFilter'),'change',()=>savePrefs());
    for(const event of ['change','input'])on($('partyRows'),event,()=>{persistPCs(root);refreshStation();updateDisabled();});
    const loadConditionScore=()=>{const type=$('condType').value;if(type==='Spite Sickness')$('condAttr').value='Cunning';else if(/Disease/.test(type))$('condAttr').value='Strong';const actor=partyActors().find(a=>a.name===$('condName').value);const score=actor?attribute(actor,$('condAttr').value.toLowerCase()):null;if(score!==null)$('condScore').value=String(score);};
    on($('condName'),'change',loadConditionScore);on($('condType'),'change',loadConditionScore);on($('condAttr'),'change',()=>{if(!/Disease|Spite Sickness/.test($('condType').value))loadConditionScore();else $('condAttr').value=$('condType').value==='Spite Sickness'?'Cunning':'Strong';});
@@ -783,30 +887,30 @@ const adventureDialog=new Dialog({
      if(!b.dataset.tab&&!b.dataset.ui&&!b.dataset.method&&!b.dataset.act&&!b.dataset.help&&!b.dataset.card&&!b.dataset.chat)return;
      e.preventDefault();if(busy||operationInProgress||b.disabled)return;
      if(b.dataset.help){e.stopPropagation();await openGuidePage('GM User Guide:'+b.dataset.help);return;}if(b.dataset.card){await openGuidePage(b.dataset.card);return;}if(b.dataset.chat){const m=game.messages?.get?.(b.dataset.chat);if(!m){ui.notifications.warn('Original chat message no longer exists. Open Journal instead.');return;}new Dialog({title:'Recorded GM Chat Result',content:m.content,buttons:{close:{label:'Close'}}},{width:400,resizable:true}).render(true);return;}
-     if(b.dataset.ui==='compact'){if(interrupted)return;prefs.compact=!prefs.compact;$('compact').checked=prefs.compact;await savePrefs();refresh();return;}
-     if(b.dataset.tab){if(interrupted)return;prefs.tab=b.dataset.tab;await savePrefs();refresh();return;}
+     if(b.dataset.ui==='compact'){if(interrupted)return;prefs.compact=!prefs.compact;$('compact').checked=prefs.compact;refresh();await savePrefs();return;}
+     if(b.dataset.tab){if(interrupted)return;prefs.tab=b.dataset.tab;refresh();await savePrefs();return;}
      if(b.dataset.method){if(interrupted)return;prefs.method=b.dataset.method;editParty=false;await savePrefs();setSearchMode();refreshStation();resizeToContent();return;}
      if(b.dataset.ui==='expand'||b.dataset.ui==='collapse'){
-       const open=b.dataset.ui==='expand';for(const el of root.querySelectorAll('details[data-section]'))if(el.dataset.section==='location'||el.closest('[data-panel]')?.dataset.panel===prefs.tab)el.open=open;await persistSections(root);resizeToContent();return;
+       const open=b.dataset.ui==='expand';for(const el of root.querySelectorAll('details[data-section]'))if(el.dataset.section==='location'||el.closest('[data-panel]')?.dataset.panel===prefs.tab)el.open=open;if(open){refreshExpedition();updateDisabled();}resizeToContent();await persistSections(root);return;
      }
      if(b.dataset.ui==='editParty'){editParty=!editParty;setSearchMode();resizeToContent();return;}
-     if(b.dataset.ui==='goExcavation'){if(interrupted)return;prefs.tab='Excavation';await savePrefs();refresh();return;}
+     if(b.dataset.ui==='goExcavation'){if(interrupted)return;prefs.tab='Excavation';refresh();await savePrefs();return;}
      if(!b.dataset.act)return;
      const act=b.dataset.act;
      if(act==='discard'){
-       if(await confirmAction('Discard Recovery?', '<p>Keep completed cards and saved progress? Unresolved steps will be abandoned; no awards are reversed.</p>')){await game.user.setFlag(NS,operationKey,null);interrupted=null;for(const el of root.querySelectorAll('input,select'))el.disabled=false;refresh();}return;
+       if(await confirmAction('Discard Recovery?', '<p>Keep completed cards and saved progress? Unresolved steps will be abandoned; no awards are reversed.</p>')){await clearOperation();for(const el of root.querySelectorAll('input,select'))el.disabled=false;refresh();}return;
      }
      if(interrupted&&act!=='resume')return;
      busy=true;operationInProgress=true;
      // Freeze form inputs during asynchronous operations; capture values before disabling controls.
-     syncAutomaticGuide(root);readPrefs(root);const fields=[...root.querySelectorAll('input,select')].filter(x=>!x.disabled);
-     fields.forEach(x=>x.disabled=true);updateDisabled();status.textContent='Rolling…';
+     if(act!=='clearHistory'){syncAutomaticGuide(root);readPrefs(root);}const fields=[...root.querySelectorAll('input,select')].filter(x=>!x.disabled);
+     fields.forEach(x=>x.disabled=true);updateDisabled();status.textContent=act==='clearHistory'?'Awaiting confirmation…':'Rolling…';
      try{
+       if(act==='clearHistory'){status.textContent=await clearHistory()?'Expedition history cleared.':'History unchanged.';return;}
        if(act!=='resume')await Promise.all([persistGuide(root),persistPCs(root),savePrefs(),invalidateOrientation(root)]);
-       if(act==='favorite'){const k=$('pool').value;if(k){expedition.favorites=expedition.favorites.includes(k)?expedition.favorites.filter(x=>x!==k):[...expedition.favorites,k];await saveExpedition();$('pool').innerHTML=poolOptions($('poolFilter').value);$('pool').value=k;}}
-       else if(act==='setDay'||act==='advanceDay'){const n=act==='advanceDay'?expedition.day+1:Number($('expDay').value);if(!Number.isSafeInteger(n)||n<0)throw Error('Enter a nonnegative whole day count.');expedition.day=n;await saveExpedition();}
+       if(act==='setDay'||act==='advanceDay'){const n=act==='advanceDay'?expedition.day+1:Number($('expDay').value);if(!Number.isSafeInteger(n)||n<0)throw Error('Enter a nonnegative whole day count.');expedition.day=n;await saveExpedition();}
        else if(act==='exportHistory'){const save=foundry.utils?.saveDataToFile??globalThis.saveDataToFile;if(!save)throw Error('Foundry download helper unavailable.');save(JSON.stringify(expedition,null,2),'application/json','symbaroum-expedition.json');}
-       else if(act==='saveRoster'||act==='autoRoster'){expedition.roster=act==='autoRoster'?null:Array.from(root.querySelectorAll('[data-roster]:checked')).map(e=>e.dataset.roster);await saveExpedition();$('partyRows').innerHTML=partyRows();const guide=$('guide');guide.innerHTML=partySelect();if(!guide.value)guide.value='auto';changeGuide(root);readPrefs(root);await invalidateOrientation(root);}
+       else if(act==='saveRoster'||act==='autoRoster'){renderedLists.delete('rosterList');expedition.roster=act==='autoRoster'?null:Array.from(root.querySelectorAll('[data-roster]:checked')).map(e=>e.dataset.roster);await saveExpedition();$('partyRows').innerHTML=partyRows();const guide=$('guide');guide.innerHTML=partySelect();if(!guide.value)guide.value='auto';changeGuide(root);readPrefs(root);await invalidateOrientation(root);}
        else if(act==='selectRuin'){const r=expedition.ruins.find(r=>r.id===b.dataset.id);if(r&&(!site||!prefs.confirmReplacement||site.remaining===0||await confirmAction('Switch Active Ruin?','<p>Keep the current ruin and its progress in Expedition and activate the selected site?</p>')))await activateSite(r.site,r.id);}
        else if(act==='undoRuin'){if(await confirmAction('Restore Previous Ruin?','<p>Restore the previous active ruin. Existing awards and all saved sites remain unchanged.</p>'))await undoRuin();}
        else if(act==='addCondition'){const name=$('condName').value.trim(),type=$('condType').value,attr=type==='Spite Sickness'?'Cunning':/Disease/.test(type)?'Strong':$('condAttr').value,raw=$('condScore').value.trim(),score=raw===''?null:Number(raw);if(!name)throw Error('Enter a character name.');if((/Disease|Spite Sickness/.test(type)&&score===null)||(score!==null&&(!Number.isInteger(score)||score<1||score>20)))throw Error('Enter a current attribute score from 1 to 20.');expedition.conditions.push({id:id(),name,type,attribute:attr,score,initial:score,day:0,good:0,status:'Active',notes:$('condNotes').value});await saveExpedition();}

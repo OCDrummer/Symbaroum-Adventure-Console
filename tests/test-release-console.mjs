@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {placeItemLinkInHeader as itemHeader,itemLinkMarkup} from '../scripts/item-links.mjs';
-import {linkEncounterActors} from '../scripts/actor-links.mjs';
+import {linkEncounterActors,countEncounterActorMatches} from '../scripts/actor-links.mjs';
 const ID='symbaroum-adventure-console';
 const base=new URL('../',import.meta.url);
 const d=JSON.parse(await fs.readFile(new URL('data/catalog.json',base),'utf8'));
@@ -117,15 +117,15 @@ console.log('PASS: all 11 regional water profiles and nine settlement cards pres
 const pools=Object.fromEntries(Object.entries(d.pools).map(([k,rs])=>[k,rs.map(r=>({...r,html:d.cards[r.cardId].html}))]));
 // Test the real console action function before constructing the Dialog.
 // Stubs are limited to Foundry services and the HTML template boundary.
-const instrument=source.replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {run,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation,requiredBushcraftLabel,runRecoverable,activateSite,undoRuin,resolveCondition,getExpedition:()=>structuredClone(expedition),getInterrupted:()=>structuredClone(interrupted)};\nconst adventureDialog=new Dialog(');
+const instrument=source.replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {run,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation,requiredBushcraftLabel,runRecoverable,activateSite,undoRuin,resolveCondition,getExpedition:()=>structuredClone(expedition),getInterrupted:()=>structuredClone(interrupted),rosterHTML,partyActors,savePrefs,clearHistory,resultHTML};\nconst adventureDialog=new Dialog(');
 const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
 const execute=new AsyncFunction(instrument+'\nreturn launch();');
 const valdef={guide:'manual',reg:'Wild',hab:'forest',vig:'13',bush:'2',req:'0',mod:'0',orientationMode:'auto',dis:'',newCap:'8',success:'3',lootQty:'1',directQty:'1',pool:'Books'};
 const actors=[['Ari',13,10],['Boru',13,12],['Skip',15,20]].map(([name,v,ds],i)=>({name,id:'P'+i,uuid:'Actor.P'+i,hasPlayerOwner:true,system:{attributes:{vigilant:{value:v},discreet:{value:ds}}}}));
 function pkey(a){return encodeURIComponent(a.uuid).replace(/\./g,'%2E')}
-async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},pending=null,confirm=true,guideActors=actors,guideVig=undefined,expeditionRecord=null,operationRecord=null,failChatAt=null,failAfterChat=false,priorMessages=[]}={}){
- const queue=[...dice], messages=[...priorMessages], rolls=[], timeline=[], saved={symbaroumAdventureSite:structuredClone(site),symbaroumAdventureGuideVigilant:guideVig,symbaroumAdventurePCPrefsV1:prefs,symbaroumAdventurePreferencesV1:adventure,symbaroumAdventureOrientationV1:pending,symbaroumAdventureExpeditionV1:expeditionRecord,symbaroumAdventureOperationV1:operationRecord};
- globalThis.game={modules:new Map([[ID,{api:{getPoolsForConsole:async()=>pools,tableFor:async k=>({name:k,results:pools[k].map(r=>({range:[r.l,r.u]}))}),pageFor:async cid=>({uuid:'JournalEntry.Journal.JournalEntryPage.'+cid.replace(/[^a-z0-9]/gi,'') }),getItemLinkForCard:cid=>process.env.AC_CAPTURE==='render'&&/^(Artifacts|Mystical Treasures|Curiosities|Books|Debris):/.test(cid)?itemLinkMarkup({uuid:'Item.Example'+cid.replace(/[^a-z0-9]/gi,'')}):'',linkEncounterActors,placeItemLinkInHeader:process.env.AC_CAPTURE==='render'?itemHeader:(html)=>({html,placed:false}),getCardForConsole:async cid=>({cardId:cid,n:d.cards[cid].title,html:d.cards[cid].html})}}]]),user:{isGM:true,id:'GM',getFlag:(n,k)=>saved[k],setFlag:async(n,k,v)=>{saved[k]=structuredClone(v)}},actors:guideActors,messages,users:[],world:{id:'TEST'}};
+async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},pending=null,confirm=true,guideActors=actors,guideVig=undefined,expeditionRecord=null,operationRecord=null,operationBaseRecord=null,failChatAt=null,failAfterChat=false,priorMessages=[],failFlag=null}={}){
+ const queue=[...dice], messages=[...priorMessages], rolls=[], timeline=[], flagWrites=[], saved={symbaroumAdventureSite:structuredClone(site),symbaroumAdventureGuideVigilant:guideVig,symbaroumAdventurePCPrefsV1:prefs,symbaroumAdventurePreferencesV1:adventure,symbaroumAdventureOrientationV1:pending,symbaroumAdventureExpeditionV1:expeditionRecord,symbaroumAdventureOperationV1:operationRecord,symbaroumAdventureOperationBaseV1:operationBaseRecord};
+ globalThis.game={modules:new Map([[ID,{api:{getPoolsForConsole:async()=>pools,tableFor:async k=>({name:k,results:pools[k].map(r=>({range:[r.l,r.u]}))}),pageFor:async cid=>({uuid:'JournalEntry.Journal.JournalEntryPage.'+cid.replace(/[^a-z0-9]/gi,'') }),getItemLinkForCard:cid=>process.env.AC_CAPTURE==='render'&&/^(Artifacts|Mystical Treasures|Curiosities|Books|Debris):/.test(cid)?itemLinkMarkup({uuid:'Item.Example'+cid.replace(/[^a-z0-9]/gi,'')}):'',linkEncounterActors,countEncounterActorMatches,placeItemLinkInHeader:process.env.AC_CAPTURE==='render'?itemHeader:(html)=>({html,placed:false}),getCardForConsole:async cid=>({cardId:cid,n:d.cards[cid].title,html:d.cards[cid].html})}}]]),user:{isGM:true,id:'GM',getFlag:(n,k)=>saved[k],setFlag:async(n,k,v)=>{if(k===failFlag)throw Error('Injected flag failure');flagWrites.push({key:k,value:structuredClone(v)});saved[k]=structuredClone(v)}},actors:guideActors,messages,users:[],world:{id:'TEST'}};
  globalThis.canvas={tokens:{controlled:[]}};globalThis.localStorage={getItem:()=>null,setItem(){}};
  globalThis.foundry={applications:{api:{DialogV2:{confirm:async()=>confirm}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t}}}},utils:{getProperty:()=>undefined},applications:{api:{DialogV2:{confirm:async()=>confirm}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t}}}}};
  globalThis.document={createElement:()=>({content:{firstElementChild:null,querySelectorAll:()=>[]},innerHTML:''})};
@@ -138,14 +138,14 @@ async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},p
  const fields=new Map();const root={querySelector(k){if(!fields.has(k))fields.set(k,{id:k.slice(1),value:String(vals[k.slice(1)]??''),dataset:{}});return fields.get(k)},querySelectorAll(k){if(k==='input[id],select[id]')return Object.keys(vals).map(id=>this.querySelector('#'+id));assert.equal(k,'[data-search-actor]');return rows;}};
  const done=()=>assert.equal(queue.length,0,'All expected dice were used');
  return {run:async(act,pool)=>{if(root.querySelector('#guide').value==='auto')test.syncAutomaticGuide(root);return test.run(root,act,pool);},
- recoverable:async(act)=>test.runRecoverable(root,act),expedition:test.getExpedition,interrupted:test.getInterrupted,activate:test.activateSite,undo:test.undoRuin,resolveCondition:test.resolveCondition,
+ recoverable:async(act)=>test.runRecoverable(root,act),expedition:test.getExpedition,interrupted:test.getInterrupted,activate:test.activateSite,undo:test.undoRuin,resolveCondition:test.resolveCondition,clearHistory:test.clearHistory,resultHTML:test.resultHTML,
  syncGuide:()=>test.syncAutomaticGuide(root),
  requirementLabel:()=>test.requiredBushcraftLabel(root.querySelector("#reg").value,root.querySelector("#hab").value),
  setField:(k,v)=>{root.querySelector('#'+k).value=String(v);},
  getField:k=>root.querySelector('#'+k),
  changeGuide:async v=>{root.querySelector('#guide').value=v;test.changeGuide(root);test.readPrefs(root);await Promise.all([test.persistGuide(root),test.savePrefs(),test.invalidateOrientation(root)]);},
  saveInputs:async()=>{test.syncAutomaticGuide(root);test.readPrefs(root);await Promise.all([test.persistGuide(root),test.savePrefs(),test.invalidateOrientation(root)]);},
- currentOrientation:()=>test.currentOrientation(root),setAutomatic:async checked=>{test.readPrefs({querySelector:k=>k==="#autoStationary"?{checked}:null});await test.savePrefs();},saved,site:test.getSite,ruinCard:test.ruinCard,content:test.content,messages,rolls,timeline,done,joined:()=>messages.map(m=>m.content).join('\n')};
+ currentOrientation:()=>test.currentOrientation(root),setAutomatic:async checked=>{test.readPrefs({querySelector:k=>k==="#autoStationary"?{checked}:null});await test.savePrefs();},saved,flagWrites,rosterHTML:test.rosterHTML,partyActors:test.partyActors,savePrefs:test.savePrefs,site:test.getSite,ruinCard:test.ruinCard,content:test.content,messages,rolls,timeline,done,joined:()=>messages.map(m=>m.content).join('\n')};
 }
 const first=(key,n)=>pools[key].find(r=>r.n===n).l;
 // Automatic orientation margin, validation, all three thresholds, and no eligible guide.
@@ -667,19 +667,19 @@ console.log('PASS: positive auto-stationary checkbox outside the manual section,
  const a={name:'Old Ruin',cap:'1d6',remaining:2,total:4,recovered:2,day:3,sparse:false,region:'Wild',habitat:'forest'};
  const b={...a,name:'New Ruin',remaining:5,total:5,recovered:0,day:0};
  const t=await setup({site:a,expeditionRecord:{roster:['Actor.P0'],day:7,favorites:['Books']}});
- assert.ok(t.content.includes('Favorites'));assert.ok(t.content.includes('Expedition'));
+ assert.ok(!t.content.includes('Favorites'));assert.ok(!t.content.includes('Favorite Table'));assert.ok(!('favorites' in t.expedition()));assert.ok(t.content.includes('Expedition'));
  assert.ok(t.content.includes('Ari'));assert.equal(t.expedition().day,7);
  await t.activate(b);assert.equal(t.expedition().ruins.length,2);assert.equal(t.site().name,'New Ruin');
  await t.undo();assert.deepEqual(t.site(),a);assert.equal(t.expedition().ruins.length,2);
  await t.run('clearRuin');assert.equal(t.site(),null);await t.undo();assert.deepEqual(t.site(),a);
  const re=await setup({site:t.site(),expeditionRecord:t.saved.symbaroumAdventureExpeditionV1});assert.deepEqual(re.site(),a);assert.equal(re.expedition().ruins.length,2);
 }
-console.log('PASS: expedition site migration, retained sites, active switching, clear/undo, roster and favorites persistence.');
+console.log('PASS: expedition site migration, retained sites, active switching, clear/undo, roster persistence and legacy favorite removal.');
 // Durable recovery across a fresh launch, including ambiguous chat delivery.
 for(const failAfterChat of [false,true]){
  const t=await setup({values:{orientationMode:'pass'},dice:[['1d1000',1]],failChatAt:1,failAfterChat});
  await assert.rejects(t.recoverable('daily'),/Injected chat/);assert.ok(t.interrupted());
- const re=await setup({site:t.site(),adventure:t.saved.symbaroumAdventurePreferencesV1,pending:t.saved.symbaroumAdventureOrientationV1,expeditionRecord:t.saved.symbaroumAdventureExpeditionV1,operationRecord:t.saved.symbaroumAdventureOperationV1,priorMessages:t.messages,dice:[['1d1000',1]]});
+ const re=await setup({site:t.site(),adventure:t.saved.symbaroumAdventurePreferencesV1,pending:t.saved.symbaroumAdventureOrientationV1,expeditionRecord:t.saved.symbaroumAdventureExpeditionV1,operationRecord:t.saved.symbaroumAdventureOperationV1,operationBaseRecord:t.saved.symbaroumAdventureOperationBaseV1,priorMessages:t.messages,dice:[['1d1000',1]]});
  // Use the actual orientation-success table formula, as in the baseline suite.
  await re.recoverable('resume');re.done();assert.equal(re.interrupted(),null);assert.equal(re.expedition().day,1);
  assert.equal(re.messages.filter(m=>m.content.includes('START OF TRAVEL DAY')).length,1);
@@ -691,7 +691,7 @@ console.log('PASS: interrupted travel resumes recorded input and avoids duplicat
  const a={name:'Watchtower',cap:'1d4',total:3,remaining:3,recovered:0,day:0,sparse:false,region:'Wild',habitat:'forest'};
  const t=await setup({site:a,adventure:{method:'manual'},values:{success:'2'},dice:[['1d20',1],['1d10',3],['FAIL',0]]});
  await assert.rejects(t.recoverable('searchDay'),/Injected roll failure/);assert.equal(t.site().remaining,2);
- const re=await setup({site:t.site(),adventure:t.saved.symbaroumAdventurePreferencesV1,expeditionRecord:t.saved.symbaroumAdventureExpeditionV1,operationRecord:t.saved.symbaroumAdventureOperationV1,priorMessages:t.messages,dice:[['1d20',1],['1d10',4]]});
+ const re=await setup({site:t.site(),adventure:t.saved.symbaroumAdventurePreferencesV1,expeditionRecord:t.saved.symbaroumAdventureExpeditionV1,operationRecord:t.saved.symbaroumAdventureOperationV1,operationBaseRecord:t.saved.symbaroumAdventureOperationBaseV1,priorMessages:t.messages,dice:[['1d20',1],['1d10',4]]});
  await re.recoverable('resume');re.done();assert.equal(re.site().remaining,1);assert.equal(re.site().day,1);assert.equal(re.site().recovered,2);
  assert.equal(re.messages.filter(m=>m.content.includes('START OF SEARCH DAY')).length,1);assert.equal(re.messages.filter(m=>m.content.includes('END OF SEARCH DAY')).length,1);
  assert.equal(re.expedition().history.filter(e=>e.pool==='Debris').length,2);
@@ -723,3 +723,118 @@ if(process.env.AC_CAPTURE){
  await w.resolveCondition(q,1);await w.resolveCondition(q,2);assert.equal(q.good,0);await w.resolveCondition(q,1);await w.resolveCondition(q,1);assert.equal(q.status,'Recovering');assert.equal(q.score,7);
 }
 console.log('PASS: optional advisory scaling/disposition, moderate nonconsecutive recovery and strong consecutive recovery, manual loss without rerolls.');
+
+// Conditions must not inherit the generic flex-1 button row: a full-width
+// select used to crush every action button into a few pixels in Foundry.
+{
+ const base={name:'Brackish [Matt1]',attribute:'Strong',initial:10,score:10,day:0,status:'Active',notes:'Long notes <keep> readable'};
+ const conditions=[
+  {...base,id:'weak-1',type:'Weak Disease'},
+  {...base,id:'weak-2',type:'Weak Disease'},
+  {...base,id:'strong',type:'Strong Disease'},
+  {...base,id:'recovering',type:'Moderate Disease',status:'Recovering'},
+  {...base,id:'recovered',type:'Moderate Disease',status:'Recovered'},
+  {...base,id:'parasite',type:'Glint Infestation'}
+ ];
+ const t=await setup({adventure:{tab:'Expedition'},expeditionRecord:{conditions}});
+ const html=t.content;
+ const list=html.slice(html.indexOf('<div id="conditionList">'),html.indexOf('id="condName"'));
+ assert.equal((list.match(/class="ac-notice ac-condition-card"/g)||[]).length,conditions.length);
+ assert.equal((list.match(/class="ac-condition-actions"/g)||[]).length,conditions.length);
+ assert.equal((list.match(/class="ac-condition-manual"/g)||[]).length,3);
+ assert.ok(!list.includes('ac-row ac-inline-buttons'));
+ for(const c of conditions)assert.ok(list.includes(`data-act="conditionRemove" data-id="${c.id}"`));
+ for(const id of ['weak-1','weak-2','strong']){
+  assert.match(list,new RegExp(`data-condition-loss="${id}"[^>]*>(?:[^<]*<option[^>]*>[^<]*</option>)+</select><button type="button" data-act="conditionManual" data-id="${id}"`));
+ }
+ assert.match(list,/data-condition-loss="weak-1"[^>]*><option value="0">Loss 0<\/option><option value="1">Loss 1<\/option><\/select>/);
+ assert.match(list,/data-condition-loss="strong"[^>]*><option value="1">Loss 1<\/option><option value="2">Loss 2<\/option><\/select>/);
+ assert.ok(!list.includes('data-condition-loss="recovering"'));
+ assert.ok(!list.includes('data-act="conditionDay" data-id="recovered"'));
+ assert.ok(list.includes('Long notes &lt;keep&gt; readable'));
+ assert.match(html,/\.ac \.ac-condition-actions,\.ac \.ac-condition-manual\{[^}]*flex-wrap:wrap/);
+ assert.match(html,/\.ac \.ac-condition-actions button\{[^}]*flex:0 0 auto!important;[^}]*width:auto!important/);
+ assert.match(html,/\.ac \.ac-condition-manual select\{[^}]*width:90px!important/);
+ t.done();
+}
+console.log('PASS: independently sized, wrapping condition controls; separate loss selector/button groups for duplicate character names, all condition statuses and unchanged loss choices.');
+
+// Performance regressions: one roster collection, one actor lookup index per
+// habitat, no unchanged-setting writes, and no repeated large snapshot payload.
+{
+ const largeActors=Array.from({length:1500},(_,i)=>({id:'A'+i,uuid:'Actor.A'+i,name:'Actor '+i,hasPlayerOwner:i<5}));
+ let actorIterations=0;
+ const world={*[Symbol.iterator](){actorIterations++;yield* largeActors;}};
+ const t=await setup({guideActors:world});
+ actorIterations=0;
+ const roster=t.rosterHTML();
+ assert.equal(actorIterations,1,'Roster must collect world Actors once');
+ assert.equal((roster.match(/data-roster=/g)||[]).length,1500);
+ assert.equal((roster.match(/ checked>/g)||[]).length,5);
+ assert.deepEqual(t.partyActors().map(a=>a.name),largeActors.slice(0,5).map(a=>a.name));
+ assert.ok(!t.content.includes('data-roster='),'Collapsed roster is generated lazily');
+ const options=/<select id="pool">([\s\S]*?)<\/select>/.exec(t.content)[1];
+ const labels=[...options.matchAll(/<option[^>]*>([^<]*)<\/option>/g)].map(m=>m[1]);
+ assert.deepEqual(labels,[...labels].sort((a,b)=>a.localeCompare(b)));
+ await t.savePrefs();await t.savePrefs();await t.savePrefs();
+ assert.equal(t.flagWrites.filter(w=>w.key==='symbaroumAdventurePreferencesV1').length,1);
+}
+{
+ const cards=[...compositionCards].slice(0,100).map(id=>d.cards[id]);
+ let scans=0;const world={*[Symbol.iterator](){scans++;yield* syntheticActors;}};
+ const expected=cards.filter(c=>linkEncounterActors(c.html,syntheticActors).includes('ac-enemy-actor')).length;
+ assert.equal(countEncounterActorMatches(cards,world),expected);
+ assert.equal(scans,1);
+}
+{
+ const history=Array.from({length:500},(_,i)=>({kind:'result',day:i,title:'A long historical entry '+i+' '.repeat(200)}));
+ const t=await setup({expeditionRecord:{history},values:{orientationMode:'pass'},dice:[],failChatAt:1});
+ await assert.rejects(t.recoverable('daily'),/Injected chat/);
+ const checkpointKey='symbaroumAdventureOperationV1',baseKey='symbaroumAdventureOperationBaseV1';
+ const base=t.flagWrites.filter(w=>w.key===baseKey&&w.value);
+ const checkpoints=t.flagWrites.filter(w=>w.key===checkpointKey&&w.value);
+ assert.equal(base.length,1);
+ assert.equal(JSON.parse(base[0].value).initial.expedition.history.length,500);
+ assert.ok(checkpoints.length>1);
+ for(const {value} of checkpoints){const data=JSON.parse(value);assert.ok(!data.initial&&!data.root);assert.ok(value.length<base[0].value.length/10);}
+ const oldStyle=JSON.stringify({...JSON.parse(base[0].value),...JSON.parse(t.saved[checkpointKey])});
+ const legacy=await setup({operationRecord:oldStyle,priorMessages:t.messages,dice:[['1d1000',1]]});
+ await legacy.recoverable('resume');legacy.done();
+ assert.equal(legacy.interrupted(),null);
+ assert.equal(legacy.saved[checkpointKey],null);assert.equal(legacy.saved[baseKey],null);
+ const missing=await setup({operationRecord:t.saved[checkpointKey]});
+ await assert.rejects(missing.recoverable('resume'),/starting snapshot missing/);
+}
+console.log('PASS: 1,500-Actor roster scans once, habitat preview shares index, alphabetical unpinned tables, unchanged preferences skip writes, lightweight recovery with legacy compatibility and missing-snapshot safety.');
+
+// Clear History is deliberately scoped to the single history collection.
+{
+ const history=[{kind:'result',pool:'Books',title:'Old Book',cardId:'Books:1',messageId:'M0',day:6,total:1}];
+ const record={day:9,roster:['Actor.P0'],ruins:[{id:'R1',site:{name:'Old Ruin',cap:'1d6',total:8,remaining:3,recovered:5,day:2,region:'Wild',habitat:'forest'}}],activeRuin:'R1',undo:{previous:'R2',after:'R1',snapshot:'test'},conditions:[{id:'C1',name:'Ari',type:'Strong Disease',status:'Active',day:3,score:7,initial:10}],history};
+ const oldMessages=[{id:'M0',content:'Old Book'}];
+ for(const confirm of [false,true]){
+  const t=await setup({site:record.ruins[0].site,expeditionRecord:record,confirm,priorMessages:oldMessages});
+  const before=t.expedition();
+  assert.ok(t.resultHTML().includes('Old Book'));assert.ok(t.resultHTML(true).includes('Old Book'));
+  assert.match(t.content,/<details[^>]*data-section="history"[\s\S]*?data-act="exportHistory"[\s\S]*?data-act="clearHistory"/);
+  assert.equal(await t.clearHistory(),confirm);
+  assert.deepEqual(t.expedition(),{...before,history:confirm?[]:history});
+  assert.deepEqual(t.site(),record.ruins[0].site);
+  assert.deepEqual(t.messages,oldMessages);
+  if(confirm){
+   const saved=JSON.parse(t.saved.symbaroumAdventureExpeditionV1);
+   assert.deepEqual(saved,{...before,history:[]});
+   assert.match(t.resultHTML(),/No recorded results/);assert.match(t.resultHTML(true),/No recorded results/);
+   const writes=t.flagWrites.length;assert.equal(await t.clearHistory(),false);assert.equal(t.flagWrites.length,writes);
+   const reopen=await setup({site:t.site(),expeditionRecord:t.saved.symbaroumAdventureExpeditionV1,priorMessages:t.messages});
+   assert.deepEqual(reopen.expedition().history,[]);assert.equal(reopen.expedition().day,9);
+  }
+ }
+ const failing=await setup({expeditionRecord:{history},failFlag:'symbaroumAdventureExpeditionV1'});
+ await assert.rejects(failing.clearHistory(),/Injected flag failure/);
+ assert.deepEqual(failing.expedition().history,history);
+ const interrupted=await setup({expeditionRecord:{history},operationRecord:{id:'op',version:'1.1.16',act:'daily',events:[]}});
+ await assert.rejects(interrupted.clearHistory(),/interrupted operation/);
+ assert.deepEqual(interrupted.expedition().history,history);
+}
+console.log('PASS: confirmed Clear History preserves all other expedition data, chat and finds; Cancel, empty history, pending recovery and failed persistence are safe.');

@@ -48,8 +48,7 @@ Options are saved per GM. By default, clearing or replacing a ruin with finds re
 
 ### Convenience Controls
 
-- The **Favorite Table** button pins the selected table in a Favorites group at the top of the searchable dropdown. Click Remove Favorite to unpin it. Favorites obey the search filter.
-- **Recent Results** shows the newest 12 qualifying encounter, ruin and find results. Open the journal or the saved original chat message.
+- **Recent Results** shows the newest 12 qualifying encounter, ruin and find results. Open the journal or the saved original chat message. To empty Recent Results and Expedition History, use the confirmed Clear History action in Expedition.
 - **Compact Mode** slightly reduces spacing; it does not hide required fields or alter rolls. The top toolbar toggle and Options checkbox share the same saved preference.
 - Click the **?** next to a section heading to open the relevant GM User Guide page.
 - The status line shows progress during resolution; see [Expedition recovery](Expedition#recovery-of-an-interrupted-operation) if the operation is interrupted.

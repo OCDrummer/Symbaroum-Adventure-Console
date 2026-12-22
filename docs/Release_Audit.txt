@@ -231,3 +231,34 @@ Build validation uses actual JavaScript action paths under mock Foundry
 documents, chat and dice. It is not a live client verification; the UI should
 be tested in the target Foundry v13 world. Wiki images link to the versioned
 release source and actual Wiki sync is attempted as a separate job.
+
+RELEASE v1.1.16 / Package v33
+--------------------------------
+Removed table pinning; Direct Tables is searchable and sorted alphabetically
+in Title Case. Legacy favorite values are ignored and omitted from subsequent
+expedition saves and exports. Updated the README, current journal guide source,
+and Wiki pages.
+
+Performance: the roster collects Actors once and tests membership with Sets;
+the selected habitat's matching-Actor count reuses one index and is cached
+until Actor IDs or names change. Hidden roster, ruin and result lists render
+only when visible, and unchanged list markup is retained. Table filtering
+uses a cached alphabetical list and no longer writes settings per keystroke.
+Unchanged settings/site/expedition writes are skipped. The immutable recovery
+snapshot is written once; subsequent recovery writes contain only the event
+record. Existing full checkpoints can still be read. Fresh chat intents no
+longer scan the entire message log. The console pool mapping is reused during
+the session; non-find cards skip the full world Item scan.
+
+Regression checks: 1,500-Actor roster scanned once; habitat-match counts
+identical to individual-card matching; 500-entry recovery history saved
+once per operation; legacy checkpoint and missing-snapshot cases tested.
+Travel/search recovery, uncertain delivery, item links, cleanup and installer
+smoke tests passed. Live-client timing and layout remain to be verified.
+
+History management: Export Expedition Record is now in Expedition
+History, next to Clear History. Confirmation is mandatory, empty history
+and pending recovery disable clearing, and only the history collection is
+removed (the recent-results list derives from it). Regression tests verify
+cancel, successful clear, relaunch, no duplicate writes when empty, and
+failed persistence, preserving all other expedition state and chat.

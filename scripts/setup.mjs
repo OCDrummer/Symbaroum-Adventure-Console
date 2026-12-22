@@ -1,4 +1,4 @@
-import {linkEncounterActors, activateChatActorDrag} from "./actor-links.mjs";
+import {linkEncounterActors, countEncounterActorMatches, activateChatActorDrag} from "./actor-links.mjs";
 import {patchFindAppearance} from "./find-appearance.mjs";
 import {sanitizeExistingFindItems} from "./player-item-text.mjs";
 import {itemIndex, itemLinkMarkup, placeItemLinkInHeader, syncFindItemLinks, activateChatItemDrag} from "./item-links.mjs";
@@ -7,8 +7,8 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum — Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = "1.1.15";
-let catalogPromise, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false;
+const VERSION = "1.1.16";
+let catalogPromise, consolePoolCatalog, consolePools, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false;
 
 function flags(values) { return {[ID]: values}; }
 function flag(doc, key) { return doc.getFlag(ID, key); }
@@ -102,11 +102,13 @@ async function tableFor(k) {
   return doc;
 }
 function getItemLinkForCard(cardId) {
+  if(!/^(Curiosities|Mystical Treasures|Artifacts|Books|Debris|Monster Trophies):/.test(cardId))return "";
   return itemLinkMarkup(itemIndex(ID).get(cardId));
 }
 async function getPoolsForConsole() {
   const d=await catalog();
-  return Object.fromEntries(Object.entries(d.pools).map(([key,rows])=>[key,rows.map(row=>({...row,html:d.cards[row.cardId].html}))]));
+  if(consolePoolCatalog!==d){consolePools=Object.fromEntries(Object.entries(d.pools).map(([key,rows])=>[key,rows.map(row=>({...row,html:d.cards[row.cardId].html}))]));consolePoolCatalog=d;}
+  return consolePools;
 }
 async function getCardForConsole(id) {
   const d=await catalog(), card=d.cards[id];
@@ -264,12 +266,15 @@ function refreshGuideHTML(before,c) {
   if(c.guidePage===5.5 && !clean.includes("Chat 10.</b> MANUAL STATIONARY DISCREET — SUCCESS appears on the green header;"))clean=clean.replaceAll("Chat 10.</b> STATIONARY DISCREET — SUCCESS appears on the green header;","Chat 10.</b> MANUAL STATIONARY DISCREET — SUCCESS appears on the green header;");
   if(c.guidePage===5.5 && !clean.includes("A failed manual test triggers an Encounter Check with the Manual Stationary Discreet Test context, regardless of the current search day."))clean=clean.replaceAll("A failed test would trigger a raw habitat check.","A failed manual test triggers an Encounter Check with the Manual Stationary Discreet Test context, regardless of the current search day.");
   if(c.guidePage===9 && !clean.includes("Conditional Generate Encounter odds are obtained"))clean=clean.replaceAll("Required scene odds are obtained","Conditional Generate Encounter odds are obtained");
-  const current="v1.1.15 / PACKAGE v32",priorVersions=["v1.1.14 / PACKAGE v31","v1.1.13 / PACKAGE v30","v1.1.12 / PACKAGE v29","v1.1.11 / PACKAGE v28","v1.1.10 / PACKAGE v27","v1.1.9 / PACKAGE v26","v1.1.8 / PACKAGE v25","v1.1.7 / PACKAGE v24"];
+  const current="v1.1.16 / PACKAGE v33",priorVersions=["v1.1.15 / PACKAGE v32","v1.1.14 / PACKAGE v31","v1.1.13 / PACKAGE v30","v1.1.12 / PACKAGE v29","v1.1.11 / PACKAGE v28","v1.1.10 / PACKAGE v27","v1.1.9 / PACKAGE v26","v1.1.8 / PACKAGE v25","v1.1.7 / PACKAGE v24"];
   if(clean.includes(current))return clean;
   // Refresh the version and new guide-selection instructions in existing live guides.
   // Preserve unrelated GM edits, but do not restore any reference archive.
   if(priorVersions.some(version=>clean.includes(version))){
     let updated=clean;for(const version of priorVersions)updated=updated.replace(version,current);
+    if(clean.includes("v1.1.15 / PACKAGE v32")&&c.guidePage===7){
+      for(const [oldText,newText] of [["Recent results and export</div>", "Recent results, export and clear<div style=\"display:flex;flex-wrap:wrap;gap:5px;margin-top:4px\"><span style=\"border:1px solid #8b795f;border-radius:3px;padding:4px 6px\">Export Expedition Record</span><span style=\"border:1px solid #a56b6b;color:#842e2e;border-radius:3px;padding:4px 6px\">Clear History</span></div></div>"], ["No Actor attributes change;", "Disease controls wrap at narrow window sizes. No Actor attributes or effects change automatically; the GM must adjust character sheets when necessary;"], ["saved sites, roster, conditions and favorites", "saved sites, roster and conditions"], ["The history is not an import or undo system.", "Use <b>Export Expedition Record</b> in Expedition History to archive the retained record. <b>Clear History</b> is next to Export; confirmation is required. It clears both Expedition History and Recent Results, without changing day count, roster, saved/active ruins, site progress, conditions, existing chat messages or awarded Items. Clear is disabled when history is empty or recovery is pending. The history is not an import or undo system."], ["Table Favorites, Help and Compact Mode", "Help and Compact Mode"], ["Favorite Table pins the selected table to a Favorites group at the top of the searchable dropdown. Remove Favorite unpins it. ", ""], ["The status line reports progress.", "The status line reports progress. Closed expedition sections are loaded on demand; encounter-link availability is cached until the world Actor list changes. These optimizations do not alter rolls or probabilities."], ["Travel, Orientation and search procedures save original inputs, dice, confirmation decisions and delivery markers.", "Travel, Orientation and search procedures save original inputs once, then record dice, confirmation decisions and delivery markers in a compact recovery log."]])updated=updated.replace(oldText,newText);
+    }
     if(c.guidePage===2){
       const old="Select the region and habitat. Select a PC guide or Manual Guide. When available, PC attributes and Bushcraft are loaded from the selected actor; review them.";
       const revised="Select the region and habitat. Choose Automatic — Best Guide, a named PC, or Manual Guide. Automatic examines current PC Vigilant and Bushcraft values, excludes PCs without Bushcraft or valid Vigilant, and chooses the highest effective Orientation target after the selected regional or GM-required Bushcraft penalty. A tied target favors a fully qualified guide, then higher Bushcraft. The current PC, Vigilant, Bushcraft and target are shown; automatic scores are locked. The choice recalculates before a roll and when the requirement changes. Select a named PC for individual control or Manual Guide to restore your saved manual values. If no eligible PC exists, select a manual guide if appropriate.";
@@ -562,6 +567,6 @@ Hooks.once("init",()=>{
 });
 Hooks.on("renderChatMessageHTML",(_message,html)=>{activateChatItemDrag(ID,html);activateChatActorDrag(html);});
 Hooks.once("ready",async()=>{
-  game.modules.get(ID).api={install,importItems,launch,pageFor,tableFor,getPoolsForConsole,getCardForConsole,getItemLinkForCard,placeItemLinkInHeader,linkEncounterActors};
+  game.modules.get(ID).api={install,importItems,launch,pageFor,tableFor,getPoolsForConsole,getCardForConsole,getItemLinkForCard,placeItemLinkInHeader,linkEncounterActors,countEncounterActorMatches};
   await automaticInstall();
 });

@@ -94,8 +94,15 @@ function linkCell(text,index){
 }
 export function linkEncounterActors(content,actors=globalThis.game?.actors){
  if(typeof content!=="string"||!/<table\b/i.test(content))return content;
+ return linkWithIndex(content,actorIndex(actors));
+}
+// One Actor index for all scenes in a preview, rather than one per card.
+export function countEncounterActorMatches(cards,actors=globalThis.game?.actors){
  const index=actorIndex(actors);
- if(!index.size)return content;
+ return index.size?cards.reduce((n,card)=>n+(linkWithIndex(card.html,index).includes('ac-enemy-actor')?1:0),0):0;
+}
+function linkWithIndex(content,index){
+ if(typeof content!=="string"||!index.size||!/<table\b/i.test(content))return content;
  return content.replace(/<table\b[^>]*>[\s\S]*?<\/table>/gi,table=>{
   let first=true,composition=false;
   return table.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi,row=>{

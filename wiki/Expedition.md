@@ -42,7 +42,9 @@ After actual exposure or a qualifying attack, use Diseases and Infestations to a
 
 ## History and Recent Results
 
-The history retains up to 500 result and activity entries, displaying the newest 30 in Expedition. GM Tools → Recent Results displays the latest 12 suitable encounter, ruin and find results. Journal opens the source; Chat opens the original recorded GM message if still present in the world. Export Expedition Record downloads the full retained expedition JSON, including saved sites, roster, conditions and favorites. Export is a record, not an import or undo mechanism. Records are GM-only flags and are not shared automatically between GMs.
+The history retains up to 500 result and activity entries, displaying the newest 30 in Expedition. GM Tools → Recent Results displays the latest 12 suitable encounter, ruin and find results. Journal opens the source; Chat opens the original recorded GM message if still present in the world. **Export Expedition Record** in Expedition History downloads the full retained expedition JSON, including saved sites, roster and conditions. Export is a record, not an import or undo mechanism.
+
+**Clear History**, beside Export Expedition Record, asks for confirmation and clears both Expedition History and Recent Results. Export first if you want to keep an archive. The button is disabled when history is empty or an interrupted operation is awaiting recovery. Clearing history does not change the travel-day count, roster, saved or active ruins and their remaining finds, tracked conditions, existing Foundry chat messages, or awarded Items. Records are GM-only flags and are not shared automatically between GMs.
 
 ## Recovery of an Interrupted Operation
 
@@ -62,4 +64,4 @@ flowchart TD
  H -->|Discard| J["Keep completed progress and abandon remaining steps"]
 ```
 
-Resume Operation reuses the starting inputs and recorded dice/confirmation choices. Completed chat cards are not posted again; search capacity is rebuilt from the saved starting state so completed finds are not deducted twice. Other roll actions are locked until you resume or discard. Discard Recovery requires confirmation and retains saved partial progress; it never removes awarded Items. An unrecorded roll (for example, a crash during evaluation) may still need to be rolled. A checkpoint from another version requires discarding rather than replaying a potentially changed procedure. Recovery is scoped to the active GM, world and module; it is not a concurrent multi-GM transaction or a general Foundry undo feature.
+Resume Operation reuses the starting inputs (saved once) and the compact log of recorded dice/confirmation choices. Completed chat cards are not posted again; search capacity is rebuilt from the saved starting state so completed finds are not deducted twice. Other roll actions are locked until you resume or discard. Discard Recovery requires confirmation and retains saved partial progress; it never removes awarded Items. An unrecorded roll (for example, a crash during evaluation) may still need to be rolled. A checkpoint from another version requires discarding rather than replaying a potentially changed procedure. Recovery is scoped to the active GM, world and module; it is not a concurrent multi-GM transaction or a general Foundry undo feature.

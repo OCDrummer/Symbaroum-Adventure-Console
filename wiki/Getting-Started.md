@@ -38,7 +38,7 @@ The **Symbaroum — Adventure Console** is a GM-only companion for Symbaroum (1e
 | Managed journal entries / pages | 32 / 1,831 |
 | Native roll tables / results | 44 / 2,228 |
 | Illustrated physical Items | 608 |
-| Guide pages / GM chat captures | 13 / 14 |
+| Guide pages / GM chat captures | 13 / 18 |
 
 ## Start Here
 
@@ -49,6 +49,6 @@ The **Symbaroum — Adventure Console** is a GM-only companion for Symbaroum (1e
 
 ## Fresh Installation
 
-This release is a separate module with a new identity, new world documents and new preferences. It does not import, change, or delete content from the earlier Travel Console. Use a clean test world to avoid duplicates, or back up your existing world and remove old package content before installation. The fourteen chat examples use the console’s output with fixed example rolls. Foundry themes and native dice widgets may look different.
+This release is a separate module with a new identity, new world documents and new preferences. It does not import, change, or delete content from the earlier Travel Console. Use a clean test world to avoid duplicates, or back up your existing world and remove old package content before installation. The eighteen chat examples use the console’s output with fixed example rolls. Foundry themes and native dice widgets may look different.
 
 The fourth tab, [Expedition](Expedition), keeps the roster, saved ruins, completed travel-day count, conditions, history and export. Section help buttons open guide pages; the toolbar also toggles Compact Mode.
