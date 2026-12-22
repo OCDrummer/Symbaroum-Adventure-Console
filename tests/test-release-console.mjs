@@ -189,6 +189,7 @@ for(const [act,values,dice,expected] of [
 ]){
  t=await setup({values,dice});await t.run(act);t.done();
  assert.ok(t.joined().includes(expected),act);
+ if(act==='scene')assert.ok(t.joined().includes('Generated Encounter'));
  assert.ok(!t.joined().includes('START OF TRAVEL DAY'),act);
  assert.ok(!t.joined().includes('END OF TRAVEL DAY'),act);
  if(act==='terrain'&&values.reg==='Bright')assert.equal(t.messages.length,1,'Bright Forest clearing is just one card');
@@ -199,7 +200,7 @@ const all=first('Orientation Success 5+ / Wild','All four events');
 const terr=first('Special Terrain / Wild','Vengeful Terrain');
 t=await setup({values:{orientationMode:'great'},dice:[['1d1000',all],['1d100',6],['1d6+2',7],['1d100',terr],['1d10',2],['1d8500+1500',1501],['1d4',2]]});
 await t.run('daily');t.done();assert.equal(t.site().remaining,7);assert.equal(t.site().region,'Wild');assert.equal(t.site().habitat,'forest');assert.equal(t.site().day,0);assert.ok(t.messages.at(-1).content.includes('END OF TRAVEL DAY'));assert.ok(t.joined().includes('Maximum Finds: 7 | Remaining: 7'));assert.ok(!t.joined().includes('[[/roll 1d6+2]]'));assert.ok(!t.joined().includes('[[1d6+2]]'));
-assert.ok(t.messages.at(-1).content.includes('4 Events Generated'));
+assert.ok(t.messages.at(-1).content.includes('4 Daily Event Categories Generated'));
 assert.ok(t.messages.at(-1).content.includes('Encounter · Enemies · Ruin · Special Terrain'));
 assert.ok(!t.joined().includes('Resolve cards, distance, rations and corruption'));
 assert.equal(t.messages.filter(m=>m.content.includes('END OF TRAVEL DAY')).length,1);
@@ -217,7 +218,8 @@ for(const row of pools['Master Daily Events / Wild']){
  t=await setup({dice});await t.run('master');t.done();
  const end=t.messages.at(-1).content;
  assert.ok(end.includes('END OF TRAVEL DAY'),row.n);
- assert.ok(end.includes(wanted.length?wanted.length+' '+(wanted.length===1?'Event':'Events')+' Generated':'No Daily Events Generated'),row.n);
+ assert.equal(t.joined().includes('Applicable follow-ups resolved automatically below.'),wanted.length>0,row.n);
+ assert.ok(end.includes(wanted.length?wanted.length+' Daily Event '+(wanted.length===1?'Category':'Categories')+' Generated':'No Daily Events Generated'),row.n);
  if(wanted.length)assert.ok(end.includes('>'+wanted.join(' · ')+'</p>'),row.n);
  assert.equal(t.messages.filter(m=>m.content.includes('END OF TRAVEL DAY')).length,1);
  assert.equal(t.messages.filter(m=>m.content.includes('START OF TRAVEL DAY')).length,1);
@@ -226,7 +228,7 @@ for(const row of pools['Master Daily Events / Wild']){
 const retained={name:'Retained ruin',cap:'1d6+2',total:4,remaining:2,recovered:2,day:1,region:'Wild',habitat:'forest'};
 t=await setup({site:retained,confirm:false,dice:[['1d1000',first('Master Daily Events / Wild','Ruins + Encounter')],['1d8500+1500',1501],['1d4',1]]});
 await t.run('master');t.done();assert.deepEqual(t.site(),retained);
-assert.ok(t.messages.at(-1).content.includes('1 Event Generated'));
+assert.ok(t.messages.at(-1).content.includes('1 Daily Event Category Generated'));
 assert.ok(t.messages.at(-1).content.includes('>Encounter</p>'));
 assert.ok(t.messages.at(-1).content.includes('Ruin discovery skipped'));
 assert.equal(t.messages.filter(m=>m.content.includes('Ruin discovery skipped')).length,1);
@@ -290,11 +292,11 @@ await t.run('terrain');t.done();assert.ok(t.joined().includes('One corruption zo
 const site={name:'Test ruin',cap:'1d6+2',total:4,remaining:1,recovered:3,day:1,sparse:true,region:'Dark',habitat:'water'};
 const prefs={[pkey(actors[2])]:{mode:'skip',d:20,v:15}};
 t=await setup({values:{reg:'Bright',hab:'forest',success:'3'},site,prefs,dice:[['1d20',20],['1d10000',1],['1d2',2],['1d2',2],['1d2',1],['1d20',19],['1d12',1]]});
-await t.run('search');t.done();assert.equal(t.site().remaining,0);assert.equal(t.site().recovered,4);assert.equal(t.site().day,2);assert.ok(t.joined().includes('Dark water'));assert.ok(t.joined().includes('Boru'));assert.ok(t.joined().includes('Artifact'));assert.ok(t.joined().includes('Stationary Discreet check failed'));assert.ok(t.messages.some(m=>m.rolls?.length===2&&m.rolls[0].formula==='1d20'&&m.rolls[1].formula==='1d12'));
+await t.run('search');t.done();assert.equal(t.site().remaining,0);assert.equal(t.site().recovered,4);assert.equal(t.site().day,2);assert.ok(t.messages.at(-1).content.includes('3 Successful Vigilant Tests'));assert.ok(t.messages.at(-1).content.includes('1 Find Recovered'));assert.ok(t.joined().includes('Automatic Stationary Discreet Test'));assert.ok(t.joined().includes('Dark water'));assert.ok(t.joined().includes('Boru'));assert.ok(t.joined().includes('Artifact'));assert.ok(t.joined().includes('Stationary Discreet check failed'));assert.ok(t.messages.some(m=>m.rolls?.length===2&&m.rolls[0].formula==='1d20'&&m.rolls[1].formula==='1d12'));
 t=await setup({site:{...site,day:0},values:{success:'2.5'}});await assert.rejects(t.run('search'),/whole number of successful/);t.done();assert.equal(t.site().day,0);
 // Two PC search tests, with first success and second failed test, skip third.
 t=await setup({site:{...site,day:0,sparse:false,region:'Wild',remaining:3,recovered:1},pcs:[['Ari',13,'auto'],['Boru',13,'auto'],['Skip',15,'skip']],dice:[['1d20',11],['1d20',9],['1d199',1],['1d20',20]]});
-await t.run('searchActors');t.done();assert.equal(t.site().remaining,2);assert.equal(t.site().day,1);assert.ok(t.joined().includes('Ari: 11 vs Vigilant 13 — SUCCESS'));assert.ok(t.joined().includes('FAILED SEARCHES (1)'));assert.ok(t.joined().includes('Boru: 20 vs Vigilant 13 — FAILURE'));assert.ok(!t.joined().includes('Skip:'));
+await t.run('searchActors');t.done();assert.equal(t.site().remaining,2);assert.equal(t.site().day,1);assert.ok(t.joined().includes('Ari: 11 vs Vigilant 13 — SUCCESS'));assert.ok(t.joined().includes('FAILED SEARCHES (1)'));assert.ok(t.joined().includes('Boru: 20 vs Vigilant 13 — FAILURE'));assert.ok(!t.joined().includes('Skip:'));assert.ok(t.messages.at(-1).content.includes('1 Successful Vigilant Test'));assert.ok(t.messages.at(-1).content.includes('1 Find Recovered'));
 t=await setup({site,values:{newCap:'8'}});await t.run('cap');assert.equal(t.site().total,8);assert.equal(t.site().remaining,5);
 t=await setup({site,values:{newCap:'2'}});await assert.rejects(t.run('cap'),/at least 3/);assert.equal(t.site().remaining,1);
 // Every regional find-type outcome; category die retained alongside direct item roll.
@@ -394,8 +396,8 @@ await t.saveInputs();assert.ok(!Object.hasOwn(t.saved.symbaroumAdventurePreferen
 t=await setup({site:{...exhaustedSite,name:'Rune-covered <Obelisk>'},adventure:{confirmExhausted:true},confirm:true});
 await t.run('clearRuin');t.done();assert.equal(t.site(),null);assert.equal(t.messages.length,1);assert.ok(t.joined().includes('Rune-covered &lt;Obelisk&gt;'));assert.ok(t.joined().includes('>RUIN CLEARED</div>'));
 console.log('PASS: exhausted ruins survive search and cap adjustment, legacy autoClear is ignored, GM overrides reopen the site, and manual clearing posts one compact escaped card.');
-t=await setup({site:{...site,day:0},values:{stationPC:pkey(actors[0])},dice:[['1d20',11],['1d10000',1]]});await t.run('stationary');t.done();assert.ok(t.joined().includes('Ari'));assert.equal(t.site().day,0);
-t=await setup({site,values:{stationPC:'manual',dis:'20'},dice:[['1d20',19]]});await t.run('stationary');t.done();assert.ok(t.joined().includes('GM Override'));
+t=await setup({site:{...site,day:0},values:{stationPC:pkey(actors[0])},dice:[['1d20',11],['1d10000',1]]});await t.run('stationary');t.done();assert.ok(t.joined().includes('Ari'));assert.equal(t.site().day,0);assert.ok(t.joined().includes('MANUAL STATIONARY DISCREET — FAILURE'));assert.ok(t.joined().includes('Manual Stationary Discreet Test'));assert.ok(!t.joined().includes('Automatic Stationary Discreet Test'));
+t=await setup({site,values:{stationPC:'manual',dis:'20'},dice:[['1d20',19]]});await t.run('stationary');t.done();assert.ok(t.joined().includes('GM Override'));assert.ok(t.joined().includes('MANUAL STATIONARY DISCREET — SUCCESS'));
 t=await setup({values:{lootType:'lootDebris',lootQty:'2'},dice:[['1d10',3],['1d10',9]]});await t.run('loot');t.done();assert.equal(t.messages.length,3);
 t=await setup({values:{lootType:'lootBooks',lootQty:'1'},dice:[['1d100',1]]});await t.run('loot');t.done();assert.ok(t.joined().includes('Books'));
 console.log('PASS: pending Orientation survives relaunch and is consumed once; saved manual pass/fail, daily event follow-ups, confirmation, auto-switch, retained exhausted ruins, manual stationary PC override, Books/Debris generation.');
@@ -410,7 +412,7 @@ assert.ok(travelCard.includes('The Amber Hive'));assert.ok(travelCard.includes('
 assert.ok(travelCard.includes('class="ac-ruin-actions"'));assert.ok(travelCard.includes('data-ui="goExcavation"'));
 assert.ok(travelCard.includes('title="Clear Ruin"'));assert.ok(!excavationCard.includes('data-ui="goExcavation"'));
 assert.ok(t.ruinCard({...t.site(),remaining:0},true).includes('Finds Exhausted'));
-assert.ok(t.ruinCard({...t.site(),remaining:0},true).includes('disabled'));
+assert.ok(!t.ruinCard({...t.site(),remaining:0},true).includes('disabled'));assert.ok(t.ruinCard({...t.site(),remaining:0},true).includes('data-ui="goExcavation"'));
 assert.equal(t.ruinCard(null,true),'');
 assert.ok(t.content.includes('grid-template-columns:16px minmax(0,1fr) max-content'));
 assert.ok(t.content.includes('width:auto!important;min-width:0!important;flex:0 0 auto!important'));

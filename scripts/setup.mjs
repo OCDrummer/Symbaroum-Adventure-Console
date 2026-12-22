@@ -7,7 +7,7 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum — Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = "1.1.13";
+const VERSION = "1.1.14";
 let catalogPromise, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false;
 
 function flags(values) { return {[ID]: values}; }
@@ -242,7 +242,29 @@ function refreshGuideHTML(before,c) {
       }
     }
   }
-  const current="v1.1.13 / PACKAGE v30",priorVersions=["v1.1.12 / PACKAGE v29","v1.1.11 / PACKAGE v28","v1.1.10 / PACKAGE v27","v1.1.9 / PACKAGE v26","v1.1.8 / PACKAGE v25","v1.1.7 / PACKAGE v24"];
+  // Preserve GM notes while updating managed headings and current workflow wording.
+  if(c.guidePage===1)clean=clean.replace("The ten chat examples use the shipped console’s output with fixed example rolls.","The fourteen chat examples use the console’s output with fixed example rolls.").replace("13 / 10</td></tr></table><h2","13 / 14</td></tr></table><h2");
+  if(c.guidePage===2 && !clean.includes("Standalone Actions"))clean=clean.replaceAll("Individual Travel Actions","Standalone Actions");
+  if(c.guidePage===3 && !clean.includes("Orientation Only and Standalone Actions do not create day banners."))clean=clean.replaceAll("Orientation Only and individual actions do not create day banners.","Orientation Only and Standalone Actions do not create day banners.");
+  if(c.guidePage===3 && !clean.includes("A skipped ruin is identified separately; no daily events produces a short no-events banner. The heading counts Daily Event Categories Generated, not individual scenes. No follow-up message appears for a no-events result."))clean=clean.replaceAll("A skipped ruin is identified separately; no daily events produces a short no-events banner.","A skipped ruin is identified separately; no daily events produces a short no-events banner. The heading counts Daily Event Categories Generated, not individual scenes. No follow-up message appears for a no-events result.");
+  if(c.guidePage===3 && !clean.includes("Use Excavate to switch to excavation, including when the ruin has Finds Exhausted."))clean=clean.replaceAll("Use Excavate to switch to excavation.","Use Excavate to switch to excavation, including when the ruin has Finds Exhausted.");
+  if(c.guidePage===4 && !clean.includes("Standalone Actions"))clean=clean.replaceAll("Individual Travel Actions","Standalone Actions");
+  if(c.guidePage===4 && !clean.includes("A generated encounter draw of 8396 produces Wraith Owl Over the Silent Camp;"))clean=clean.replaceAll("A required draw of 8396 produces Wraith Owl Over the Silent Camp;","A generated encounter draw of 8396 produces Wraith Owl Over the Silent Camp;");
+  if(c.guidePage===4 && !clean.includes("The chat context reads Generated Encounter; no travel-day bookends appear for this action."))clean=clean.replaceAll("No travel-day bookends appear for this action.","The chat context reads Generated Encounter; no travel-day bookends appear for this action.");
+  if(c.guidePage===5 && !clean.includes("Use Generate Ruin (or discover one during a travel day); its maximum find formula is rolled once."))clean=clean.replaceAll("Discover a ruin; its maximum find formula is rolled once.","Use Generate Ruin (or discover one during a travel day); its maximum find formula is rolled once.");
+  if(c.guidePage===5 && !clean.includes("The ruin stays tracked, allowing the GM to increase Maximum Site Finds and resume searching. Excavate remains available even when Finds Exhausted."))clean=clean.replaceAll("The ruin stays tracked, allowing the GM to increase Maximum Site Finds and resume searching.","The ruin stays tracked, allowing the GM to increase Maximum Site Finds and resume searching. Excavate remains available even when Finds Exhausted.");
+  if(c.guidePage===5 && !clean.includes("A failure triggers an Encounter Check (which can return No Encounter). The manual button runs an additional stationary test without advancing the day; its success or failure banner identifies it as manual."))clean=clean.replaceAll("A failure triggers a raw habitat check. The manual button runs an additional stationary test without advancing the day; a manual pass is shown in chat.","A failure triggers an Encounter Check (which can return No Encounter). The manual button runs an additional stationary test without advancing the day; its success or failure banner identifies it as manual.");
+  if(c.guidePage===5 && !clean.includes("The day summary separately reports Successful Vigilant Tests, Finds Recovered, and remaining finds; a stationary failure is reported only when applicable."))clean=clean.replaceAll("The day summary reports remaining finds; failure summaries appear only when applicable.","The day summary separately reports Successful Vigilant Tests, Finds Recovered, and remaining finds; a stationary failure is reported only when applicable.");
+  if(c.guidePage===5 && !clean.includes("A depleted site remains tracked until explicitly cleared or replaced by a new ruin. No automatic clearing occurs."))clean=clean.replaceAll("A depleted site remains tracked unless cleared manually or automatically under GM Tools → Options.","A depleted site remains tracked until explicitly cleared or replaced by a new ruin. No automatic clearing occurs.");
+  if(c.guidePage===5.25 && !clean.includes("The ruin is tracked, with one Daily Event Category Generated; searching has not begun."))clean=clean.replaceAll("The ruin is tracked, with one event generated; searching has not begun.","The ruin is tracked, with one Daily Event Category Generated; searching has not begun.");
+  if(c.guidePage===5.25 && !clean.includes("The end card reports 2 Successful Vigilant Tests, 2 Finds Recovered, and 2 finds remaining."))clean=clean.replaceAll("Two of the four available finds remain.","The end card reports 2 Successful Vigilant Tests, 2 Finds Recovered, and 2 finds remaining.");
+  if(c.guidePage===5.5 && !clean.includes("A roll of 17 fails, triggering an Encounter Check."))clean=clean.replaceAll("A roll of 17 fails, triggering a raw habitat check.","A roll of 17 fails, triggering an Encounter Check.");
+  if(c.guidePage===5.5 && !clean.includes("The end-of-day summary shows 3 Successful Vigilant Tests and 2 Finds Recovered, the failed stationary check and no finds remaining."))clean=clean.replaceAll("The end-of-day summary shows three successful tests, the failed stationary check and no finds remaining.","The end-of-day summary shows 3 Successful Vigilant Tests and 2 Finds Recovered, the failed stationary check and no finds remaining.");
+  if(c.guidePage===5.5 && !clean.includes("The watchtower now has zero finds remaining. Resolve Search Day is disabled; Excavate remains available."))clean=clean.replaceAll("The watchtower now has zero finds remaining. Stop searching this site.","The watchtower now has zero finds remaining. Resolve Search Day is disabled; Excavate remains available.");
+  if(c.guidePage===5.5 && !clean.includes("Chat 10.</b> MANUAL STATIONARY DISCREET — SUCCESS appears on the green header;"))clean=clean.replaceAll("Chat 10.</b> STATIONARY DISCREET — SUCCESS appears on the green header;","Chat 10.</b> MANUAL STATIONARY DISCREET — SUCCESS appears on the green header;");
+  if(c.guidePage===5.5 && !clean.includes("A failed manual test triggers an Encounter Check with the Manual Stationary Discreet Test context, regardless of the current search day."))clean=clean.replaceAll("A failed test would trigger a raw habitat check.","A failed manual test triggers an Encounter Check with the Manual Stationary Discreet Test context, regardless of the current search day.");
+  if(c.guidePage===9 && !clean.includes("Conditional Generate Encounter odds are obtained"))clean=clean.replaceAll("Required scene odds are obtained","Conditional Generate Encounter odds are obtained");
+  const current="v1.1.14 / PACKAGE v31",priorVersions=["v1.1.13 / PACKAGE v30","v1.1.12 / PACKAGE v29","v1.1.11 / PACKAGE v28","v1.1.10 / PACKAGE v27","v1.1.9 / PACKAGE v26","v1.1.8 / PACKAGE v25","v1.1.7 / PACKAGE v24"];
   if(clean.includes(current))return clean;
   // Refresh the version and new guide-selection instructions in existing live guides.
   // Preserve unrelated GM edits, but do not restore any reference archive.
@@ -277,7 +299,10 @@ async function refreshManagedPages(entry,cards) {
     const c=cards[flag(page,"cardId")];
     if(c?.guidePage) {
       const before=page.text?.content,after=refreshGuideHTML(before,c);
-      if(typeof after==="string" && before!==after) updates.push({_id:page.id,"text.content":after});
+      const update={_id:page.id};
+      if(typeof after==="string" && before!==after)update["text.content"]=after;
+      if(c.guidePage===4 && page.name==="04 — Individual Travel Actions")update.name=c.title;
+      if(Object.keys(update).length>1)updates.push(update);
       continue;
     }
     if(!c?.img) continue;

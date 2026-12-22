@@ -1,0 +1,59 @@
+# Travel Day
+
+[Home](Home) · [Getting Started](Getting-Started) · [Probability Reference](Probability-Orientation-and-Daily-Events)
+
+## Logic Flow
+
+```mermaid
+flowchart TD
+ A{"Travel control"} -->|Orientation Only| OO{"Compatible recorded result?"}
+ OO -->|Yes| OS["Already recorded; stop without another roll"]
+ OO -->|No| B["Resolve orientation; failure includes misfortune"]
+ B --> C["Save result; stop here"]
+ A -->|Run Full Travel Day| D{"Compatible recorded result?"}
+ A -->|Daily Events Only| E{"Compatible recorded result?"}
+ D -->|No| F["Start of Travel Day; resolve orientation and any misfortune"]
+ D -->|Yes| H["Start of Travel Day; reuse result"]
+ E -->|Yes| H
+ E -->|No| G["Start of Travel Day; baseline"]
+ F --> I["Draw region's selected daily-event table"]
+ H --> I
+ G --> I
+ I --> J{"Any flags?"}
+ J -->|No| Z["End of Travel Day: no events"]
+ J -->|Yes| K["If flagged: ruin, then terrain and terrain follow-ups"]
+ K --> L{"Encounter or Enemies flagged?"}
+ L -->|Yes| M["One required habitat draw plus explicit follow-ups; shared if both flags"]
+ L -->|No| N["No required habitat draw"]
+ M --> Q["End of Travel Day: event category count and labels"]
+ N --> Q
+ Q --> R["If ruin tracked: optionally Excavate"]
+ Z --> S["Stop; no excavation searches"]
+```
+
+## Three Travel Controls
+
+| Control | Procedure |
+| --- | --- |
+| Run Full Travel Day | Resolve Orientation (or use a compatible recorded result), resolve any failure misfortune, roll the proper Daily Events table, and resolve every flagged follow-up. |
+| Orientation Only | Resolve and record Orientation, including a failure misfortune. Does not roll the Daily Events table. |
+| Daily Events Only | Use the recorded Orientation result once (or baseline if none); resolve Daily Events and their follow-ups without another Orientation die. |
+
+Once a recorded result is used on a daily-events roll, it is consumed. Changing guide, Vigilant, Bushcraft, required Bushcraft, region, habitat, modifier or Orientation resolution invalidates the recorded result. A manually selected pass or fail can continue directly through the full day without rolling Orientation. The full-day button reads Continue Travel Day when Orientation is recorded or set to a manual result.
+
+## Daily Event Resolution
+
+1. Run Full Travel Day and Daily Events Only begin with a Start of Travel Day banner showing region, habitat, and applicable guide/Bushcraft or baseline details. It appears before the first roll of that action; recorded Orientation is identified, and Orientation Only and Standalone Actions do not create day banners. Roll the appropriate regional day-event table. Events may include ruins, encounters, enemies, special terrain, or a combination.
+2. Resolve the flagged events; Encounter and Enemies share a required habitat draw when both are flagged. Each required scene has a Suggested Scenario (1d4) in its chat header, highlighted among the four available scenarios; the GM may choose another. Both dice are attached to the encounter message. Enemy composition names link to matching world Actors when available; see [page 04](Standalone-Actions). Special terrain and misfortune may trigger additional explicit follow-ups. The End of Travel Day banner lists the generated daily-event categories and their count (even when Encounter and Enemies share one scene). Orientation misfortunes and follow-up cards are not counted again. A skipped ruin is identified separately; no daily events produces a short no-events banner. The heading counts Daily Event Categories Generated, not individual scenes. No follow-up message appears for a no-events result.
+3. A ruin result initializes the maximum finds and becomes the active tracked site, subject to the GM’s confirmation preferences. Use Excavate to switch to excavation, including when the ruin has Finds Exhausted.
+4. See [page 08](Probability-Orientation-and-Daily-Events) for regional Daily Event probabilities, and pages 09–10 for habitat, hazard, excavation and treasure probabilities.
+
+**Daily Events Only does not conduct PC excavation searches or generate the ruin’s buried finds.** A discovery initializes the site; actual recovery happens through Resolve Search Day.
+
+## Example: Daily Events Only
+
+With no recorded Orientation, this action draws from the baseline daily-event table. In Wild Davokar, a roll of 1 results in no events. The opening banner identifies the baseline; the closing banner reports no daily events. No Orientation test or excavation is rolled. For a complete travel day with ruin discovery, see [page 05a](Worked-Example-Ruin-Discovery).
+
+![Baseline daily-event draw with no daily events and bookends](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.14/assets/guide/Symbaroum_Chat_14_Daily_Events_Only.png)
+
+**Daily Events Only.** The start and end cards surround the daily-event result, even when no event is generated.

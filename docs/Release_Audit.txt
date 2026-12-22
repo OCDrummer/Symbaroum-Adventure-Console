@@ -1,5 +1,5 @@
 SYMBAROUM — ADVENTURE CONSOLE
-Package v30 / module 1.1.13 — Foundry VTT generation 13
+Package v31 / module 1.1.14 — Foundry VTT generation 13
 Fresh identity: symbaroum-adventure-console
 
 All module, API, flag, local-storage, art, macro and guide references
@@ -35,7 +35,7 @@ Tests verify placement, both states, and preservation across relaunches.
 All 13 guide pages are current. The installer refreshes prior managed
 guide pages, removes previous-guide reference archives, and preserves GM
 notes outside those sections. No archived guide HTML is bundled.
-Ten bundled chat examples demonstrate the current card output and flows;
+Fourteen bundled chat examples demonstrate the current card output and flows;
 fixed example dice are used. Foundry themes may vary.
 
 Automatic — Best Guide uses current player-owned/selected actor scores,
@@ -77,7 +77,7 @@ Exhausted ruins are always retained until manual
 clearing or replacement. Removed the automatic-clear option and ignored
 legacy saved autoClear values. Increasing Maximum Site Finds reopens the
 site while retaining recovered finds and its day. Manual clearing posts a
-compact Ruin Cleared banner with the site name. No new rolls or automatic
+compact RUIN CLEARED banner with the site name. No new rolls or automatic
 clearing. Guide pages 05, 05b and 07 and their upgrade paths are aligned.
 
 The Start of Travel Day banner precedes the first
@@ -101,7 +101,7 @@ installed-guide refresh reflect removal.
 Treasure-generation actions post one Generating
 category banner with quantity, including zero and dice-based results.
 The single quantity die attaches to the banner; item rolls, formulas,
-numbering, and ruin capacity remain intact. Direct Tables is unchanged.
+numbering, and ruin capacity remain intact. Direct Tables now uses the same conditional slate-blue batch behavior described below.
 Guide page 06 and upgrade tests are updated.
 
 GM guide page 02 explicitly explains a single card with level I, II or III
@@ -140,3 +140,17 @@ show baseline daily events, Actor links and suggested scenarios, ruin
 management, and treasure batches. All 14 were visually inspected, artwork
 paths verified, and 13 guide pages refreshed without duplicate archives.
 Live Foundry UI testing remains outstanding.
+
+Included in v1.1.14: Standalone Actions and Generated
+Encounter wording; encounter-check labels and manual/automatic stationary
+context; suppress no-event follow-up text; end travel count names daily
+event categories; end search day lists successful Vigilant tests and actual
+finds recovered separately; exhausted sites retain the Excavate shortcut.
+Guide page 05 no longer refers to automatic clearing. The tracked-site
+state, orientation probabilities, pool weights, and excavation mechanics
+are otherwise unchanged.
+
+Eight affected GM chat captures were regenerated and reviewed.
+The wiki sources include 14 Markdown pages, a navigation sidebar,
+15 Mermaid workflows, 14 chat images and the guide probability tables.
+All source and upgrade tests passed; live Foundry testing remains pending.
