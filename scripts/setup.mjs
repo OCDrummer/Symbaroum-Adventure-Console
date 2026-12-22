@@ -1,4 +1,5 @@
-import {linkEncounterActors, countEncounterActorMatches, activateChatActorDrag} from "./actor-links.mjs";
+import {decorateEncounterScaling,scalingConfig,activateScaledQuantityRolls} from "./encounter-scaling.mjs";
+import {linkEncounterActors, countEncounterActorMatches, activateChatActorDrag, invalidateEncounterActors, getEncounterActorRevision} from "./actor-links.mjs";
 import {patchFindAppearance} from "./find-appearance.mjs";
 import {sanitizeExistingFindItems} from "./player-item-text.mjs";
 import {itemIndex, itemLinkMarkup, placeItemLinkInHeader, syncFindItemLinks, activateChatItemDrag} from "./item-links.mjs";
@@ -7,8 +8,8 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum — Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = "1.1.16";
-let catalogPromise, consolePoolCatalog, consolePools, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false;
+const VERSION = "1.1.17";
+let catalogPromise, consolePoolCatalog, consolePools, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false,sessionReady=false,findIndex;
 
 function flags(values) { return {[ID]: values}; }
 function flag(doc, key) { return doc.getFlag(ID, key); }
@@ -103,7 +104,8 @@ async function tableFor(k) {
 }
 function getItemLinkForCard(cardId) {
   if(!/^(Curiosities|Mystical Treasures|Artifacts|Books|Debris|Monster Trophies):/.test(cardId))return "";
-  return itemLinkMarkup(itemIndex(ID).get(cardId));
+  findIndex??=itemIndex(ID);
+  return itemLinkMarkup(findIndex.get(cardId));
 }
 async function getPoolsForConsole() {
   const d=await catalog();
@@ -266,8 +268,18 @@ function refreshGuideHTML(before,c) {
   if(c.guidePage===5.5 && !clean.includes("Chat 10.</b> MANUAL STATIONARY DISCREET — SUCCESS appears on the green header;"))clean=clean.replaceAll("Chat 10.</b> STATIONARY DISCREET — SUCCESS appears on the green header;","Chat 10.</b> MANUAL STATIONARY DISCREET — SUCCESS appears on the green header;");
   if(c.guidePage===5.5 && !clean.includes("A failed manual test triggers an Encounter Check with the Manual Stationary Discreet Test context, regardless of the current search day."))clean=clean.replaceAll("A failed test would trigger a raw habitat check.","A failed manual test triggers an Encounter Check with the Manual Stationary Discreet Test context, regardless of the current search day.");
   if(c.guidePage===9 && !clean.includes("Conditional Generate Encounter odds are obtained"))clean=clean.replaceAll("Required scene odds are obtained","Conditional Generate Encounter odds are obtained");
+  // Upgrade the managed overview, options and probability note; leave sibling notes intact.
+  const upgrade34=html=>{
+    if(!html.includes("v1.1.16 / PACKAGE v33"))return html;
+    if([1,7,9].includes(c.guidePage)){
+      const first=/^\s*<div\b[^>]*>/i.exec(html),end=first?matchedElementEnd(html,"div",first[0].length):-1;
+      if(end>=0)return c.html+html.slice(end);
+    }
+    return html.replace("v1.1.16 / PACKAGE v33","v1.1.17 / PACKAGE v34");
+  };
+  if(clean.includes("v1.1.17 / PACKAGE v34"))return clean;
   const current="v1.1.16 / PACKAGE v33",priorVersions=["v1.1.15 / PACKAGE v32","v1.1.14 / PACKAGE v31","v1.1.13 / PACKAGE v30","v1.1.12 / PACKAGE v29","v1.1.11 / PACKAGE v28","v1.1.10 / PACKAGE v27","v1.1.9 / PACKAGE v26","v1.1.8 / PACKAGE v25","v1.1.7 / PACKAGE v24"];
-  if(clean.includes(current))return clean;
+  if(clean.includes(current))return upgrade34(clean);
   // Refresh the version and new guide-selection instructions in existing live guides.
   // Preserve unrelated GM edits, but do not restore any reference archive.
   if(priorVersions.some(version=>clean.includes(version))){
@@ -301,7 +313,7 @@ function refreshGuideHTML(before,c) {
       const end=outer?matchedElementEnd(updated,"div",outer[0].length):-1;
       if(block&&end>=0)updated=updated.slice(0,end-6)+block+updated.slice(end-6);
     }
-    return updated;
+    return upgrade34(updated);
   }
   // Older shipped guides have a single outer div. Replace that guide, not
   // the sibling notes or unrelated details appended by the GM.
@@ -380,6 +392,7 @@ async function performInstall({automatic=false}={}) {
   gmOnly();
   if(artworkAudit)await artworkAudit;
   if(!automatic)catalogPromise=undefined;
+  sessionReady=false;findIndex=undefined;
   artworkSynced=false;
   const mf=await ensureLaunchers();
   const d=await catalog();
@@ -529,14 +542,14 @@ function automaticInstall() {
         const d=await catalog();
         if(!old || missingContent(d)){
           notify(`${LABEL}: Installing or completing world content automatically…`);
-          return await install({confirmed:true,automatic:true});
+          const installed=await install({confirmed:true,automatic:true});sessionReady=!!installed;return installed;
         }
         await syncArtwork();
         if(game.settings.get(ID,"installedVersion")!==VERSION){
           await game.settings.set(ID,"installedVersion",VERSION);
           notify(`${LABEL}: Updated to v${VERSION}. Your existing world content is ready.`);
         }
-        return true;
+        sessionReady=true;return true;
       } catch(error) {
         console.error(LABEL,"Automatic installation attempt",attempt+1,error);
         if(attempt===1){fail(error);return false;}
@@ -552,21 +565,31 @@ function automaticInstall() {
 }
 async function launch() {
   gmOnly();
+  const {launch:run,hasConsoleSession}=await import("./console.mjs");
+  // Closing an existing window must not wait on the installation audit.
+  if(hasConsoleSession())return run();
   if(automaticPromise && !await automaticPromise)return;
   if(installing)await installing;
   if(primaryGM()) {
-    if(!await automaticInstall())return;
+    if(!sessionReady && !await automaticInstall())return;
   } else if(game.settings.get(ID,"installedVersion")!==VERSION) {
     ui.notifications.warn("Adventure Console is waiting for the active GM to finish automatic installation.");return;
   }
-  const {launch:run}=await import("./console.mjs");
   return run();
 }
 Hooks.once("init",()=>{
   game.settings.register(ID,"installedVersion",{name:"Installed content version",scope:"world",config:false,type:String,default:""});
 });
-Hooks.on("renderChatMessageHTML",(_message,html)=>{activateChatItemDrag(ID,html);activateChatActorDrag(html);});
+Hooks.on("renderChatMessageHTML",(_message,html)=>{activateChatItemDrag(ID,html);activateChatActorDrag(html);activateScaledQuantityRolls(ID,_message,html);});
+for(const kind of ["JournalEntry","JournalEntryPage","RollTable","TableResult","Macro","Item"]){
+  Hooks.on("delete"+kind,doc=>{if(!(kind==="Item"&&doc?.parent)&&(doc?.getFlag?.(ID,"kind")||doc?.getFlag?.(ID,"cardId"))){sessionReady=false;pages=tables=findIndex=undefined;}});
+}
+for(const event of ["createItem","updateItem"])Hooks.on(event,doc=>{if(!doc?.parent&&doc?.getFlag?.(ID,"kind")==="findItem")findIndex=undefined;});
+for(const event of ["createActor","deleteActor"])Hooks.on(event,invalidateEncounterActors);
+Hooks.on("updateActor",(_actor,changes)=>{if(changes&&"name" in changes)invalidateEncounterActors();});
 Hooks.once("ready",async()=>{
-  game.modules.get(ID).api={install,importItems,launch,pageFor,tableFor,getPoolsForConsole,getCardForConsole,getItemLinkForCard,placeItemLinkInHeader,linkEncounterActors,countEncounterActorMatches};
+  invalidateEncounterActors();
+  sessionReady=false;findIndex=undefined;
+  game.modules.get(ID).api={install,importItems,launch,pageFor,tableFor,getPoolsForConsole,getCardForConsole,getItemLinkForCard,placeItemLinkInHeader,linkEncounterActors,countEncounterActorMatches,getEncounterActorRevision,decorateEncounterScaling,scalingConfig};
   await automaticInstall();
 });

@@ -92,9 +92,14 @@ function linkCell(text,index){
  if(complete.uuid||complete.ambiguous)return linkSegment(text,index);
  return listParts(text).map(part=>part.separator??linkSegment(part.label,index)).join("");
 }
+let worldActorIndex,worldActorCollection,actorRevision=0;
+export function invalidateEncounterActors(){worldActorIndex=undefined;actorRevision++;}
+export const getEncounterActorRevision=()=>actorRevision;
 export function linkEncounterActors(content,actors=globalThis.game?.actors){
  if(typeof content!=="string"||!/<table\b/i.test(content))return content;
- return linkWithIndex(content,actorIndex(actors));
+ if(actors!==globalThis.game?.actors)return linkWithIndex(content,actorIndex(actors));
+ if(!worldActorIndex||worldActorCollection!==actors){worldActorIndex=actorIndex(actors);worldActorCollection=actors;}
+ return linkWithIndex(content,worldActorIndex);
 }
 // One Actor index for all scenes in a preview, rather than one per card.
 export function countEncounterActorMatches(cards,actors=globalThis.game?.actors){

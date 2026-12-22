@@ -42,19 +42,32 @@ Select any of the 44 native tables (the searchable dropdown sorts them alphabeti
 
 Native roll table names now use the prefix **Symbaroum Adventure •**. The original internal pool keys, ranges, weights, formulas and links are preserved. Console actions use the shipped range definitions; edits to a native Foundry roll table affect its native draws, not the console’s internal pool. You can also roll native tables from the Roll Tables directory.
 
+## Reset Expedition
+
+Use **Reset Expedition** under Options for a new expedition. Select the categories to clear, then confirm; unchecked categories and Foundry documents remain. See [Expedition — Reset Expedition](Expedition#reset-expedition) for the exact scope.
+
 ## GM Preferences
 
 Options are saved per GM. By default, clearing or replacing a ruin with finds remaining requests confirmation. Clearing an exhausted ruin does not. Automatically switching to Excavation after discovery is optional and off by default. Exhausted ruins remain tracked so the GM can increase Maximum Site Finds. The trash icon always permits clearing a tracked site subject to the confirmation preferences.
 
 ### Convenience Controls
 
-- **Recent Results** shows the newest 12 qualifying encounter, ruin and find results. Open the journal or the saved original chat message. To empty Recent Results and Expedition History, use the confirmed Clear History action in Expedition.
+- **Recent Results** shows the newest 12 qualifying encounter, ruin and find results. Open the journal or the saved original chat message. Use Clear Finds History to remove only recorded finds or Clear All History to empty both lists, in Expedition.
 - **Compact Mode** slightly reduces spacing; it does not hide required fields or alter rolls. The top toolbar toggle and Options checkbox share the same saved preference.
 - Click the **?** next to a section heading to open the relevant GM User Guide page.
 - The status line shows progress during resolution; see [Expedition recovery](Expedition#recovery-of-an-interrupted-operation) if the operation is interrupted.
 
 ### Optional Encounter Suggestions
 
-Suggest Encounter Scaling is an optional house rule, off by default. The cards retain the original Experienced and Veteran dice. The recommendation compares the saved roster's available PC count (or five if none is available) to the reference party of five; an optional party-size override of 1–30 takes precedence. Apply the ratio to variable group sizes only after choosing and evaluating the original composition. Do not scale unique or conditional enemies mechanically.
+Encounter Scaling is an optional house rule in GM Tools → Options. Select Disabled (default), Scale by Party Size (available roster divided by five, optionally override with 1–30 PCs; if none are available, use five), or Custom Multiplier (0.1–10, replacing rather than multiplying the party ratio). Both override values are retained independently. Eligible Experienced and Veteran quantities retain their originals and display green Suggested totals or ranges. Click the original dice formula once to evaluate it and show both the rolled and scaled results in chat; the result also appears on the original card. Fixed quantities are scaled to the nearest whole number; zero remains zero and a present group remains at least one. For example, ×1.25 makes a fixed 4 become 5, and 2d4+3 has a suggested range of 6–14; an original roll of 8 suggests 10. Fixed unique entities, scene-specific fixed populations, conditional substitutions, and ambiguous compositions stay unchanged. Invalid custom values leave original quantities unchanged. Choose original or suggested quantities as the GM sees fit; no Actor or encounter probability is changed.
+
+| Quantity | Original | Suggested (×1.25) |
+|---|---:|---:|
+| Goblin Warriors, fixed | 4 | 5 |
+| Goblin Warriors, dice | `2d4+3` | 6–14 |
+| Click the original die; result is 8 | 8 | 10 |
+| Unique fixed leader | 1 | 1 (unchanged) |
+
+The console caches actor and Item lookups and avoids a full installation audit each time it is reopened. A first startup, actual missing managed content, or a manual installation still requires verification. The status line reports progress during longer operations.
 
 Suggest Disposition is separately optional and off by default. A suitable socially flexible encounter may receive an additional 1d4: 1 hostile, 2 wary, 3 neutral, 4 friendly. The GM ignores the suggestion if it conflicts with the narrative or an explicit threat. These additional suggestions do not change the original habitat draw, chosen scenario, or original quantity formula. The Travel tab also previews how many habitat results have matching world Actor links; this is an availability count, not a probability.

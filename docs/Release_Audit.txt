@@ -262,3 +262,24 @@ and pending recovery disable clearing, and only the history collection is
 removed (the recent-results list derives from it). Regression tests verify
 cancel, successful clear, relaunch, no duplicate writes when empty, and
 failed persistence, preserving all other expedition state and chat.
+
+RELEASE v1.1.17 / Package v34 — selective expedition cleanup
+-------------------------------------------------------
+Separate confirmed Clear Finds History and Clear All History; per-site
+Remove Ruin and confirmed Clear All Ruins; Clear Recovered and Clear All
+Conditions; Reset Day Count and a five-category Reset Expedition selection
+with all boxes initially unchecked. Cleanup only changes selected GM records,
+not installed documents, chat, awards or Actor sheets. The active site and
+saved ruin list update together in one User document update, and stale undo
+references are invalidated. Regression tests cover all 32 reset-selection
+combinations, nine find pool families, cancel, recovery locks, relaunch and
+atomic write failure. The refreshed guide is materialized from tools/guide-v34.json. Live Foundry
+verification of the selective dialog and document update remains needed.
+
+Hotbar toggle: existing launcher alternates open/close, retains saved
+preferences, blocks repeated clicks during open/close transitions and prevents
+closing during active operations. Closing bypasses installation verification.
+Updated tests cover the actual launcher, rapid clicks and manual window close.
+
+Encounter scaling: three exclusive modes, original values preserved; 357 cards and 896 eligible quantities checked at ×1.25. Fixed and dice suggestions; zero and unique/conditional entities preserved. No roll table ranges or item definitions changed. One-roll chat result plus saved card display verified with mocked Foundry.
+Performance: successful world audit cached for the current session; deletion of managed content invalidates it. Actor and Item indexes are reused, with document-change invalidation. Chat enrichment runs concurrently. Result history and completed chat checkpoint persist atomically; pre-delivery intent remains durable. Site plus expedition changes share an atomic User update. Live server/client timings are not established by mock tests.

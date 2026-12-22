@@ -6,7 +6,7 @@ The Expedition tab holds persistent campaign state for the current GM in the cur
 
 ## Expedition Day
 
-The counter represents **completed travel days**, not the day number of an active excavation. Run Full Travel Day and Daily Events Only each advance it after a successful resolution if automatic counting is enabled (default). Orientation Only, Standalone Actions, manual stationary tests and search days do not advance it. Set the count directly or advance it manually to cover time spent resting, searching or resolving a day outside the module. The counter is bookkeeping, not an automatic ration, corruption or disease rule.
+The counter represents **completed travel days**, not the day number of an active excavation. Run Full Travel Day and Daily Events Only each advance it after a successful resolution if automatic counting is enabled (default). Orientation Only, Standalone Actions, manual stationary tests and search days do not advance it. Set the count directly or advance it manually to cover time spent resting, searching or resolving a day outside the module. The counter is bookkeeping, not an automatic ration, corruption or disease rule. **Reset Day Count** confirms resetting only the completed travel-day count to zero. Excavation days and past history remain unchanged.
 
 ## Party Roster
 
@@ -36,15 +36,30 @@ Generate Ruin always creates a new site record, even if the same ruin type is ro
 
 **Undo Last Clear or Switch** restores the previous active ruin after confirmation, only if the current site has not changed since the switch. A successful search, cap adjustment or sparse-setting change invalidates that shortcut. Both ruins remain in history and previously awarded Items remain where they were placed. You can still manually activate any saved site.
 
+**Remove Ruin** (the trash icon beside each saved ruin) permanently removes that record and its excavation progress after confirmation. Removing the active site also clears the active excavation. **Clear All Ruins** removes all saved sites, including the active one, and clears the ruin-undo shortcut. Removing a site used by the undo shortcut also invalidates that shortcut. This is different from Clear Ruin in Travel/Excavation, which archives the active site. Expedition History and previously awarded Items are not deleted.
+
 ## Conditions
 
-After actual exposure or a qualifying attack, use Diseases and Infestations to add the affected character, confirmed condition, current affected attribute score and notes. Resolve Day rolls the applicable disease tests or advances a GM-tracked parasite timer. Enter Loss records the actual daily loss after manual rolls, treatment and rerolls. It does not modify Actor sheets. See [Diseases and Infestations](Diseases-and-Infestations) for all severity, treatment and parasite details.
+After actual exposure or a qualifying attack, use Diseases and Infestations to add the affected character, confirmed condition, current affected attribute score and notes. Resolve Day rolls the applicable disease tests or advances a GM-tracked parasite timer. Enter Loss records the actual daily loss after manual rolls, treatment and rerolls. It does not modify Actor sheets. **Clear Recovered** removes only records marked Recovered; active and recovering conditions stay. **Clear All Conditions** removes every tracked condition after confirmation. Neither changes Actor sheets. See [Diseases and Infestations](Diseases-and-Infestations) for all severity, treatment and parasite details.
 
 ## History and Recent Results
 
 The history retains up to 500 result and activity entries, displaying the newest 30 in Expedition. GM Tools → Recent Results displays the latest 12 suitable encounter, ruin and find results. Journal opens the source; Chat opens the original recorded GM message if still present in the world. **Export Expedition Record** in Expedition History downloads the full retained expedition JSON, including saved sites, roster and conditions. Export is a record, not an import or undo mechanism.
 
-**Clear History**, beside Export Expedition Record, asks for confirmation and clears both Expedition History and Recent Results. Export first if you want to keep an archive. The button is disabled when history is empty or an interrupted operation is awaiting recovery. Clearing history does not change the travel-day count, roster, saved or active ruins and their remaining finds, tracked conditions, existing Foundry chat messages, or awarded Items. Records are GM-only flags and are not shared automatically between GMs.
+**Clear Finds History** removes only recorded find results, including curiosities, artifacts, mystical treasures, books, debris, monster trophies and regional find tables; travel, encounter, ruin and search summaries remain. **Clear All History** removes every history entry. Both are beside Export Expedition Record and also remove the corresponding Recent Results. Export first if you want to keep an archive. Both require confirmation and are disabled when there are no matching entries or recovery is pending. Neither changes the travel-day count, roster, saved or active ruins and their remaining finds, tracked conditions, existing Foundry chat messages, or awarded Items.
+
+## Reset Expedition
+
+GM Tools → Options → **Reset Expedition** opens a checklist: Travel Day Count; Saved Ruins (including the active ruin); Expedition History (including Recent Results); Diseases and Infestations; and Party Roster (restore automatic party). Nothing is selected by default. Select the categories to reset, Continue, and confirm the listed selections. Unselected records, guide/GM preferences and per-character overrides are preserved; an incompatible recorded Orientation is invalidated by a roster change. Clear any remaining recorded Orientation separately to start a new day. Reset is disabled during pending recovery. Export the expedition before resetting if an archive is needed. No installed documents, awarded Items, Actor attributes or chat messages are deleted.
+
+```mermaid
+flowchart TD
+ A["Reset Expedition in Options"] --> B["Select record categories (all unchecked initially)"]
+ B --> C{"Continue and confirm?"}
+ C -->|No| D["Keep all records"]
+ C -->|Yes| E["Reset only selected categories"]
+ E --> F["Keep other campaign records, documents and awards"]
+``` Records are GM-only flags and are not shared automatically between GMs.
 
 ## Recovery of an Interrupted Operation
 

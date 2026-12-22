@@ -1,6 +1,6 @@
 # Symbaroum — Adventure Console
 
-**Documentation for module v1.1.16 (Package v33).**
+**Documentation for module v1.1.17 (Package v34).**
 
 An unofficial GM companion for Symbaroum 1e in Foundry VTT 13. Resolve days of travel, generate encounters and hazards, discover and excavate ruins, and manage persistent expeditions and award illustrated native Items without leaving a compact interface.
 
@@ -19,9 +19,9 @@ An unofficial GM companion for Symbaroum 1e in Foundry VTT 13. Resolve days of t
 | GM user-guide pages | 13 |
 | GM chat examples | 18 |
 
-## What’s New in v1.1.16
+## What’s New in v1.1.17
 
-Faster actor matching and on-demand section rendering; compact recovery saves; responsive disease and infestation controls; an alphabetical table picker without favorites; and confirmed Clear History beside Export Expedition Record. The module still tracks conditions separately from character sheets. All source table ranges and odds are unchanged.
+Faster console reopening, cached Actor and Item links, concurrent chat enrichment, atomic expedition updates and fewer recovery writes. Optional fixed and dice-based scaling suggestions support party-size or custom multipliers. The hotbar macro toggles the console. New selective reset and cleanup controls manage find history, ruins, recovered conditions, all conditions, day count and roster without deleting awarded Items. All source table ranges and odds are unchanged.
 
 ## Choose Your Workflow
 

@@ -10,7 +10,7 @@ This module has been tested on Foundry V13.
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.16**
+**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.17**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 
@@ -20,16 +20,18 @@ https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest/downloa
 
 Alternatively, download the ZIP from [Releases](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases) and extract the `symbaroum-adventure-console` folder into your Foundry User Data `Data/modules` directory.
 
-Back up your world, enable **Symbaroum — Adventure Console**, and open the world as GM. World content installs automatically; no installer macro or confirmation is required. Wait for the completion notification. Interrupted installations retry automatically and resume on the next GM load. Run the macro of the same name from the Macro Directory or hotbar. The GM User Guide is in the module's journal folder.
+Back up your world, enable **Symbaroum — Adventure Console**, and open the world as GM. World content installs automatically; no installer macro or confirmation is required. Wait for the completion notification. Interrupted installations retry automatically and resume on the next GM load. Run the macro of the same name from the Macro Directory or hotbar. Click the same macro again to close the console, and again to reopen it with its saved preferences. The toggle waits for active operations to complete. The GM User Guide is in the module's journal folder.
 
 <img width="618" height="735" alt="image" src="https://github.com/user-attachments/assets/38d0c3fe-aecc-4560-a83a-bbbd77f0a0d1" />
 
-## Version 1.1.16
+## Version 1.1.17
 
-- Faster console refreshes, table filtering and recovery persistence; no roll-probability changes.
+- Faster hotbar reopen, cached world Item and Actor lookups, concurrent chat enrichment, and fewer database round trips for recorded encounters and excavation updates. Startup still verifies installed content; interrupted operations remain recoverable.
+- Three optional encounter-scaling modes (Disabled, Scale by Party Size, Custom Multiplier). Eligible Experienced/Veteran fixed counts and dice show green scaled suggestions; click the original quantity formula once to see both results. No source odds change.
+- Hotbar macro toggles the console open or closed. Expedition cleanup includes separate Clear Finds History, Clear All History, Remove Ruin, Clear All Ruins, Clear Recovered, Clear All Conditions, Reset Day Count, and selective Reset Expedition.
 - Diseases and Infestations buttons wrap cleanly on narrow windows. Tracking remains GM-only; Actor sheets are not modified.
 - Direct Tables remain searchable and alphabetically sorted; table favorites have been removed.
-- Export Expedition Record and the new confirmed Clear History action are together in Expedition History. Clearing history also empties Recent Results; all other expedition data and chat remain intact.
+- Export Expedition Record sits beside the confirmed history-clear controls. Clearing finds or all history updates Recent Results without deleting chat or awarded Items.
 
 ## Features
 
@@ -38,7 +40,7 @@ Back up your world, enable **Symbaroum — Adventure Console**, and open the wor
 - **GM Tools:** Random and category-specific finds, independent draws from all native tables (with optional recommendations on encounter results including Settlements & Outposts), dice-expression quantities, slate-blue batch banners for zero or multiple results (single results need no separate banner), numbered find cards, and persistent preferences for ruin management.
 - **Chat and items:** Expandable GM-only cards with journal links, draggable native Item links, clickable and draggable matching world Actor links for encounter enemies, illustrations for finds, and player-facing descriptions with native artifact powers.
 - Four compact tabs, collapsible sections, section-level guide links, saved Compact Mode, a searchable Title Case table dropdown, recent results, and live progress.
-- **Expedition:** Persistent party roster, completed travel-day count, saved ruin history and restoration, condition and disease records, activity history with JSON export and confirmed clearing, and recovery for interrupted travel/Orientation/search operations. Clearing the active ruin preserves its progress. Optional scaling and disposition suggestions leave the original encounter odds unchanged.
+- **Expedition:** Persistent party roster, completed travel-day count, saved ruin history and restoration, condition and disease records, activity history with JSON export, separate confirmed find/all-history clearing, saved ruin removal, condition cleanup and a selective Reset Expedition action, and recovery for interrupted travel/Orientation/search operations. Clearing the active ruin preserves its progress; Remove Ruin and Clear All Ruins in Expedition permanently remove saved site records after confirmation. Optional scaling and disposition suggestions leave the original encounter odds unchanged.
 
 ## Included Content
 

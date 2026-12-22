@@ -59,3 +59,6 @@ flowchart TD
 A depleted site remains active until cleared or switched. All discovered sites and their progress remain available in Expedition. No automatic clearing occurs. Use the worked examples on pages 05a and 05b for GM chat output.
 
 Use [Expedition → Discovered Ruins](Expedition#discovered-ruins) to reopen a previously saved site. Clear Ruin only clears the active selection; it preserves its maximum, remaining finds, region, habitat and search day. Undo Last Clear or Switch is available only until the current active site changes.
+
+
+**Removing saved ruins:** Clear Ruin in Travel or Excavation archives the active site. To permanently remove a saved site, use its Remove Ruin icon in Expedition → Discovered Ruins, or Clear All Ruins to remove every site. Both require confirmation; excavation progress for removed sites is lost, but chat, awarded Items and Expedition History are preserved.

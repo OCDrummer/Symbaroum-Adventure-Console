@@ -1,7 +1,8 @@
+import {decorateEncounterScaling,scalingConfig} from "../scripts/encounter-scaling.mjs";
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {placeItemLinkInHeader as itemHeader,itemLinkMarkup} from '../scripts/item-links.mjs';
-import {linkEncounterActors,countEncounterActorMatches} from '../scripts/actor-links.mjs';
+import {linkEncounterActors,countEncounterActorMatches,invalidateEncounterActors} from '../scripts/actor-links.mjs';
 const ID='symbaroum-adventure-console';
 const base=new URL('../',import.meta.url);
 const d=JSON.parse(await fs.readFile(new URL('data/catalog.json',base),'utf8'));
@@ -117,7 +118,7 @@ console.log('PASS: all 11 regional water profiles and nine settlement cards pres
 const pools=Object.fromEntries(Object.entries(d.pools).map(([k,rs])=>[k,rs.map(r=>({...r,html:d.cards[r.cardId].html}))]));
 // Test the real console action function before constructing the Dialog.
 // Stubs are limited to Foundry services and the HTML template boundary.
-const instrument=source.replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {run,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation,requiredBushcraftLabel,runRecoverable,activateSite,undoRuin,resolveCondition,getExpedition:()=>structuredClone(expedition),getInterrupted:()=>structuredClone(interrupted),rosterHTML,partyActors,savePrefs,clearHistory,resultHTML};\nconst adventureDialog=new Dialog(');
+const instrument=source.replace('export const hasConsoleSession=','const hasConsoleSession=').replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {run,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation,requiredBushcraftLabel,runRecoverable,activateSite,undoRuin,resolveCondition,getExpedition:()=>structuredClone(expedition),getInterrupted:()=>structuredClone(interrupted),rosterHTML,partyActors,savePrefs,clearHistory,resultHTML,performCleanup,resetExpedition,ruinsHTML,isFindRecord};\nconst adventureDialog=new Dialog(');
 const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
 const execute=new AsyncFunction(instrument+'\nreturn launch();');
 const valdef={guide:'manual',reg:'Wild',hab:'forest',vig:'13',bush:'2',req:'0',mod:'0',orientationMode:'auto',dis:'',newCap:'8',success:'3',lootQty:'1',directQty:'1',pool:'Books'};
@@ -125,7 +126,7 @@ const actors=[['Ari',13,10],['Boru',13,12],['Skip',15,20]].map(([name,v,ds],i)=>
 function pkey(a){return encodeURIComponent(a.uuid).replace(/\./g,'%2E')}
 async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},pending=null,confirm=true,guideActors=actors,guideVig=undefined,expeditionRecord=null,operationRecord=null,operationBaseRecord=null,failChatAt=null,failAfterChat=false,priorMessages=[],failFlag=null}={}){
  const queue=[...dice], messages=[...priorMessages], rolls=[], timeline=[], flagWrites=[], saved={symbaroumAdventureSite:structuredClone(site),symbaroumAdventureGuideVigilant:guideVig,symbaroumAdventurePCPrefsV1:prefs,symbaroumAdventurePreferencesV1:adventure,symbaroumAdventureOrientationV1:pending,symbaroumAdventureExpeditionV1:expeditionRecord,symbaroumAdventureOperationV1:operationRecord,symbaroumAdventureOperationBaseV1:operationBaseRecord};
- globalThis.game={modules:new Map([[ID,{api:{getPoolsForConsole:async()=>pools,tableFor:async k=>({name:k,results:pools[k].map(r=>({range:[r.l,r.u]}))}),pageFor:async cid=>({uuid:'JournalEntry.Journal.JournalEntryPage.'+cid.replace(/[^a-z0-9]/gi,'') }),getItemLinkForCard:cid=>process.env.AC_CAPTURE==='render'&&/^(Artifacts|Mystical Treasures|Curiosities|Books|Debris):/.test(cid)?itemLinkMarkup({uuid:'Item.Example'+cid.replace(/[^a-z0-9]/gi,'')}):'',linkEncounterActors,countEncounterActorMatches,placeItemLinkInHeader:process.env.AC_CAPTURE==='render'?itemHeader:(html)=>({html,placed:false}),getCardForConsole:async cid=>({cardId:cid,n:d.cards[cid].title,html:d.cards[cid].html})}}]]),user:{isGM:true,id:'GM',getFlag:(n,k)=>saved[k],setFlag:async(n,k,v)=>{if(k===failFlag)throw Error('Injected flag failure');flagWrites.push({key:k,value:structuredClone(v)});saved[k]=structuredClone(v)}},actors:guideActors,messages,users:[],world:{id:'TEST'}};
+ globalThis.game={modules:new Map([[ID,{api:{getPoolsForConsole:async()=>pools,tableFor:async k=>({name:k,results:pools[k].map(r=>({range:[r.l,r.u]}))}),pageFor:async cid=>({uuid:'JournalEntry.Journal.JournalEntryPage.'+cid.replace(/[^a-z0-9]/gi,'') }),getItemLinkForCard:cid=>process.env.AC_CAPTURE==='render'&&/^(Artifacts|Mystical Treasures|Curiosities|Books|Debris):/.test(cid)?itemLinkMarkup({uuid:'Item.Example'+cid.replace(/[^a-z0-9]/gi,'')}):'',linkEncounterActors,countEncounterActorMatches,decorateEncounterScaling,scalingConfig,placeItemLinkInHeader:process.env.AC_CAPTURE==='render'?itemHeader:(html)=>({html,placed:false}),getCardForConsole:async cid=>({cardId:cid,n:d.cards[cid].title,html:d.cards[cid].html})}}]]),user:{isGM:true,id:'GM',getFlag:(n,k)=>saved[k],setFlag:async(n,k,v)=>{if(k===failFlag)throw Error('Injected flag failure');flagWrites.push({key:k,value:structuredClone(v)});saved[k]=structuredClone(v)},update:async changes=>{const entries=Object.entries(changes).map(([path,value])=>[path.split('.').at(-1),value]);if(entries.some(([key])=>key===failFlag))throw Error('Injected flag failure');for(const [key,value] of entries){flagWrites.push({key,value:structuredClone(value),atomic:true});saved[key]=structuredClone(value);}}},actors:guideActors,messages,users:[],world:{id:'TEST'}};
  globalThis.canvas={tokens:{controlled:[]}};globalThis.localStorage={getItem:()=>null,setItem(){}};
  globalThis.foundry={applications:{api:{DialogV2:{confirm:async()=>confirm}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t}}}},utils:{getProperty:()=>undefined},applications:{api:{DialogV2:{confirm:async()=>confirm}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t}}}}};
  globalThis.document={createElement:()=>({content:{firstElementChild:null,querySelectorAll:()=>[]},innerHTML:''})};
@@ -138,7 +139,7 @@ async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},p
  const fields=new Map();const root={querySelector(k){if(!fields.has(k))fields.set(k,{id:k.slice(1),value:String(vals[k.slice(1)]??''),dataset:{}});return fields.get(k)},querySelectorAll(k){if(k==='input[id],select[id]')return Object.keys(vals).map(id=>this.querySelector('#'+id));assert.equal(k,'[data-search-actor]');return rows;}};
  const done=()=>assert.equal(queue.length,0,'All expected dice were used');
  return {run:async(act,pool)=>{if(root.querySelector('#guide').value==='auto')test.syncAutomaticGuide(root);return test.run(root,act,pool);},
- recoverable:async(act)=>test.runRecoverable(root,act),expedition:test.getExpedition,interrupted:test.getInterrupted,activate:test.activateSite,undo:test.undoRuin,resolveCondition:test.resolveCondition,clearHistory:test.clearHistory,resultHTML:test.resultHTML,
+ recoverable:async(act)=>test.runRecoverable(root,act),expedition:test.getExpedition,interrupted:test.getInterrupted,activate:test.activateSite,undo:test.undoRuin,resolveCondition:test.resolveCondition,clearHistory:test.clearHistory,resultHTML:test.resultHTML,performCleanup:test.performCleanup,resetExpedition:test.resetExpedition,ruinsHTML:test.ruinsHTML,isFindRecord:test.isFindRecord,
  syncGuide:()=>test.syncAutomaticGuide(root),
  requirementLabel:()=>test.requiredBushcraftLabel(root.querySelector("#reg").value,root.querySelector("#hab").value),
  setField:(k,v)=>{root.querySelector('#'+k).value=String(v);},
@@ -332,7 +333,7 @@ for(const [act,dice] of [['scene',[['1d7800+2200',owl],['1d4',3]]],['habitat',[[
 t=await setup({values:{hab:'Mountain'},guideActors:[],dice:[['1d7800+2200',owl],['1d4',3]]});await t.run('scene');t.done();assert.ok(!t.joined().includes('@UUID[Actor.WraithOwl]'));assert.ok(t.joined().includes('>Wraith Owl</td>'));
 // Renames/imports are evaluated when the next encounter is generated.
 t=await setup({values:{hab:'Mountain'},guideActors:[owlActor],dice:[['1d7800+2200',owl],['1d4',1],['1d7800+2200',owl],['1d4',2]]});
-await t.run('scene');owlActor.name='Something Else';await t.run('scene');t.done();assert.ok(t.messages[0].content.includes('@UUID[Actor.WraithOwl]'));assert.ok(!t.messages[1].content.includes('@UUID[Actor.WraithOwl]'));owlActor.name='Wraith Owl';
+await t.run('scene');owlActor.name='Something Else';invalidateEncounterActors();await t.run('scene');t.done();assert.ok(t.messages[0].content.includes('@UUID[Actor.WraithOwl]'));assert.ok(!t.messages[1].content.includes('@UUID[Actor.WraithOwl]'));owlActor.name='Wraith Owl';invalidateEncounterActors();
 console.log('PASS: required, raw and direct World Actor links, missing actor fallback and live world changes.');
 // Required encounter: one card holds both native rolls, the linked title,
 // the recommendation, and all four selectable alternatives.
@@ -833,8 +834,105 @@ console.log('PASS: 1,500-Actor roster scans once, habitat preview shares index, 
  const failing=await setup({expeditionRecord:{history},failFlag:'symbaroumAdventureExpeditionV1'});
  await assert.rejects(failing.clearHistory(),/Injected flag failure/);
  assert.deepEqual(failing.expedition().history,history);
- const interrupted=await setup({expeditionRecord:{history},operationRecord:{id:'op',version:'1.1.16',act:'daily',events:[]}});
- await assert.rejects(interrupted.clearHistory(),/interrupted operation/);
+ const interrupted=await setup({expeditionRecord:{history},operationRecord:{id:'op',version:'1.1.17',act:'daily',events:[]}});
+ await assert.rejects(interrupted.clearHistory(),/interrupted operation/i);
  assert.deepEqual(interrupted.expedition().history,history);
 }
 console.log('PASS: confirmed Clear History preserves all other expedition data, chat and finds; Cancel, empty history, pending recovery and failed persistence are safe.');
+
+{
+ const active={name:'Active <Ruin>',cap:'1d6',total:8,remaining:3,recovered:5,day:4,sparse:true,region:'Wild',habitat:'forest'};
+ const inactive={...active,name:'Inactive Ruin',total:4,remaining:0,recovered:4,day:2};
+ const other={...active,name:'Other Ruin',total:6,remaining:6,recovered:0,day:0};
+ const ruins=[{id:'A',site:active},{id:'B',site:inactive},{id:'C',site:other}];
+ const history=[
+  ...['Curiosities','Curiosities valuable','Curiosities southern','Artifacts expanded','Artifacts southern','Mystical Treasures','Books','Debris','Monster Trophies'].map((pool,i)=>({kind:'result',pool,title:'Find '+i,cardId:pool+':1',day:8})),
+  {kind:'result',pool:'Mountain',title:'Trophy clue',day:8},
+  {kind:'result',pool:'Ruins',title:'Ruin discovery',day:7},
+  {kind:'search',title:'Search Day 4',day:7},
+  {kind:'travel',title:'Travel Day 8',day:8},
+  {kind:'result',pool:'Misfortunes / Wild',title:'Lost curiosities',day:8}
+ ];
+ const conditions=[{id:'1',name:'Ari',type:'Strong Disease',day:3,status:'Active',score:8,initial:10},{id:'2',name:'Ari',type:'Weak Disease',day:1,status:'Recovering',score:9,initial:10},{id:'3',name:'Boru',type:'Weak Disease',day:2,status:'Recovered',score:12,initial:12}];
+ const record={day:9,roster:['Actor.P0'],ruins,activeRuin:'A',undo:{previous:'B',after:'A',snapshot:JSON.stringify(active)},history,conditions};
+ const msg=[{id:'M1',content:'Original result remains in chat'}];
+ const create=options=>setup({site:active,expeditionRecord:record,priorMessages:msg,...options});
+ const verify=(t,before,changes,siteExpected=active)=>{
+  assert.deepEqual(t.expedition(),{...before,...changes});assert.deepEqual(t.site(),siteExpected);assert.deepEqual(t.messages,msg);
+ };
+ let t=await create();let before=t.expedition();
+ assert.match(t.content,/Clear Finds History/);assert.match(t.content,/Clear All History/);assert.match(t.content,/Clear All Ruins/);assert.match(t.content,/Clear All Conditions/);assert.match(t.content,/Clear Recovered/);assert.match(t.content,/Reset Day Count/);assert.match(t.content,/Reset Expedition/);
+ assert.match(t.ruinsHTML(),/Active &lt;Ruin&gt;/);assert.match(t.ruinsHTML(),/Finds Exhausted/);
+ assert.equal((t.ruinsHTML().match(/title="Remove Ruin"/g)||[]).length,3);
+ assert.equal(await t.performCleanup('clearFinds'),true);
+ verify(t,before,{history:history.slice(9)});
+ assert.ok(!t.resultHTML().includes('Find 0'));assert.ok(!t.resultHTML(true).includes('Find 0'));
+ assert.equal(await t.performCleanup('clearFinds'),false);
+ t=await create();before=t.expedition();assert.equal(await t.performCleanup('removeRuin','C'),true);
+ verify(t,before,{ruins:ruins.slice(0,2)});assert.deepEqual(t.expedition().undo,record.undo);
+ t=await create();before=t.expedition();assert.equal(await t.performCleanup('removeRuin','B'),true);
+ verify(t,before,{ruins:[ruins[0],ruins[2]],undo:null});
+ t=await create();before=t.expedition();assert.equal(await t.performCleanup('removeRuin','A'),true);
+ verify(t,before,{ruins:ruins.slice(1),activeRuin:null,undo:null},null);
+ assert.equal(t.saved.symbaroumAdventureSite,null);
+ assert.ok(t.flagWrites.some(w=>w.key==='symbaroumAdventureSite'&&w.atomic));
+ const re=await setup({site:t.saved.symbaroumAdventureSite,expeditionRecord:t.saved.symbaroumAdventureExpeditionV1});
+ assert.equal(re.site(),null);assert.equal(re.expedition().ruins.length,2);assert.equal(re.expedition().activeRuin,null);
+ await re.activate(other,'C');assert.deepEqual(re.site(),other);
+ // Clear all deletes saved site records, not their separate history.
+ t=await create();before=t.expedition();assert.equal(await t.performCleanup('clearRuins'),true);
+ verify(t,before,{ruins:[],activeRuin:null,undo:null},null);
+ t=await create();before=t.expedition();assert.equal(await t.performCleanup('clearRecovered'),true);
+ verify(t,before,{conditions:conditions.slice(0,2)});
+ t=await create();before=t.expedition();assert.equal(await t.performCleanup('clearConditions'),true);
+ verify(t,before,{conditions:[]});
+ t=await create();before=t.expedition();assert.equal(await t.performCleanup('resetDay'),true);
+ verify(t,before,{day:0});
+ t=await create();before=t.expedition();assert.equal(await t.performCleanup('resetExpedition',null,async()=>['ruins','roster']),true);
+ verify(t,before,{ruins:[],activeRuin:null,undo:null,roster:null},null);
+ assert.equal(t.partyActors().length,3);
+ t=await create();before=t.expedition();assert.equal(await t.resetExpedition(['day','history','conditions']),true);
+ verify(t,before,{day:0,history:[],conditions:[]});
+ // Test every possible selective reset combination and ensure nothing else changes.
+ const keys=['day','ruins','history','conditions','roster'];
+ for(let mask=0;mask<32;mask++){
+  const selected=keys.filter((_,i)=>mask&(1<<i)),set=new Set(selected);
+  const t=await create();const before=t.expedition();
+  assert.equal(await t.resetExpedition(selected),mask!==0);
+  const expected={};
+  if(set.has('day'))expected.day=0;
+  if(set.has('ruins'))Object.assign(expected,{ruins:[],activeRuin:null,undo:null});
+  if(set.has('history'))expected.history=[];
+  if(set.has('conditions'))expected.conditions=[];
+  if(set.has('roster'))expected.roster=null;
+  verify(t,before,expected,set.has('ruins')?null:active);
+ }
+ for(const act of ['clearFinds','clearHistory','removeRuin','clearRuins','clearRecovered','clearConditions','resetDay','resetExpedition']){
+  const t=await create({confirm:false});const before=t.expedition();
+  assert.equal(await t.performCleanup(act,'A',async()=>keys),false);verify(t,before,{});
+ }
+ t=await create();before=t.expedition();assert.equal(await t.performCleanup('resetExpedition',null,async()=>null),false);verify(t,before,{});
+ for(const key of ['symbaroumAdventureSite','symbaroumAdventureExpeditionV1']){
+  // Start with a byte-identical existing flag so launch's migration is a no-op.
+  t=await create({expeditionRecord:JSON.stringify(record),failFlag:key});before=t.expedition();
+  await assert.rejects(t.performCleanup('clearRuins'),/Injected flag failure/);verify(t,before,{});
+  assert.deepEqual(JSON.parse(t.saved.symbaroumAdventureExpeditionV1),before);
+  assert.deepEqual(t.saved.symbaroumAdventureSite,active);
+ }
+ t=await create({operationRecord:{id:'blocked',version:'1.1.17',act:'search',events:[]}});
+ before=t.expedition();await assert.rejects(t.performCleanup('removeRuin','A'),/interrupted operation/);verify(t,before,{});
+}
+console.log('PASS: selective cleanup of nine find families, active/inactive ruins and undo, recovered vs active conditions, day and roster reset, all 32 reset combinations, cancel/empty/recovery locks and atomic failure protection.');
+
+// Performance regression: state and delivered-card checkpoints use one atomic
+// User update, reducing server round trips while preserving recovery intent.
+{
+ const site={name:'Test Ruin',cap:'1d6',total:4,remaining:4,recovered:0,day:0,region:'Wild',habitat:'forest'};
+ const t=await setup({site,adventure:{method:'manual',skipStationary:true},values:{success:'1'},dice:[['1d20',1],['1d10',4]]});
+ await t.recoverable('searchDay');t.done();
+ const writes=t.flagWrites;
+ assert.ok(writes.some(w=>w.key==='symbaroumAdventureOperationV1'&&w.atomic&&w.value&&JSON.parse(w.value).events.some(e=>e.type==='chat'&&e.done)));
+ assert.ok(writes.some(w=>w.key==='symbaroumAdventureSite'&&w.atomic));
+ assert.equal(t.site().remaining,3);
+}
+console.log('PASS: atomic recovery/history and site/expedition writes reduce independent operations.');

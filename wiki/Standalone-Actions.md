@@ -66,10 +66,10 @@ See [Diseases and Infestations](Diseases-and-Infestations) for conditional misfo
 
 In Mountain habitat, Generate Encounter excludes No Encounter. A generated encounter draw of 8396 produces Wraith Owl Over the Silent Camp; a separate 1d4 suggests scenario 3. Expand the card to review all four options. If a unique Wraith Owl Actor exists in the world, the enemy name in the composition table is clickable and draggable. The GM can use the suggested scenario or choose a different one. The chat context reads Generated Encounter; no travel-day bookends appear for this action.
 
-![Expanded Wraith Owl encounter with suggested scenario and native Actor link](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.16/assets/guide/Symbaroum_Chat_12_Actor_Linked_Encounter.png)
+![Expanded Wraith Owl encounter with suggested scenario and native Actor link](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.17/assets/guide/Symbaroum_Chat_12_Actor_Linked_Encounter.png)
 
 **Actor link.** The encounter title links to its GM journal page. The underlined Wraith Owl name links to an existing world Actor. The Exp. and Vet. quantities remain independent.
 
-The matched-Actor availability preview on Travel reflects the current world and habitat. Optional scaling and disposition suggestions live in GM Tools → Options; they do not alter encounter or find probabilities. See [Direct Tables and Options](Direct-Tables-and-Options#optional-encounter-suggestions).
+The matched-Actor availability preview on Travel reflects the current world and habitat. Optional party-size or custom-multiplier scaling (green suggested quantities; the original die rolls once) and disposition suggestions live in GM Tools → Options; they do not alter encounter or find probabilities. See [Direct Tables and Options](Direct-Tables-and-Options#optional-encounter-suggestions).
 
 See [Combined Follow-ups and Regional Suggestions](Chat-Examples#combined-follow-ups-and-regional-suggestions) for all four new examples.

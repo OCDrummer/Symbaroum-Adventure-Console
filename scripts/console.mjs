@@ -1,9 +1,19 @@
 let activeDialog;
-let launching=false;
+let launching=false,closing=false,closePending=null;
 let operationInProgress=false;
+// The existing hotbar launcher doubles as a toggle. Installation work is
+// unnecessary while a console is open, opening, closing or saving.
+export const hasConsoleSession=()=>!!(activeDialog||launching||closing||closePending||operationInProgress);
 export async function launch(){
-if(activeDialog){activeDialog.bringToTop?.();return;}
-if(launching||operationInProgress)return;
+if(launching||closing||closePending)return;
+if(operationInProgress){activeDialog?.bringToTop?.();ui.notifications.warn('Adventure Console: wait for the current operation to finish before closing.');return;}
+if(activeDialog){
+ const dialog=activeDialog;closing=true;
+ try{await dialog.close();if(closePending)await closePending;if(activeDialog===dialog)activeDialog=undefined;}
+ catch(error){console.error('Adventure Console close failed',error);ui.notifications.error('Could not close the Adventure Console.');}
+ finally{closing=false;}
+ return;
+}
 launching=true;
 // Symbaroum GM Adventure Console — Foundry v13 module
 try {
@@ -16,11 +26,15 @@ const expeditionKey='symbaroumAdventureExpeditionV1',operationKey='symbaroumAdve
 const parseFlag=(key,fallback)=>{const raw=game.user.getFlag(NS,key);try{return typeof raw==='string'?JSON.parse(raw):raw??fallback;}catch{return fallback;}};
 const flagWriter=(key,encode=value=>value)=>{
  let previous=JSON.stringify(game.user.getFlag(NS,key)??null),queue=Promise.resolve();
- return value=>{
+ const write=value=>{
    const snapshot=clone(value),payload=encode(snapshot),stamp=JSON.stringify(payload);
    queue=queue.catch(()=>{}).then(async()=>{if(stamp===previous)return;await game.user.setFlag(NS,key,payload);previous=stamp;});
    return queue;
  };
+ write.flush=()=>queue.catch(()=>{});
+ write.changed=value=>JSON.stringify(encode(value))!==previous;
+ write.markSaved=value=>{previous=JSON.stringify(encode(value));};
+ return write;
 };
 const writeExpedition=flagWriter(expeditionKey,JSON.stringify),writeSite=flagWriter('symbaroumAdventureSite');
 const id=()=>globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
@@ -38,10 +52,8 @@ async function saveOperationBase(){
  const base={id:operation.id,version:operation.version,initial:operation.initial,root:operation.root};
  await game.user.setFlag(NS,operationBaseKey,JSON.stringify(base));operationBase=base;
 }
-const saveOperation=async()=>{
- const {id,version,act,pool,events}=operation;
- await game.user.setFlag(NS,operationKey,JSON.stringify({id,version,act,pool,events}));
-};
+const operationPayload=()=>{const {id,version,act,pool,events}=operation;return JSON.stringify({id,version,act,pool,events});};
+const saveOperation=()=>game.user.setFlag(NS,operationKey,operationPayload());
 async function clearOperation(){
  await game.user.setFlag(NS,operationKey,null);interrupted=null;
  // The active checkpoint is already cleared; failure to remove the unused
@@ -50,7 +62,16 @@ async function clearOperation(){
  catch(error){console.warn('Adventure Console: Could not remove the inactive recovery snapshot.',error);}
 }
 const replaying=()=>operation&&cursor<replayLimit;
-const saveExpedition=async()=>{if(!replaying())await writeExpedition(expedition);};
+const saveExpedition=async(checkpoint=false)=>{
+ if(replaying())return;
+ if(checkpoint&&operation&&game.user.update){
+   // A delivered result's completed chat checkpoint and history are written together.
+   // The pre-delivery intent remains durable, so interruption still reconciles its chat marker.
+   await writeExpedition.flush();
+   await game.user.update({['flags.'+NS+'.'+operationKey]:operationPayload(),['flags.'+NS+'.'+expeditionKey]:JSON.stringify(expedition)});
+   writeExpedition.markSaved(expedition);
+ }else{if(checkpoint&&operation)await saveOperation();await writeExpedition(expedition);}
+};
 function record(event){expedition.history.push({day:expedition.day+(operation&&prefs.countDays&&['daily','master'].includes(operation.act)?1:0),time:new Date().toISOString(),...event});if(expedition.history.length>500)expedition.history.splice(0,expedition.history.length-500);}
 function nextEvent(type,key){const e=operation?.events[cursor];if(e&&(e.type!==type||e.key!==key))throw Error('Recovery sequence no longer matches. Discard the interrupted operation or restore the original module version.');return e;}
 async function commitEvent(event){operation.events.push(event);await saveOperation();cursor++;}
@@ -61,7 +82,7 @@ const roll=async f=>{
  if(old){cursor++;return Roll.fromData?Roll.fromData(old.data):Roll.fromJSON?Roll.fromJSON(JSON.stringify(old.data)):{formula:f,total:old.data.total};}
  const r=await new Roll(f).evaluate();const data=typeof r.toJSON==='function'?r.toJSON():{formula:r.formula,total:r.total};await commitEvent({type:'roll',key:f,data:typeof data==='string'?JSON.parse(data):data});return r;
 };
-const chat=async (html,r)=>{
+const chat=async (html,r,recordedResult=false)=>{
  const payload={content:html,whisper:ChatMessage.getWhisperRecipients('GM').map(u=>u.id),speaker:ChatMessage.getSpeaker(),...(r?{rolls:Array.isArray(r)?r:[r]}:{})};
  if(!operation)return ChatMessage.create(payload);
  // Write an intent before posting; a surviving flagged message resolves an uncertain delivery.
@@ -71,7 +92,7 @@ const chat=async (html,r)=>{
  if(!old){operation.events.push({type:'chat',key:'message',done:false});await saveOperation();}
  const existing=old?Array.from(game.messages??[]).find(m=>m.getFlag?.(NS,'operationStep')===marker):undefined;
  const message=existing??await ChatMessage.create({...payload,flags:{[NS]:{operationStep:marker}}});
- Object.assign(operation.events[index],{done:true,messageId:message?.id??null});await saveOperation();cursor++;return message;
+ Object.assign(operation.events[index],{done:true,messageId:message?.id??null});if(!recordedResult)await saveOperation();cursor++;return message;
 };
 const note=async(s,r)=>chat(`<p><b>${esc(s)}</b></p>`,r);
 const orientationBanner=async(fail,key,detail,r)=>{const great=!fail&&key==='Orientation Success 5+',label=fail?'FAILURE':great?'SUCCESS BY 5+':'SUCCESS',bg=fail?'#842e2e':'#285b3b';const html=`<div style="border:1px solid ${bg};border-radius:4px;overflow:hidden;margin:4px 0"><div style="background:${bg};color:#fff;padding:10px 6px;text-align:center;font-weight:bold;font-size:18px;line-height:1.3">ORIENTATION — ${label}</div><div style="padding:7px"><p>${esc(detail)}</p><p><b>${fail?'Misfortune triggered.':key==='Master Daily Events'?'No Misfortune; baseline events.':'No Misfortune; navigation benefits apply.'}</b></p></div></div>`;if(fail)return {html,roll:r};await chat(html,r);return null;};
@@ -82,7 +103,14 @@ function persistGuide(root){if(root.querySelector('#guide')?.value==='auto')retu
 let site=game.user.getFlag(NS,'symbaroumAdventureSite')||null;
 function activeRuin(){return expedition.ruins.find(r=>r.id===expedition.activeRuin);}
 function rememberSite(){if(!site)return;if(!activeRuin()){expedition.activeRuin=id();expedition.ruins.push({id:expedition.activeRuin,site:clone(site)});}else activeRuin().site=clone(site);}
-async function saveSite(){rememberSite();if(!replaying()){await writeSite(site);await saveExpedition();}}
+async function saveSite(){
+ rememberSite();if(replaying())return;
+ await Promise.all([writeSite.flush(),writeExpedition.flush()]);
+ if(writeSite.changed(site)&&writeExpedition.changed(expedition)&&game.user.update){
+   await game.user.update({['flags.'+NS+'.symbaroumAdventureSite']:clone(site),['flags.'+NS+'.'+expeditionKey]:JSON.stringify(expedition)});
+   writeSite.markSaved(site);writeExpedition.markSaved(expedition);
+ }else await Promise.all([writeSite(site),saveExpedition()]);
+}
 async function activateSite(next,existingId=null){
  rememberSite();const previous=expedition.activeRuin;
  expedition.activeRuin=existingId??(next?(operation?operation.id+':ruin:'+cursor:id()):null);
@@ -176,13 +204,13 @@ async function show(k,x,r,t,context='',search=null,extra=null){
  const journalMarkup=`@UUID[${p.uuid}]{${esc(x.n.replace(/[{}]/g,''))}}`;
  const api=game.modules.get(NS).api;
  const itemMarkup=api.getItemLinkForCard(x.cardId);
- const sourceHTML=api.linkEncounterActors(pairedRolls(extra?.cardHtml??x.html));
+ const originalHTML=pairedRolls(extra?.cardHtml??x.html);
+ const scaled=extra?.scaling?api.decorateEncounterScaling(originalHTML,extra.scaling):{html:originalHTML,count:0};
+ const sourceHTML=api.linkEncounterActors(scaled.html);
  const placement=extra?.scenario?decorateSuggestedScenario(sourceHTML,extra.scenario,journalMarkup,extra.waterRegion):extra?.suggestedRegion?decorateSuggestedRegion(sourceHTML,extra.suggestedRegion,journalMarkup):api.placeItemLinkInHeader(sourceHTML,itemMarkup,journalMarkup);
  // In standard find cards both links are inside the colored header. If a
  // custom card has a different layout, keep the two links above the card.
- const link=placement.placed?'':await enrich(journalMarkup,{async:true});
- const itemLink=placement.placed||!itemMarkup?'':await enrich(itemMarkup,{async:true});
- let body=await enrich(placement.html,{async:true});
+ let [link,itemLink,body]=await Promise.all([placement.placed?'':enrich(journalMarkup,{async:true}),placement.placed||!itemMarkup?'':enrich(itemMarkup,{async:true}),enrich(placement.html,{async:true})]);
  // Collapse the entire card body under its existing header, in chat only.
  const template=document.createElement('template');
  template.innerHTML=body;
@@ -211,8 +239,8 @@ async function show(k,x,r,t,context='',search=null,extra=null){
    a.style.setProperty('font-weight','bold');
  }
  const title=placement.placed?'':`<div style="font-size:14px;line-height:1.3;font-weight:bold;margin:3px 0;overflow-wrap:anywhere;white-space:normal">${titleTemplate.innerHTML}</div>`;
- const message=await chat(`<div>${search?.html??''}${title}${itemLink}<p>${esc(k)} • ${r.total}${context?' • '+esc(context):''}</p>${placement.fallback??''}${body}${extra?.html??''}</div>`,[search?.roll,r,extra?.roll].flat().filter(Boolean));
- record({kind:'result',pool:k,title:x.n,cardId:x.cardId,total:r.total,messageId:message?.id??null,context});await saveExpedition();
+ const message=await chat(`<div>${search?.html??''}${title}${itemLink}<p>${esc(k)} • ${r.total}${context?' • '+esc(context):''}</p>${placement.fallback??''}${body}${scaled.count?'<p style="font-size:11px"><b>Optional House Rule — Party Scaling:</b> '+esc(extra.scaling.label)+'. Green quantities are suggestions; click original dice once to roll and scale. Unique and conditional groups stay unchanged.</p>':''}${extra?.html??''}</div>`,[search?.roll,r,extra?.roll].flat().filter(Boolean),true);
+ record({kind:'result',pool:k,title:x.n,cardId:x.cardId,total:r.total,messageId:message?.id??null,context});await saveExpedition(true);
 }
 // Compact, clickable provenance strip for a one-result automatic follow-up.
 // Keep the previously rolled die and prior banner on the resulting card.
@@ -235,7 +263,11 @@ async function draw(k,{min,exclude=()=>false,context='',quiet=false,search=null,
  // The native table is retained as a reference; no existing table is modified.
  const nativeMatch=Array.from(t.results ?? []).some(y=>Number(y.range?.[0])===x.l && Number(y.range?.[1])===x.u);
  if(!nativeMatch) console.warn('Adventure Console: stored table range differs from workbook; using workbook result.',t.name,x.l,x.u);
- const extra=beforeShow?await beforeShow(x,r,t):null;
+ let extra=beforeShow?await beforeShow(x,r,t):null;
+ if(!quiet&&!extra?.defer&&prefs.scaleMode!=='off'&&/<table\b/i.test(x.html)){
+  const scaling=game.modules.get(NS).api.scalingConfig(prefs,operation?.root?.partySizeSnapshot??(partyActors().length||5));
+  if(scaling)extra={...extra,scaling};else if(prefs.scaleMode==='custom')ui.notifications.warn('Encounter Scaling: enter a custom multiplier between 0.1 and 10. Original quantities retained.');
+ }
  if(!quiet&&!extra?.defer)await show(k,x,r,t,context,search,extra);return x;
  }throw Error('Redraw limit reached: '+k);
 }
@@ -271,8 +303,9 @@ function persistSections(root){const next={...sectionState};for(const el of root
 /* Adventure Console markup: raw keys remain immutable; only labels are title-cased. */
 const titleCase=s=>String(s).split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join('');
 const settingsKey='symbaroumAdventurePreferencesV1',orientationKey='symbaroumAdventureOrientationV1';
-const defaults={tab:'Travel',reg:'Bright',hab:'forest',guide:'manual',bush:'1',req:'0',mod:'0',orientationMode:'auto',method:'actors',stationPC:'auto',dis:'',skipStationary:false,lootType:'lootRandom',lootQty:'1',pool:'Books',directQty:'1',filter:'',success:'1',confirmActive:true,confirmExhausted:false,confirmReplacement:true,autoSwitch:false,compact:false,scaleEncounters:false,disposition:false,countDays:true,scaleSize:''};
-let prefs={...defaults,...(game.user.getFlag(NS,settingsKey)||{})};
+const defaults={tab:'Travel',reg:'Bright',hab:'forest',guide:'manual',bush:'1',req:'0',mod:'0',orientationMode:'auto',method:'actors',stationPC:'auto',dis:'',skipStationary:false,lootType:'lootRandom',lootQty:'1',pool:'Books',directQty:'1',filter:'',success:'1',confirmActive:true,confirmExhausted:false,confirmReplacement:true,autoSwitch:false,compact:false,scaleMode:'off',scaleMultiplier:'1',disposition:false,countDays:true,scaleSize:''};
+const loadPrefs=saved=>{const p={...defaults,...saved};if(!saved?.scaleMode)p.scaleMode=saved?.scaleEncounters?'party':'off';delete p.scaleEncounters;return p;};
+let prefs=loadPrefs(game.user.getFlag(NS,settingsKey));
 // The two encounter actions are independent; ignore the obsolete checkbox preference.
 delete prefs.guarantee;
 // Exhausted ruins stay tracked even if an older GM enabled automatic clearing.
@@ -342,8 +375,10 @@ function changeGuide(root){
 const tableChoices=Object.keys(DATA).map(key=>[key,titleCase(key)]).sort((a,b)=>a[1].localeCompare(b[1]));
 const poolOptions=filter=>{const f=String(filter??'').trim().toLowerCase();return opt(tableChoices.filter(([,label])=>label.toLowerCase().includes(f)),prefs.pool);};
 const rosterHTML=()=>{const actors=collectActors(),selected=new Set(partyActors(actors).map(a=>a.uuid));return sortActors(actors).map(a=>`<label><input type="checkbox" data-roster="${esc(a.uuid)}" ${checked(selected.has(a.uuid))}>${esc(a.name)}</label>`).join('')||'<p>No available Actors.</p>';};
-const ruinsHTML=()=>expedition.ruins.slice().reverse().map(r=>`<div class="ac-row"><div class="grow"><b>${esc(r.site.name)}</b><div class="ac-summary-text">Day ${r.site.day??0} · ${r.site.remaining}/${r.site.total??'?'} Finds Remaining</div></div>${r.id===expedition.activeRuin?'<b>Active</b>':`<button type="button" class="fixed" data-act="selectRuin" data-id="${esc(r.id)}">Activate</button>`}</div>`).join('')||'<p>No discovered ruins.</p>';
-const resultHTML=(recent=false)=>{const list=expedition.history.filter(e=>!recent||e.kind==='result'&&(/forest|water|Mountain|Underworld|Settlements|Ruins|Curiosities|Mystical Treasures|Artifacts|Books|Debris|Vengeful Terrain/i.test(e.pool))).slice(-(recent?12:30)).reverse();return list.map(e=>`<div class="ac-row"><div class="grow"><b>${esc(e.title??e.kind)}</b><div class="ac-summary-text">Day ${e.day} · ${esc(e.pool??e.kind)}${e.total==null?'':' · Roll '+e.total}</div></div>${e.cardId?`<button type="button" class="fixed" data-card="${esc(e.cardId)}" title="Open journal card">Journal</button>`:''}${e.messageId?`<button type="button" class="fixed" data-chat="${esc(e.messageId)}" title="View original chat result">Chat</button>`:''}</div>`).join('')||'<p>No recorded results.</p>';};
+const findFamily=/^(Curiosities|Mystical Treasures|Artifacts|Books|Debris|Monster Trophies)(?:$|[ :])/;
+const isFindRecord=e=>e.kind==='result'&&(findFamily.test(e.pool??'')||findFamily.test(e.cardId??''));
+const ruinsHTML=()=>expedition.ruins.slice().reverse().map(r=>`<div class="ac-row ac-saved-ruin"><div class="grow"><b>${esc(r.site.name)}</b><div class="ac-summary-text ${r.site.remaining===0?'ac-exhausted-text':'ac-remaining-text'}">Day ${r.site.day??0} · ${r.site.remaining===0?'Finds Exhausted':esc(r.site.remaining)+'/'+esc(r.site.total??'?')+' Finds Remaining'}</div></div><div class="ac-saved-ruin-actions">${r.id===expedition.activeRuin?'<b>Active</b>':`<button type="button" class="fixed" data-act="selectRuin" data-id="${esc(r.id)}">Activate</button>`}<button type="button" data-act="removeRuin" data-id="${esc(r.id)}" class="ac-remove-icon ac-destructive" title="Remove Ruin" aria-label="Remove Ruin"><i class="fas fa-trash-can" aria-hidden="true"></i></button></div></div>`).join('')||'<p>No discovered ruins.</p>';
+const resultHTML=(recent=false)=>{const list=expedition.history.filter(e=>!recent||e.kind==='result'&&(isFindRecord(e)||/forest|water|Mountain|Underworld|Settlements|Ruins|Vengeful Terrain/i.test(e.pool))).slice(-(recent?12:30)).reverse();return list.map(e=>`<div class="ac-row"><div class="grow"><b>${esc(e.title??e.kind)}</b><div class="ac-summary-text">Day ${e.day} · ${esc(e.pool??e.kind)}${e.total==null?'':' · Roll '+e.total}</div></div>${e.cardId?`<button type="button" class="fixed" data-card="${esc(e.cardId)}" title="Open journal card">Journal</button>`:''}${e.messageId?`<button type="button" class="fixed" data-chat="${esc(e.messageId)}" title="View original chat result">Chat</button>`:''}</div>`).join('')||'<p>No recorded results.</p>';};
 const conditionsHTML=()=>expedition.conditions.map(c=>{
  const active=['Active','Recovering'].includes(c.status);
  const allowManual=c.status==='Active'&&/Disease|Spite Sickness/.test(c.type);
@@ -384,10 +419,17 @@ const content=`<div class="sym-adventure-console ac" aria-label="Symbaroum Adven
   .ac .ac-ruin-card{grid-template-columns:16px minmax(0,1fr)}
   .ac .ac-ruin-card .ac-ruin-actions{grid-column:2;justify-self:end}
 }
-.ac .ac-bar{height:6px;border-radius:4px;background:rgba(120,112,98,.25);overflow:hidden}.ac .ac-bar>div{height:100%;background:#a58a50}.ac .ac-compact{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}.ac table{width:100%;border-collapse:collapse;margin:0;table-layout:fixed}.ac td,.ac th{padding:2px 3px;overflow-wrap:anywhere;text-align:left}.ac .ac-party th:nth-child(1){width:30%}.ac .ac-party th:nth-child(2),.ac .ac-party th:nth-child(3){width:15%}.ac .ac-party th:nth-child(4){width:40%}.ac .ac-party input,.ac .ac-party select{width:100%!important;min-width:0}.ac .ac-mode button[aria-pressed=true]{background:#315a40;color:white}.ac .ac-mode button{flex:1}.ac .ac-notice{border-left:3px solid #315a40;background:rgba(49,90,64,.1);padding:4px 6px}.ac .ac-notice.warn{border-color:#aa6b25}.ac #status{font-size:11px;margin:3px 0 0;min-height:0;overflow-wrap:anywhere}.ac .ac-ops label{display:flex;align-items:flex-start;gap:3px}.ac .ac-ops input[type=checkbox]{margin:1px 2px 0 0}.ac .ac-ops{gap:6px}.ac #stationPreview{font-size:12px}.ac .ac-footer{font-size:10px;opacity:.8}.ac .ac-clear-symbol{font-size:14px}.ac .ac-inline-buttons button{flex:1} .ac .ac-panel{min-width:0}
+.ac .ac-bar{height:6px;border-radius:4px;background:rgba(120,112,98,.25);overflow:hidden}.ac .ac-bar>div{height:100%;background:#a58a50}.ac .ac-compact{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}.ac table{width:100%;border-collapse:collapse;margin:0;table-layout:fixed}.ac td,.ac th{padding:2px 3px;overflow-wrap:anywhere;text-align:left}.ac .ac-party th:nth-child(1){width:30%}.ac .ac-party th:nth-child(2),.ac .ac-party th:nth-child(3){width:15%}.ac .ac-party th:nth-child(4){width:40%}.ac .ac-party input,.ac .ac-party select{width:100%!important;min-width:0}.ac .ac-mode button[aria-pressed=true]{background:#315a40;color:white}.ac .ac-mode button{flex:1}.ac .ac-notice{border-left:3px solid #315a40;background:rgba(49,90,64,.1);padding:4px 6px}.ac .ac-notice.warn{border-color:#aa6b25}.ac #status{font-size:11px;margin:3px 0 0;min-height:0;overflow-wrap:anywhere}.ac .ac-ops label{display:flex;align-items:flex-start;gap:3px}.ac .ac-ops label:has(>select),.ac .ac-ops label:has(>input:not([type=checkbox])){display:block}.ac .ac-ops input[type=checkbox]{margin:1px 2px 0 0}.ac .ac-ops{gap:6px}.ac #stationPreview{font-size:12px}.ac .ac-footer{font-size:10px;opacity:.8}.ac .ac-clear-symbol{font-size:14px}.ac .ac-inline-buttons button{flex:1} .ac .ac-panel{min-width:0}
 .ac .ac-history-actions{flex-wrap:wrap;gap:5px;margin-bottom:5px}
 .ac .ac-history-actions button{flex:1 1 145px;min-width:0;white-space:normal;height:auto;min-height:28px}
-.ac .ac-history-actions button[data-act="clearHistory"]{color:#842e2e;border-color:#a56b6b}
+.ac .ac-destructive{color:#842e2e;border-color:#a56b6b}
+.ac .ac-history-actions button[data-act="exportHistory"]{flex-basis:100%}
+.ac .ac-saved-ruin{flex-wrap:wrap;gap:5px;min-width:0}
+.ac .ac-saved-ruin .grow{min-width:100px;overflow-wrap:anywhere}
+.ac .ac-saved-ruin-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+.ac .ac-saved-ruin-actions button{flex:0 0 auto!important;width:auto!important;min-width:0}
+.ac .ac-saved-ruin-actions .ac-remove-icon{width:28px!important;min-width:28px!important;max-width:28px;padding:0}
+.ac .ac-exhausted-text{color:#842e2e}.ac .ac-remaining-text{color:#315a40}
 /* Each condition owns its control sizes. Never put a full-width select
  * in the shared flex-1 button row: Foundry and system themes can otherwise
  * shrink the adjacent buttons until their labels overlap. */
@@ -433,21 +475,21 @@ ${section('station','Stationary Discreet Test',`<select id="stationPC"></select>
 ${btn('searchDay','Resolve Search Day','Resolve the configured search method and automatic stationary check if enabled, then advance the tracked excavation day.','ac-primary')}
 </div>
 <div data-panel="Expedition" class="ac-panel" ${prefs.tab==='Expedition'?'':'hidden'}>
-${section('expedition','Expedition Day',`<div class="ac-grid">${field('expDay','Completed Travel Days',inp('expDay',expedition.day,'type="number" min="0" step="1"'))}${btn('setDay','Set Day Count','Does not change excavation days or roll events.')}</div><label><input id="countDays" type="checkbox" ${checked(prefs.countDays)}>Count Completed Travel Days Automatically</label><div class="ac-row ac-inline-buttons">${btn('advanceDay','Advance Day Manually')}</div>`,true)}
+${section('expedition','Expedition Day',`<div class="ac-grid">${field('expDay','Completed Travel Days',inp('expDay',expedition.day,'type="number" min="0" step="1"'))}${btn('setDay','Set Day Count','Does not change excavation days or roll events.')}</div><label><input id="countDays" type="checkbox" ${checked(prefs.countDays)}>Count Completed Travel Days Automatically</label><div class="ac-row ac-inline-buttons">${btn('advanceDay','Advance Day Manually')}${btn('resetDay','Reset Day Count','Reset only the completed travel-day count.','ac-destructive')}</div>`,true)}
 ${section('roster','Party Roster',`<div id="rosterMode" class="ac-summary-text"></div><div id="rosterList"></div><div class="ac-row ac-inline-buttons">${btn('saveRoster','Save Selected PCs')}${btn('autoRoster','Use Automatic Party')}</div>`,false)}
-${section('ruinHistory','Discovered Ruins',`<div id="ruinHistoryList"></div>${btn('undoRuin','Undo Last Clear or Switch','Restore previous active site without reversing awards.')}`,true)}
-${section('conditions','Diseases and Infestations',`<div id="conditionList">${conditionsHTML()}</div><div class="ac-grid">${field('condName','Character',inp('condName','','type="text" list="ac-party-names" placeholder="PC name"'))}<datalist id="ac-party-names">${partyActors().map(a=>`<option value="${esc(a.name)}"></option>`).join('')}</datalist>${field('condType','Condition',sel('condType',[['Weak Disease','Weak Disease'],['Moderate Disease','Moderate Disease'],['Strong Disease','Strong Disease'],['Spite Sickness','Spite Sickness'],['Glint Infestation','Glint Infestation'],['Spite Infestation','Spite Infestation'],['Other','Other / GM Tracked']],'Weak Disease'))}${field('condAttr','Affected Attribute',sel('condAttr',['Accurate','Cunning','Discreet','Persuasive','Quick','Resolute','Strong','Vigilant'].map(x=>[x,x]),'Strong'))}${field('condScore','Current Attribute Score',inp('condScore','','type="number" min="1" max="20" placeholder="1–20"'))}<div class="ac-span">${field('condNotes','Notes / Treatment / Deadline',inp('condNotes','','type="text"'))}</div></div>${btn('addCondition','Add Condition','Conditions are GM tracked; no actor attributes are changed.')}`,false)}
-${section('history','Expedition History',`<div class="ac-row ac-inline-buttons ac-history-actions">${btn('exportHistory','Export Expedition Record','Download your saved expedition before clearing history.')}${btn('clearHistory','Clear History','Clear only the recorded history and Recent Results after confirmation.')}</div><div id="historyList"></div><small>Showing last 30 entries. Export includes up to 500 retained results and all saved ruins and conditions.</small>`,false)}
+${section('ruinHistory','Discovered Ruins',`<div id="ruinHistoryList"></div><div class="ac-row ac-inline-buttons ac-history-actions">${btn('undoRuin','Undo Last Clear or Switch','Restore previous active site without reversing awards.')}${btn('clearRuins','Clear All Ruins','Permanently remove every saved ruin, including the active ruin.','ac-destructive')}</div>`,true)}
+${section('conditions','Diseases and Infestations',`<div id="conditionList">${conditionsHTML()}</div><div class="ac-grid">${field('condName','Character',inp('condName','','type="text" list="ac-party-names" placeholder="PC name"'))}<datalist id="ac-party-names">${partyActors().map(a=>`<option value="${esc(a.name)}"></option>`).join('')}</datalist>${field('condType','Condition',sel('condType',[['Weak Disease','Weak Disease'],['Moderate Disease','Moderate Disease'],['Strong Disease','Strong Disease'],['Spite Sickness','Spite Sickness'],['Glint Infestation','Glint Infestation'],['Spite Infestation','Spite Infestation'],['Other','Other / GM Tracked']],'Weak Disease'))}${field('condAttr','Affected Attribute',sel('condAttr',['Accurate','Cunning','Discreet','Persuasive','Quick','Resolute','Strong','Vigilant'].map(x=>[x,x]),'Strong'))}${field('condScore','Current Attribute Score',inp('condScore','','type="number" min="1" max="20" placeholder="1–20"'))}<div class="ac-span">${field('condNotes','Notes / Treatment / Deadline',inp('condNotes','','type="text"'))}</div></div>${btn('addCondition','Add Condition','Conditions are GM tracked; no actor attributes are changed.')}<div class="ac-row ac-inline-buttons ac-history-actions">${btn('clearRecovered','Clear Recovered','Remove only recovered conditions.','ac-destructive')}${btn('clearConditions','Clear All Conditions','Remove all tracked conditions without changing Actor sheets.','ac-destructive')}</div>`,false)}
+${section('history','Expedition History',`<div class="ac-row ac-inline-buttons ac-history-actions">${btn('exportHistory','Export Expedition Record','Download your saved expedition before clearing history.')}${btn('clearFinds','Clear Finds History','Remove recorded finds only, preserving other activity and excavation progress.','ac-destructive')}${btn('clearHistory','Clear All History','Clear all recorded history and Recent Results after confirmation.','ac-destructive')}</div><div id="historyList"></div><small>Showing last 30 entries. Export includes up to 500 retained results and all saved ruins and conditions.</small>`,false)}
 </div>
 <div data-panel="GM Tools" class="ac-panel" ${prefs.tab==='GM Tools'?'':'hidden'}>
 ${section('treasure','Treasure Generation',`<div class="ac-grid">${field('lootType','Find Type',sel('lootType',[['lootRandom','Random Finds'],['lootCuriosities','Curiosities'],['lootMystical','Mystical Treasures'],['lootArtifacts','Artifacts'],['lootBooks','Books'],['lootDebris','Debris']],prefs.lootType))}${field('lootQty','Quantity or Dice Formula',inp('lootQty',prefs.lootQty,'type="text"'))}</div>${btn('loot','Generate Treasure','Standalone draws do not alter the tracked ruin.','ac-primary')}`,true)}
 ${section('direct','Direct Tables',`<input id="poolFilter" type="search" value="${esc(prefs.filter)}" placeholder="Search Tables" aria-label="Search Tables"><div class="ac-grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">${field('pool','Roll Table',`<select id="pool">${poolOptions(prefs.filter)}</select>`)}${field('directQty','Quantity',inp('directQty',prefs.directQty,'type="text"'))}</div>${btn('direct','Draw Selected Table','Draw directly, without procedural follow-ups except for tracked ruins.','ac-primary')}`,true)}
 ${section('recent','Recent Results',`<div id="recentList"></div>`,false)}
 ${section('options','Options',`<div class="ac-ops" style="display:grid"><b>Ruin Management</b>
-${[['confirmActive','Confirm Clearing a Ruin with Finds Remaining'],['confirmExhausted','Confirm Clearing a Ruin with Finds Exhausted'],['confirmReplacement','Confirm Replacing a Ruin with Finds Remaining'],['autoSwitch','Automatically Switch to Excavation When a Ruin Is Discovered'],['compact','Compact Mode'],['scaleEncounters','Suggest Encounter Scaling (Optional House Rule)'],['disposition','Suggest Disposition for Suitable Encounters']].map(([k,l])=>`<label><input type="checkbox" id="${k}" ${checked(prefs[k])}>${l}</label>`).join('')}${field('scaleSize','Optional Party Size Override (1–30)',inp('scaleSize',prefs.scaleSize,'type="number" min="1" max="30" placeholder="Use Saved Party"'))}</div>`,false)}
+${[['confirmActive','Confirm Clearing a Ruin with Finds Remaining'],['confirmExhausted','Confirm Clearing a Ruin with Finds Exhausted'],['confirmReplacement','Confirm Replacing a Ruin with Finds Remaining'],['autoSwitch','Automatically Switch to Excavation When a Ruin Is Discovered'],['compact','Compact Mode'],['disposition','Suggest Disposition for Suitable Encounters']].map(([k,l])=>`<label><input type="checkbox" id="${k}" ${checked(prefs[k])}>${l}</label>`).join('')}${field('scaleMode','Encounter Scaling (Optional House Rule)',sel('scaleMode',[['off','Disabled'],['party','Scale by Party Size'],['custom','Custom Multiplier']],prefs.scaleMode))}<div id="scalePartyField">${field('scaleSize','Party Size Override (1–30)',inp('scaleSize',prefs.scaleSize,'type="number" min="1" max="30" placeholder="Use Saved Party"'))}</div><div id="scaleCustomField">${field('scaleMultiplier','Custom Multiplier (0.1–10)',inp('scaleMultiplier',prefs.scaleMultiplier,'type="number" min="0.1" max="10" step="any"'))}</div><small id="scalePreview"></small></div><div class="ac-row ac-inline-buttons ac-history-actions">${btn('resetExpedition','Reset Expedition','Choose which saved expedition records to reset. No installed documents or awards are deleted.','ac-destructive')}</div>`,false)}
 </div><div id="recoveryBox" class="ac-notice warn" hidden><b>Interrupted Operation</b><p id="recoverySummary"></p><div class="ac-row ac-inline-buttons">${btn('resume','Resume Operation')}${btn('discard','Discard Recovery')}</div></div><p id="status" role="status" aria-live="polite"></p></div>`;
-const prefTextIds=['reg','hab','guide','bush','req','mod','orientationMode','stationPC','dis','lootType','lootQty','pool','directQty','success','scaleSize'];
-const prefCheckIds=['confirmActive','confirmExhausted','confirmReplacement','autoSwitch','compact','scaleEncounters','disposition','countDays'];
+const prefTextIds=['reg','hab','guide','bush','req','mod','orientationMode','stationPC','dis','lootType','lootQty','pool','directQty','success','scaleMode','scaleSize','scaleMultiplier'];
+const prefCheckIds=['confirmActive','confirmExhausted','confirmReplacement','autoSwitch','compact','disposition','countDays'];
 const orientationInputs=['reg','hab','guide','vig','bush','req','mod','orientationMode'];
 const orientationSignature=root=>{
  const fields=orientationInputs.map(id=>root.querySelector('#'+id)?.value??'');
@@ -463,16 +505,92 @@ async function confirmAction(title,content){
  const value=!!await foundry.applications.api.DialogV2.confirm({window:{title},content,rejectClose:false});
  if(operation)await commitEvent({type:'confirm',key:title,value});return value;
 }
-async function clearHistory(){
- if(interrupted||operation)throw Error('Resolve or discard the interrupted operation before clearing history.');
- const count=expedition.history.length;
+// Clear/Reset operations are intentionally outside the replayable travel/search
+// procedure. An outstanding checkpoint must be resolved first.
+const cleanupActions=new Set(['clearHistory','clearFinds','removeRuin','clearRuins','clearRecovered','clearConditions','resetDay','resetExpedition']);
+function requireCleanupReady(){if(interrupted||operation)throw Error('Resolve or discard the interrupted operation before clearing history or resetting expedition records.');}
+// An active ruin is stored in two legacy-compatible flags. Update both in
+// one Foundry User document transaction, so a failed deletion cannot leave a
+// ghost ruin which is resurrected from the legacy flag on relaunch.
+async function commitCleanup(next,nextSite=site){
+ await writeSite.flush();await writeExpedition.flush();
+ if(nextSite!==site){
+   await game.user.update({[`flags.${NS}.${expeditionKey}`]:JSON.stringify(next),[`flags.${NS}.symbaroumAdventureSite`]:nextSite});
+   writeExpedition.markSaved(next);writeSite.markSaved(nextSite);site=nextSite;
+ }else await writeExpedition(next);
+ expedition=next;
+}
+const cleanupPreserves='<p>Existing Foundry chat messages, awarded Items, Actor sheets, journals and roll tables will not change.</p>';
+async function clearHistory(findsOnly=false){
+ requireCleanupReady();
+ const count=findsOnly?expedition.history.filter(isFindRecord).length:expedition.history.length;
  if(!count)return false;
- if(!await confirmAction('Clear Expedition History?',`<p>Permanently clear <b>${count} recorded ${count===1?'entry':'entries'}</b> from Expedition History and Recent Results?</p><p>Export Expedition Record first if you want an archive. Travel days, party roster, saved ruins and remaining finds, tracked conditions, chat messages and awarded Items will not change.</p>`))return false;
- // Publish the new record only after persistence succeeds; preserve the original
- // history if a write fails, and never add a new activity entry for the clear.
- await writeExpedition({...expedition,history:[]});
- expedition.history=[];
+ const title=findsOnly?'Clear Finds History?':'Clear All History?';
+ if(!await confirmAction(title,`<p>Permanently clear <b>${count} recorded ${count===1?'entry':'entries'}</b> from Expedition History and Recent Results?</p><p>Export Expedition Record first if you want an archive. ${findsOnly?'Other activity records, ':''}travel days, party roster, saved ruins and remaining finds, and tracked conditions will not change.</p>${cleanupPreserves}`))return false;
+ await commitCleanup({...expedition,history:findsOnly?expedition.history.filter(e=>!isFindRecord(e)):[]});
  return true;
+}
+async function removeRuins(ruinId=null){
+ requireCleanupReady();
+ const removed=ruinId===null?expedition.ruins:expedition.ruins.filter(r=>r.id===ruinId);
+ if(!removed.length)return false;
+ const all=ruinId===null,ids=new Set(removed.map(r=>r.id)),active=ids.has(expedition.activeRuin);
+ if(!await confirmAction(all?'Clear All Ruins?':'Remove Ruin?',`<p>Permanently remove ${all?`<b>${removed.length} saved ruin records</b>`:'<b>'+esc(removed[0].site.name)+'</b>'}? Associated excavation progress cannot be restored by Undo.${active?' This also removes the active ruin from Excavation.':''}</p><p>Expedition History, other records and past finds are preserved. Export first if you want an archive.</p>${cleanupPreserves}`))return false;
+ const u=expedition.undo;
+ await commitCleanup({...expedition,ruins:expedition.ruins.filter(r=>!ids.has(r.id)),activeRuin:active?null:expedition.activeRuin,undo:all||active||ids.has(u?.previous)||ids.has(u?.after)?null:u},active?null:site);
+ return true;
+}
+async function clearConditions(recoveredOnly=false){
+ requireCleanupReady();
+ const count=recoveredOnly?expedition.conditions.filter(c=>c.status==='Recovered').length:expedition.conditions.length;
+ if(!count)return false;
+ if(!await confirmAction(recoveredOnly?'Clear Recovered Conditions?':'Clear All Conditions?',`<p>Remove <b>${count} ${recoveredOnly?'recovered':'tracked'} condition ${count===1?'record':'records'}</b>? ${recoveredOnly?'Active and recovering conditions will be preserved.':'This does not cure or restore attributes on character sheets.'}</p>${cleanupPreserves}`))return false;
+ await commitCleanup({...expedition,conditions:recoveredOnly?expedition.conditions.filter(c=>c.status!=='Recovered'):[]});
+ return true;
+}
+async function resetDay(){
+ requireCleanupReady();
+ if(!expedition.day)return false;
+ if(!await confirmAction('Reset Day Count?',`<p>Reset completed travel days from <b>${expedition.day}</b> to zero? Saved ruins, excavation days and historical entries will not change.</p>`))return false;
+ await commitCleanup({...expedition,day:0});
+ return true;
+}
+const resetSections=[['day','Travel Day Count'],['ruins','Saved Ruins (including the active ruin)'],['history','Expedition History (including Recent Results)'],['conditions','Diseases and Infestations'],['roster','Party Roster (restore automatic party)']];
+function resetCount(key){return key==='day'?expedition.day:key==='roster'?(expedition.roster===null?'Automatic':expedition.roster.length+' saved PCs'):expedition[key].length;}
+function chooseResetSections(){
+ return new Promise(resolve=>{
+   const dialog=new Dialog({title:'Reset Expedition',content:`<p>Select only the expedition records you want to reset. Nothing is selected by default.</p><div style="display:grid;gap:7px">${resetSections.map(([key,label])=>`<label style="display:flex;align-items:flex-start;gap:6px"><input type="checkbox" name="ac-reset-section" value="${key}"><span>${esc(label)} — ${esc(resetCount(key))}</span></label>`).join('')}</div><p>Export Expedition Record first to keep an archive.</p>${cleanupPreserves}`,buttons:{cancel:{label:'Cancel',callback:()=>resolve(null)},next:{label:'Continue',callback:html=>resolve(Array.from((html?.[0]??html).querySelectorAll('input[name="ac-reset-section"]:checked')).map(el=>el.value))}},default:'cancel',close:()=>resolve(null)},{width:440});
+   dialog.render(true);
+ });
+}
+async function resetExpedition(keys){
+ requireCleanupReady();
+ const selected=new Set(Array.isArray(keys)?keys:[]);
+ const chosen=resetSections.filter(([key])=>selected.has(key));
+ if(!chosen.length)return false;
+ if(!await confirmAction('Reset Selected Expedition Records?',`<p>The following records will be reset:</p><ul>${chosen.map(([key,label])=>'<li>'+esc(label)+' — '+esc(resetCount(key))+'</li>').join('')}</ul><p>Unselected records, the module settings and per-character overrides will be preserved. Clear the recorded Orientation separately if starting a new day.</p>${cleanupPreserves}`))return false;
+ const next={...expedition};
+ if(selected.has('day'))next.day=0;
+ if(selected.has('ruins')){next.ruins=[];next.activeRuin=null;next.undo=null;}
+ if(selected.has('history'))next.history=[];
+ if(selected.has('conditions'))next.conditions=[];
+ if(selected.has('roster'))next.roster=null;
+ await commitCleanup(next,selected.has('ruins')?null:site);
+ return true;
+}
+async function performCleanup(act,ruinId,choose=chooseResetSections){
+ requireCleanupReady();
+ switch(act){
+  case 'clearHistory':return clearHistory();
+  case 'clearFinds':return clearHistory(true);
+  case 'removeRuin':return ruinId?removeRuins(ruinId):false;
+  case 'clearRuins':return removeRuins();
+  case 'clearRecovered':return clearConditions(true);
+  case 'clearConditions':return clearConditions();
+  case 'resetDay':return resetDay();
+  case 'resetExpedition':return resetExpedition(await choose());
+ }
+ return false;
 }
 async function ruinStatus(title,name,details=''){
  await chat(`<div style="border:1px solid #aaa79e;border-radius:4px;overflow:hidden;margin:4px 0;text-align:center"><div style="background:#dedacf;color:#39362d;border-bottom:1px solid #aaa79e;padding:4px 6px;font-weight:bold;font-size:13px;line-height:1.3">${esc(title.toUpperCase())}</div><div style="padding:6px;font-size:13px;line-height:1.4;overflow-wrap:anywhere"><div style="font-weight:bold">${esc(name)}</div>${details}</div></div>`);
@@ -482,7 +600,7 @@ async function clearSite(){
  const name=site.name;await activateSite(null);record({kind:'ruin',title:name+' — Cleared'});await saveExpedition();
  await ruinStatus('Ruin Cleared',name);
 }
-function selectedDiscreet(root){const raw=root.querySelector('#dis')?.value??'',mode=root.querySelector('#stationPC')?.value|| (raw.trim()!==''?'manual':'auto');const list=eligibleDiscreet();if(mode==='manual')return {name:'GM Override',v:raw.trim()===''?NaN:Number(raw)};if(mode==='auto')return list[0];return list.find(p=>p.key===mode);}
+function selectedDiscreet(root,list){const raw=root.querySelector('#dis')?.value??'',mode=root.querySelector('#stationPC')?.value|| (raw.trim()!==''?'manual':'auto');list??=eligibleDiscreet();if(mode==='manual')return {name:'GM Override',v:raw.trim()===''?NaN:Number(raw)};if(mode==='auto')return list[0];return list.find(p=>p.key===mode);}
 async function run(root,act,pool){
  const val=id=>root.querySelector('#'+id).value, num=id=>Number(val(id)), reg=val('reg'),hab=val('hab'), hk=['forest','water'].includes(hab)?reg+' '+hab:hab;
  const regional=(k,region=reg)=>k+' / '+region;
@@ -511,8 +629,6 @@ async function run(root,act,pool){
    if(key==='Vengeful Terrain')return {suggestedRegion:reg};
    if(!/^(?:(?:Bright|Wild|Dark) (?:forest|water)|Mountain|Underworld|Settlements & Outposts)$/.test(key)||/roll twice|^no encounter$/i.test(scene.n))return null;
    const r=await roll('1d4'),waterRegion=/^(Bright|Wild|Dark) water$/.exec(key)?.[1],rolls=[r],hints=[];
-   const override=Number(prefs.scaleSize),size=Number.isInteger(override)&&override>=1&&override<=30?override:(root.partySizeSnapshot??(partyActors().length||5));
-   if(prefs.scaleEncounters)hints.push(`<b>Optional House Rule — Party Scaling:</b> ${size} PCs vs. reference party of 5; after choosing Exp. or Vet. and evaluating its dice, consider multiplying variable group sizes by ${size}/5 (nearest whole, minimum 1 for a present group). Keep unique and conditional entities unchanged. Original quantities remain above.`);
    const scenarioParts=scene.html.split(/<(?:div|strong)\b[^>]*>\s*(?:Scenario [1-4]|[1-4]\.\s*Scene)\s*<\/(?:div|strong)>/i);
    const selectedText=(scenarioParts[r.total]??'').split(/<h3\b[^>]*>Game Master Guidance/i)[0];
    const social=/merchant|travell?er|trader|negotiat|parley|bargain|friendly|healer|patrol|conversation|watch inspection|retinue/i.test(scene.n+' '+selectedText)&&!/abomination|undead|corrupted nature|vengeful/i.test(scene.n);
@@ -687,7 +803,7 @@ async function run(root,act,pool){
 // Recovery stores the original inputs, dice, confirmations and chat delivery markers.
 // Re-execution uses the recorded tape, not newly rolled outcomes. Existing state
 // is not overwritten while replaying the completed prefix.
-const recoveryVersion='1.1.16';
+const recoveryVersion='1.1.17';
 function snapshotRoot(root){
  const fields={};for(const el of root.querySelectorAll('input[id],select[id]'))fields[el.id]={value:el.value,checked:el.checked,dataset:{...el.dataset}};
  const rows=Array.from(root.querySelectorAll('[data-search-actor]')).map(el=>({name:el.cells[0].textContent,v:el.querySelector('.search-vig').value,mode:el.querySelector('.search-mode').value}));
@@ -714,7 +830,7 @@ async function runRecoverable(root,act,pool){
    replayLimit=0;await saveSite();await savePending();await savePrefs();
    await clearOperation();
  }catch(err){
-   interrupted=operation.events.length?clone(operation):null;if(!interrupted)await clearOperation();site=game.user.getFlag(NS,'symbaroumAdventureSite')??null;pending=game.user.getFlag(NS,orientationKey)??null;expedition=parseFlag(expeditionKey,operation.initial.expedition);delete expedition.favorites;prefs={...defaults,...(game.user.getFlag(NS,settingsKey)??operation.initial.prefs)};
+   interrupted=operation.events.length?clone(operation):null;if(!interrupted)await clearOperation();site=game.user.getFlag(NS,'symbaroumAdventureSite')??null;pending=game.user.getFlag(NS,orientationKey)??null;expedition=parseFlag(expeditionKey,operation.initial.expedition);delete expedition.favorites;prefs=loadPrefs(game.user.getFlag(NS,settingsKey)??operation.initial.prefs);
    throw err;
  }finally{operation=null;cursor=0;replayLimit=0;}
 }
@@ -741,12 +857,18 @@ const adventureDialog=new Dialog({
  title:'Symbaroum — Adventure Console',
  content,
  buttons:{close:{label:'Close'}},
- close:async html=>{
-   activeDialog=undefined;
-   const root=html?.[0]??html;
-   if(!root?.querySelector?.('#vig')||interrupted||busy)return;
-   readPrefs(root);
-   await Promise.all([persistGuide(root),persistSections(root),persistPCs(root),savePrefs()]);
+ close:html=>{
+   if(activeDialog===adventureDialog)activeDialog=undefined;
+   // Wait for the saved UI state before a hotbar reopen can read it.
+   const task=(async()=>{
+     const root=html?.[0]??html;
+     if(!root?.querySelector?.('#vig')||interrupted||busy)return;
+     readPrefs(root);
+     await Promise.all([persistGuide(root),persistSections(root),persistPCs(root),savePrefs()]);
+   })().catch(error=>{console.error('Adventure Console preference save failed',error);ui.notifications.warn('Could not save all Adventure Console preferences.');});
+   const pendingClose=task.finally(()=>{if(closePending===pendingClose)closePending=null;});
+   closePending=pendingClose;
+   return pendingClose;
  },
  render:html=>{
    const root=html?.[0]??html;
@@ -769,7 +891,7 @@ const adventureDialog=new Dialog({
      sel.innerHTML=opt([['auto',best?`Automatic — ${best.name} (${best.v})`:'Automatic — No Eligible PC'],...list.map(p=>[p.key,`${p.name} (${p.v})`]),['manual','Manual Target']],wanted);
      if(![...sel.options].some(o=>o.value===wanted))sel.value='auto';
      prefs.stationPC=sel.value;$('manualDiscField').hidden=sel.value!=='manual';
-     const p=selectedDiscreet(root),target=p?.v,valid=Number.isInteger(target)&&target>=1&&target<=20;
+     const p=selectedDiscreet(root,list),target=p?.v,valid=Number.isInteger(target)&&target>=1&&target<=20;
      $('stationPreview').textContent=valid?`Success Chance: ${target*5}%`:'No Valid Discreet Target';
      $('stationAutomaticStatus').textContent=prefs.skipStationary?'Automatic tests disabled. Manual tests remain available.':'Automatic checks from Day 2 onward.';
      $('summary-station').textContent=valid?`${p.name} • Discreet ${target}`:'No Eligible Target';
@@ -811,6 +933,11 @@ const adventureDialog=new Dialog({
      const search=root.querySelector('[data-act="searchDay"]');search.textContent=!s?'No Ruin Tracked':exhausted?'Finds Exhausted':`Resolve Search Day ${(s.day??0)+1}`;
    };
    const updateTools=()=>{
+     const mode=$('scaleMode').value;
+     $('scalePartyField').hidden=mode!=='party';$('scaleSize').disabled=mode!=='party';
+     $('scaleCustomField').hidden=mode!=='custom';$('scaleMultiplier').disabled=mode!=='custom';
+     const scaling=mode==='off'?null:game.modules.get(NS).api.scalingConfig(prefs,mode==='party'?partyActors().length:5);
+     $('scalePreview').textContent=scaling?scaling.label:mode==='custom'?'Enter a multiplier from 0.1 to 10. Invalid values produce no scaling.':'Original quantities only.';
      const k=$('lootType'),label=k.selectedOptions[0]?.textContent??'Treasure';
      root.querySelector('[data-act="loot"]').textContent='Generate '+label;
      $('summary-treasure').textContent=label+' • '+$('lootQty').value;
@@ -819,7 +946,7 @@ const adventureDialog=new Dialog({
    const updateDisabled=()=>{for(const el of root.querySelectorAll('input,select'))if(interrupted)el.disabled=true;
      for(const b of root.querySelectorAll('button[data-act]')){
        const act=b.dataset.act;
-       b.disabled=busy||!!interrupted&&!['resume','discard'].includes(act)||(['cap','stationary','clearRuin'].includes(act)&&!site)||(act==='searchDay'&&(!site||site.remaining===0))||(act==='clearHistory'&&!expedition.history.length)||(act==='direct'&&!$('pool').value)||(act==='resetOrient'&&!currentOrientation(root))||(act==='undoRuin'&&(!expedition.undo||expedition.undo.after!==expedition.activeRuin||expedition.undo.snapshot!==JSON.stringify(site)));
+       b.disabled=busy||!!interrupted&&!['resume','discard'].includes(act)||(['cap','stationary','clearRuin'].includes(act)&&!site)||(act==='searchDay'&&(!site||site.remaining===0))||(act==='clearHistory'&&!expedition.history.length)||(act==='clearFinds'&&!expedition.history.some(isFindRecord))||(act==='clearRuins'&&!expedition.ruins.length)||(act==='clearRecovered'&&!expedition.conditions.some(c=>c.status==='Recovered'))||(act==='clearConditions'&&!expedition.conditions.length)||(act==='resetDay'&&!expedition.day)||(act==='direct'&&!$('pool').value)||(act==='resetOrient'&&!currentOrientation(root))||(act==='undoRuin'&&(!expedition.undo||expedition.undo.after!==expedition.activeRuin||expedition.undo.snapshot!==JSON.stringify(site)));
      }
      if(busy)for(const b of root.querySelectorAll('button[data-tab],button[data-ui],button[data-method]'))b.disabled=true;
      else for(const b of root.querySelectorAll('button[data-tab],button[data-ui],button[data-method]')){b.disabled=false;}
@@ -836,11 +963,12 @@ const adventureDialog=new Dialog({
      $('expeditionDayTop').textContent=prefs.countDays?'Travel Days: '+expedition.day:'Travel Days: '+expedition.day+' (Manual)';
      if(prefs.tab!=='Travel')return;
      const habitat=['forest','water'].includes($('hab').value)?$('reg').value+' '+$('hab').value:$('hab').value;
-     const actors=Array.from(game.actors),stamp=JSON.stringify(actors.map(a=>[a.uuid,a.name]));
+     const api=game.modules.get(NS).api;
+     const stamp=api.getEncounterActorRevision?.()??JSON.stringify(Array.from(game.actors).map(a=>[a.uuid,a.name]));
      if(stamp!==previewActorStamp){previewCache.clear();previewActorStamp=stamp;}
      if(!previewCache.has(habitat)){
        const scenes=(DATA[habitat]??[]).filter(x=>!/no encounter|roll twice/i.test(x.n));
-       const matched=game.modules.get(NS).api.countEncounterActorMatches(scenes,actors);
+       const matched=game.modules.get(NS).api.countEncounterActorMatches(scenes,game.actors);
        previewCache.set(habitat,matched+' of '+scenes.length+' habitat results have matching world Actor links.');
      }
      $('encounterPreview').textContent=previewCache.get(habitat);
@@ -903,10 +1031,20 @@ const adventureDialog=new Dialog({
      if(interrupted&&act!=='resume')return;
      busy=true;operationInProgress=true;
      // Freeze form inputs during asynchronous operations; capture values before disabling controls.
-     if(act!=='clearHistory'){syncAutomaticGuide(root);readPrefs(root);}const fields=[...root.querySelectorAll('input,select')].filter(x=>!x.disabled);
-     fields.forEach(x=>x.disabled=true);updateDisabled();status.textContent=act==='clearHistory'?'Awaiting confirmation…':'Rolling…';
+     if(!cleanupActions.has(act)){syncAutomaticGuide(root);readPrefs(root);}const fields=[...root.querySelectorAll('input,select')].filter(x=>!x.disabled);
+     fields.forEach(x=>x.disabled=true);updateDisabled();status.textContent=cleanupActions.has(act)?'Awaiting confirmation…':'Rolling…';
      try{
-       if(act==='clearHistory'){status.textContent=await clearHistory()?'Expedition history cleared.':'History unchanged.';return;}
+       if(cleanupActions.has(act)){
+         const oldRoster=expedition.roster;
+         const changed=await performCleanup(act,b.dataset.id);
+         if(changed&&oldRoster!==expedition.roster){
+           renderedLists.delete('rosterList');$('partyRows').innerHTML=partyRows();$('guide').innerHTML=partySelect();
+           if(!$('guide').value)$('guide').value='auto';
+           changeGuide(root);readPrefs(root);await invalidateOrientation(root);await savePrefs();
+         }
+         status.textContent=changed?'Selected expedition records updated.':'No changes made.';
+         return;
+       }
        if(act!=='resume')await Promise.all([persistGuide(root),persistPCs(root),savePrefs(),invalidateOrientation(root)]);
        if(act==='setDay'||act==='advanceDay'){const n=act==='advanceDay'?expedition.day+1:Number($('expDay').value);if(!Number.isSafeInteger(n)||n<0)throw Error('Enter a nonnegative whole day count.');expedition.day=n;await saveExpedition();}
        else if(act==='exportHistory'){const save=foundry.utils?.saveDataToFile??globalThis.saveDataToFile;if(!save)throw Error('Foundry download helper unavailable.');save(JSON.stringify(expedition,null,2),'application/json','symbaroum-expedition.json');}
