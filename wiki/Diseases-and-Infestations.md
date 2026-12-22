@@ -71,7 +71,9 @@ In GM Tools → Options → Diseases and Infestations, **Apply Conditions to Cha
 | Natural recovery | The condition’s modifier shrinks by one point each recovery day and is removed when its tracked deficit is zero. |
 | Mark Recovered / Remove | For linked conditions, confirm removal of only that condition’s effect immediately. Tracking-only records do not change the sheet. |
 
-Weak, Moderate and Strong Disease use Strong; Spite Sickness uses Cunning. The console creates a separate additive Active Effect named Adventure Console — [condition] on the selected world Actor using the Symbaroum system's temporary attribute modifier. The base attribute, unrelated effects and other conditions are preserved. The Actor’s own system recalculates derived values as usual. Multiple linked diseases may stack; each record owns its own modifier and recovery ceiling. Do not alter that managed modifier manually or apply the same disease loss a second time. Infestations and Other / GM Tracked remain tracking only.
+The Actor selector displays the full UUID, for example **Test (UUID: Actor.JSjMNDg3AfGCGdPL)**. To verify it, open the world Actor from the Actors directory and hover over the ID icon in the sheet header for the Copy UUID action. Compare the full `Actor.` UUID when names are identical.
+
+Weak, Moderate and Strong Disease use Strong; Spite Sickness uses Cunning. The console creates a separate additive Active Effect named Adventure Console — [condition] on the selected world Actor using the Symbaroum system's temporary attribute modifier. The base attribute, unrelated effects and other conditions are preserved. The Actor’s own system recalculates derived values as usual. Multiple linked diseases may stack; each record owns its own modifier and recovery ceiling. Do not alter that managed modifier manually or apply the same disease loss a second time. Infestations and Other / GM Tracked do not use automatic attribute modifiers; optional Toughness damage is configured separately.
 
 Linked rolls use the current effective sheet score at the start of each condition resolution; the tracker shows the loss attributable to that individual record. Actual sheet totals can differ when multiple conditions or other modifiers apply. A missing Actor is reported in GM chat; the record can still progress as tracking only. The system schema and permission are checked before any write. Resume Operation reuses the recorded target, dice and absolute effect value, rather than subtracting loss again. Discard reconciles managed effects with the last saved condition records.
 
@@ -83,6 +85,23 @@ Linked rolls use the current effective sheet score at the start of each conditio
 | Day 3: restore one point | 10/10 Recovered | 10, 0, 10; effect removed |
 
 With a separate +2 modifier on the same attribute, a new disease's −1 shifts an effective 12 to 11 while preserving the +2. When recovered, the effect is removed and the total returns to 12. No base score is rewritten. If two linked conditions each apply −1, their combined modifier is −2; recovery of either restores only its own point. Every linked progression card reports the effective sheet result in addition to the tracked condition result, e.g. Character sheet updated · Strong 10 → 9 · Condition modifier −1.
+
+## Optional Daily Toughness Damage
+
+Select **Configure** beside Daily Toughness Damage on an Active condition. This is a GM-configured option independent of automatic attribute loss, available for any condition including parasites and Other / GM Tracked. None is the default.
+
+| Damage Mode | Example | Result |
+| --- | --- | --- |
+| None | — | No additional damage |
+| Fixed Damage | 2 | 2 damage each active day |
+| Roll Damage | 1d4 | Fresh roll each active day |
+| Roll Damage | 2d6+1 | Dice expression with optional modifier |
+
+Fixed damage accepts 1–1000. Rolled expressions accept up to 100 dice, 2–1000 sides and a maximum possible total of 1000; negative totals count as zero. This is direct Toughness damage, with no automatic armor roll. Check **Apply Toughness Damage to Character Sheet** and choose the world Actor by UUID to apply current Toughness damage directly; otherwise chat reports the result only. Attribute and Toughness effects must target the same Actor when both are linked. Only current Toughness is directly changed, not its maximum; Strong modifiers may cause the system to recalculate maximum Toughness. Damage occurs only while the condition remains Active, not on the day it enters recovery. Zero Toughness pauses the record for GM adjudication. Mark Recovered, clear, remove, reset, unlink and discard do not heal previous damage. Resume reuses the recorded roll and Actor receipt; avoid manually applying already-applied wounds.
+
+**Example:** Glint Infestation, current Toughness 12/15, roll damage 1d4. On the next active day a roll of 3 reduces current Toughness to 9/15 if sheet updates are enabled. Fixed 2 would reduce it to 10/15 instead. Chat-only mode reports the same roll but leaves the sheet untouched.
+
+![Daily Toughness damage with Actor identity and current score](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.19/assets/guide/Symbaroum_Chat_19_Toughness_Damage.png)
 
 ## Daily Disease Progression
 
@@ -115,13 +134,13 @@ For normal disease, Strong 0 is fatal in the published rules; Spite Sickness is 
 | Orientation Only, Standalone Actions, Direct Tables, manual stationary test | None; these actions do not represent a full elapsed day. |
 | Set Day Count or Reset Day Count | None; these only edit the expedition counter. |
 
-These condition advances do not depend on whether automatic travel-day counting is enabled. Uncheck Automatically Resolve Conditions Each Day to stop all automatic condition progression; an individual Advance Day button then appears on each active or recovering record. Use it once per actual elapsed day for that condition. Avoid advancing the same in-game day twice. Active infestations and Other / GM Tracked advance their own day counters without automatically applying disease tests or other effects.
+These condition advances do not depend on whether automatic travel-day counting is enabled. Uncheck Automatically Resolve Conditions Each Day to stop all automatic condition progression; an individual Advance Day button then appears on each active or recovering record. It advances only that condition, not the expedition day. Use it once per actual elapsed day for that condition. Avoid advancing the same in-game day twice. Active infestations and Other / GM Tracked advance their own day counters without automatically applying disease tests or other effects.
 
 Condition outcomes appear in GM-only chat. Resolve or resume an interrupted operation before starting another day. Mark Recovered is a GM override that ends further progression; for a linked condition it also removes that condition’s managed modifier after confirmation. For a tracking-only condition it does not restore points. Remove deletes one record; for a linked condition it removes its own effect after confirmation. Clear Recovered removes recovered records. Clear All Conditions and Reset Expedition remain record-only: first uncheck Apply to Character Sheet on any still-linked records to avoid leaving orphaned penalties.
 
 ## Manual Rolls and Treatment
 
-When players roll themselves, or the GM applies treatment or situational modifiers, choose the final loss in the Manual Attribute Loss dropdown and click Enter Loss. This saves the outcome for the next condition day without changing the score, recovery status or day counter. The record displays Next Day: Loss N. Replace the saved result by choosing a different value and pressing Enter Loss, or use Clear Loss to return to normal automatic dice. The saved result is consumed once at the next advancement; it replaces the entire normal day's loss and is counted for recovery. Weak allows 0–1; Moderate and Spite Sickness allow 0–2; Strong allows 1–2 (the unavoidable point is included). A saved zero is not in itself a loss-free day until the day advances.
+When players roll themselves, or the GM applies treatment or situational modifiers, choose the final loss in the Next Day Outcome dropdown and click Queue Loss. This saves the outcome for the next condition day without changing the score, recovery status or day counter. The record displays Next Day: Loss N. Replace the saved result by choosing a different value and pressing Queue Loss, or use Restore Automatic Roll to return to normal automatic dice. The default is Automatic Roll. A queued manual result persists across relaunches but is consumed once at the next advancement, then the selector returns to Automatic Roll if the disease is still active; it replaces the entire normal day's loss and is counted for recovery. Weak allows 0–1; Moderate and Spite Sickness allow 0–2; Strong allows 1–2 (the unavoidable point is included). A saved zero is not in itself a loss-free day until the day advances.
 
 | Treatment | Rule / GM action |
 | --- | --- |
@@ -172,9 +191,9 @@ The following examples assume actual exposure has already been confirmed, no tre
 | Glint Infestation | Damage establishes immediate infestation. GM notes a Day 12 starvation deadline within the published one-to-two-week course; the console increments the record once per elapsed day. | On Day 3 a Medicus succeeds at removal; roll 1d12 armor-ignoring damage, resolve the host's effects and mark the record recovered when appropriate. |
 | Other / GM Tracked | Track a custom three-day fever; record its house-rule tests and deadline in Notes. Day advancement increments the timer, not the attribute loss. | On Day 3 the GM applies the custom outcome, updates the Actor if necessary and marks recovered (or continues tracking). No built-in disease checks are rolled. |
 
-### Example: Enter Loss after treatment
+### Example: Queue Loss after treatment
 
-A weak disease is Active, Day 2, Strong 9/10. The next day's manual test succeeds after a Medicus reroll. Select Loss 0 and click Enter Loss; the record still reads Day 2, Strong 9/10, Active, with Next Day: Loss 0. At the next elapsed day, the console records Day 3, Strong 9 → 9 / 10, Loss 0, Recovering, Manual outcome. On Day 4 it restores one tracked point, becoming Recovered at 10/10. No redundant dice are rolled. In tracking-only mode the Actor sheet remains unchanged; when linked, recovery updates only the condition’s managed modifier.
+A weak disease is Active, Day 2, Strong 9/10. The next day's manual test succeeds after a Medicus reroll. Select Manual Loss: 0 and click Queue Loss; the record still reads Day 2, Strong 9/10, Active, with Next Day: Loss 0. At the next elapsed day, the console records Day 3, Strong 9 → 9 / 10, Loss 0, Recovering, Manual Outcome. On Day 4 it restores one tracked point, becoming Recovered at 10/10. No redundant dice are rolled. In tracking-only mode the Actor sheet remains unchanged; when linked, recovery updates only the condition’s managed modifier.
 
 ### Example: Attribute reaches zero
 
@@ -186,12 +205,12 @@ Each elapsed condition day generates a compact GM-only card, not a new encounter
 
 | Chat heading | Result |
 | --- | --- |
-| Brackish — Weak Disease · Day 2 | Strong 10 → 9 / 10 · Loss 1 · Active |
-| Brackish — Weak Disease · Day 3 | Strong 9 → 9 / 10 · Loss 0 · Recovering |
+| Brackish — Weak Disease · Day 2 | Strong Test · Target 10; Roll 1: 14 — Failure; Strong 10 → 9 / 10 · Loss 1 · Active |
+| Brackish — Weak Disease · Day 3 | Strong Test · Target 9; Roll 1: 6 — Success; Strong 9 → 9 / 10 · Loss 0 · Recovering |
 | Brackish — Weak Disease · Day 4 | Recovery · Strong 9 → 10 / 10 · Recovered |
 
-A parasite card instead reports: **GM-tracked day advanced; apply the condition effects manually.** Tracking-only cards note that no Actor attributes changed. Linked cards show whether the sheet was updated or synchronized, effective attribute before and after, and the condition modifier; unavailable Actors produce a warning. Saved manual outcomes are identified as Manual outcome when applied. Recovered and GM Adjudication records stop daily chat messages. During a travel or search day, these cards precede the closing summary.
+Automatic progression shows every actual test and its effective target, with green successes and red failures; Strong Disease lists the unavoidable point separately. Manual Outcome shows the queued loss and confirms no tests rolled. Recovery states the restored points. If loss exceeds the remaining attribute, the card distinguishes the calculated loss and actual decrease. A parasite card instead reports: **GM-tracked day advanced; apply the condition effects manually.** Tracking-only cards note that no Actor attributes changed. Linked cards show whether the sheet was updated or synchronized, effective attribute before and after, and the condition modifier; unavailable Actors produce a warning. Saved manual outcomes are identified as Manual Outcome when applied. Recovered and GM Adjudication records stop daily chat messages. During a travel or search day, these cards precede the closing summary.
 
 ## References and GM Responsibilities
 
-Published rules: Symbaroum Monster Codex, pp. 169–170 (disease, treatment and infestation); pp. 102–105 (Spite); pp. 46–49 (Glint); p. 151 (Crystal Flies). See the installed Disease & Infestation reference journal and the individual creature cards for the full applicable context. The examples are original walkthroughs of those rules and the console's tracking implementation. The severity roll for generic misfortune, day synchronization, saved manual outcomes, and status labels are module conveniences, not extra official game rules. The GM may opt into automatic disease-attribute effects; damage, treatment costs, venom, special parasite effects and death remain GM-managed.
+Published rules: Symbaroum Monster Codex, pp. 169–170 (disease, treatment and infestation); pp. 102–105 (Spite); pp. 46–49 (Glint); p. 151 (Crystal Flies). See the installed Disease & Infestation reference journal and the individual creature cards for the full applicable context. The examples are original walkthroughs of those rules and the console's tracking implementation. The severity roll for generic misfortune, day synchronization, saved manual outcomes, and status labels are module conveniences, not extra official game rules. The GM may opt into automatic disease-attribute effects; treatment costs, venom, special parasite effects and death remain GM-managed; configured daily Toughness damage is optional.

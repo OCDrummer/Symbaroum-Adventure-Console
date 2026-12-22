@@ -50,7 +50,11 @@ let progress=()=>{};
 async function saveOperationBase(){
  if(operationBase?.id===operation.id&&operationBase.version===operation.version&&operationBase.initial&&operationBase.root)return;
  const base={id:operation.id,version:operation.version,initial:operation.initial,root:operation.root};
- await game.user.setFlag(NS,operationBaseKey,JSON.stringify(base));operationBase=base;
+ if(typeof game.user.update==='function'){
+   await game.user.update({['flags.'+NS+'.'+operationBaseKey]:JSON.stringify(base),['flags.'+NS+'.'+operationKey]:operationPayload()});
+   operationBase=base;return true;
+ }
+ await game.user.setFlag(NS,operationBaseKey,JSON.stringify(base));operationBase=base;return false;
 }
 const operationPayload=()=>{const {id,version,act,pool,events}=operation;return JSON.stringify({id,version,act,pool,events});};
 const saveOperation=()=>game.user.setFlag(NS,operationKey,operationPayload());
@@ -382,11 +386,83 @@ const resultHTML=(recent=false)=>{const list=expedition.history.filter(e=>!recen
 const activeCondition=c=>!!c&&['Active','Recovering'].includes(c.status);
 const conditionDisease=type=>['Weak Disease','Moderate Disease','Strong Disease','Spite Sickness'].includes(type);
 const sheetAttribute=type=>type==='Spite Sickness'?'cunning':'strong';
-const actorByUUID=uuid=>uuid?Array.from(game.actors??[]).find(a=>a.uuid===uuid):null;
+// World Actor UUIDs resolve directly through Foundry's Collection; test/legacy arrays
+// still work without materializing a copy of the entire world Actor list.
+const actorByUUID=uuid=>{
+ if(!/^Actor\.[A-Za-z0-9]+$/.test(uuid??''))return null;
+ if(typeof game.actors?.get==='function'){const a=game.actors.get(uuid.slice(6));return a?.uuid===uuid?a:null;}
+ for(const a of game.actors??[])if(a.uuid===uuid)return a;
+ return null;
+};
 // Only the verified Symbaroum world Actor schema is writable.
 const supportsConditionSheet=(a,type)=>!!(game.system?.id==='symbaroum'&&conditionDisease(type)&&a&&/^Actor\.[^.]+$/.test(a.uuid??'')&&a.isOwner!==false&&Number.isFinite(a.system?.attributes?.[sheetAttribute(type)]?.temporaryMod)&&Number.isInteger(a.system?.attributes?.[sheetAttribute(type)]?.total)&&a.effects&&typeof a.createEmbeddedDocuments==='function'&&typeof a.updateEmbeddedDocuments==='function'&&typeof a.deleteEmbeddedDocuments==='function');
 const conditionActors=type=>sortActors(Array.from(game.actors??[]).filter(a=>supportsConditionSheet(a,type)));
-const conditionActorOptions=(type,value='')=>opt([['','Choose Character Sheet…'],...conditionActors(type).map(a=>[a.uuid,a.name+' ('+a.id+')'])],value);
+const actorOptions=(actors,value='')=>opt([['','Choose Character Sheet…'],...actors.map(a=>[a.uuid,a.name+' (UUID: '+a.uuid+')'])],value);
+const conditionActorOptions=(type,value='',actors=conditionActors(type))=>actorOptions(actors,value);
+const toughnessPath='system.health.toughness.value';
+const supportsToughnessSheet=a=>!!(game.system?.id==='symbaroum'&&validConditionActor(a)&&a.isOwner!==false&&typeof a.update==='function'&&Number.isSafeInteger(a.system?.health?.toughness?.value)&&a.system.health.toughness.value>=0&&Number.isSafeInteger(a.system.health.toughness.max)&&a.system.health.toughness.max>0);
+function parseToughnessDamage(mode,raw,apply=false,actorUuid=''){
+ if(mode==='none')return null;
+ const value=String(raw??'').trim().toLowerCase().replace(/\s+/g,'');
+ let formula;
+ if(mode==='fixed'&&/^\d+$/.test(value)&&Number(value)>=1&&Number(value)<=1000)formula=String(Number(value));
+ else if(mode==='roll'){
+   const m=/^(\d*)d(\d+)([+-]\d+)?$/.exec(value);
+   if(m){const n=Number(m[1]||1),sides=Number(m[2]),mod=Number(m[3]||0);
+     if(n>=1&&n<=100&&sides>=2&&sides<=1000&&Math.abs(mod)<=1000&&n*sides+mod>=1&&n*sides+mod<=1000)formula=n+'d'+sides+(mod>0?'+'+mod:mod<0?String(mod):'');
+   }
+ }
+ if(!formula)throw Error('Enter fixed damage 1–1000 or a bounded dice expression such as 1d4 or 2d6+1 (maximum possible damage 1000).');
+ return {mode,formula,apply:!!apply,...(apply?{actorUuid}: {})};
+}
+async function setToughnessDamage(c,config){
+ if(!c||c.status!=='Active')throw Error('Daily Toughness damage can only be configured for an active condition.');
+ const next=parseToughnessDamage(config.mode,config.formula,config.apply,config.actorUuid);
+ if(next?.apply){
+   const a=actorByUUID(next.actorUuid);
+   if(!supportsToughnessSheet(a))throw Error('Choose a supported Symbaroum world Actor with valid Toughness, or disable sheet updates.');
+   if(c.sheetLink&&c.sheetLink.actorUuid!==a.uuid)throw Error('Toughness and attribute loss must refer to the same Actor.');
+   c.actorUuid=a.uuid;c.name=a.name;
+ }
+ if(next)c.toughnessDamage=next;else delete c.toughnessDamage;
+ await saveExpedition();
+}
+function toughnessSummary(c){
+ const d=c.toughnessDamage;
+ return d&&d.mode!=='none'?esc(d.formula)+' / Day · '+(d.apply?'Apply to Sheet':'Chat Only'):'None';
+}
+const conditionUUIDHelp='To verify the UUID, open the character from the Actors directory and hover over the ID icon in the sheet header for the Copy UUID action. World Actor UUIDs begin with Actor.';
+const validConditionActor=a=>!!a&&/^Actor\.[A-Za-z0-9]+$/.test(a.uuid??'');
+// A present explicit UUID always wins. Never guess between duplicate names or
+// silently rebind a record whose original Actor was deleted.
+function rememberConditionActor(c){
+ const uuid=c.sheetLink?.actorUuid||c.actorUuid;
+ if(uuid){c.actorUuid=uuid;const a=actorByUUID(uuid);return validConditionActor(a)?a:null;}
+ let match=null;
+ for(const a of game.actors??[])if(validConditionActor(a)&&a.name===c.name){if(match)return null;match=a;}
+ if(!match)return null;
+ c.actorUuid=match.uuid;return match;
+}
+async function conditionChatHeader(c,actor){
+ const name=actor?.name??c.name;
+ const tooltip=actor?'UUID: '+actor.uuid:'';
+ let label=esc(name),img='icons/svg/mystery-man.svg';
+ if(actor){
+   const path=typeof actor.img==='string'?actor.img.trim():'';
+   if(path&&!/^(?!https?:)[a-z][a-z0-9+.-]*:/i.test(path)&&!/^\/\//.test(path)&&!/\.(?:webm|mp4|ogv)(?:[?#]|$)/i.test(path))img=path;
+   // Use Foundry's native link rather than a custom sheet-opening handler.
+   try{
+     const editor=foundry.applications.ux.TextEditor?.implementation??globalThis.TextEditor;
+     const markup=`@UUID[${actor.uuid}]{${esc(name.replace(/[{}]/g,''))}}`;
+     label=await editor.enrichHTML(markup,{async:true});
+     const template=document.createElement('template');template.innerHTML=label;
+     const anchor=template.content.querySelector?.('a.content-link');
+     if(anchor){anchor.setAttribute('title',tooltip);anchor.setAttribute('data-tooltip',tooltip);label=template.innerHTML;}
+   }catch{label=esc(name);}
+ }
+ const hover=tooltip?` title="${esc(tooltip)}" data-tooltip="${esc(tooltip)}"`:'';
+ return `<div style="display:flex;align-items:center;gap:7px;margin-bottom:5px;"><img src="${esc(img)}" alt="${esc(name)}"${hover} style="width:40px;height:40px;object-fit:cover;flex:0 0 40px;border:1px solid #aa8a5c;border-radius:3px;"><div style="min-width:0;overflow-wrap:anywhere;"><b><span${hover}>${label}</span> — ${esc(c.type)} · Day ${c.day}</b></div></div>`;
+}
 const conditionLossChoices=c=>c?.status==='Active'?(c.type==='Strong Disease'?[1,2]:c.type==='Weak Disease'?[0,1]:['Moderate Disease','Spite Sickness'].includes(c.type)?[0,1,2]:[]):[];
 const conditionsHTML=()=>expedition.conditions.map(c=>{
  const active=activeCondition(c);
@@ -398,9 +474,10 @@ const conditionsHTML=()=>expedition.conditions.map(c=>{
  <div class="ac-summary-text">Day ${c.day} · ${esc(c.attribute||'GM tracked')}${c.score==null?'':' '+c.score+' / '+c.initial} · ${c.status}</div>
  ${conditionDisease(c.type)&&(c.status!=='Recovered'||c.sheetLink)?`<label class="ac-condition-sheet"><input type="checkbox" data-condition-sheet data-act="${c.sheetLink?'conditionUnlink':'conditionLink'}" data-id="${id}" ${checked(!!c.sheetLink)}>Apply to Character Sheet</label>${c.sheetLink?`<small class="ac-summary-text">${c.sheetWarning?esc(c.sheetWarning):'Linked Actor: '+esc(c.sheetLink.actorName)+' · '+esc(c.attribute)+' −'+Math.max(0,c.initial-c.score)}</small>`:''}`:''}
  ${c.notes?`<small class="ac-condition-notes">${esc(c.notes)}</small>`:''}
+ ${c.status==='Active'?`<div class="ac-row ac-condition-damage"><span class="grow ac-summary-text"><b>Daily Toughness Damage:</b> ${toughnessSummary(c)}</span><button type="button" class="fixed" data-act="conditionDamage" data-id="${id}" title="Configure fixed or rolled daily Toughness damage">Configure</button></div>`:c.toughnessDamage?`<small class="ac-summary-text">Daily Toughness damage paused.</small>`:''}
  <div class="ac-condition-actions">
- ${active?`${prefs.autoConditions?'':`<button type="button" data-act="conditionDay" data-id="${id}" title="Advance this condition once and resolve its daily tests">Advance Day</button>`}
- ${allowManual?`<div class="ac-condition-manual" role="group" aria-label="Manual daily loss for ${name}"><select data-condition-loss="${id}" aria-label="Manual Attribute Loss" title="Save a manual loss for the next condition day">${losses.map(n=>`<option value="${n}"${n===pendingLoss?' selected':''}>Loss ${n}</option>`).join('')}</select><button type="button" data-act="conditionManual" data-id="${id}" title="Save this loss for the next day without advancing time">Enter Loss</button></div>${pendingLoss===null?'':`<span class="ac-summary-text"><b>Next Day: Loss ${pendingLoss}</b></span><button type="button" data-act="conditionClearLoss" data-id="${id}" title="Discard the saved override and roll normally">Clear Loss</button>`}`:''}
+ ${active?`${prefs.autoConditions?'':`<button type="button" data-act="conditionDay" data-id="${id}" title="Advance this condition by one day and resolve its progression without advancing the expedition day.">Advance Day</button>`}
+ ${allowManual?`<div class="ac-condition-manual" role="group" aria-label="Manual daily loss for ${name}"><select data-condition-loss="${id}" aria-label="Next Day Outcome" title="Automatic Roll is the default. Choose a manual loss and click Queue Loss to save it for the next day."><option value="auto"${pendingLoss===null?' selected':''}>Automatic Roll</option>${losses.map(n=>`<option value="${n}"${n===pendingLoss?' selected':''}>Manual Loss: ${n}</option>`).join('')}</select><button type="button" data-act="conditionManual" data-id="${id}" title="Save this loss for the next day without advancing time">Queue Loss</button></div>${pendingLoss===null?'':`<span class="ac-summary-text"><b>Next Day: Loss ${pendingLoss}</b></span><button type="button" data-act="conditionClearLoss" data-id="${id}" title="Discard the saved override and roll normally">Restore Automatic Roll</button>`}`:''}
  <button type="button" data-act="conditionRecover" data-id="${id}">Mark Recovered</button>`:''}
  <button type="button" data-act="conditionRemove" data-id="${id}">Remove</button>
  </div></div>`;
@@ -452,7 +529,7 @@ const content=`<div class="sym-adventure-console ac" aria-label="Symbaroum Adven
 .ac .ac-condition-actions{margin-top:6px}
 .ac .ac-condition-manual{flex:0 1 auto}
 .ac .ac-condition-actions button{flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:28px;white-space:normal!important;overflow-wrap:normal;line-height:1.2}
-.ac .ac-condition-manual select{flex:0 0 90px!important;width:90px!important;min-width:0!important;max-width:100%!important;height:28px}
+.ac .ac-condition-manual select{flex:0 0 140px!important;width:140px!important;min-width:0!important;max-width:100%!important;height:28px}
 .ac.compact-mode #conditionList{gap:4px}
 .ac.compact-mode .ac-condition-card{padding:4px 6px}
 .ac.compact-mode .ac-condition-actions{gap:4px;margin-top:4px}
@@ -489,7 +566,7 @@ ${btn('searchDay','Resolve Search Day','Resolve the configured search method and
 ${section('expedition','Expedition Day',`<div class="ac-grid">${field('expDay','Completed Travel Days',inp('expDay',expedition.day,'type="number" min="0" step="1"'))}${btn('setDay','Set Day Count','Does not change excavation days or roll events.')}</div><label><input id="countDays" type="checkbox" ${checked(prefs.countDays)}>Count Completed Travel Days Automatically</label><div class="ac-row ac-inline-buttons">${btn('advanceDay','Advance Day Manually')}${btn('resetDay','Reset Day Count','Reset only the completed travel-day count.','ac-destructive')}</div>`,true)}
 ${section('roster','Party Roster',`<div id="rosterMode" class="ac-summary-text"></div><div id="rosterList"></div><div class="ac-row ac-inline-buttons">${btn('saveRoster','Save Selected PCs')}${btn('autoRoster','Use Automatic Party')}</div>`,false)}
 ${section('ruinHistory','Discovered Ruins',`<div id="ruinHistoryList"></div><div class="ac-row ac-inline-buttons ac-history-actions">${btn('undoRuin','Undo Last Clear or Switch','Restore previous active site without reversing awards.')}${btn('clearRuins','Clear All Ruins','Permanently remove every saved ruin, including the active ruin.','ac-destructive')}</div>`,true)}
-${section('conditions','Diseases and Infestations',`<label><input id="autoConditions" type="checkbox" ${checked(prefs.autoConditions)}>Automatically Resolve Conditions Each Day</label><small id="autoConditionsNote">${prefs.autoConditions?'Advance after completed travel days, search days and manually advanced days.':'Use Advance Day on individual conditions.'}</small><div id="conditionList">${conditionsHTML()}</div><div class="ac-grid">${field('condName','Character',inp('condName','','type="text" list="ac-party-names" placeholder="PC name"'))}<datalist id="ac-party-names">${partyActors().map(a=>`<option value="${esc(a.name)}"></option>`).join('')}</datalist>${field('condType','Condition',sel('condType',[['Weak Disease','Weak Disease'],['Moderate Disease','Moderate Disease'],['Strong Disease','Strong Disease'],['Spite Sickness','Spite Sickness'],['Glint Infestation','Glint Infestation'],['Spite Infestation','Spite Infestation'],['Other','Other / GM Tracked']],'Weak Disease'))}${field('condAttr','Affected Attribute',sel('condAttr',['Accurate','Cunning','Discreet','Persuasive','Quick','Resolute','Strong','Vigilant'].map(x=>[x,x]),'Strong'))}${field('condScore','Current Attribute Score',inp('condScore','','type="number" min="1" max="20" placeholder="1–20"'))}<div class="ac-span">${field('condNotes','Notes / Treatment / Deadline',inp('condNotes','','type="text"'))}</div></div><label><input id="condApplySheet" type="checkbox" ${checked(prefs.conditionSheetDefault)}>Apply to Character Sheet</label><div id="condSheetField" ${prefs.conditionSheetDefault?'':'hidden'}>${field('condSheetActor','Linked World Actor',`<select id="condSheetActor">${conditionActorOptions('Weak Disease')}</select>`)}<small>Uses a separate temporary attribute effect; base attributes and other effects stay intact.</small></div>${btn('addCondition','Add Condition','Add a condition; sheet updates are opt-in.')}<div class="ac-row ac-inline-buttons ac-history-actions">${btn('clearRecovered','Clear Recovered','Remove only recovered conditions.','ac-destructive')}${btn('clearConditions','Clear All Conditions','Remove all tracked conditions without changing Actor sheets.','ac-destructive')}</div>`,false)}
+${section('conditions','Diseases and Infestations',`<label><input id="autoConditions" type="checkbox" ${checked(prefs.autoConditions)}>Automatically Resolve Conditions Each Day</label><small id="autoConditionsNote">${prefs.autoConditions?'Advance after completed travel days, search days and manually advanced days.':'Use Advance Day on individual conditions.'}</small><div id="conditionList">${conditionsHTML()}</div><div class="ac-grid">${field('condName','Character',inp('condName','','type="text" list="ac-party-names" placeholder="PC name"'))}<datalist id="ac-party-names">${partyActors().map(a=>`<option value="${esc(a.name)}"></option>`).join('')}</datalist>${field('condType','Condition',sel('condType',[['Weak Disease','Weak Disease'],['Moderate Disease','Moderate Disease'],['Strong Disease','Strong Disease'],['Spite Sickness','Spite Sickness'],['Glint Infestation','Glint Infestation'],['Spite Infestation','Spite Infestation'],['Other','Other / GM Tracked']],'Weak Disease'))}${field('condAttr','Affected Attribute',sel('condAttr',['Accurate','Cunning','Discreet','Persuasive','Quick','Resolute','Strong','Vigilant'].map(x=>[x,x]),'Strong'))}${field('condScore','Current Attribute Score',inp('condScore','','type="number" min="1" max="20" placeholder="1–20"'))}<div class="ac-span">${field('condNotes','Notes / Treatment / Deadline',inp('condNotes','','type="text"'))}</div></div><label><input id="condApplySheet" type="checkbox" ${checked(prefs.conditionSheetDefault)}>Apply to Character Sheet</label><div id="condSheetField" ${prefs.conditionSheetDefault?'':'hidden'}>${field('condSheetActor','Linked World Actor',`<select id="condSheetActor">${prefs.conditionSheetDefault?conditionActorOptions('Weak Disease'):actorOptions([])}</select>`)}<small>Uses a separate temporary attribute effect; base attributes and other effects stay intact.</small><small style="display:block;margin-top:3px;">${esc(conditionUUIDHelp)}</small></div>${btn('addCondition','Add Condition','Add a condition; sheet updates are opt-in.')}<div class="ac-row ac-inline-buttons ac-history-actions">${btn('clearRecovered','Clear Recovered','Remove only recovered conditions.','ac-destructive')}${btn('clearConditions','Clear All Conditions','Remove all tracked conditions without changing Actor sheets.','ac-destructive')}</div>`,false)}
 ${section('history','Expedition History',`<div class="ac-row ac-inline-buttons ac-history-actions">${btn('exportHistory','Export Expedition Record','Download your saved expedition before clearing history.')}${btn('clearFinds','Clear Finds History','Remove recorded finds only, preserving other activity and excavation progress.','ac-destructive')}${btn('clearHistory','Clear All History','Clear all recorded history and Recent Results after confirmation.','ac-destructive')}</div><div id="historyList"></div><small>Showing last 30 entries. Export includes up to 500 retained results and all saved ruins and conditions.</small>`,false)}
 </div>
 <div data-panel="GM Tools" class="ac-panel" ${prefs.tab==='GM Tools'?'':'hidden'}>
@@ -843,7 +920,8 @@ async function run(root,act,pool){
 // Recovery stores the original inputs, dice, confirmations and chat delivery markers.
 // Re-execution uses the recorded tape, not newly rolled outcomes. Existing state
 // is not overwritten while replaying the completed prefix.
-const recoveryVersion='1.1.18';
+const recoveryVersion='1.1.19';
+const compatibleRecoveryVersions=new Set(['1.1.18',recoveryVersion]);
 function snapshotRoot(root){
  const fields={};for(const el of root.querySelectorAll('input[id],select[id]'))fields[el.id]={value:el.value,checked:el.checked,dataset:{...el.dataset}};
  const rows=Array.from(root.querySelectorAll('[data-search-actor]')).map(el=>({name:el.cells[0].textContent,v:el.querySelector('.search-vig').value,mode:el.querySelector('.search-mode').value}));
@@ -855,12 +933,13 @@ async function runRecoverable(root,act,pool){
  if(act==='conditionLink'){
    const c=expedition.conditions.find(c=>c.id===pool?.id),a=actorByUUID(pool?.actorUuid);
    if(!activeCondition(c)||c.sheetLink||!supportsConditionSheet(a,c.type))throw Error('Choose a supported world Actor for an active condition.');
+   if(c.toughnessDamage?.apply&&c.toughnessDamage.actorUuid!==a.uuid)throw Error('Toughness and attribute loss must refer to the same Actor.');
    if(a.system.attributes[sheetAttribute(c.type)].total!==c.initial)throw Error('Restore the Actor’s original condition score ('+c.initial+') before linking, to prevent double application.');
  }
  if(act!=='resume'&&(!recoverable.has(act)||(act==='advanceDay'&&(!prefs.autoConditions||!expedition.conditions.some(activeCondition)))))return run(root,act,pool);
  if(act==='resume'){
    if(!interrupted)throw Error('No interrupted operation.');
-   if(interrupted.version!==recoveryVersion)throw Error('Recovery was recorded by another release. Discard recovery to retain current progress.');
+   if(!compatibleRecoveryVersions.has(interrupted.version))throw Error('Recovery was recorded by another release. Discard recovery to retain current progress.');
    if(!interrupted.initial||!interrupted.root)throw Error('Recovery starting snapshot missing. Discard recovery to retain saved progress.');
    operation=clone(interrupted);site=clone(operation.initial.site);pending=clone(operation.initial.pending);expedition=clone(operation.initial.expedition);delete expedition.favorites;prefs=clone(operation.initial.prefs);
  }else{
@@ -869,7 +948,7 @@ async function runRecoverable(root,act,pool){
  }
  cursor=0;replayLimit=operation.events.length;
  try{
-   await saveOperationBase();await saveOperation();progress(act==='resume'?'Resuming recorded operation…':'Starting operation…');
+   if(!await saveOperationBase())await saveOperation();progress(act==='resume'?'Resuming recorded operation…':'Starting operation…');
    await run(restoreRoot(operation.root),operation.act,operation.pool);
    if(cursor!==operation.events.length)throw Error('Recovery did not consume the entire recorded sequence.');
    replayLimit=0;await saveSite();await savePending();await savePrefs();
@@ -996,12 +1075,13 @@ async function changeConditionSheet(act,pool){
      if(total!==c.initial)throw Error("The linked Actor must have the original score ("+c.initial+"). Remove any manually applied disease loss first, or keep tracking only.");
      return result;
    });
-   c.sheetLink=link;c.name=link.actorName;
+   c.sheetLink=link;c.actorUuid=link.actorUuid;c.name=link.actorName;
    const result=await syncSheetEffect(c,Math.max(0,c.initial-c.score),'link');
    c.sheetWarning=result.warning||'';
  }else{
    if(act==='conditionUnlink'&&!c.sheetLink)return;
    if(c.sheetLink){
+     c.actorUuid=c.sheetLink.actorUuid;
      const result=await syncSheetEffect(c,0,act,true);
      if(result.warning)await note(c.name+' — '+result.warning);
      delete c.sheetLink;delete c.sheetWarning;
@@ -1012,31 +1092,89 @@ async function changeConditionSheet(act,pool){
  }
  await saveExpedition(true);
 }
+// Record the intended wound and its receipt in the same Actor update. If the
+// server applied the update but its response was lost, resume reads the receipt
+// instead of taking a new relative decrement. Unlike disease effects, wounds
+// are actual damage and are never healed by recovery, unlink or discard.
+async function resolveToughnessDamage(c){
+ const config=c.toughnessDamage;if(!config||c.status!=='Active')return null;
+ const d=parseToughnessDamage(config.mode,config.formula,config.apply,config.actorUuid);
+ if(!d)return null;
+ const die=d.mode==='roll'?await roll(d.formula):null;
+ const amount=Math.max(0,die?die.total:Number(d.formula));
+ if(!Number.isSafeInteger(amount)||amount>1000)throw Error('Invalid Toughness damage result.');
+ if(!d.apply)return {formula:d.formula,amount,die,applied:false};
+ const result=await sheetStep(c.id+':toughness:'+c.day,async()=>{
+   const a=actorByUUID(d.actorUuid);
+   if(!supportsToughnessSheet(a))return {applied:false,warning:'Linked Toughness Actor unavailable; no damage applied.'};
+   const receiptName='toughnessReceipt'+String(game.user.id).replace(/[^A-Za-z0-9]/g,'');
+   const key=operation?operation.id+':'+c.id+':'+c.day:null;
+   const receipt=a.getFlag?.(NS,receiptName)??a.flags?.[NS]?.[receiptName];
+   if(key&&receipt?.key===key)return receipt.result;
+   const t=a.system.health.toughness,before=t.value,after=Math.max(0,before-amount);
+   const result={applied:true,before,after,max:t.max,actual:before-after};
+   if(before!==after||key){
+     const change={[toughnessPath]:after};
+     if(key)change['flags.'+NS+'.'+receiptName]={key,result};
+     await a.update(change);
+     if(a.system.health.toughness.value!==after)throw Error('Toughness update did not match the expected result. Review the Actor before resuming.');
+   }
+   return result;
+ });
+ if(result.applied&&result.after===0)c.status='GM Adjudication';
+ return {...result,formula:d.formula,amount,die};
+}
+function conditionChatBody(c,{before,target,rolls,lost,unavoidable,mode,sheetText,notice,damage}){
+ const divider='border-top:1px solid #b6a88b;padding-top:5px;margin-top:5px;';
+ const line=(left,right)=>`<div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px;margin:2px 0;"><span>${left}</span><span>${right}</span></div>`;
+ const tag=(label,good)=>`<b style="color:${good?'#285b3b':'#983333'};background:${good?'#e5eee2':'#f3e1dc'};border-radius:2px;padding:1px 3px;">${label}</b>`;
+ let content='';
+ if(mode==='automatic'){
+   content=`<div style="${divider}"><b>${esc(c.attribute)} Test · Target ${target}</b>${rolls.map((r,i)=>line('Roll '+(i+1)+': '+esc(r.total),tag(r.total<=target?'✓ Success':'✗ Failure',r.total<=target))).join('')}${unavoidable?'<small>Unavoidable Loss: '+unavoidable+'</small>':''}</div>`;
+ }else if(mode==='manual'){
+   content=`<div style="${divider}"><b>Manual Outcome</b><div>GM-entered loss: ${lost}</div><small>No tests rolled.${unavoidable?' Includes unavoidable loss of '+unavoidable+'.':''}</small></div>`;
+ }else if(mode==='recovery'){
+   content=`<div style="${divider}"><b>Recovery</b><div>Restore ${c.score-before} attribute point${c.score-before===1?'':'s'}.</div></div>`;
+ }else{
+   content=`<div style="${divider}">${esc(notice)}</div>`;
+ }
+ if(mode==='automatic'||mode==='manual'||mode==='recovery'){
+   const delta=c.score-before;
+   const result=mode==='recovery'?tag('Restored '+Math.max(0,delta),true):delta<0?tag('Loss '+(-delta),false):' <b>Loss 0</b>';
+   content+=`<div style="${divider}">${line('<b>'+esc(c.attribute)+': '+before+' → '+c.score+' / '+c.initial+'</b>',result)}${mode!=='recovery'&&lost!==-delta?'<small>Calculated loss: '+lost+' (limited by remaining attribute).</small>':''}</div>`;
+ }
+ if(damage){
+   content+=`<div style="${divider}"><b>Daily Toughness Damage</b>${line(damage.die?'Roll: '+esc(damage.formula):'Fixed Damage',tag(esc(damage.amount),false))}${damage.applied?line('<b>Toughness: '+damage.before+' → '+damage.after+' / '+damage.max+'</b>',tag('−'+damage.actual,false))+'<small>Character sheet updated.'+(damage.after===0?' Toughness is zero; GM adjudication required.':'')+'</small>':'<small>'+esc(damage.warning||'Chat only — no Toughness changed.')+'</small>'}</div>`;
+ }
+ content+=`<div style="margin-top:3px;">Status: <b>${c.status==='GM Adjudication'?tag(esc(c.status),false):c.status==='Recovered'?tag(esc(c.status),true):esc(c.status)}</b></div><div style="margin-top:5px;"><small>${esc(sheetText)}</small></div>`;
+ return content;
+}
 async function resolveCondition(c,manualLoss=null){
  if(!activeCondition(c))return;
+ const actor=rememberConditionActor(c);
  const chosen=manualLoss??c.pendingLoss??null,manual=chosen!==null&&conditionLossChoices(c).includes(chosen);
  const before=c.score;
  const snapshot=c.sheetLink?await sheetSnapshot(c):null;
  const target=snapshot?Math.max(0,snapshot.target):c.score;
  c.day=(c.day??0)+1;
  delete c.pendingLoss;
- const rolls=[];let lost=0,detail='';
+ const rolls=[];let lost=0,unavoidable=0,mode='tracked',notice='';
  if(c.status==='Recovering'){
    c.score=Math.min(c.initial,c.score+1);if(c.score===c.initial)c.status='Recovered';
-   detail='Recovery · '+esc(c.attribute)+' '+before+' → '+c.score+' / '+c.initial+' · '+esc(c.status);
+   mode='recovery';
  }else{
    const severity=c.type==='Spite Sickness'?'Moderate Disease':c.type;
    if(conditionLossChoices(c).length&&Number.isInteger(c.score)&&c.score>0&&target>0){
-     const tests=severity==='Moderate Disease'?2:1,unavoidable=severity==='Strong Disease'?1:0;
+     const tests=severity==='Moderate Disease'?2:1;unavoidable=severity==='Strong Disease'?1:0;
+     mode=manual?'manual':'automatic';
      lost=unavoidable;if(manual)lost=chosen;else for(let i=0;i<tests;i++){const r=await roll('1d20');rolls.push(r);if(r.total>target)lost++;}
      c.score=Math.max(0,c.score-(snapshot?Math.min(lost,target):lost));
      if(severity==='Strong Disease')c.good=lost===1?(c.good??0)+1:0;else if(lost===0)c.good=(c.good??0)+1;
      if(c.score>0&&c.good>=(severity==='Weak Disease'?1:2))c.status=c.score===c.initial?'Recovered':'Recovering';
      if(c.score===0)c.status='GM Adjudication';
-     detail=esc(c.attribute)+' '+before+' → '+c.score+' / '+c.initial+' · Loss '+lost+' · '+esc(c.status)+(manual?' · Manual outcome':snapshot?' · Test target '+target:'');
    }else{
      if(c.score===0||conditionDisease(c.type)&&target===0)c.status='GM Adjudication';
-     detail=conditionDisease(c.type)&&target===0?'Effective attribute is zero · GM Adjudication.':'GM-tracked day advanced; apply the condition effects manually.';
+     notice=conditionDisease(c.type)&&(target===0||c.score===0)?'Effective or tracked attribute is zero. No tests rolled.':'GM-tracked day advanced; apply the condition effects manually.';
    }
  }
  let sheetText='No Actor attributes changed.';
@@ -1050,9 +1188,12 @@ async function resolveCondition(c,manualLoss=null){
      sheetText='Character sheet '+(result.before===result.after?'synchronized':'updated')+' · '+c.attribute+' '+result.before+' → '+result.after+' · Condition modifier '+(result.loss?'−'+result.loss:'0')+(c.status==='GM Adjudication'?' · GM Adjudication':'');
    }
  }
+ const damage=await resolveToughnessDamage(c);
+ if(damage?.applied&&sheetText==='No Actor attributes changed.')sheetText='No condition attribute modifier applied.';
+ const chatRolls=damage?.die?[...rolls,damage.die]:rolls;
  // The completed chat marker and resulting condition state share one User update.
  // On recovery the saved initial expedition and original roll log reproduce this day.
- await chat(`<div class="ac-condition-result" style="border:1px solid #aa8a5c;padding:6px"><b>${esc(c.name)} — ${esc(c.type)} · Day ${c.day}</b><p>${detail}</p><small>${esc(sheetText)}</small></div>`,rolls.length?rolls:undefined,true);
+ await chat(`<div class="ac-condition-result" style="border:1px solid #aa8a5c;padding:6px">${await conditionChatHeader(c,actor)}${conditionChatBody(c,{before,target,rolls,lost,unavoidable,mode,sheetText,notice,damage})}</div>`,chatRolls.length?chatRolls:undefined,true);
  await saveExpedition(true);
 }
 const adventureDialog=new Dialog({
@@ -1148,7 +1289,7 @@ const adventureDialog=new Dialog({
    const updateDisabled=()=>{if($('condApplySheet'))$('condApplySheet').disabled=busy||!!interrupted||!conditionDisease($('condType').value);for(const el of root.querySelectorAll('input,select'))if(interrupted)el.disabled=true;
      for(const b of root.querySelectorAll('button[data-act],input[data-condition-sheet]')){
        const act=b.dataset.act;
-       b.disabled=busy||!!interrupted&&!['resume','discard'].includes(act)||(['cap','stationary','clearRuin'].includes(act)&&!site)||(act==='searchDay'&&(!site||site.remaining===0))||(act==='clearHistory'&&!expedition.history.length)||(act==='clearFinds'&&!expedition.history.some(isFindRecord))||(act==='clearRuins'&&!expedition.ruins.length)||(act==='clearRecovered'&&!expedition.conditions.some(c=>c.status==='Recovered'))||(act==='clearConditions'&&!expedition.conditions.length)||(act==='resetDay'&&!expedition.day)||(act==='direct'&&!$('pool').value)||(act==='resetOrient'&&!currentOrientation(root))||(act==='undoRuin'&&(!expedition.undo||expedition.undo.after!==expedition.activeRuin||expedition.undo.snapshot!==JSON.stringify(site)));
+       b.disabled=busy||!!interrupted&&!['resume','discard'].includes(act)||(['cap','stationary','clearRuin'].includes(act)&&!site)||(act==='searchDay'&&(!site||site.remaining===0))||(act==='clearHistory'&&!expedition.history.length)||(act==='clearFinds'&&!expedition.history.some(isFindRecord))||(act==='clearRuins'&&!expedition.ruins.length)||(act==='clearRecovered'&&!expedition.conditions.some(c=>c.status==='Recovered'))||(act==='clearConditions'&&!expedition.conditions.length)||(act==='resetDay'&&!expedition.day)||(act==='conditionManual'&&b.closest('.ac-condition-manual')?.querySelector('select')?.value==='auto')||(act==='direct'&&!$('pool').value)||(act==='resetOrient'&&!currentOrientation(root))||(act==='undoRuin'&&(!expedition.undo||expedition.undo.after!==expedition.activeRuin||expedition.undo.snapshot!==JSON.stringify(site)));
      }
      if(busy)for(const b of root.querySelectorAll('button[data-tab],button[data-ui],button[data-method]'))b.disabled=true;
      else for(const b of root.querySelectorAll('button[data-tab],button[data-ui],button[data-method]')){b.disabled=false;}
@@ -1215,8 +1356,11 @@ const adventureDialog=new Dialog({
      if(supported)$('condAttr').value=type==='Spite Sickness'?'Cunning':'Strong';
      if(!supported)apply.checked=false;
      $('condSheetField').hidden=!supported||!apply.checked;apply.disabled=!supported||!!interrupted;
-     const prior=select.value,matched=conditionActors(type).filter(a=>a.name===$('condName').value);
-     select.innerHTML=conditionActorOptions(type,prior||(matched.length===1?matched[0].uuid:''));
+     if(supported&&apply.checked){
+       const prior=select.value,actors=conditionActors(type),matched=actors.filter(a=>a.name===$('condName').value);
+       const next=conditionActorOptions(type,prior||(matched.length===1?matched[0].uuid:''),actors);
+       if(select.dataset.acOptions!==next){select.innerHTML=next;select.dataset.acOptions=next;}
+     }
      const linked=apply.checked&&actorByUUID(select.value);
      const actor=linked||partyActors().find(a=>a.name===$('condName').value);
      if(linked)$('condName').value=linked.name;
@@ -1225,8 +1369,19 @@ const adventureDialog=new Dialog({
      $('condName').readOnly=!!linked;$('condScore').readOnly=!!linked;
    };
    const chooseSheet=c=>new Promise(resolve=>{
-     const matched=conditionActors(c.type).filter(a=>a.name===c.name);
-     const dialog=new Dialog({title:'Apply Condition to Character Sheet',content:`<p>Choose the exact world Actor. A separate temporary modifier preserves base attributes and unrelated effects.</p><p>For an existing condition, first remove any manually applied loss so the sheet shows its original score (${esc(c.initial)}).</p><select id="ac-condition-link-actor">${conditionActorOptions(c.type,matched.length===1?matched[0].uuid:'')}</select>`,buttons:{cancel:{label:'Cancel',callback:()=>resolve(null)},link:{label:'Link Sheet',callback:html=>resolve((html?.[0]??html).querySelector('#ac-condition-link-actor').value||null)}},default:'cancel',close:()=>resolve(null)},{width:420});dialog.render(true);
+     const actors=conditionActors(c.type),matched=actors.filter(a=>a.name===c.name);
+     const selected=c.actorUuid||(matched.length===1?matched[0].uuid:'');
+     const dialog=new Dialog({title:'Apply Condition to Character Sheet',content:`<p>Choose the exact world Actor. A separate temporary modifier preserves base attributes and unrelated effects.</p><p>For an existing condition, first remove any manually applied loss so the sheet shows its original score (${esc(c.initial)}).</p><select id="ac-condition-link-actor" style="width:100%;">${conditionActorOptions(c.type,selected,actors)}</select><p><small>${esc(conditionUUIDHelp)}</small></p>`,buttons:{cancel:{label:'Cancel',callback:()=>resolve(null)},link:{label:'Link Sheet',callback:html=>resolve((html?.[0]??html).querySelector('#ac-condition-link-actor').value||null)}},default:'cancel',close:()=>resolve(null)},{width:480});dialog.render(true);
+   });
+   const chooseDamage=c=>new Promise(resolve=>{
+     const d=c.toughnessDamage??{mode:'none',formula:'',apply:false},actors=sortActors(Array.from(game.actors??[]).filter(a=>supportsToughnessSheet(a)&&(!c.sheetLink||a.uuid===c.sheetLink.actorUuid)));
+     const matches=actors.filter(a=>a.name===c.name),selected=d.actorUuid||c.sheetLink?.actorUuid||c.actorUuid||(matches.length===1?matches[0].uuid:'');
+     const dialog=new Dialog({title:'Daily Toughness Damage',content:`<p><b>${esc(c.name)} — ${esc(c.type)}</b></p><p>Optional GM-configured damage for each day the condition remains Active. Recovery does not heal wounds.</p><label>Damage Mode<select id="ac-damage-mode" style="width:100%">${opt([['none','None'],['fixed','Fixed Damage'],['roll','Roll Damage']],d.mode)}</select></label><div id="ac-damage-fields" ${d.mode==='none'?'hidden':''}><label>Damage Amount / Dice Expression<input id="ac-damage-formula" type="text" value="${esc(d.formula)}" placeholder="2 or 1d4" style="width:100%"></label><label><input type="checkbox" id="ac-damage-apply" ${checked(d.apply)}> Apply Toughness Damage to Character Sheet</label><div id="ac-damage-sheet" ${d.apply?'':'hidden'}><label>World Actor<select id="ac-damage-actor" style="width:100%">${actorOptions(actors,selected)}</select></label><small>${esc(conditionUUIDHelp)}</small></div></div>`,render:html=>{
+       const el=html?.[0]??html,q=id=>el.querySelector('#'+id),mode=q('ac-damage-mode'),apply=q('ac-damage-apply'),amount=q('ac-damage-formula');
+       const refresh=()=>{q('ac-damage-fields').hidden=mode.value==='none';q('ac-damage-sheet').hidden=!apply.checked;};
+       mode.addEventListener('change',()=>{amount.value=mode.value==='roll'?'1d4':mode.value==='fixed'?'2':'';refresh();});
+       apply.addEventListener('change',refresh);refresh();
+     },buttons:{cancel:{label:'Cancel',callback:()=>resolve(null)},save:{label:'Save',callback:html=>{const el=html?.[0]??html,q=id=>el.querySelector('#'+id);resolve({mode:q('ac-damage-mode').value,formula:q('ac-damage-formula').value,apply:q('ac-damage-apply').checked,actorUuid:q('ac-damage-actor').value});}}},default:'save',close:()=>resolve(null)},{width:480});dialog.render(true);
    });
    on($('condName'),'change',loadConditionScore);on($('condType'),'change',()=>{if(conditionDisease($('condType').value)&&$('condApplySheet').disabled)$('condApplySheet').checked=prefs.conditionSheetDefault;loadConditionScore();});on($('condAttr'),'change',loadConditionScore);on($('condApplySheet'),'change',loadConditionScore);on($('condSheetActor'),'change',loadConditionScore);
    on($('conditionSheetDefault'),'change',()=>{$('condApplySheet').checked=$('conditionSheetDefault').checked;loadConditionScore();});
@@ -1248,7 +1403,7 @@ const adventureDialog=new Dialog({
      if(!b.dataset.act)return;
      const act=b.dataset.act;
      if(act==='discard'){
-       if(await confirmAction('Discard Recovery?', '<p>Keep completed cards and saved progress? Unresolved steps will be abandoned; no awards are reversed. Linked condition effects will be reconciled with the last saved condition records.</p>')){try{await reconcileDiscardedSheetSteps();await clearOperation();for(const el of root.querySelectorAll('input,select'))el.disabled=false;refresh();}catch(err){report(err);}}return;
+       if(await confirmAction('Discard Recovery?', '<p>Keep completed cards and saved progress? Unresolved steps will be abandoned; no awards are reversed. Linked attribute effects will be reconciled with the last saved condition records. Toughness damage already applied is not reversed.</p>')){try{await reconcileDiscardedSheetSteps();await clearOperation();for(const el of root.querySelectorAll('input,select'))el.disabled=false;refresh();}catch(err){report(err);}}return;
      }
      if(interrupted&&act!=='resume')return;
      busy=true;operationInProgress=true;
@@ -1282,11 +1437,13 @@ const adventureDialog=new Dialog({
          if((conditionDisease(type)&&score===null)||(score!==null&&(!Number.isInteger(score)||score<1||score>20)))throw Error('Enter a current attribute score from 1 to 20.');
          const c={id:id(),name,type,attribute:attr,score,initial:score,day:0,good:0,status:'Active',notes:$('condNotes').value};
          if(linked)c.sheetLink=makeSheetLink(actor,c);
+         rememberConditionActor(c);
          expedition.conditions.push(c);await saveExpedition();
          $('condApplySheet').checked=conditionDisease(type)&&prefs.conditionSheetDefault;loadConditionScore();
        }
+       else if(act==='conditionDamage'){const c=expedition.conditions.find(c=>c.id===b.dataset.id);if(c){const config=await chooseDamage(c);if(config)await setToughnessDamage(c,config);}}
        else if(act==='conditionDay')await runRecoverable(root,act,b.dataset.id);
-       else if(act==='conditionManual'){const c=expedition.conditions.find(c=>c.id===b.dataset.id);const loss=Number(Array.from(root.querySelectorAll('[data-condition-loss]')).find(e=>e.dataset.conditionLoss===b.dataset.id)?.value);await queueConditionLoss(c,loss);}
+       else if(act==='conditionManual'){const c=expedition.conditions.find(c=>c.id===b.dataset.id);const value=Array.from(root.querySelectorAll('[data-condition-loss]')).find(e=>e.dataset.conditionLoss===b.dataset.id)?.value;await queueConditionLoss(c,value==='auto'||value==null||value===''?NaN:Number(value));}
        else if(act==='conditionClearLoss')await clearConditionLoss(expedition.conditions.find(c=>c.id===b.dataset.id));
        else if(act==='conditionLink'||act==='conditionUnlink'||act==='conditionRecover'||act==='conditionRemove'){
          const c=expedition.conditions.find(c=>c.id===b.dataset.id);
@@ -1296,7 +1453,7 @@ const adventureDialog=new Dialog({
          }
        }
        else {await runRecoverable(root,act,b.dataset.pool);if(act==='resume'&&!interrupted){for(const id of prefTextIds){if($(id)&&prefs[id]!=null)$(id).value=prefs[id];}for(const id of prefCheckIds){if($(id))$(id).checked=!!prefs[id];}$('autoStationary').checked=!prefs.skipStationary;$('partyRows').innerHTML=partyRows();$('guide').innerHTML=partySelect();}}
-       await savePrefs();status.textContent=act==='conditionManual'?'Manual loss saved for the next condition day.':act==='conditionClearLoss'?'Manual loss cleared.':'Complete — see GM chat.';
+       await savePrefs();status.textContent=act==='conditionManual'?'Manual loss saved for the next condition day.':act==='conditionClearLoss'?'Automatic Roll restored.':'Complete — see GM chat.';
      }catch(err){report(err);}
      finally{
        busy=false;operationInProgress=false;fields.forEach(x=>{x.disabled=false;});if(act==='resume'&&!interrupted)for(const el of root.querySelectorAll('input,select'))el.disabled=false;
@@ -1304,6 +1461,7 @@ const adventureDialog=new Dialog({
      }
    };
    on(root,'click',click);
+   on(root,'change',e=>{if(e.target?.matches?.('select[data-condition-loss]'))updateDisabled();});
    // Initial option values are restored before the first refresh; old PC and guide flags remain authoritative.
    if(!Array.from($('guide').options).some(o=>o.value===prefs.guide)){
      $('guide').value='manual';changeGuide(root);prefs.guide='manual';savePrefs().catch(report);

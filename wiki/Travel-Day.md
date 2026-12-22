@@ -58,7 +58,7 @@ See [Diseases and Infestations](Diseases-and-Infestations) for conditional misfo
 
 With no recorded Orientation, this action draws from the baseline daily-event table. In Wild Davokar, a roll of 1 results in no events. The opening banner identifies the baseline; the closing banner reports no daily events. No Orientation test or excavation is rolled. For a complete travel day with ruin discovery, see [page 05a](Worked-Example-Ruin-Discovery).
 
-![Baseline daily-event draw with no daily events and bookends](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.18/assets/guide/Symbaroum_Chat_14_Daily_Events_Only.png)
+![Baseline daily-event draw with no daily events and bookends](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.19/assets/guide/Symbaroum_Chat_14_Daily_Events_Only.png)
 
 **Daily Events Only.** The start and end cards surround the daily-event result, even when no event is generated.
 

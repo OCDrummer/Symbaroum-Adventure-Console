@@ -8,8 +8,8 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum — Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = "1.1.18";
-let catalogPromise, consolePoolCatalog, consolePools, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false,sessionReady=false,findIndex;
+const VERSION = "1.1.19";
+let catalogPromise, artworkCatalogPromise, consolePoolCatalog, consolePools, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false,sessionReady=false,findIndex;
 
 function flags(values) { return {[ID]: values}; }
 function flag(doc, key) { return doc.getFlag(ID, key); }
@@ -70,10 +70,18 @@ async function catalog() {
       if(!r.ok) throw new Error(`Catalog could not be loaded (HTTP ${r.status}). Check the module folder.`);
       const d=await r.json();
       if(d.version!==1 || !d.cards || !d.sheets || !d.pools) throw new Error("Invalid travel catalog.");
-      return resolveArtwork(d);
+      return d;
     }).catch(e => {catalogPromise=undefined; throw e;});
   }
   return catalogPromise;
+}
+// Normal sessions use packaged, build-validated artwork without probing hundreds
+// of files. A full install, upgrade or explicitly requested repair still
+// verifies artwork and refreshes managed documents.
+async function catalogWithArtwork(){
+  const d=await catalog();
+  if(!artworkCatalogPromise)artworkCatalogPromise=resolveArtwork(d).then(result=>{consolePoolCatalog=undefined;return result;}).catch(error=>{artworkCatalogPromise=undefined;throw error;});
+  return artworkCatalogPromise;
 }
 function indexDocuments() {
   pages = new Map();
@@ -194,9 +202,16 @@ function stripGuideArchives(html) {
 function refreshGuideHTML(before,c) {
   if(typeof before!=="string")return before;
   let clean=stripGuideArchives(before);
+  if(c.html.includes("v1.1.19 / PACKAGE v36")&&clean.includes("v1.1.18 / PACKAGE v35")){
+    if([1,7].includes(c.guidePage)){
+      const first=/^\s*<div\b[^>]*>/i.exec(clean),end=first?matchedElementEnd(clean,"div",first[0].length):-1;
+      if(end>=0)return c.html+clean.slice(end);
+    }
+    return clean.replace("v1.1.18 / PACKAGE v35","v1.1.19 / PACKAGE v36").replaceAll("v1.1.18 expedition","v1.1.19 expedition");
+  }
   // Replace the managed shipped guide block on a version upgrade; preserve
   // sibling GM notes and never archive a previous managed page.
-  if([1,2,3,5,7].includes(c.guidePage)&&c.html.includes("v1.1.18 / PACKAGE v35") && /v1\.1\.(?:[7-9]|1[0-7]) \/ PACKAGE v\d+/.test(clean)){
+  if([1,2,3,5,7].includes(c.guidePage)&&c.html.includes("v1.1.19 / PACKAGE v36") && /v1\.1\.(?:[7-9]|1[0-7]) \/ PACKAGE v\d+/.test(clean)){
     const first=/^\s*<div\b[^>]*>/i.exec(clean),end=first?matchedElementEnd(clean,"div",first[0].length):-1;
     if(end>=0)return c.html+clean.slice(end);
   }
@@ -281,10 +296,10 @@ function refreshGuideHTML(before,c) {
       const first=/^\s*<div\b[^>]*>/i.exec(html),end=first?matchedElementEnd(html,"div",first[0].length):-1;
       if(end>=0)return c.html+html.slice(end);
     }
-    return html.replace("v1.1.16 / PACKAGE v33","v1.1.18 / PACKAGE v35");
+    return html.replace("v1.1.16 / PACKAGE v33","v1.1.19 / PACKAGE v36");
   };
-  if(clean.includes("v1.1.18 / PACKAGE v35"))return clean;
-  if(clean.includes("v1.1.17 / PACKAGE v34"))return clean.replace("v1.1.17 / PACKAGE v34","v1.1.18 / PACKAGE v35");
+  if(clean.includes("v1.1.19 / PACKAGE v36"))return clean;
+  if(clean.includes("v1.1.17 / PACKAGE v34"))return clean.replace("v1.1.17 / PACKAGE v34","v1.1.19 / PACKAGE v36");
   const current="v1.1.16 / PACKAGE v33",priorVersions=["v1.1.15 / PACKAGE v32","v1.1.14 / PACKAGE v31","v1.1.13 / PACKAGE v30","v1.1.12 / PACKAGE v29","v1.1.11 / PACKAGE v28","v1.1.10 / PACKAGE v27","v1.1.9 / PACKAGE v26","v1.1.8 / PACKAGE v25","v1.1.7 / PACKAGE v24"];
   if(clean.includes(current))return upgrade34(clean);
   // Refresh the version and new guide-selection instructions in existing live guides.
@@ -368,7 +383,7 @@ async function syncArtwork() {
   if(artworkSynced)return;
   if(artworkAudit)return artworkAudit;
   artworkAudit=(async()=>{
-    const d=await catalog();
+    const d=await catalogWithArtwork();
     for(const entry of game.journal)if(flag(entry,"kind")==="journal")await refreshManagedPages(entry,d.cards);
     for(const table of game.tables)if(flag(table,"kind")==="table")await refreshManagedResults(table,d.cards);
     indexDocuments();
@@ -398,11 +413,11 @@ async function ensureLaunchers() {
 async function performInstall({automatic=false}={}) {
   gmOnly();
   if(artworkAudit)await artworkAudit;
-  if(!automatic)catalogPromise=undefined;
+  if(!automatic){catalogPromise=undefined;artworkCatalogPromise=undefined;}
   sessionReady=false;findIndex=undefined;
   artworkSynced=false;
   const mf=await ensureLaunchers();
-  const d=await catalog();
+  const d=await catalogWithArtwork();
   notify("Creating fresh Symbaroum journals. Please leave Foundry open until installation completes.");
   const jf=await folder("JournalEntry"), tf=await folder("RollTable");
   for(const [sheet,ids] of Object.entries(d.sheets)) {
@@ -551,7 +566,7 @@ function automaticInstall() {
           notify(`${LABEL}: Installing or completing world content automatically…`);
           const installed=await install({confirmed:true,automatic:true});sessionReady=!!installed;return installed;
         }
-        await syncArtwork();
+        if(old!==VERSION)await syncArtwork();
         if(game.settings.get(ID,"installedVersion")!==VERSION){
           await game.settings.set(ID,"installedVersion",VERSION);
           notify(`${LABEL}: Updated to v${VERSION}. Your existing world content is ready.`);
@@ -561,7 +576,7 @@ function automaticInstall() {
         console.error(LABEL,"Automatic installation attempt",attempt+1,error);
         if(attempt===1){fail(error);return false;}
         notify(`${LABEL}: Installation interrupted. Retrying automatically…`);
-        catalogPromise=undefined;
+        catalogPromise=artworkCatalogPromise=undefined;
         artworkSynced=false;
         await new Promise(resolve=>setTimeout(resolve,1000));
       }

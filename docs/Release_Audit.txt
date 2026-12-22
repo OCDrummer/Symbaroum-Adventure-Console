@@ -322,3 +322,19 @@ recovery rule tables, treatments, infestations, examples for all seven
 tracker types, time synchronization, sheet updates and GM chat examples.
 The 18 existing guide images are retained. Source roll table ranges,
 item data and non-guide catalog pages remain unchanged.
+
+
+RELEASE v1.1.19 / Package v36 — condition cards, Toughness, performance
+Full UUID selector and help; portraits, Actor links, actual dice and outcomes;
+Automatic Roll default, queued single-day manual loss, reset and recovery.
+Optional fixed or rolled daily current Toughness damage per Active record;
+independent Actor opt-in, atomic receipt with damage, recovery does not heal.
+Normal current-version startup skips artwork probes and full content refresh;
+required document IDs still verified, full repair and upgrades retained.
+Native direct Actor lookups; lazy condition Actor selector; initial operation
+snapshot/tape written in one atomic User update. No audited table range,
+non-guide card, native Item data or existing artwork changed. All 13 guide
+pages and 17 wiki Markdown files reviewed; nineteen chat captures.
+Mock Foundry tests cover fixed/rolled damage, linked and tracking-only,
+recovery, zero, uncertain Actor and chat delivery, and old recovery tapes.
+Actual Foundry world testing remains pending.

@@ -10,7 +10,7 @@ This module has been tested on Foundry V13.
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.18**
+**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.19**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 
@@ -24,11 +24,13 @@ Back up your world, enable **Symbaroum — Adventure Console**, and open the wor
 
 <img width="618" height="735" alt="image" src="https://github.com/user-attachments/assets/38d0c3fe-aecc-4560-a83a-bbbd77f0a0d1" />
 
-## Version 1.1.18
+## Version 1.1.19
 
+- **New:** Character portraits, clickable Actor names and UUID tooltips; automatic dice/test targets and success/failure, queued manual loss, and optional fixed or rolled daily Toughness damage with separate sheet opt-in.
+- **Performance:** Current-version normal startup skips unnecessary artwork probes and full managed-document refresh; complete ID checks and repair paths retained. Direct Actor UUID lookup and one atomic initial recovery checkpoint reduce repeat work.
 - Automatically resolve tracked conditions after a completed travel or search day (on by default). Manual advancement remains available when automation is off.
 - Optional per-condition **Apply to Character Sheet** and saved default in GM Tools → Options (off initially). Weak, Moderate and Strong diseases and Spite Sickness use individual temporary attribute effects; base attributes and other effects are preserved.
-- Enter Loss saves a manual outcome for the next elapsed day, including zero. Clear Loss cancels that override. Recovery removes only the condition’s own modifier.
+- Queue Loss saves a manual outcome for the next elapsed day, including zero. Restore Automatic Roll cancels that override. After resolution, the selector returns to Automatic Roll; chat displays the actual test targets, dice, and outcomes. Recovery removes only the condition’s own modifier.
 - Select All in Reset Expedition, larger Travel Days label, clearer recorded Orientation status. Bulk reset is record-only; unlink active sheet effects first.
 - Expanded GM User Guide and Wiki: exposure, progression, treatments, parasite rules, examples for every condition, and GM chat examples.
 - All previous table ranges, item data and illustrations retained.
@@ -54,7 +56,7 @@ Back up your world, enable **Symbaroum — Adventure Console**, and open the wor
 | Bundled find artwork | 186 |
 | GM guide pages | 13 |
 
-The guide includes probability references, excavation examples, interface examples, 18 GM chat examples, and a condition reference with progression, recovery, treatment, parasite rules and worked examples for every tracked condition type. See the GM User Guide in Foundry for detailed instructions and [docs](docs/) for installation macros and audit references.
+The guide includes probability references, excavation examples, interface examples, 19 GM chat examples, and a condition reference with progression, recovery, treatment, parasite rules and worked examples for every tracked condition type. See the GM User Guide in Foundry for detailed instructions and [docs](docs/) for installation macros and audit references.
 
 
 

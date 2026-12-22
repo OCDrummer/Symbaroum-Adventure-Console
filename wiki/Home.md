@@ -1,6 +1,6 @@
 # Symbaroum — Adventure Console
 
-**Documentation for module v1.1.18 (Package v35).**
+**Documentation for module v1.1.19 (Package v36).**
 
 An unofficial GM companion for Symbaroum 1e in Foundry VTT 13. Resolve days of travel, generate encounters and hazards, discover and excavate ruins, and manage persistent expeditions and award illustrated native Items without leaving a compact interface.
 
@@ -17,11 +17,11 @@ An unofficial GM companion for Symbaroum 1e in Foundry VTT 13. Resolve days of t
 | Native find Items | 608 |
 | Bundled find artwork | 186 |
 | GM user-guide pages | 13 |
-| GM chat examples | 18 |
+| GM chat examples | 19 |
 
-## What’s New in v1.1.18
+## What’s New in v1.1.19
 
-Automatic condition progression after elapsed travel/search days, optional per-condition sheet updates with a saved default off, queued manual loss outcomes, condition-aware recovery, Select All in Reset Expedition, larger Travel Days count, and clearer Orientation status. Full disease and infestation rules, treatment tables, worked examples for every tracked condition, and chat examples are included in the GM User Guide and wiki. All source table ranges and odds are unchanged.
+Condition cards now include Actor portraits, native Actor links, UUID tooltips, actual success/failure rolls, test targets, clear recovery results and a one-day manual loss override. Optional daily Toughness damage supports fixed values and dice expressions, with independent sheet updates. Normal startup avoids redundant full artwork probes and document refreshes, Actor lookups use direct world IDs, and initial recovery checkpoints are batched. All previous expedition and condition workflows, audited table ranges and Items are preserved.
 
 ## Choose Your Workflow
 

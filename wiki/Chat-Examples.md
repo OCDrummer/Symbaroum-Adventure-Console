@@ -19,7 +19,7 @@ The following are separate examples, not additional events at the already exhaus
 
 The GM runs the Orientation Only test and rolls 17 against a target of 13. The failure automatically triggers a regional misfortune. In this example, the roll of 1 selects Abandoned Campsite. The failure banner and misfortune card are combined in one message. Expand the card for consequences; use the travel-day control when you want the full day sequence.
 
-![Orientation failure combined with the Abandoned Campsite misfortune](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.18/assets/guide/Symbaroum_Chat_07_Orientation_Failure.png)
+![Orientation failure combined with the Abandoned Campsite misfortune](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.19/assets/guide/Symbaroum_Chat_07_Orientation_Failure.png)
 
 **Chat 7.** One red failure banner and its automatic follow-up card; no disconnected duplicate roll-table listing.
 
@@ -27,7 +27,7 @@ The GM runs the Orientation Only test and rolls 17 against a target of 13. The f
 
 In Direct Tables select Books and enter 1d6 as the draw quantity. The quantity die is rolled once, yielding two. A Direct Table Draw banner names Books and displays Quantity: 2 (1d6), with the quantity die attached. Each result card is numbered 1 of 2 or 2 of 2 and identifies the quantity result. Individual table rolls remain attached to their respective messages. These standalone draws do not decrement a tracked ruin’s cap.
 
-![Two Book cards numbered 1 of 2 and 2 of 2 with quantity and table dice](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.18/assets/guide/Symbaroum_Chat_08_Quantity_Draw.png)
+![Two Book cards numbered 1 of 2 and 2 of 2 with quantity and table dice](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.19/assets/guide/Symbaroum_Chat_08_Quantity_Draw.png)
 
 **Chat 8.** One slate-blue DIRECT TABLE DRAW banner precedes both numbered cards. Each result has a separate clickable title and draggable Item link. The GM can open it or drag it onto a character sheet directly.
 
@@ -35,7 +35,7 @@ In Direct Tables select Books and enter 1d6 as the draw quantity. The quantity d
 
 In Treasure Generation, select Books and enter 1d6. In this example the quantity die yields two, so the GENERATING BOOKS card appears before both finds. This same batch logic applies to all supported categories and Random Finds. One result has no separate banner, and a zero quantity produces only a no-results banner. No end banner is needed; all these draws are independent of excavation.
 
-![Generating Books slate-blue banner with two numbered book results](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.18/assets/guide/Symbaroum_Chat_13_Treasure_Batch.png)
+![Generating Books slate-blue banner with two numbered book results](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.19/assets/guide/Symbaroum_Chat_13_Treasure_Batch.png)
 
 **Treasure Generation.** The quantity die is attached once to the batch banner. Each book has its own table roll, journal title link and Item drag link.
 
@@ -45,21 +45,31 @@ The new Expedition history retains result references. Use Recent Results to open
 
 **Chat 15: special terrain result 96 triggers Hunger Fury (8); the two dice, trigger and Bright regional recommendation are together.**
 
-![GM chat example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.18/assets/guide/Symbaroum_Chat_15_Combined_Vengeful_Terrain.png)
+![GM chat example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.19/assets/guide/Symbaroum_Chat_15_Combined_Vengeful_Terrain.png)
 
 **Chat 16: Orientation failure, Lair of Evil, extra raw encounter and suggested scenario share one card.**
 
-![GM chat example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.18/assets/guide/Symbaroum_Chat_16_Combined_Lair_of_Evil.png)
+![GM chat example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.19/assets/guide/Symbaroum_Chat_16_Combined_Lair_of_Evil.png)
 
 **Chat 17: regional water composition excerpt; Wild is recommended, while Bright and Dark quantities remain available.**
 
-![GM chat example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.18/assets/guide/Symbaroum_Chat_17_Regional_Water.png)
+![GM chat example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.19/assets/guide/Symbaroum_Chat_17_Regional_Water.png)
 
 **Chat 18: direct Settlements & Outposts draw suggests one of four scenes without resolving automatic follow-ups.**
 
-![GM chat example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.18/assets/guide/Symbaroum_Chat_18_Settlement_Scenario.png)
+![GM chat example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.19/assets/guide/Symbaroum_Chat_18_Settlement_Scenario.png)
 
 
 ## Condition Progression
 
 GM-only progression cards appear before the end of a completed travel or excavation day when condition advancement is enabled. A linked condition adds the actual sheet update: **Character sheet updated · Strong 10 → 9 · Condition modifier −1**. On recovery its own effect is removed; when the checkbox is off the card instead notes that no Actor attributes changed. See the [worked condition examples](Diseases-and-Infestations#worked-examples).
+
+Daily condition progression and recovery cards display the world Actor portrait and a clickable Actor name when the character can be identified. Hover over the name or portrait to see its full UUID. Tracking-only conditions use an exact, unique world Actor name if no UUID has been saved; a missing or ambiguous Actor instead shows a generic portrait and plain name. Identification does not enable sheet updates.
+
+Automatic disease cards display the actual attribute test target and each d20 result, marking Success (green) or Failure (red). For example, a Moderate Disease at target 9 rolls 6 (success) and 14 (failure): Strong 9 → 8 / 10, Loss 1. Strong Disease lists its unavoidable loss; a queued manual outcome identifies the GM-entered loss and states that no tests rolled. Recovery shows the restored points. The final status and the actual sheet change are reported separately.
+
+## Daily Toughness Damage
+
+Optional direct or rolled damage appears alongside any attribute result. In this example a 1d4 roll inflicts 3 current Toughness points (12 → 9 of 15). The card identifies the Actor and sheet result. Chat-only mode never writes an Actor.
+
+![Daily Toughness damage](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.19/assets/guide/Symbaroum_Chat_19_Toughness_Damage.png)

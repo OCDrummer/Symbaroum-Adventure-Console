@@ -42,10 +42,10 @@ jobs:
               z.extractall(".")
           PY
 
-      - name: Materialize v35 guide pages
+      - name: Materialize v36 guide pages
         run: |
-          if [ "$(python3 -c 'import json; print(json.load(open("module.json"))["version"])')"  = "1.1.18" ]; then
-            python3 tools/materialize-guide-v35.py
+          if [ "$(python3 -c 'import json; print(json.load(open("module.json"))["version"])')"  = "1.1.19" ]; then
+            python3 tools/materialize-guide-v36.py
           fi
 
       - name: Validate source and run mock Foundry tests
@@ -97,10 +97,10 @@ jobs:
               assert z.read(module["id"] + "/module.json") == Path("module.json").read_bytes()
               for path in cat["artwork"]["moduleFiles"] + cat["artwork"]["guideFiles"]:
                   assert module["id"] + "/" + path in z.namelist(), path
-          assert len(cat["artwork"]["guideFiles"]) == 18
+          assert len(cat["artwork"]["guideFiles"]) == 19
           assert all(p.is_file() for p in Path("wiki").glob("*.md"))
           assert len(list(Path("wiki").glob("*.md"))) == 17
-          wiki_archive = dist / "Symbaroum_Adventure_Console_Wiki_v35.zip"
+          wiki_archive = dist / "Symbaroum_Adventure_Console_Wiki_v36.zip"
           with zipfile.ZipFile(wiki_archive,"w",zipfile.ZIP_DEFLATED) as w:
               for p in sorted(Path("wiki").glob("*.md")):
                   w.write(p,p.name)
@@ -126,14 +126,14 @@ jobs:
           git diff --cached --quiet || git commit -m "Populate complete Adventure Console source and artwork"
           git push origin HEAD:main
 
-      - name: Commit verified v35 guide catalog
+      - name: Commit verified v36 guide catalog
         run: |
           set -euo pipefail
           if ! git diff --quiet -- data/catalog.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data/catalog.json
-            git commit -m "Materialize verified v35 GM guide catalog"
+            git commit -m "Materialize verified v36 GM guide catalog"
             git push origin HEAD:main
           fi
 
@@ -148,10 +148,10 @@ jobs:
             echo "Release $RELEASE_TAG already exists. Refusing to overwrite published release files."
             exit 0
           fi
-          gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt dist/Symbaroum_Adventure_Console_Wiki_v35.zip \
+          gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt dist/Symbaroum_Adventure_Console_Wiki_v36.zip \
             --target "$(git rev-parse HEAD)" \
             --title "Symbaroum — Adventure Console $RELEASE_TAG" \
-            --notes "Foundry VTT v13 • Package v35. Automatic elapsed-day condition progression, queued manual loss, optional per-condition character sheet effects with saved default off, recovery and unlinking, Select All expedition reset, larger Travel Days counter and clearer Orientation status. Complete condition rules, treatment tables, worked examples and GM chat examples in the journal and wiki. All 44 audited tables, 608 Items and bundled artwork retained. Mock Foundry tests passed; verify live sheet integration in a test world." \
+            --notes "Foundry VTT v13 • Package v36. Character portraits, linked Actor names and UUID guidance, actual disease test rolls, Automatic Roll and queued manual loss, optional fixed or rolled daily Toughness damage with separate sheet opt-in and safe recovery. Faster normal startup, direct Actor lookups, and batched recovery initialization. Updated journal, nineteen chat examples and wiki. All 44 audited tables, 608 Items and bundled artwork retained. Mock Foundry tests passed; verify live sheet integration in a test world." \
             --latest
 
 
@@ -183,7 +183,7 @@ jobs:
           git -C "$wiki_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C "$wiki_dir" add -- "Home.md" "_Sidebar.md" $(find wiki -maxdepth 1 -name '*.md' ! -name 'Home.md' ! -name '_Sidebar.md' -printf '%f ')
           if ! git -C "$wiki_dir" diff --cached --quiet; then
-            git -C "$wiki_dir" commit -m "Update Adventure Console Wiki for v1.1.18"
+            git -C "$wiki_dir" commit -m "Update Adventure Console Wiki for v1.1.19"
             git -C "$wiki_dir" -c "http.https://github.com/.extraheader=$auth" push origin HEAD
           fi
           echo "Wiki cloned and synchronized: $(git -C "$wiki_dir" rev-parse HEAD)"
