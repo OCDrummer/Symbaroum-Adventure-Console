@@ -89,3 +89,5 @@ The capped expectation is E[min(C, X)], where C is remaining capacity and X is t
 Release audit
 
 All 44 original pools, 2,228 ranges, nine daily flag distributions and eight raw habitat distributions were compared to the supplied workbook. Misfortune severity weights were checked independently. The shipped module is the source for these odds. Additional scenarios, GM choices, custom tables and alternative published procedures change actual play outcomes.
+
+The v1.1.15 expedition, recovery and convenience features do not change these audited source-table probabilities. Optional disposition recommendations add a separate 1d4 for suitable scenes; optional scaling is advisory only and does not change the shipped quantities.

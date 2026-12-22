@@ -18,7 +18,9 @@ Alternatively, obtain the full archive from [Releases](https://github.com/OCDrum
 flowchart TD
  A["Open Adventure Console"] --> T["Travel"]
  A --> E["Excavation"]
+ A --> X["Expedition"]
  A --> G["GM Tools"]
+ X --> P["Saved party, sites, history and conditions"]
  T --> O["Orientation and daily events"]
  T --> S["Standalone Actions"]
  O -->|Ruin discovered| E
@@ -42,9 +44,11 @@ The **Symbaroum — Adventure Console** is a GM-only companion for Symbaroum (1e
 
 1. Install or upgrade the module, enable it in your Symbaroum world, and open the world as GM. Content installs automatically; wait for the completion notification.
 2. Open the Macro Directory, then **Symbaroum — Adventure Console**. Drag the launcher of the same name to your hotbar if desired.
-3. Choose Travel, Excavation, or GM Tools. Each section can be expanded or collapsed. The top expand/collapse buttons act on the current tab and the location section. The last tab, section states, guide, PC scores, resolution choices and options are remembered.
+3. Choose Travel, Excavation, Expedition, or GM Tools. Each section can be expanded or collapsed. The top expand/collapse buttons act on the current tab and the location section. The last tab, section states, guide, PC scores, resolution choices and options are remembered.
 4. In chat, click a card header to reveal GM information. The title links to its journal page; the separate Item link can be dragged to a character sheet.
 
 ## Fresh Installation
 
 This release is a separate module with a new identity, new world documents and new preferences. It does not import, change, or delete content from the earlier Travel Console. Use a clean test world to avoid duplicates, or back up your existing world and remove old package content before installation. The fourteen chat examples use the console’s output with fixed example rolls. Foundry themes and native dice widgets may look different.
+
+The fourth tab, [Expedition](Expedition), keeps the roster, saved ruins, completed travel-day count, conditions, history and export. Section help buttons open guide pages; the toolbar also toggles Compact Mode.

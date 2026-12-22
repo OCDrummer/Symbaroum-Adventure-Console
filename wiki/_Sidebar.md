@@ -5,6 +5,8 @@
 - [Orientation Test](Orientation-Test)
 - [Travel Day](Travel-Day)
 - [Standalone Actions](Standalone-Actions)
+- [Diseases and Infestations](Diseases-and-Infestations)
+- [Expedition](Expedition)
 - [Ruins and Excavation](Ruins-and-Excavation)
 - [Worked Example: Day 1](Worked-Example-Ruin-Discovery)
 - [Worked Example: Day 2](Worked-Example-Search-Day-Two)

@@ -1,8 +1,8 @@
 # Symbaroum — Adventure Console
 
-**Documentation for module v1.1.14 (Package v31).**
+**Documentation for module v1.1.15 (Package v32).**
 
-An unofficial GM companion for Symbaroum 1e in Foundry VTT 13. Resolve days of travel, generate encounters and hazards, discover and excavate ruins, and award illustrated native Items without leaving a compact interface.
+An unofficial GM companion for Symbaroum 1e in Foundry VTT 13. Resolve days of travel, generate encounters and hazards, discover and excavate ruins, and manage persistent expeditions and award illustrated native Items without leaving a compact interface.
 
 [Repository](https://github.com/OCDrummer/Symbaroum-Adventure-Console) · [Get the module](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest) · [Start here](Getting-Started)
 
@@ -17,7 +17,7 @@ An unofficial GM companion for Symbaroum 1e in Foundry VTT 13. Resolve days of t
 | Native find Items | 608 |
 | Bundled find artwork | 186 |
 | GM user-guide pages | 13 |
-| GM chat examples | 14 |
+| GM chat examples | 18 |
 
 ## Choose Your Workflow
 
@@ -25,7 +25,9 @@ An unofficial GM companion for Symbaroum 1e in Foundry VTT 13. Resolve days of t
 flowchart TD
  A["Open Adventure Console"] --> T["Travel"]
  A --> E["Excavation"]
+ A --> X["Expedition"]
  A --> G["GM Tools"]
+ X --> P["Roster, travel days, ruins, condition records and recovery"]
  T --> O["Orientation and daily events"]
  T --> S["Standalone Actions"]
  O -->|Ruin discovered| E
@@ -43,6 +45,8 @@ flowchart TD
 - [Orientation Test](Orientation-Test)
 - [Travel Day](Travel-Day)
 - [Standalone Actions](Standalone-Actions)
+- [Diseases and Infestations](Diseases-and-Infestations)
+- [Expedition](Expedition)
 - [Ruins and Excavation](Ruins-and-Excavation)
 - [Worked Example: Day 1](Worked-Example-Ruin-Discovery)
 - [Worked Example: Day 2](Worked-Example-Search-Day-Two)

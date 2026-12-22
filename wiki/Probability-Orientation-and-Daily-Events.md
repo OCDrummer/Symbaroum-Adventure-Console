@@ -80,3 +80,5 @@ For a qualified Vigilant 13 guide with no modifier, ordinary pass is 25%, great 
 | Dark | 35.0% | 61.5% | 79.8% | 49.8% | 96.5% |
 
 At fixed target 13, the chance of at least one failed orientation in seven independent travel days is 95.1%. This does not mean every failure causes combat. Event flags indicate potential scenes, not automatically hostile battles.
+
+The v1.1.15 expedition, recovery and convenience features do not change these audited source-table probabilities. Optional disposition recommendations add a separate 1d4 for suitable scenes; optional scaling is advisory only and does not change the shipped quantities.

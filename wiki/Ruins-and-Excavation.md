@@ -12,6 +12,8 @@
 
 ## Logic Flow
 
+See [Diseases and Infestations](Diseases-and-Infestations) for conditional misfortune/encounter chat cards, exposure, treatment and condition tracking in Expedition.
+
 ```mermaid
 flowchart TD
  A["Generate or discover ruin"] --> B["Roll maximum finds once; remaining = maximum"]
@@ -22,7 +24,7 @@ flowchart TD
  D -->|Yes| E["Start of Search Day; next day number"]
  E --> F{"Day 2+ and auto stationary enabled?"}
  F -->|Yes| G["Discreet test using selected participating PC or GM target"]
- G -->|Fail| H["Encounter Check; may yield No Encounter"]
+ G -->|Fail| H["Encounter Check; suggest a scenario if an encounter occurs"]
  G -->|Pass| I["Resolve Vigilant searches"]
  H --> I
  F -->|No| I
@@ -51,7 +53,9 @@ flowchart TD
 2. In Ruin Details, adjust the maximum when needed; recovered finds are retained and the cap cannot be set below the number recovered. A matching MAXIMUM FINDS UPDATED card shows the maximum, recovered and remaining finds.
 3. Choose Roll PC Tests to roll Vigilant or enter each PC’s manual pass/fail; Not Searching excludes them. Choose Enter Successes when players have already rolled: enter only successful Vigilant tests. Edit Participating PCs to identify who is present for the stationary test.
 4. Enable Sparse with Treasure only for a sparse site. Each successful search then has the additional 50% find check; no find consumes no slot.
-5. Choose the stationary Discreet tester: Automatic (highest participating PC), a named participating PC, or a GM target override. The selected name and score appear in the section. Day 2 and later automatically run the test, regardless of search resolution mode, when Automatically Roll Stationary Discreet Tests is checked immediately above Resolve Search Day (default). Uncheck it to skip automatic tests. This per-GM preference is saved; manual stationary tests remain available independently. A failure triggers an Encounter Check (which can return No Encounter). The manual button runs an additional stationary test without advancing the day; its success or failure banner identifies it as manual. With automatic tests enabled, a manual test does not replace the next day’s automatic test.
+5. Choose the stationary Discreet tester: Automatic (highest participating PC), a named participating PC, or a GM target override. The selected name and score appear in the section. Day 2 and later automatically run the test, regardless of search resolution mode, when Automatically Roll Stationary Discreet Tests is checked immediately above Resolve Search Day (default). Uncheck it to skip automatic tests. This per-GM preference is saved; manual stationary tests remain available independently. A failure triggers an Encounter Check (which can return No Encounter). If a scene occurs, a 1d4 suggests one of its four scenarios, without restricting the GM’s choice. The manual button runs an additional stationary test without advancing the day; its success or failure banner identifies it as manual. With automatic tests enabled, a manual test does not replace the next day’s automatic test.
 6. Click Resolve Search Day. A Start of Search Day card shows the ruin, starting finds remaining, participating PC count (or the entered successful Vigilant test count), and whether the Day 2+ automatic stationary test is required or skipped. It appears before the rolls. The day number advances by one (for example, a site showing Day 2 is about to start Search Day 3). Each recovered find immediately rolls its type and item, decrementing the site cap by one (even debris). Results are tied to the site’s original region and habitat. The day summary separately reports Successful Vigilant Tests, Finds Recovered, and remaining finds; a stationary failure is reported only when applicable.
 
-A depleted site remains tracked until explicitly cleared or replaced by a new ruin. No automatic clearing occurs. Use the worked examples on pages 05a and 05b for GM chat output.
+A depleted site remains active until cleared or switched. All discovered sites and their progress remain available in Expedition. No automatic clearing occurs. Use the worked examples on pages 05a and 05b for GM chat output.
+
+Use [Expedition → Discovered Ruins](Expedition#discovered-ruins) to reopen a previously saved site. Clear Ruin only clears the active selection; it preserves its maximum, remaining finds, region, habitat and search day. Undo Last Clear or Switch is available only until the current active site changes.

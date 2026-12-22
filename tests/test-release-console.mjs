@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import {placeItemLinkInHeader as itemHeader,itemLinkMarkup} from '../scripts/item-links.mjs';
 import {linkEncounterActors} from '../scripts/actor-links.mjs';
 const ID='symbaroum-adventure-console';
 const base=new URL('../',import.meta.url);
@@ -7,8 +8,32 @@ const d=JSON.parse(await fs.readFile(new URL('data/catalog.json',base),'utf8'));
 const source=await fs.readFile(new URL('scripts/console.mjs',base),'utf8');
 // Audit the real renderer against every habitat card, both heading layouts,
 // and all four recommendations. All alternatives and links must remain.
-const decorate=Function(source.slice(source.indexOf('function decorateSuggestedScenario('),source.indexOf('async function show('))+';return decorateSuggestedScenario;')();
+const decorate=Function(source.slice(source.indexOf('function highlightWaterComposition('),source.indexOf('async function show('))+';return decorateSuggestedScenario;')();
 const habitatKeys=['Bright forest','Wild forest','Dark forest','Bright water','Wild water','Dark water','Mountain','Underworld'];
+const decorateRegion=Function(source.slice(source.indexOf('function decorateSuggestedRegion('),source.indexOf('async function show('))+';return decorateSuggestedRegion;')();
+for(const row of d.pools['Vengeful Terrain']){
+ const original=d.cards[row.cardId].html;
+ const blocks=[...original.matchAll(/(<div\b[^>]*>\s*(Bright|Wild|Dark) Davokar(?: Water)?\s*<\/div>)([\s\S]*?)(?=<div\b[^>]*>\s*(?:Bright|Wild|Dark) Davokar(?: Water)?\s*<\/div>|<\/div>\s*$)/gi)];
+ assert.equal(blocks.length,3,row.n);
+ for(const region of ['Bright','Wild','Dark']){
+  const expected=region+' Davokar'+(row.n==='Choking Undine'?' Water':'');
+  const selected=decorateRegion(original,region,'JOURNAL_LINK');
+  assert.equal(selected.placed,true,row.n);
+  assert.equal(selected.highlighted,true,row.n);
+  assert.equal(selected.fallback,'',row.n);
+  assert.equal((selected.html.match(/data-ac-suggested-region=/g)||[]).length,1,row.n);
+  assert.ok(selected.html.includes('data-ac-suggested-region="'+expected+'"'),row.n);
+  assert.ok(selected.html.includes('Suggested: '+expected),row.n);
+  assert.equal((selected.html.match(/JOURNAL_LINK/g)||[]).length,1,row.n);
+  assert.deepEqual(selected.html.match(/\[\[.*?\]\]/g)??[],original.match(/\[\[.*?\]\]/g)??[],row.n+' preserve all dice');
+  for(const [,heading,key,body] of blocks){
+   assert.ok(selected.html.includes(body),row.n+' preserves '+key+' composition and narration');
+   if(key===region)assert.ok(selected.html.includes('data-ac-suggested-region="'+expected+'"')&&selected.html.includes(heading.replace('</div>','<span')),row.n+' highlights the correct heading');
+   else assert.ok(selected.html.includes(heading+body),row.n+' preserves unselected region');
+  }
+ }
+}
+console.log('PASS: all four Vengeful Terrain manifestations × three regional recommendations preserve alternatives, title link and quantity formulas.');
 const habitatIDs=new Set(habitatKeys.flatMap(key=>d.pools[key].map(r=>r.cardId)));
 // Audit every shipped composition table with a synthetic world Actor for
 // every non-placeholder primary/secondary row. Stripping generated links
@@ -55,31 +80,65 @@ for(const id of habitatIDs){
  }
 }
 console.log('PASS: '+habitatIDs.size+' distinct habitat cards × four recommended scenes retain every alternative, clickable title and quantity formulas.');
+const waterIDs=new Set(habitatKeys.filter(k=>k.endsWith(' water')).flatMap(k=>d.pools[k].map(r=>r.cardId)));
+let regionalWaterCount=0;
+for(const id of waterIDs){
+ const original=d.cards[id].html;
+ const blocks=[...original.matchAll(/(<div\b[^>]*>\s*(Bright|Wild|Dark) Davokar Water\s*<\/div>)(\s*<table\b[^>]*>[\s\S]*?<\/table>)/gi)];
+ if(blocks.length)regionalWaterCount++;
+ for(const region of ['Bright','Wild','Dark']){
+  const decorated=decorate(original,3,'JOURNAL_LINK',region);
+  assert.deepEqual(headingNumbers(decorated.html),[1,2,3,4],id);
+  assert.deepEqual(decorated.html.match(/\[\[.*?\]\]/g)??[],original.match(/\[\[.*?\]\]/g)??[],id);
+  assert.equal((decorated.html.match(/data-ac-suggested-water-region=/g)||[]).length,blocks.length?1:0,id);
+  if(blocks.length){
+   assert.equal(blocks.length,3,id);assert.ok(decorated.html.includes('Suggested Quantities: '+region+' Davokar Water'),id);
+   assert.ok(decorated.html.includes('data-ac-suggested-water-region="'+region+' Davokar Water"'),id);
+   for(const [,heading,key,table] of blocks){
+    assert.ok(decorated.html.includes(table),id+' quantities unaltered');
+    if(key!==region)assert.ok(decorated.html.includes(heading+table),id+' unselected region unchanged');
+   }
+  }
+ }
+}
+assert.equal(regionalWaterCount,11);
+for(const row of d.pools['Settlements & Outposts']){
+ const original=d.cards[row.cardId].html;
+ for(let n=1;n<=4;n++){
+  const decorated=decorate(original,n,'JOURNAL_LINK');
+  assert.ok(decorated.placed&&decorated.highlighted,row.n);
+  assert.deepEqual(headingNumbers(decorated.html),[1,2,3,4],row.n);
+  assert.deepEqual(decorated.html.match(/\[\[.*?\]\]/g)??[],original.match(/\[\[.*?\]\]/g)??[],row.n);
+  assert.equal((decorated.html.match(/JOURNAL_LINK/g)||[]).length,1,row.n);
+ }
+}
+console.log('PASS: all 11 regional water profiles and nine settlement cards preserve alternatives, dice and clickable titles.');
 
 const pools=Object.fromEntries(Object.entries(d.pools).map(([k,rs])=>[k,rs.map(r=>({...r,html:d.cards[r.cardId].html}))]));
 // Test the real console action function before constructing the Dialog.
 // Stubs are limited to Foundry services and the HTML template boundary.
-const instrument=source.replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {run,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation,requiredBushcraftLabel};\nconst adventureDialog=new Dialog(');
+const instrument=source.replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {run,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation,requiredBushcraftLabel,runRecoverable,activateSite,undoRuin,resolveCondition,getExpedition:()=>structuredClone(expedition),getInterrupted:()=>structuredClone(interrupted)};\nconst adventureDialog=new Dialog(');
 const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
 const execute=new AsyncFunction(instrument+'\nreturn launch();');
 const valdef={guide:'manual',reg:'Wild',hab:'forest',vig:'13',bush:'2',req:'0',mod:'0',orientationMode:'auto',dis:'',newCap:'8',success:'3',lootQty:'1',directQty:'1',pool:'Books'};
 const actors=[['Ari',13,10],['Boru',13,12],['Skip',15,20]].map(([name,v,ds],i)=>({name,id:'P'+i,uuid:'Actor.P'+i,hasPlayerOwner:true,system:{attributes:{vigilant:{value:v},discreet:{value:ds}}}}));
 function pkey(a){return encodeURIComponent(a.uuid).replace(/\./g,'%2E')}
-async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},pending=null,confirm=true,guideActors=actors,guideVig=undefined}={}){
- const queue=[...dice], messages=[], rolls=[], timeline=[], saved={symbaroumAdventureSite:structuredClone(site),symbaroumAdventureGuideVigilant:guideVig,symbaroumAdventurePCPrefsV1:prefs,symbaroumAdventurePreferencesV1:adventure,symbaroumAdventureOrientationV1:pending};
- globalThis.game={modules:new Map([[ID,{api:{getPoolsForConsole:async()=>pools,tableFor:async k=>({name:k,results:pools[k].map(r=>({range:[r.l,r.u]}))}),pageFor:async cid=>({uuid:'JournalEntry.Journal.JournalEntryPage.'+cid.replace(/[^a-z0-9]/gi,'') }),getItemLinkForCard:()=>'',linkEncounterActors,placeItemLinkInHeader:(html)=>({html,placed:false}),getCardForConsole:async cid=>({cardId:cid,n:d.cards[cid].title,html:d.cards[cid].html})}}]]),user:{isGM:true,id:'GM',getFlag:(n,k)=>saved[k],setFlag:async(n,k,v)=>{saved[k]=structuredClone(v)}},actors:guideActors,users:[],world:{id:'TEST'}};
+async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},pending=null,confirm=true,guideActors=actors,guideVig=undefined,expeditionRecord=null,operationRecord=null,failChatAt=null,failAfterChat=false,priorMessages=[]}={}){
+ const queue=[...dice], messages=[...priorMessages], rolls=[], timeline=[], saved={symbaroumAdventureSite:structuredClone(site),symbaroumAdventureGuideVigilant:guideVig,symbaroumAdventurePCPrefsV1:prefs,symbaroumAdventurePreferencesV1:adventure,symbaroumAdventureOrientationV1:pending,symbaroumAdventureExpeditionV1:expeditionRecord,symbaroumAdventureOperationV1:operationRecord};
+ globalThis.game={modules:new Map([[ID,{api:{getPoolsForConsole:async()=>pools,tableFor:async k=>({name:k,results:pools[k].map(r=>({range:[r.l,r.u]}))}),pageFor:async cid=>({uuid:'JournalEntry.Journal.JournalEntryPage.'+cid.replace(/[^a-z0-9]/gi,'') }),getItemLinkForCard:cid=>process.env.AC_CAPTURE==='render'&&/^(Artifacts|Mystical Treasures|Curiosities|Books|Debris):/.test(cid)?itemLinkMarkup({uuid:'Item.Example'+cid.replace(/[^a-z0-9]/gi,'')}):'',linkEncounterActors,placeItemLinkInHeader:process.env.AC_CAPTURE==='render'?itemHeader:(html)=>({html,placed:false}),getCardForConsole:async cid=>({cardId:cid,n:d.cards[cid].title,html:d.cards[cid].html})}}]]),user:{isGM:true,id:'GM',getFlag:(n,k)=>saved[k],setFlag:async(n,k,v)=>{saved[k]=structuredClone(v)}},actors:guideActors,messages,users:[],world:{id:'TEST'}};
  globalThis.canvas={tokens:{controlled:[]}};globalThis.localStorage={getItem:()=>null,setItem(){}};
  globalThis.foundry={applications:{api:{DialogV2:{confirm:async()=>confirm}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t}}}},utils:{getProperty:()=>undefined},applications:{api:{DialogV2:{confirm:async()=>confirm}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t}}}}};
  globalThis.document={createElement:()=>({content:{firstElementChild:null,querySelectorAll:()=>[]},innerHTML:''})};
  globalThis.ui={notifications:{warn:()=>{},error:msg=>{throw Error(msg)}}};
- globalThis.ChatMessage={getWhisperRecipients:()=>[{id:'GM'}],getSpeaker:()=>({}),create:async m=>{assert.deepEqual(m.whisper,['GM']);messages.push(m);timeline.push({chat:m.content});return m;}};
- globalThis.Roll=class{constructor(f){this.formula=f}async evaluate(){const next=queue.shift();assert.ok(next,'Unexpected roll '+this.formula);assert.equal(this.formula,next[0]);this.total=next[1];rolls.push([this.formula,this.total]);timeline.push({roll:this.formula});return this;}};
+ globalThis.ChatMessage={getWhisperRecipients:()=>[{id:'GM'}],getSpeaker:()=>({}),create:async m=>{assert.deepEqual(m.whisper,['GM']);const fail=failChatAt!==null&&messages.length===failChatAt;if(fail&&!failAfterChat){failChatAt=null;throw Error('Injected chat failure');}m.id='M'+messages.length;m.getFlag=(ns,key)=>m.flags?.[ns]?.[key];messages.push(m);timeline.push({chat:m.content});if(fail){failChatAt=null;throw Error('Injected chat failure after delivery');}return m;}};
+ globalThis.Roll=class{constructor(f){this.formula=f}async evaluate(){const next=queue.shift();if(next?.[0]==='FAIL')throw Error('Injected roll failure');assert.ok(next,'Unexpected roll '+this.formula);assert.equal(this.formula,next[0]);this.total=next[1];rolls.push([this.formula,this.total]);timeline.push({roll:this.formula});return this;}};
  const test=await execute();
  const vals={...valdef,...values};
  const rows=pcs.map(([name,v,mode])=>({cells:[{textContent:name}],querySelector(k){return {value:k==='.search-mode'?mode:String(v)}}}));
- const fields=new Map();const root={querySelector(k){if(!fields.has(k))fields.set(k,{value:String(vals[k.slice(1)]??''),dataset:{}});return fields.get(k)},querySelectorAll(k){assert.equal(k,'[data-search-actor]');return rows;}};
+ const fields=new Map();const root={querySelector(k){if(!fields.has(k))fields.set(k,{id:k.slice(1),value:String(vals[k.slice(1)]??''),dataset:{}});return fields.get(k)},querySelectorAll(k){if(k==='input[id],select[id]')return Object.keys(vals).map(id=>this.querySelector('#'+id));assert.equal(k,'[data-search-actor]');return rows;}};
  const done=()=>assert.equal(queue.length,0,'All expected dice were used');
  return {run:async(act,pool)=>{if(root.querySelector('#guide').value==='auto')test.syncAutomaticGuide(root);return test.run(root,act,pool);},
+ recoverable:async(act)=>test.runRecoverable(root,act),expedition:test.getExpedition,interrupted:test.getInterrupted,activate:test.activateSite,undo:test.undoRuin,resolveCondition:test.resolveCondition,
  syncGuide:()=>test.syncAutomaticGuide(root),
  requirementLabel:()=>test.requiredBushcraftLabel(root.querySelector("#reg").value,root.querySelector("#hab").value),
  setField:(k,v)=>{root.querySelector('#'+k).value=String(v);},
@@ -195,6 +254,33 @@ for(const [act,values,dice,expected] of [
  if(act==='terrain'&&values.reg==='Bright')assert.equal(t.messages.length,1,'Bright Forest clearing is just one card');
 }
 console.log('PASS: standalone Bright Special Terrain roll 20 and all independent travel actions emit no travel day bookends.');
+// Vengeful Terrain highlights the active region in standalone and Special
+// Terrain follow-up flows. The only dice are the existing table dice.
+for(const reg of ['Bright','Wild','Dark']){
+ const terrainKey='Special Terrain / '+reg;
+ const terrainRoll=first(terrainKey,'Vengeful Terrain');
+ for(const entity of pools['Vengeful Terrain']){
+  const expected=reg+' Davokar'+(entity.n==='Choking Undine'?' Water':'');
+  for(const act of ['vengeful','terrain']){
+   const dice=act==='terrain'?[['1d100',terrainRoll],['1d10',entity.l]]:[['1d10',entity.l]];
+   t=await setup({values:{reg},dice});await t.run(act);t.done();
+   assert.equal(t.messages.length,1);
+   const message=t.messages.at(-1);
+   assert.ok(message.content.includes('Suggested: '+expected),act+' '+entity.n);
+   assert.ok(message.content.includes('data-ac-suggested-region="'+expected+'"'));
+   assert.deepEqual(message.rolls.map(r=>r.formula),act==='terrain'?['1d100','1d10']:['1d10']);
+   assert.equal(message.content.includes('data-ac-followup-trigger="true"'),act==='terrain');
+   if(act==='terrain'){
+    assert.ok(message.content.includes('@UUID[JournalEntry.Journal.JournalEntryPage.SpecialTerrain17]{Vengeful Terrain}'));
+    assert.ok(message.content.includes('1d100 = '+terrainRoll));
+    assert.ok(message.content.includes('The natural world seems to stir'));
+    assert.ok(!message.content.includes('Roll Vengeful Terrain subtable;'));
+   }
+   assert.ok(!t.joined().includes('START OF TRAVEL DAY'));
+  }
+ }
+}
+console.log('PASS: standalone and combined Special Terrain/elemental message for all 12 elemental-region combinations; both links, original dice and trigger narration retained.');
 // A single full travel day, all four flags, shared habitat and terrain followup.
 const all=first('Orientation Success 5+ / Wild','All four events');
 const terr=first('Special Terrain / Wild','Vengeful Terrain');
@@ -236,7 +322,7 @@ console.log('PASS: end-of-travel-day banner covers all 16 daily-event combinatio
 // A real Wraith Owl row resolves a world actor in every console draw mode.
 const owl=first('Mountain','Wraith Owl Over the Silent Camp');
 const owlActor={name:'Wraith Owl',uuid:'Actor.WraithOwl',id:'WraithOwl'};
-for(const [act,dice] of [['scene',[['1d7800+2200',owl],['1d4',3]]],['habitat',[['1d10000',owl]]],['direct',[['1d10000',owl]]]]){
+for(const [act,dice] of [['scene',[['1d7800+2200',owl],['1d4',3]]],['habitat',[['1d10000',owl],['1d4',3]]],['direct',[['1d10000',owl],['1d4',3]]]]){
  t=await setup({values:{hab:'Mountain',pool:'Mountain'},guideActors:[owlActor],dice});
  await t.run(act);t.done();
  assert.ok(t.joined().includes('@UUID[Actor.WraithOwl]{Wraith Owl}'),act);
@@ -268,8 +354,22 @@ assert.equal(t.messages.length,1);assert.deepEqual(t.messages[0].rolls.map(r=>r.
 assert.ok(t.joined().includes('Suggested Scenario: 4'));assert.ok(t.joined().includes('data-ac-suggested-scenario="4"'));
 assert.deepEqual(headingNumbers(t.messages[0].content),[1,2,3,4]);assert.ok(t.joined().includes('A narrow path passes behind the ruins.'));
 assert.ok(t.joined().includes('One abandons a torn pack.'));assert.ok(!t.joined().includes(': paired scenario '));
-t=await setup({values:{hab:'Mountain'},dice:[['1d10000',kotka]]});await t.run('habitat');t.done();assert.equal(t.messages.length,1);assert.ok(!t.joined().includes('Suggested Scenario:'));
-t=await setup({values:{hab:'Mountain',pool:'Mountain'},dice:[['1d10000',kotka]]});await t.run('direct');t.done();assert.equal(t.messages.length,1);assert.ok(!t.joined().includes('Suggested Scenario:'));
+// Ordinary encounter checks retain the raw probabilities and recommend a
+// scenario only when a real encounter occurs, across all eight habitats.
+for(const key of habitatKeys){
+ const parts=key.split(' '),values=parts.length===2?{reg:parts[0],hab:parts[1]}:{hab:key};
+ const firstScene=pools[key][1].l;
+ t=await setup({values,dice:[['1d10000',firstScene],['1d4',3]]});await t.run('habitat');t.done();
+ assert.equal(t.messages.length,1,key);assert.ok(t.joined().includes('Encounter Check'),key);
+ assert.ok(t.joined().includes('Suggested Scenario: 3'),key);
+ assert.ok(t.joined().includes('data-ac-suggested-scenario="3"'),key);
+ assert.deepEqual(headingNumbers(t.messages[0].content),[1,2,3,4],key);
+ assert.deepEqual(t.messages[0].rolls.map(r=>r.formula),['1d10000','1d4'],key);
+ t=await setup({values,dice:[['1d10000',pools[key][0].u]]});await t.run('habitat');t.done();
+ assert.equal(t.messages.length,1,key);assert.ok(t.joined().includes('No Encounter'),key);
+ assert.ok(!t.joined().includes('Suggested Scenario:'),key);
+}
+t=await setup({values:{hab:'Mountain',pool:'Mountain'},dice:[['1d10000',kotka],['1d4',2]]});await t.run('direct');t.done();assert.equal(t.messages.length,1);assert.ok(t.joined().includes('Suggested Scenario: 2'));
 // Roll-twice wrappers never receive a recommendation; each actual scene
 // receives exactly one, with duplicate table draws rejected as before.
 const twice=pools.Mountain.find(r=>/^Roll twice/i.test(r.n)).l;
@@ -277,12 +377,77 @@ const second=pools.Mountain.find(r=>r.l>2200&&r.l!==kotka&&!/corrupted nature|ro
 t=await setup({values:{hab:'Mountain'},dice:[['1d7800+2200',twice],['1d7800+2200',kotka],['1d4',4],['1d7800+2200',kotka],['1d7800+2200',second],['1d4',2]]});
 await t.run('scene');t.done();assert.equal(t.messages.length,3);assert.ok(!t.messages[0].content.includes('Suggested Scenario:'));assert.ok(t.messages[1].content.includes('Suggested Scenario: 4'));assert.ok(t.messages[2].content.includes('Suggested Scenario: 2'));
 assert.equal(t.messages[1].rolls.length,2);assert.equal(t.messages[2].rolls.length,2);
-console.log('PASS: required and roll-twice encounters attach the suggested scene to the correct card; raw and direct rolls remain unchanged.');
+// Raw Roll Twice: the wrapper gets no suggestion; each distinct actual card
+// gets its own optional suggestion, and the conditioned follow-up draws remain unchanged.
+t=await setup({values:{hab:'Mountain'},dice:[['1d10000',twice],['1d7800+2200',kotka],['1d4',1],['1d7800+2200',second],['1d4',3]]});
+await t.run('habitat');t.done();assert.equal(t.messages.length,3);
+assert.ok(!t.messages[0].content.includes('Suggested Scenario:'));
+assert.ok(t.messages[1].content.includes('Suggested Scenario: 1'));
+assert.ok(t.messages[2].content.includes('Suggested Scenario: 3'));
+console.log('PASS: raw/required encounter checks in every habitat preserve probabilities and attach a suggestion to each actual scene, including Roll Twice. No Encounter and Roll Twice wrappers do not receive suggestions.');
+// Direct encounter draws retain raw odds and add only a recommendation,
+// never recursively resolving a Roll Twice, corruption or special terrain.
+for(const key of habitatKeys){
+ const scene=pools[key][1],wrapper=pools[key].find(r=>/roll twice/i.test(r.n));
+ for(const [row,hasSuggestion] of [[scene,true],[pools[key][0],false],[wrapper,false]]){
+  const dice=[['1d10000',row.l],...(hasSuggestion?[['1d4',2]]:[])];
+  t=await setup({values:{pool:key},dice});await t.run('direct');t.done();assert.equal(t.messages.length,1,key);
+  assert.equal(t.joined().includes('Suggested Scenario: 2'),hasSuggestion,key);
+ }
+}
+for(const region of ['Bright','Wild','Dark']){
+ const key=region+' water',leech=first(key,'Drilling Leech Clusters'),min=pools[key][0].u+1;
+ for(const act of ['habitat','scene','direct']){
+  const values=act==='direct'?{pool:key,reg:region==='Bright'?'Dark':'Bright',hab:'forest'}:{reg:region,hab:'water'};
+  t=await setup({values,dice:[[act==='scene'?'1d'+(10001-min)+'+'+(min-1):'1d10000',leech],['1d4',4]]});
+  await t.run(act);t.done();
+  assert.equal(t.messages.length,1,act);
+  assert.ok(t.joined().includes('Suggested Quantities: '+region+' Davokar Water'),act);
+  assert.ok(t.joined().includes('Suggested Scenario: 4'),act);
+  assert.ok(t.joined().includes('data-ac-suggested-water-region="'+region+' Davokar Water"'),act);
+ }
+}
+for(const row of pools['Settlements & Outposts']){
+ t=await setup({values:{pool:'Settlements & Outposts'},dice:[['1d100',row.l],['1d4',1]]});
+ await t.run('direct');t.done();assert.equal(t.messages.length,1,row.n);
+ assert.ok(t.joined().includes('Suggested Scenario: 1'),row.n);
+ assert.ok(t.joined().includes('data-ac-suggested-scenario="1"'),row.n);
+}
+for(const [qty,dice,len] of [['1d6',[['1d6',1],['1d100',1],['1d4',2]],1],['1d6',[['1d6',2],['1d100',1],['1d4',2],['1d100',14],['1d4',3]],3]]){
+ t=await setup({values:{pool:'Settlements & Outposts',directQty:qty},dice});
+ await t.run('direct');t.done();assert.equal(t.messages.length,len);
+ assert.equal(t.messages.flatMap(m=>m.rolls??[]).filter(r=>r.formula==='1d6').length,1);
+ assert.equal(t.messages.filter(m=>m.content.includes('Suggested Scenario:')).length,len===1?1:2);
+}
+t=await setup({values:{pool:'Vengeful Terrain',reg:'Dark'},dice:[['1d10',10]]});await t.run('direct');t.done();assert.equal(t.messages.length,1);assert.ok(t.joined().includes('Suggested: Dark Davokar Water'));
+console.log('PASS: direct checks across eight habitats, all settlement entries, quantity rolls, and all water regions; wrappers stay raw and Vengeful Terrain highlights without an extra die.');
 // Compound misfortune has two distinct results; reject recursive and duplicate draws;
 // Lair explicitly rolls raw habitat and accepts No Encounter.
 const compound=first('Misfortunes / Wild','From Bad to Worse'),lair=first('Misfortunes / Wild','Lair of Evil');
 t=await setup({values:{orientationMode:'fail'},dice:[['1d1000',compound],['1d1000',compound],['1d1000',1],['1d1000',1],['1d1000',lair],['1d10000',1],['1d1000',1]]});
 await t.run('daily');t.done();assert.ok(t.joined().includes('Lair of Evil — additional raw habitat check'));assert.ok(t.joined().includes('No Encounter'));assert.equal(t.rolls.filter(x=>x[0]==='1d1000').length,6);
+// Lair of Evil's actual encounter uses the same optional suggestion.
+t=await setup({dice:[['1d1000',lair],['1d10000',pools['Wild forest'][1].l],['1d4',2]]});await t.run('mis');t.done();
+assert.ok(t.joined().includes('Lair of Evil — additional raw habitat check'));assert.ok(t.joined().includes('Suggested Scenario: 2'));
+assert.equal(t.messages.length,1);
+assert.deepEqual(t.messages[0].rolls.map(r=>r.formula),['1d1000','1d10000','1d4']);
+assert.ok(t.messages[0].content.includes('@UUID[JournalEntry.Journal.JournalEntryPage.Misfortunes44]{Lair of Evil}'));
+assert.ok(t.messages[0].content.includes('The remains of many different animals'));
+assert.ok(!t.messages[0].content.includes('Explicit follow-up rolled automatically; see the following cards.'));
+t=await setup({dice:[['1d1000',lair],['1d10000',1]]});await t.run('mis');t.done();
+assert.equal(t.messages.length,1);assert.deepEqual(t.messages[0].rolls.map(r=>r.formula),['1d1000','1d10000']);
+assert.ok(t.joined().includes('No Encounter')&&t.joined().includes('1d1000 = '+lair));
+t=await setup({dice:[['1d20',20],['1d1000',lair],['1d10000',pools['Wild forest'][1].l],['1d4',3]]});
+await t.run('orient');t.done();assert.equal(t.messages.length,1);
+assert.ok(t.joined().includes('ORIENTATION — FAILURE')&&t.joined().includes('data-ac-followup-trigger="true"'));
+assert.deepEqual(t.messages[0].rolls.map(r=>r.formula),['1d20','1d1000','1d10000','1d4']);
+t=await setup({values:{pool:'Special Terrain / Bright'},dice:[['1d100',first('Special Terrain / Bright','Vengeful Terrain')]]});
+await t.run('direct');t.done();assert.equal(t.messages.length,1);
+assert.ok(!t.joined().includes('data-ac-followup-trigger="true"'));assert.ok(t.joined().includes('Vengeful Terrain'));
+t=await setup({values:{pool:'Misfortunes / Wild'},dice:[['1d1000',lair]]});
+await t.run('direct');t.done();assert.equal(t.messages.length,1);
+assert.ok(!t.joined().includes('data-ac-followup-trigger="true"'));assert.ok(t.joined().includes('Lair of Evil'));
+console.log('PASS: Lair of Evil merged with actual encounter or No Encounter, retains Orientation failure and all original dice; direct raw wrappers remain separate.');
 // Corrupted terrain: three dangers, disallow second Virulent family and duplicate.
 const corrupted=first('Special Terrain / Wild','Corrupted nature');
 t=await setup({dice:[['1d100',corrupted],['1d100',1],['1d20',1],['1d20',2],['1d20',1],['1d20',5],['1d20',5],['1d20',6]]});
@@ -291,6 +456,17 @@ await t.run('terrain');t.done();assert.ok(t.joined().includes('One corruption zo
 // sparse manual attempts continue after misses (previous bug).
 const site={name:'Test ruin',cap:'1d6+2',total:4,remaining:1,recovered:3,day:1,sparse:true,region:'Dark',habitat:'water'};
 const prefs={[pkey(actors[2])]:{mode:'skip',d:20,v:15}};
+// A failed manual Stationary test and automatic Day 2 check recommend a
+// scenario when the recorded site's habitat draw is nonempty, not the Travel selector.
+for(const act of ['stationary','search']){
+ t=await setup({site,values:{reg:'Bright',hab:'forest',stationPC:'manual',dis:'12',success:'0'},prefs,dice:[['1d20',20],['1d10000',pools['Dark water'][1].l],['1d4',4]]});
+ await t.run(act);t.done();
+ const m=t.messages.find(m=>m.content.includes('Suggested Scenario: 4'));
+ assert.ok(m,act);assert.ok(m.content.includes('Dark water'),act);
+ assert.deepEqual(m.rolls.map(r=>r.formula),['1d20','1d10000','1d4'],act);
+ assert.equal(t.site().day,act==='stationary'?site.day:site.day+1);
+ assert.equal(t.site().remaining,site.remaining);
+}
 t=await setup({values:{reg:'Bright',hab:'forest',success:'3'},site,prefs,dice:[['1d20',20],['1d10000',1],['1d2',2],['1d2',2],['1d2',1],['1d20',19],['1d12',1]]});
 await t.run('search');t.done();assert.equal(t.site().remaining,0);assert.equal(t.site().recovered,4);assert.equal(t.site().day,2);assert.ok(t.messages.at(-1).content.includes('3 Successful Vigilant Tests'));assert.ok(t.messages.at(-1).content.includes('1 Find Recovered'));assert.ok(t.joined().includes('Automatic Stationary Discreet Test'));assert.ok(t.joined().includes('Dark water'));assert.ok(t.joined().includes('Boru'));assert.ok(t.joined().includes('Artifact'));assert.ok(t.joined().includes('Stationary Discreet check failed'));assert.ok(t.messages.some(m=>m.rolls?.length===2&&m.rolls[0].formula==='1d20'&&m.rolls[1].formula==='1d12'));
 t=await setup({site:{...site,day:0},values:{success:'2.5'}});await assert.rejects(t.run('search'),/whole number of successful/);t.done();assert.equal(t.site().day,0);
@@ -485,3 +661,65 @@ await reopened.setAutomatic(true);assert.equal(reopened.saved.symbaroumAdventure
 const enabledAgain=await setup({site:{...site,day:1},adventure:reopened.saved.symbaroumAdventurePreferencesV1});
 assert.ok(enabledAgain.content.includes('id="autoStationary" type="checkbox" checked'));
 console.log('PASS: positive auto-stationary checkbox outside the manual section, adjacent to Resolve Search Day; existing enabled/disabled settings retained across launches.');
+
+// Expedition: saved roster excludes unrelated owned actors, and finds survive site switches.
+{
+ const a={name:'Old Ruin',cap:'1d6',remaining:2,total:4,recovered:2,day:3,sparse:false,region:'Wild',habitat:'forest'};
+ const b={...a,name:'New Ruin',remaining:5,total:5,recovered:0,day:0};
+ const t=await setup({site:a,expeditionRecord:{roster:['Actor.P0'],day:7,favorites:['Books']}});
+ assert.ok(t.content.includes('Favorites'));assert.ok(t.content.includes('Expedition'));
+ assert.ok(t.content.includes('Ari'));assert.equal(t.expedition().day,7);
+ await t.activate(b);assert.equal(t.expedition().ruins.length,2);assert.equal(t.site().name,'New Ruin');
+ await t.undo();assert.deepEqual(t.site(),a);assert.equal(t.expedition().ruins.length,2);
+ await t.run('clearRuin');assert.equal(t.site(),null);await t.undo();assert.deepEqual(t.site(),a);
+ const re=await setup({site:t.site(),expeditionRecord:t.saved.symbaroumAdventureExpeditionV1});assert.deepEqual(re.site(),a);assert.equal(re.expedition().ruins.length,2);
+}
+console.log('PASS: expedition site migration, retained sites, active switching, clear/undo, roster and favorites persistence.');
+// Durable recovery across a fresh launch, including ambiguous chat delivery.
+for(const failAfterChat of [false,true]){
+ const t=await setup({values:{orientationMode:'pass'},dice:[['1d1000',1]],failChatAt:1,failAfterChat});
+ await assert.rejects(t.recoverable('daily'),/Injected chat/);assert.ok(t.interrupted());
+ const re=await setup({site:t.site(),adventure:t.saved.symbaroumAdventurePreferencesV1,pending:t.saved.symbaroumAdventureOrientationV1,expeditionRecord:t.saved.symbaroumAdventureExpeditionV1,operationRecord:t.saved.symbaroumAdventureOperationV1,priorMessages:t.messages,dice:[['1d1000',1]]});
+ // Use the actual orientation-success table formula, as in the baseline suite.
+ await re.recoverable('resume');re.done();assert.equal(re.interrupted(),null);assert.equal(re.expedition().day,1);
+ assert.equal(re.messages.filter(m=>m.content.includes('START OF TRAVEL DAY')).length,1);
+ assert.equal(re.messages.filter(m=>m.content.includes('ORIENTATION — SUCCESS')).length,1);
+ assert.equal(re.messages.filter(m=>m.content.includes('END OF TRAVEL DAY')).length,1);
+}
+console.log('PASS: interrupted travel resumes recorded input and avoids duplicate chat, including acknowledged and ambiguous delivery.');
+{
+ const a={name:'Watchtower',cap:'1d4',total:3,remaining:3,recovered:0,day:0,sparse:false,region:'Wild',habitat:'forest'};
+ const t=await setup({site:a,adventure:{method:'manual'},values:{success:'2'},dice:[['1d20',1],['1d10',3],['FAIL',0]]});
+ await assert.rejects(t.recoverable('searchDay'),/Injected roll failure/);assert.equal(t.site().remaining,2);
+ const re=await setup({site:t.site(),adventure:t.saved.symbaroumAdventurePreferencesV1,expeditionRecord:t.saved.symbaroumAdventureExpeditionV1,operationRecord:t.saved.symbaroumAdventureOperationV1,priorMessages:t.messages,dice:[['1d20',1],['1d10',4]]});
+ await re.recoverable('resume');re.done();assert.equal(re.site().remaining,1);assert.equal(re.site().day,1);assert.equal(re.site().recovered,2);
+ assert.equal(re.messages.filter(m=>m.content.includes('START OF SEARCH DAY')).length,1);assert.equal(re.messages.filter(m=>m.content.includes('END OF SEARCH DAY')).length,1);
+ assert.equal(re.expedition().history.filter(e=>e.pool==='Debris').length,2);
+}
+console.log('PASS: interrupted search replays past finds without rerolling, duplicating cards or double-decrementing site capacity.');
+// Optional deterministic captures from the real renderer (no release-time dice).
+if(process.env.AC_CAPTURE){
+ process.env.AC_CAPTURE='render';
+ const sk=first('Mystical Treasures','Blackened Lock Key');
+ const af=first('Artifacts','Feud Crystal');
+ const t=await setup({site:{name:'Ancient Watchtower',cap:'1d4',total:4,remaining:2,recovered:2,day:1,sparse:true,region:'Wild',habitat:'forest'},values:{stationPC:pkey(actors[1]),dis:'12'},pcs:[['Ari',13,'auto'],['Boru',12,'auto'],['Eira',14,'auto'],['Ragna',10,'auto'],['Soren',15,'skip']],dice:[['1d20',17],['1d10000',1527],['1d4',2],['1d20',6],['1d2',1],['1d20',15],['1d143',sk],['1d20',7],['1d2',2],['1d20',5],['1d2',1],['1d20',20],['1d12',af],['1d20',18]]});
+ await t.run('searchActors');t.done();
+ const serial=messages=>messages.map(m=>({content:m.content,rolls:m.rolls?.map(x=>({formula:x.formula,total:x.total}))??[]}));
+ await fs.writeFile('/tmp/ac-day2.json',JSON.stringify(serial(t.messages)));
+ const v=await setup({values:{reg:'Bright'},dice:[['1d100',96],['1d10',8]]});
+ await v.run('terrain');v.done();await fs.writeFile('/tmp/ac-vengeful.json',JSON.stringify(serial(v.messages)));
+ const l=await setup({dice:[['1d20',20],['1d1000',lair],['1d10000',1527],['1d4',3]]});await l.run('orient');l.done();await fs.writeFile('/tmp/ac-lair.json',JSON.stringify(serial(l.messages)));
+ const w=await setup({values:{hab:'water',pool:'Wild water'},dice:[['1d10000',3201],['1d4',2]]});await w.run('direct');w.done();await fs.writeFile('/tmp/ac-water.json',JSON.stringify(serial(w.messages)));
+ const z=await setup({values:{pool:'Settlements & Outposts'},dice:[['1d100',1],['1d4',3]]});await z.run('direct');z.done();await fs.writeFile('/tmp/ac-settlement.json',JSON.stringify(serial(z.messages)));
+
+}
+{
+ const t=await setup({adventure:{scaleEncounters:true,disposition:true,scaleSize:'7'},values:{pool:'Settlements & Outposts'},dice:[['1d100',1],['1d4',2],['1d4',4]]});
+ await t.run('direct');t.done();assert.ok(t.joined().includes('Optional House Rule'));assert.ok(t.joined().includes('7 PCs vs. reference party of 5'));assert.ok(t.joined().includes('Friendly (1d4 = 4)'));
+ const c={id:'c',name:'Boru',type:'Moderate Disease',attribute:'Strong',score:10,initial:12,day:0,good:0,status:'Active'};
+ const w=await setup({dice:[['1d20',3],['1d20',4],['1d20',15],['1d20',5],['1d20',3],['1d20',4]]});
+ await w.resolveCondition(c);assert.equal(c.good,1);await w.resolveCondition(c);assert.equal(c.score,9);assert.equal(c.good,1);await w.resolveCondition(c);assert.equal(c.status,'Recovering');await w.resolveCondition(c);assert.equal(c.score,10);w.done();
+ const q={id:'q',name:'Ari',type:'Strong Disease',attribute:'Strong',score:12,initial:12,day:0,good:0,status:'Active'};
+ await w.resolveCondition(q,1);await w.resolveCondition(q,2);assert.equal(q.good,0);await w.resolveCondition(q,1);await w.resolveCondition(q,1);assert.equal(q.status,'Recovering');assert.equal(q.score,7);
+}
+console.log('PASS: optional advisory scaling/disposition, moderate nonconsecutive recovery and strong consecutive recovery, manual loss without rerolls.');

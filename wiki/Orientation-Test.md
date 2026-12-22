@@ -42,3 +42,5 @@ flowchart TD
 4. Click Orientation Only to resolve the test, display its banner, and resolve a failure misfortune once. The result is recorded for the next Daily Events Only or full day. It survives relaunch. Changing Orientation inputs or clearing the recorded result invalidates it.
 
 A qualified guide’s success chooses the success event distribution; success by five or more chooses the stronger distribution. An underqualified guide uses baseline events even after success. A failure triggers a regional misfortune and baseline events. See [page 08](Probability-Orientation-and-Daily-Events) for exact probabilities.
+
+**Run Full Travel Day** changes to **Continue Travel Day** only after a valid Orientation result has actually been recorded. Selecting Manual — Pass, Pass by 5+, or Fail alone does not record a result. The saved Expedition roster determines eligible automatic guides.

@@ -33,3 +33,5 @@ Random Finds uses the current region’s 1d20 distribution. Category-specific dr
 ## Award an Item
 
 Open the compact find card to review appearance and GM-only information. The journal title opens the GM card. Drag the separate native Item link from the header onto a character sheet. Item descriptions are player-facing, omitting source and GM narration; artifacts have native power entries.
+
+Search rewards appear in Expedition History and GM Tools → Recent Results; standalone treasure does not reduce any saved ruin’s capacity. Resume an interrupted search rather than starting another search day.

@@ -1,8 +1,8 @@
 {
   "id": "symbaroum-adventure-console",
   "title": "Symbaroum — Adventure Console",
-  "description": "Foundry VTT v13 GM companion for travel, encounters, ruins, excavation, and treasure generation, with 44 audited roll tables, 608 find Items, and an illustrated GM guide.",
-  "version": "1.1.14",
+  "description": "Foundry VTT v13 GM companion for travel, encounters, ruins, excavation, and treasure generation and expedition tracking, with 44 audited roll tables, 608 find Items, and an illustrated GM guide.",
+  "version": "1.1.15",
   "compatibility": {
     "minimum": "13",
     "verified": "13",
@@ -18,5 +18,5 @@
   ],
   "url": "https://github.com/OCDrummer/Symbaroum-Adventure-Console",
   "manifest": "https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest/download/module.json",
-  "download": "https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/download/v1.1.14/Symbaroum_Adventure_Console_v31.zip"
+  "download": "https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/download/v1.1.15/Symbaroum_Adventure_Console_v32.zip"
 }

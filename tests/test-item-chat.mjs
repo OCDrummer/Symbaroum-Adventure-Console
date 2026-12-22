@@ -27,8 +27,8 @@ let output;
 const foundry={applications:{ux:{TextEditor:{implementation:{enrichHTML:async html=>html.replace(/@UUID\[([^\]]+)\]\{([^}]+)\}/g,(_,uuid,label)=>'<a class="content-link" data-uuid="'+uuid+'">'+label+'</a>')}}}}};
 game.modules=new Map([[NS,{api:{getItemLinkForCard:id=>id==="Artifacts:2"?markup:"",placeItemLinkInHeader,linkEncounterActors}}]]);
 const document={createElement(){return {innerHTML:"",content:{firstElementChild:null,querySelectorAll:()=>[]}}}};
-const renderer=new Function("page","game","NS","foundry","document","esc","chat",show+";return show;")(
-async()=>({uuid:"JournalEntry.J1.JournalEntryPage.P1"}),game,NS,foundry,document,String,async html=>output=html);
+const renderer=new Function("page","game","NS","foundry","document","esc","chat","record","saveExpedition",show+";return show;")(
+async()=>({uuid:"JournalEntry.J1.JournalEntryPage.P1"}),game,NS,foundry,document,String,async html=>output=html,()=>{},async()=>{});
 const catalog=JSON.parse(await fs.readFile(new URL('../data/catalog.json',import.meta.url),'utf8'));
 const card=catalog.cards["Artifacts:2"];
 await renderer("Artifacts",{n:card.title,cardId:"Artifacts:2",html:card.html},{total:2},null);

@@ -1,5 +1,5 @@
 SYMBAROUM — ADVENTURE CONSOLE
-Package v31 / module 1.1.14 — Foundry VTT generation 13
+Package v32 / module 1.1.15 — Foundry VTT generation 13
 Fresh identity: symbaroum-adventure-console
 
 All module, API, flag, local-storage, art, macro and guide references
@@ -154,3 +154,80 @@ Eight affected GM chat captures were regenerated and reviewed.
 The wiki sources include 14 Markdown pages, a navigation sidebar,
 15 Mermaid workflows, 14 chat images and the guide probability tables.
 All source and upgrade tests passed; live Foundry testing remains pending.
+
+PENDING NEXT RELEASE (not built or published):
+Raw habitat checks now attach the same optional 1d4 Suggested Scenario to
+all actual encounters, including Lair of Evil and failed Stationary Discreet
+tests; No Encounter and the Roll Twice wrapper receive no recommendation.
+Each Roll Twice follow-up gets its own recommendation. Direct Tables retain
+raw table draws without procedural follow-ups, but actual encounters now
+receive the same optional scenario recommendation. Exact habitat weights and
+encounter compositions are unchanged. Regression tests cover all eight
+habitats, both Stationary paths and Lair of Evil. Guide and wiki text staged;
+refresh the stationary encounter and Day 2 chat screenshots (04 and 05)
+and regenerate the next version guide materializer before release.
+Vengeful Terrain: standalone and Special Terrain follow-ups highlight the
+active Davokar region, including Water headings for Choking Undine, with
+all other regional profiles available. All 12 elemental-region combinations
+passed renderer and action tests; no extra roll, no altered table weights.
+Add a matching guide/wiki chat example for Vengeful Terrain next build.
+Water: the eleven regional water cards highlight composition tables for
+the actual selected pool, not the current Travel UI on direct draws.
+All nine Settlements & Outposts cards now recommend one of four scenarios
+via 1d4 when drawn directly. Direct habitat draws use raw probabilities,
+with 1d4 attached to actual encounter messages only; No Encounter and
+Roll Twice wrappers do not receive a recommendation or trigger follow-ups.
+Direct Vengeful Terrain also highlights the current Travel region.
+Renderer and scripted draw tests cover all regions and settlement entries,
+including fixed and dice quantities, raw wrapper behavior and Actor links.
+Add water and settlement guide/wiki chat examples for the next release.
+Staged Diseases and Infestations wiki page (15 content pages plus sidebar),
+with a Mermaid exposure and recovery flow; cross-linked from Travel,
+Standalone Actions, Excavation and Direct Tables. Guide reference staged.
+Explicitly documents chat triggers and manual ongoing disease tracking.
+
+Single-result follow-ups: Special Terrain → Vengeful Terrain and Lair of Evil
+→ raw habitat check now combine the clickable trigger and result in one
+chat message. Original dice, expandable trigger narration, source links,
+optional recommendations and Orientation failure banners are preserved.
+Multi-result wrappers stay separate to retain their procedural context;
+direct table wrappers retain raw behavior. All 12 elemental combinations
+and Lair of Evil with nonempty/No Encounter, failed Orientation and
+compound misfortune were tested. Refresh guide/wiki chat examples at build.
+
+Next release documentation/publication checklist (GM confirmed Wiki Home exists):
+Review ALL wiki content pages and sidebar against final console source,
+roll tables, guide and actual chat flows before publication. Incorporate
+raw/required/direct recommendations, regional Vengeful Terrain and water
+composition guidance, settlement scenarios, merged trigger/result cards,
+and the Diseases and Infestations workflow and manual tracking limitations.
+Refresh matching chat examples, version-pinned image references, Mermaid
+flows, counts, internal navigation links and the bundled GM User Guide.
+Publish the approved module release first; populate the initialized,
+separate GitHub Wiki repository (not only main/wiki source). Verify the
+actual Wiki tab pages, sidebar, images and diagrams; report any access
+blocker accurately. Do not build or publish until the GM authorizes.
+
+RELEASE v1.1.15 / Package v32
+-----------------------------
+The 44 source-table pools and all 2,228 entries, their ranges/formulae, all
+non-guide catalog cards and 608 Items remain unchanged from v31. Eighteen
+GM chat illustrations (including updated Day 2 and four new examples) and
+13 current guide pages; 16 Wiki content pages plus sidebar. Guide upgrade
+tests cover current and previous shipped guides with unrelated GM notes.
+
+Expedition records are GM-local world flags: completed travel days, locked
+roster, archived ruins and undo of active-site selection, conditions,
+history (500 retained entries), favorites. Optional scaling is explicitly
+advisory; disposition is an extra recommendation only for flexible scenes.
+Disease course and manual loss tested; parasite/treatment/exposure decisions
+and Actor attribute changes remain GM-directed. Recovery checkpoints scope
+to Orientation, full/daily travel and search resolution, with recorded dice,
+confirmations and chat flags. Tests inject failures before/after chat delivery
+and after a completed find, confirming no double posting or cap deduction.
+A release-version mismatch requires discarding the recovery record.
+
+Build validation uses actual JavaScript action paths under mock Foundry
+documents, chat and dice. It is not a live client verification; the UI should
+be tested in the target Foundry v13 world. Wiki images link to the versioned
+release source and actual Wiki sync is attempted as a separate job.

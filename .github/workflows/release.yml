@@ -42,10 +42,10 @@ jobs:
               z.extractall(".")
           PY
 
-      - name: Materialize v31 guide pages
+      - name: Materialize v32 guide pages
         run: |
-          if [ "$(python3 -c 'import json; print(json.load(open("module.json"))["version"])')" = "1.1.14" ]; then
-            python3 tools/materialize-guide-v31.py
+          if [ "$(python3 -c 'import json; print(json.load(open("module.json"))["version"])')"  = "1.1.15" ]; then
+            python3 tools/materialize-guide-v32.py
           fi
 
       - name: Validate source and run mock Foundry tests
@@ -96,6 +96,15 @@ jobs:
               assert z.read(module["id"] + "/module.json") == Path("module.json").read_bytes()
               for path in cat["artwork"]["moduleFiles"] + cat["artwork"]["guideFiles"]:
                   assert module["id"] + "/" + path in z.namelist(), path
+          assert len(cat["artwork"]["guideFiles"]) == 18
+          assert all(p.is_file() for p in Path("wiki").glob("*.md"))
+          assert len(list(Path("wiki").glob("*.md"))) == 17
+          wiki_archive = dist / "Symbaroum_Adventure_Console_Wiki_v32.zip"
+          with zipfile.ZipFile(wiki_archive,"w",zipfile.ZIP_DEFLATED) as w:
+              for p in sorted(Path("wiki").glob("*.md")):
+                  w.write(p,p.name)
+          with zipfile.ZipFile(wiki_archive) as w:
+              assert w.testzip() is None and "Home.md" in w.namelist() and "_Sidebar.md" in w.namelist()
           (dist / "module.json").write_bytes(Path("module.json").read_bytes())
           checksum = hashlib.sha256(archive.read_bytes()).hexdigest()
           (dist / "SHA256SUMS.txt").write_text(checksum + "  " + file + "\n")
@@ -116,14 +125,14 @@ jobs:
           git diff --cached --quiet || git commit -m "Populate complete Adventure Console source and artwork"
           git push origin HEAD:main
 
-      - name: Commit verified v31 guide catalog
+      - name: Commit verified v32 guide catalog
         run: |
           set -euo pipefail
           if ! git diff --quiet -- data/catalog.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data/catalog.json
-            git commit -m "Materialize verified v31 GM guide catalog"
+            git commit -m "Materialize verified v32 GM guide catalog"
             git push origin HEAD:main
           fi
 
@@ -138,10 +147,42 @@ jobs:
             echo "Release $RELEASE_TAG already exists. Refusing to overwrite published release files."
             exit 0
           fi
-          gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt \
+          gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt dist/Symbaroum_Adventure_Console_Wiki_v32.zip \
             --target "$(git rev-parse HEAD)" \
             --title "Symbaroum — Adventure Console $RELEASE_TAG" \
-            --notes "Foundry VTT v13. Standalone Actions and Generated Encounter terminology; context-aware manual Stationary Discreet tests; no redundant follow-up message for no-event days; travel event category counts and separate successful Vigilant tests / actual recovered finds; Excavate remains available at exhausted sites. Updated 13-page GM guide, 14 chat examples and source Wiki pages with Mermaid workflows. Includes 44 roll tables, 608 native find Items and bundled artwork. All automated mock-client and archive validation passed; live Foundry testing recommended." \
+            --notes "Foundry VTT v13 • Package v32. Expedition tab with persistent party roster, saved ruins, day counter, disease/infestation records, result history and JSON export. Undo active-ruin switches/clears; resumable travel, Orientation and search; Compact Mode, guide shortcuts, favorites, recent results and optional encounter suggestions. Improved raw/required/direct scenario recommendations and combined Vengeful Terrain / Lair of Evil cards. All 44 audited roll tables, 608 native Items and artwork retained. Updated 13-page journal guide, 18 chat examples, and 16 Wiki pages plus sidebar. Automated mock Foundry/installation/archival verification passed; live Foundry testing recommended." \
             --latest
 
 
+
+
+  wiki:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout versioned wiki source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish actual GitHub Wiki
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          wiki_dir="$RUNNER_TEMP/adventure-wiki"
+          # GitHub Wiki is a separate Git repository. Preserve unrelated pages;
+          # update only the explicitly managed Markdown files.
+          credential="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$credential"
+          auth="AUTHORIZATION: basic $credential"
+          git -c "http.https://github.com/.extraheader=$auth" clone "https://github.com/$GITHUB_REPOSITORY.wiki.git" "$wiki_dir"
+          cp wiki/*.md "$wiki_dir/"
+          git -C "$wiki_dir" config user.name "github-actions[bot]"
+          git -C "$wiki_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$wiki_dir" add -- "Home.md" "_Sidebar.md" $(find wiki -maxdepth 1 -name '*.md' ! -name 'Home.md' ! -name '_Sidebar.md' -printf '%f ')
+          if ! git -C "$wiki_dir" diff --cached --quiet; then
+            git -C "$wiki_dir" commit -m "Update Adventure Console Wiki for v1.1.15"
+            git -C "$wiki_dir" -c "http.https://github.com/.extraheader=$auth" push origin HEAD
+          fi
+          echo "Wiki cloned and synchronized: $(git -C "$wiki_dir" rev-parse HEAD)"
