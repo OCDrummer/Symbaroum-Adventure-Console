@@ -6,7 +6,7 @@ The Expedition tab holds persistent campaign state for the current GM in the cur
 
 ## Expedition Day
 
-The counter represents **completed travel days**, not the day number of an active excavation. Run Full Travel Day and Daily Events Only each advance it after a successful resolution if automatic counting is enabled (default). Orientation Only, Standalone Actions, manual stationary tests and search days do not advance it. Set the count directly or advance it manually to cover time spent resting, searching or resolving a day outside the module. The counter is bookkeeping, not an automatic ration, corruption or disease rule. **Reset Day Count** confirms resetting only the completed travel-day count to zero. Excavation days and past history remain unchanged.
+The counter represents **completed travel days**, not the day number of an active excavation. Run Full Travel Day and Daily Events Only each advance it after a successful resolution if automatic counting is enabled (default). Orientation Only, Standalone Actions, manual stationary tests and search days do not advance it. Set the count directly or advance it manually to cover time spent resting, searching or resolving a day outside the module. The counter is bookkeeping, not an automatic ration or corruption rule. Conditions have an independent saved automation preference: completed travel and search days, as well as Advance Day Manually, progress active conditions once when enabled. Set Day Count and Reset Day Count do not progress conditions. **Reset Day Count** confirms resetting only the completed travel-day count to zero. Excavation days and past history remain unchanged.
 
 ## Party Roster
 
@@ -40,7 +40,7 @@ Generate Ruin always creates a new site record, even if the same ruin type is ro
 
 ## Conditions
 
-After actual exposure or a qualifying attack, use Diseases and Infestations to add the affected character, confirmed condition, current affected attribute score and notes. Resolve Day rolls the applicable disease tests or advances a GM-tracked parasite timer. Enter Loss records the actual daily loss after manual rolls, treatment and rerolls. It does not modify Actor sheets. **Clear Recovered** removes only records marked Recovered; active and recovering conditions stay. **Clear All Conditions** removes every tracked condition after confirmation. Neither changes Actor sheets. See [Diseases and Infestations](Diseases-and-Infestations) for all severity, treatment and parasite details.
+After actual exposure or a qualifying attack, use Diseases and Infestations to add the affected character, confirmed condition, current affected attribute score and notes. **Automatically Resolve Conditions Each Day** is enabled by default: completing a travel or search day or clicking Advance Day Manually advances each active or recovering record once. Disable it to reveal individual Advance Day buttons. Enter Loss saves the final daily attribute loss after player rolls, treatment or rerolls; it applies at the next condition advance without advancing time immediately. Clear Loss discards that saved override. By default, neither condition rolls nor manual outcomes modify Actor sheets. For Weak, Moderate and Strong Disease and Spite Sickness, check Apply to Character Sheet per record to apply and recover only its own temporary attribute effect. The saved default is in GM Tools → Options; existing records are unchanged when the default changes. **Clear Recovered** removes only records marked Recovered; active and recovering conditions stay. **Clear All Conditions** removes every tracked condition after confirmation. Uncheck Apply to Character Sheet on any linked records first; bulk clear/reset does not leave managed effects behind. See [Diseases and Infestations](Diseases-and-Infestations) for full rules, daily loss and recovery tables, treatments, creature-specific rules and worked examples for all seven tracker types.
 
 ## History and Recent Results
 
@@ -50,11 +50,11 @@ The history retains up to 500 result and activity entries, displaying the newest
 
 ## Reset Expedition
 
-GM Tools → Options → **Reset Expedition** opens a checklist: Travel Day Count; Saved Ruins (including the active ruin); Expedition History (including Recent Results); Diseases and Infestations; and Party Roster (restore automatic party). Nothing is selected by default. Select the categories to reset, Continue, and confirm the listed selections. Unselected records, guide/GM preferences and per-character overrides are preserved; an incompatible recorded Orientation is invalidated by a roster change. Clear any remaining recorded Orientation separately to start a new day. Reset is disabled during pending recovery. Export the expedition before resetting if an archive is needed. No installed documents, awarded Items, Actor attributes or chat messages are deleted.
+GM Tools → Options → **Reset Expedition** opens a checklist: Travel Day Count; Saved Ruins (including the active ruin); Expedition History (including Recent Results); Diseases and Infestations; and Party Roster (restore automatic party). Nothing is selected by default. Select individual categories or check **Select All** to select every category; uncheck it to deselect all. A partially selected checklist shows a mixed-state Select All checkbox. Click Continue, then confirm the listed selections. Unselected records, guide/GM preferences and per-character overrides are preserved; an incompatible recorded Orientation is invalidated by a roster change. Clear any remaining recorded Orientation separately to start a new day. Reset is disabled during pending recovery. If Diseases and Infestations is selected, unlink any linked conditions before proceeding. Export the expedition before resetting if an archive is needed. No installed documents, awarded Items, Actor attributes or chat messages are deleted. Unlinking a condition removes only its managed Effect; bulk reset itself does not write to Actor sheets.
 
 ```mermaid
 flowchart TD
- A["Reset Expedition in Options"] --> B["Select record categories (all unchecked initially)"]
+ A["Reset Expedition in Options"] --> B["Select categories or Select All (all unchecked initially)"]
  B --> C{"Continue and confirm?"}
  C -->|No| D["Keep all records"]
  C -->|Yes| E["Reset only selected categories"]
@@ -65,7 +65,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A["Start travel, Orientation or search"] --> B["Save original inputs and state"]
+ A["Start travel, Orientation, search or condition operation"] --> B["Save original inputs and state"]
  B --> C["Persist each evaluated die and confirmation"]
  C --> D["Flag and post each GM chat card"]
  D --> E{"Operation complete?"}

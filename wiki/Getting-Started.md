@@ -51,4 +51,4 @@ The **Symbaroum — Adventure Console** is a GM-only companion for Symbaroum (1e
 
 This release is a separate module with a new identity, new world documents and new preferences. It does not import, change, or delete content from the earlier Travel Console. Use a clean test world to avoid duplicates, or back up your existing world and remove old package content before installation. The eighteen chat examples use the console’s output with fixed example rolls. Foundry themes and native dice widgets may look different.
 
-The fourth tab, [Expedition](Expedition), keeps the roster, saved ruins, completed travel-day count, conditions, history and export. Section help buttons open guide pages; the toolbar also toggles Compact Mode.
+The fourth tab, [Expedition](Expedition), keeps the roster, saved ruins, completed travel-day count, conditions, history and export. Section help buttons open guide pages; the toolbar also toggles Compact Mode. The large, bold Travel Days counter in the toolbar displays completed travel days, including when automatic counting is disabled.

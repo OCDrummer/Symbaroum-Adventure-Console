@@ -90,4 +90,4 @@ Vengeful Terrain: Gobble Gnome 40%, Ire Sylph 30%, Hunger Fury 20%, Undine 10%. 
 | Shelob | 15.0% | 25.0% | 25.0% |
 | Winter Elf | 0.0% | 5.0% | 0.0% |
 
-The v1.1.17 expedition, recovery and convenience features do not change these audited source-table probabilities. Optional disposition recommendations add a separate 1d4 for suitable scenes; optional scaling is advisory only and does not change the shipped quantities.
+The v1.1.18 expedition, recovery and convenience features do not change these audited source-table probabilities. Optional disposition recommendations add a separate 1d4 for suitable scenes; optional scaling is advisory only and does not change the shipped quantities.

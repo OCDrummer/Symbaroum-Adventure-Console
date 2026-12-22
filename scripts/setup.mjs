@@ -8,7 +8,7 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum — Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = "1.1.17";
+const VERSION = "1.1.18";
 let catalogPromise, consolePoolCatalog, consolePools, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false,sessionReady=false,findIndex;
 
 function flags(values) { return {[ID]: values}; }
@@ -194,6 +194,12 @@ function stripGuideArchives(html) {
 function refreshGuideHTML(before,c) {
   if(typeof before!=="string")return before;
   let clean=stripGuideArchives(before);
+  // Replace the managed shipped guide block on a version upgrade; preserve
+  // sibling GM notes and never archive a previous managed page.
+  if([1,2,3,5,7].includes(c.guidePage)&&c.html.includes("v1.1.18 / PACKAGE v35") && /v1\.1\.(?:[7-9]|1[0-7]) \/ PACKAGE v\d+/.test(clean)){
+    const first=/^\s*<div\b[^>]*>/i.exec(clean),end=first?matchedElementEnd(clean,"div",first[0].length):-1;
+    if(end>=0)return c.html+clean.slice(end);
+  }
   if(c.guidePage===2)clean=clean.replace("Choose a modifier and required Bushcraft (Automatic uses Bright I, Wild II, Dark III, or Underworld III).","Choose a modifier. Required Bushcraft defaults to the selected regional or habitat tier, displayed directly in the dropdown (for example, II (Wild Davokar) — Automatic). Automatic uses Bright I, Wild II, Dark III, or Underworld III. Select a GM Override to deliberately set a different requirement; this choice remains in effect until you select Automatic again.");
   // Keep the GM's other edits and notes. Refresh only this known shipped text.
   if(c.guidePage===3)clean=clean.replace("Resolve the flagged events; Encounter and Enemies share a required habitat draw when both are flagged. Special terrain and misfortune may trigger additional explicit follow-ups.","Resolve the flagged events; Encounter and Enemies share a required habitat draw when both are flagged. Each required scene has a Suggested Scenario (1d4) in its chat header, highlighted among the four available scenarios; the GM may choose another. Both dice are attached to the encounter message. Special terrain and misfortune may trigger additional explicit follow-ups.");
@@ -275,9 +281,10 @@ function refreshGuideHTML(before,c) {
       const first=/^\s*<div\b[^>]*>/i.exec(html),end=first?matchedElementEnd(html,"div",first[0].length):-1;
       if(end>=0)return c.html+html.slice(end);
     }
-    return html.replace("v1.1.16 / PACKAGE v33","v1.1.17 / PACKAGE v34");
+    return html.replace("v1.1.16 / PACKAGE v33","v1.1.18 / PACKAGE v35");
   };
-  if(clean.includes("v1.1.17 / PACKAGE v34"))return clean;
+  if(clean.includes("v1.1.18 / PACKAGE v35"))return clean;
+  if(clean.includes("v1.1.17 / PACKAGE v34"))return clean.replace("v1.1.17 / PACKAGE v34","v1.1.18 / PACKAGE v35");
   const current="v1.1.16 / PACKAGE v33",priorVersions=["v1.1.15 / PACKAGE v32","v1.1.14 / PACKAGE v31","v1.1.13 / PACKAGE v30","v1.1.12 / PACKAGE v29","v1.1.11 / PACKAGE v28","v1.1.10 / PACKAGE v27","v1.1.9 / PACKAGE v26","v1.1.8 / PACKAGE v25","v1.1.7 / PACKAGE v24"];
   if(clean.includes(current))return upgrade34(clean);
   // Refresh the version and new guide-selection instructions in existing live guides.

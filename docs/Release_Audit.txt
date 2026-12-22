@@ -283,3 +283,42 @@ Updated tests cover the actual launcher, rapid clicks and manual window close.
 
 Encounter scaling: three exclusive modes, original values preserved; 357 cards and 896 eligible quantities checked at ×1.25. Fixed and dice suggestions; zero and unique/conditional entities preserved. No roll table ranges or item definitions changed. One-roll chat result plus saved card display verified with mocked Foundry.
 Performance: successful world audit cached for the current session; deletion of managed content invalidates it. Actor and Item indexes are reused, with document-change invalidation. Chat enrichment runs concurrently. Result history and completed chat checkpoint persist atomically; pre-delivery intent remains durable. Site plus expedition changes share an atomic User update. Live server/client timings are not established by mock tests.
+
+RELEASE v1.1.18 / Package v35 — daily condition workflow and sheet effects
+-------------------------------------------------------------------------
+Automatically Resolve Conditions Each Day is on by default. Active and
+recovering conditions advance once after completed travel/search days or
+Advance Day Manually, independent of optional travel-day counting.
+Individual Advance Day is available when automation is off. Enter Loss queues
+a valid final loss, including zero; Clear Loss cancels it. No day advances
+when queuing. Condition outcomes are GM-only cards before closing banners.
+
+Apply to Character Sheet is opt-in for Weak, Moderate and Strong Disease and
+Spite Sickness. GM Tools Options default is off and preselects new records
+only. Exact world Actor UUID and GM-owned condition ID identify each effect;
+only the system's temporaryMod field is changed through an additive Active
+Effect, never the base score or other effects. Linked rolls use the effective
+sheet total, and multiple condition effects stack independently. Existing
+records can link after verifying the unadjusted baseline. Recovery removes
+only the condition's own effect. Individual unlink/recover/remove confirms
+the effect removal; bulk record cleanup requires unlinking linked records
+first. Resume reuses saved inputs, rolls and absolute owned effect values.
+Discard reconciles managed effects to saved condition records. No automated
+infestation traits, damage, exposure, treatment, or death.
+
+Symbaroum system v6.1.6 template.json and script/common/actor.js verified:
+attribute total = value + bonus + temporaryMod. Foundry v13 additive Active
+Effect API used. Regression simulations cover Strong and Cunning, default
+off/on, existing records, stacked conditions, unrelated effects, queued
+manual losses, link/unlink, natural recovery and interrupted Actor/chat
+delivery, discard reconciliation, and invalid system/baseline guards. Live
+Foundry sheet behavior still requires verification in a test world.
+
+Selective reset includes Select All; toolbar Travel Days is larger and bold;
+recorded Orientation status clarifies completed result and generated
+misfortune. The 13-page guide and 16 wiki pages plus sidebar were reviewed
+and updated. The condition reference includes exposure, progression and
+recovery rule tables, treatments, infestations, examples for all seven
+tracker types, time synchronization, sheet updates and GM chat examples.
+The 18 existing guide images are retained. Source roll table ranges,
+item data and non-guide catalog pages remain unchanged.

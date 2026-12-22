@@ -44,11 +44,15 @@ Native roll table names now use the prefix **Symbaroum Adventure •**. The orig
 
 ## Reset Expedition
 
-Use **Reset Expedition** under Options for a new expedition. Select the categories to clear, then confirm; unchecked categories and Foundry documents remain. See [Expedition — Reset Expedition](Expedition#reset-expedition) for the exact scope.
+Use **Reset Expedition** under Options for a new expedition. Select individual categories or use **Select All**, then confirm; unchecked categories and Foundry documents remain. See [Expedition — Reset Expedition](Expedition#reset-expedition) for the exact scope.
 
 ## GM Preferences
 
 Options are saved per GM. By default, clearing or replacing a ruin with finds remaining requests confirmation. Clearing an exhausted ruin does not. Automatically switching to Excavation after discovery is optional and off by default. Exhausted ruins remain tracked so the GM can increase Maximum Site Finds. The trash icon always permits clearing a tracked site subject to the confirmation preferences.
+
+### Condition Sheet Updates
+
+**Apply Conditions to Character Sheets by Default** is off initially and is saved per GM. It sets the default checkbox for newly added eligible diseases only; existing tracking records are not changed. The GM chooses the actual world Actor and can override per condition. Automatically Resolve Conditions Each Day is separately controlled in Expedition. See [Diseases and Infestations](Diseases-and-Infestations#optional-character-sheet-updates).
 
 ### Convenience Controls
 

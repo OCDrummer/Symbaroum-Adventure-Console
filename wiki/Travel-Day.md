@@ -20,13 +20,15 @@ flowchart TD
  H --> I
  G --> I
  I --> J{"Any flags?"}
- J -->|No| Z["End of Travel Day: no events"]
+ J -->|No| P["Advance active conditions once if enabled"]
+ P --> Z["End of Travel Day: no events"]
  J -->|Yes| K["If flagged: ruin, then terrain and terrain follow-ups"]
  K --> L{"Encounter or Enemies flagged?"}
  L -->|Yes| M["One required habitat draw plus explicit follow-ups; shared if both flags"]
  L -->|No| N["No required habitat draw"]
- M --> Q["End of Travel Day: event category count and labels"]
- N --> Q
+ M --> V["Advance active conditions once if enabled"]
+ N --> V
+ V --> Q["End of Travel Day: event category count and labels"]
  Q --> R["If ruin tracked: optionally Excavate"]
  Z --> S["Stop; no excavation searches"]
 ```
@@ -46,7 +48,7 @@ Once a recorded result is used on a daily-events roll, it is consumed. Changing 
 See [Diseases and Infestations](Diseases-and-Infestations) for conditional misfortune/encounter chat cards, exposure, treatment and condition tracking in Expedition.
 
 1. Run Full Travel Day and Daily Events Only begin with a Start of Travel Day banner showing region, habitat, and applicable guide/Bushcraft or baseline details. It appears before the first roll of that action; recorded Orientation is identified, and Orientation Only and Standalone Actions do not create day banners. Roll the appropriate regional day-event table. Events may include ruins, encounters, enemies, special terrain, or a combination.
-2. Resolve the flagged events; Encounter and Enemies share a required habitat draw when both are flagged. Each required scene has a Suggested Scenario (1d4) in its chat header, highlighted among the four available scenarios; the GM may choose another. Both dice are attached to the encounter message. Enemy composition names link to matching world Actors when available; see [page 04](Standalone-Actions). Special terrain and misfortune may trigger additional explicit follow-ups. The End of Travel Day banner lists the generated daily-event categories and their count (even when Encounter and Enemies share one scene). Orientation misfortunes and follow-up cards are not counted again. A skipped ruin is identified separately; no daily events produces a short no-events banner. The heading counts Daily Event Categories Generated, not individual scenes. No follow-up message appears for a no-events result.
+2. Resolve the flagged events; Encounter and Enemies share a required habitat draw when both are flagged. Each required scene has a Suggested Scenario (1d4) in its chat header, highlighted among the four available scenarios; the GM may choose another. Both dice are attached to the encounter message. Enemy composition names link to matching world Actors when available; see [page 04](Standalone-Actions). Special terrain and misfortune may trigger additional explicit follow-ups. The End of Travel Day banner lists the generated daily-event categories and their count (even when Encounter and Enemies share one scene). Orientation misfortunes and follow-up cards are not counted again. A skipped ruin is identified separately; no daily events produces a short no-events banner. The heading counts Daily Event Categories Generated, not individual scenes. No additional event card appears for a no-events result. If condition automation is enabled, active and recovering conditions advance once before the closing banner, even on days with no daily events.
 3. A ruin result initializes the maximum finds and becomes the active tracked site, subject to the GM’s confirmation preferences. Use Excavate to switch to excavation, including when the ruin has Finds Exhausted.
 4. See [page 08](Probability-Orientation-and-Daily-Events) for regional Daily Event probabilities, and pages 09–10 for habitat, hazard, excavation and treasure probabilities.
 
@@ -56,8 +58,8 @@ See [Diseases and Infestations](Diseases-and-Infestations) for conditional misfo
 
 With no recorded Orientation, this action draws from the baseline daily-event table. In Wild Davokar, a roll of 1 results in no events. The opening banner identifies the baseline; the closing banner reports no daily events. No Orientation test or excavation is rolled. For a complete travel day with ruin discovery, see [page 05a](Worked-Example-Ruin-Discovery).
 
-![Baseline daily-event draw with no daily events and bookends](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.17/assets/guide/Symbaroum_Chat_14_Daily_Events_Only.png)
+![Baseline daily-event draw with no daily events and bookends](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.18/assets/guide/Symbaroum_Chat_14_Daily_Events_Only.png)
 
 **Daily Events Only.** The start and end cards surround the daily-event result, even when no event is generated.
 
-Completed Full Travel Days and Daily Events Only advance the Expedition travel-day count if enabled. Orientation Only and Standalone Actions do not. See [Expedition](Expedition) for the independent day count, saved ruins and interrupted-operation recovery.
+Completed Full Travel Days and Daily Events Only advance the Expedition travel-day count if enabled. Orientation Only and Standalone Actions do not. Condition advancement is independent of the travel counter; see [Diseases and Infestations](Diseases-and-Infestations). See [Expedition](Expedition) for the independent day count, saved ruins and interrupted-operation recovery.

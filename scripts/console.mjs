@@ -23,7 +23,7 @@ const NS='symbaroum-adventure-console';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=x=>structuredClone(x);
 const expeditionKey='symbaroumAdventureExpeditionV1',operationKey='symbaroumAdventureOperationV1',operationBaseKey='symbaroumAdventureOperationBaseV1';
-const parseFlag=(key,fallback)=>{const raw=game.user.getFlag(NS,key);try{return typeof raw==='string'?JSON.parse(raw):raw??fallback;}catch{return fallback;}};
+const parseFlag=(key,fallback)=>{const raw=game.user.getFlag(NS,key);try{return typeof raw==='string'?JSON.parse(raw):raw==null?fallback:clone(raw);}catch{return fallback;}};
 const flagWriter=(key,encode=value=>value)=>{
  let previous=JSON.stringify(game.user.getFlag(NS,key)??null),queue=Promise.resolve();
  const write=value=>{
@@ -303,7 +303,7 @@ function persistSections(root){const next={...sectionState};for(const el of root
 /* Adventure Console markup: raw keys remain immutable; only labels are title-cased. */
 const titleCase=s=>String(s).split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join('');
 const settingsKey='symbaroumAdventurePreferencesV1',orientationKey='symbaroumAdventureOrientationV1';
-const defaults={tab:'Travel',reg:'Bright',hab:'forest',guide:'manual',bush:'1',req:'0',mod:'0',orientationMode:'auto',method:'actors',stationPC:'auto',dis:'',skipStationary:false,lootType:'lootRandom',lootQty:'1',pool:'Books',directQty:'1',filter:'',success:'1',confirmActive:true,confirmExhausted:false,confirmReplacement:true,autoSwitch:false,compact:false,scaleMode:'off',scaleMultiplier:'1',disposition:false,countDays:true,scaleSize:''};
+const defaults={tab:'Travel',reg:'Bright',hab:'forest',guide:'manual',bush:'1',req:'0',mod:'0',orientationMode:'auto',method:'actors',stationPC:'auto',dis:'',skipStationary:false,lootType:'lootRandom',lootQty:'1',pool:'Books',directQty:'1',filter:'',success:'1',confirmActive:true,confirmExhausted:false,confirmReplacement:true,autoSwitch:false,compact:false,scaleMode:'off',scaleMultiplier:'1',disposition:false,countDays:true,autoConditions:true,conditionSheetDefault:false,scaleSize:''};
 const loadPrefs=saved=>{const p={...defaults,...saved};if(!saved?.scaleMode)p.scaleMode=saved?.scaleEncounters?'party':'off';delete p.scaleEncounters;return p;};
 let prefs=loadPrefs(game.user.getFlag(NS,settingsKey));
 // The two encounter actions are independent; ignore the obsolete checkbox preference.
@@ -379,18 +379,28 @@ const findFamily=/^(Curiosities|Mystical Treasures|Artifacts|Books|Debris|Monste
 const isFindRecord=e=>e.kind==='result'&&(findFamily.test(e.pool??'')||findFamily.test(e.cardId??''));
 const ruinsHTML=()=>expedition.ruins.slice().reverse().map(r=>`<div class="ac-row ac-saved-ruin"><div class="grow"><b>${esc(r.site.name)}</b><div class="ac-summary-text ${r.site.remaining===0?'ac-exhausted-text':'ac-remaining-text'}">Day ${r.site.day??0} · ${r.site.remaining===0?'Finds Exhausted':esc(r.site.remaining)+'/'+esc(r.site.total??'?')+' Finds Remaining'}</div></div><div class="ac-saved-ruin-actions">${r.id===expedition.activeRuin?'<b>Active</b>':`<button type="button" class="fixed" data-act="selectRuin" data-id="${esc(r.id)}">Activate</button>`}<button type="button" data-act="removeRuin" data-id="${esc(r.id)}" class="ac-remove-icon ac-destructive" title="Remove Ruin" aria-label="Remove Ruin"><i class="fas fa-trash-can" aria-hidden="true"></i></button></div></div>`).join('')||'<p>No discovered ruins.</p>';
 const resultHTML=(recent=false)=>{const list=expedition.history.filter(e=>!recent||e.kind==='result'&&(isFindRecord(e)||/forest|water|Mountain|Underworld|Settlements|Ruins|Vengeful Terrain/i.test(e.pool))).slice(-(recent?12:30)).reverse();return list.map(e=>`<div class="ac-row"><div class="grow"><b>${esc(e.title??e.kind)}</b><div class="ac-summary-text">Day ${e.day} · ${esc(e.pool??e.kind)}${e.total==null?'':' · Roll '+e.total}</div></div>${e.cardId?`<button type="button" class="fixed" data-card="${esc(e.cardId)}" title="Open journal card">Journal</button>`:''}${e.messageId?`<button type="button" class="fixed" data-chat="${esc(e.messageId)}" title="View original chat result">Chat</button>`:''}</div>`).join('')||'<p>No recorded results.</p>';};
+const activeCondition=c=>!!c&&['Active','Recovering'].includes(c.status);
+const conditionDisease=type=>['Weak Disease','Moderate Disease','Strong Disease','Spite Sickness'].includes(type);
+const sheetAttribute=type=>type==='Spite Sickness'?'cunning':'strong';
+const actorByUUID=uuid=>uuid?Array.from(game.actors??[]).find(a=>a.uuid===uuid):null;
+// Only the verified Symbaroum world Actor schema is writable.
+const supportsConditionSheet=(a,type)=>!!(game.system?.id==='symbaroum'&&conditionDisease(type)&&a&&/^Actor\.[^.]+$/.test(a.uuid??'')&&a.isOwner!==false&&Number.isFinite(a.system?.attributes?.[sheetAttribute(type)]?.temporaryMod)&&Number.isInteger(a.system?.attributes?.[sheetAttribute(type)]?.total)&&a.effects&&typeof a.createEmbeddedDocuments==='function'&&typeof a.updateEmbeddedDocuments==='function'&&typeof a.deleteEmbeddedDocuments==='function');
+const conditionActors=type=>sortActors(Array.from(game.actors??[]).filter(a=>supportsConditionSheet(a,type)));
+const conditionActorOptions=(type,value='')=>opt([['','Choose Character Sheet…'],...conditionActors(type).map(a=>[a.uuid,a.name+' ('+a.id+')'])],value);
+const conditionLossChoices=c=>c?.status==='Active'?(c.type==='Strong Disease'?[1,2]:c.type==='Weak Disease'?[0,1]:['Moderate Disease','Spite Sickness'].includes(c.type)?[0,1,2]:[]):[];
 const conditionsHTML=()=>expedition.conditions.map(c=>{
- const active=['Active','Recovering'].includes(c.status);
- const allowManual=c.status==='Active'&&/Disease|Spite Sickness/.test(c.type);
+ const active=activeCondition(c);
+ const losses=conditionLossChoices(c),allowManual=losses.length>0;
+ const pendingLoss=losses.includes(c.pendingLoss)?c.pendingLoss:null;
  const id=esc(c.id),name=esc(c.name);
- const losses=c.type==='Strong Disease'?[1,2]:c.type==='Weak Disease'?[0,1]:[0,1,2];
  return `<div class="ac-notice ac-condition-card">
  <b class="ac-condition-name">${name} — ${esc(c.type)}</b>
  <div class="ac-summary-text">Day ${c.day} · ${esc(c.attribute||'GM tracked')}${c.score==null?'':' '+c.score+' / '+c.initial} · ${c.status}</div>
+ ${conditionDisease(c.type)&&(c.status!=='Recovered'||c.sheetLink)?`<label class="ac-condition-sheet"><input type="checkbox" data-condition-sheet data-act="${c.sheetLink?'conditionUnlink':'conditionLink'}" data-id="${id}" ${checked(!!c.sheetLink)}>Apply to Character Sheet</label>${c.sheetLink?`<small class="ac-summary-text">${c.sheetWarning?esc(c.sheetWarning):'Linked Actor: '+esc(c.sheetLink.actorName)+' · '+esc(c.attribute)+' −'+Math.max(0,c.initial-c.score)}</small>`:''}`:''}
  ${c.notes?`<small class="ac-condition-notes">${esc(c.notes)}</small>`:''}
  <div class="ac-condition-actions">
- ${active?`<button type="button" data-act="conditionDay" data-id="${id}">Resolve Day</button>
- ${allowManual?`<div class="ac-condition-manual" role="group" aria-label="Manual daily loss for ${name}"><select data-condition-loss="${id}" aria-label="Actual daily attribute loss" title="Enter the actual daily loss after manual checks">${losses.map(n=>`<option value="${n}">Loss ${n}</option>`).join('')}</select><button type="button" data-act="conditionManual" data-id="${id}">Enter Loss</button></div>`:''}
+ ${active?`${prefs.autoConditions?'':`<button type="button" data-act="conditionDay" data-id="${id}" title="Advance this condition once and resolve its daily tests">Advance Day</button>`}
+ ${allowManual?`<div class="ac-condition-manual" role="group" aria-label="Manual daily loss for ${name}"><select data-condition-loss="${id}" aria-label="Manual Attribute Loss" title="Save a manual loss for the next condition day">${losses.map(n=>`<option value="${n}"${n===pendingLoss?' selected':''}>Loss ${n}</option>`).join('')}</select><button type="button" data-act="conditionManual" data-id="${id}" title="Save this loss for the next day without advancing time">Enter Loss</button></div>${pendingLoss===null?'':`<span class="ac-summary-text"><b>Next Day: Loss ${pendingLoss}</b></span><button type="button" data-act="conditionClearLoss" data-id="${id}" title="Discard the saved override and roll normally">Clear Loss</button>`}`:''}
  <button type="button" data-act="conditionRecover" data-id="${id}">Mark Recovered</button>`:''}
  <button type="button" data-act="conditionRemove" data-id="${id}">Remove</button>
  </div></div>`;
@@ -405,6 +415,7 @@ const ruinCard=(s,travel=false)=>{
 const content=`<div class="sym-adventure-console ac" aria-label="Symbaroum Adventure Console"><style>
 .ac .ac-help{width:21px!important;min-width:21px!important;height:21px;min-height:21px;flex:none;padding:0;font-weight:700}.ac.compact-mode .ac-summary-text,.ac.compact-mode .ac-footer{font-size:10px!important}.ac.compact-mode .ac-body{gap:3px;padding:3px 5px}.ac.compact-mode .ac-section{margin:2px 0}.ac.compact-mode summary{min-height:23px;padding:2px 5px}.ac.compact-mode .ac-tabs{margin-bottom:2px}.ac{font-family:inherit;font-size:13px;line-height:1.25;padding:4px;box-sizing:border-box;max-width:100%;min-width:0}.ac *{box-sizing:border-box}.ac [hidden]{display:none!important}.ac label,.ac button,.ac select,.ac input,.ac summary,.ac td,.ac th,.ac p,.ac small{font-size:13px!important;line-height:1.25}.ac input,.ac select,.ac button{height:28px;min-height:28px;max-width:100%;margin:0;border-radius:4px;box-sizing:border-box}.ac button{padding:3px 7px;white-space:normal;cursor:pointer;line-height:1.15}.ac button:disabled{opacity:.55;cursor:default}.ac input,.ac select{width:100%;padding:2px 5px}.ac input[type=checkbox]{width:15px;height:15px;min-height:15px;vertical-align:middle;flex:none;margin-right:5px}.ac .ac-primary{background:#315a40;color:#fff;font-weight:700;min-height:33px;height:33px;border:1px solid #254b32;width:100%;}.ac .ac-header,.ac-row,.ac-tabs{display:flex;align-items:center;gap:6px;min-width:0}.ac .ac-header{margin:0 0 5px;justify-content:flex-end}.ac .ac-icon{width:29px;min-width:29px;padding:0;flex:none}.ac .ac-tabs{margin-bottom:5px}.ac .ac-tabs button{flex:1;font-weight:700;min-width:0}.ac .ac-tabs button[aria-selected=true]{background:#315a40;color:white;border-color:#315a40}.ac .ac-badge{font-size:11px;display:inline-block;padding:1px 5px;margin-left:4px;border-radius:8px;background:#315a40;color:#fff;vertical-align:middle}.ac .ac-badge.exhausted{background:#842e2e}.ac .ac-section{margin:4px 0;border:1px solid #8b795f;border-radius:4px;padding:0;overflow:hidden}.ac summary{display:flex;align-items:center;gap:5px;list-style:none;cursor:pointer;font-weight:700;background:rgba(139,121,95,.13);padding:5px 6px;min-height:27px}.ac summary::-webkit-details-marker{display:none}.ac summary::before{content:'▸';font-size:13px;margin-right:1px}.ac details[open]>summary::before{content:'▾'}.ac-summary{margin-left:auto;font-weight:400;font-size:11px;text-align:right;overflow-wrap:anywhere}.ac .ac-body{padding:5px 6px;display:grid;gap:5px}.ac-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 8px;align-items:end}.ac label{display:block;min-width:0;margin:0}.ac label>input:not([type=checkbox]),.ac label>select{display:block;margin:2px 0 0}.ac .ac-span{grid-column:1/-1}.ac .ac-row>*{min-width:0}.ac .ac-row>.grow{flex:1;min-width:0}.ac .ac-row>.fixed{flex:none}.ac .ac-row>button.fixed{width:auto!important;min-width:0!important;flex:0 0 auto!important}.ac .ac-row.align-end{align-items:end}.ac .ac-row.align-end label{padding:0}.ac .ac-summary-text{font-size:11px;margin:0;color:inherit;opacity:.88}/* The Foundry/system button defaults can be width:100% even in flex rows.
  * Own the tracks and explicitly size the controls so text never collapses. */
+.ac #expeditionDayTop{font-size:18px!important;font-weight:800!important;line-height:1.2;flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .ac #travelRuin,.ac #excavationRuin{container-type:inline-size;min-width:0;width:100%}
 .ac .ac-ruin-card{display:grid;grid-template-columns:16px minmax(0,1fr) max-content;align-items:center;gap:6px;background:#f5e9cc;color:#302820;border:1px solid #ad9461;border-radius:4px;padding:5px 6px;margin:4px 0;min-width:0}
 .ac .ac-ruin-card.exhausted{background:#f8e1e1;border-color:#a85b5b}
@@ -478,7 +489,7 @@ ${btn('searchDay','Resolve Search Day','Resolve the configured search method and
 ${section('expedition','Expedition Day',`<div class="ac-grid">${field('expDay','Completed Travel Days',inp('expDay',expedition.day,'type="number" min="0" step="1"'))}${btn('setDay','Set Day Count','Does not change excavation days or roll events.')}</div><label><input id="countDays" type="checkbox" ${checked(prefs.countDays)}>Count Completed Travel Days Automatically</label><div class="ac-row ac-inline-buttons">${btn('advanceDay','Advance Day Manually')}${btn('resetDay','Reset Day Count','Reset only the completed travel-day count.','ac-destructive')}</div>`,true)}
 ${section('roster','Party Roster',`<div id="rosterMode" class="ac-summary-text"></div><div id="rosterList"></div><div class="ac-row ac-inline-buttons">${btn('saveRoster','Save Selected PCs')}${btn('autoRoster','Use Automatic Party')}</div>`,false)}
 ${section('ruinHistory','Discovered Ruins',`<div id="ruinHistoryList"></div><div class="ac-row ac-inline-buttons ac-history-actions">${btn('undoRuin','Undo Last Clear or Switch','Restore previous active site without reversing awards.')}${btn('clearRuins','Clear All Ruins','Permanently remove every saved ruin, including the active ruin.','ac-destructive')}</div>`,true)}
-${section('conditions','Diseases and Infestations',`<div id="conditionList">${conditionsHTML()}</div><div class="ac-grid">${field('condName','Character',inp('condName','','type="text" list="ac-party-names" placeholder="PC name"'))}<datalist id="ac-party-names">${partyActors().map(a=>`<option value="${esc(a.name)}"></option>`).join('')}</datalist>${field('condType','Condition',sel('condType',[['Weak Disease','Weak Disease'],['Moderate Disease','Moderate Disease'],['Strong Disease','Strong Disease'],['Spite Sickness','Spite Sickness'],['Glint Infestation','Glint Infestation'],['Spite Infestation','Spite Infestation'],['Other','Other / GM Tracked']],'Weak Disease'))}${field('condAttr','Affected Attribute',sel('condAttr',['Accurate','Cunning','Discreet','Persuasive','Quick','Resolute','Strong','Vigilant'].map(x=>[x,x]),'Strong'))}${field('condScore','Current Attribute Score',inp('condScore','','type="number" min="1" max="20" placeholder="1–20"'))}<div class="ac-span">${field('condNotes','Notes / Treatment / Deadline',inp('condNotes','','type="text"'))}</div></div>${btn('addCondition','Add Condition','Conditions are GM tracked; no actor attributes are changed.')}<div class="ac-row ac-inline-buttons ac-history-actions">${btn('clearRecovered','Clear Recovered','Remove only recovered conditions.','ac-destructive')}${btn('clearConditions','Clear All Conditions','Remove all tracked conditions without changing Actor sheets.','ac-destructive')}</div>`,false)}
+${section('conditions','Diseases and Infestations',`<label><input id="autoConditions" type="checkbox" ${checked(prefs.autoConditions)}>Automatically Resolve Conditions Each Day</label><small id="autoConditionsNote">${prefs.autoConditions?'Advance after completed travel days, search days and manually advanced days.':'Use Advance Day on individual conditions.'}</small><div id="conditionList">${conditionsHTML()}</div><div class="ac-grid">${field('condName','Character',inp('condName','','type="text" list="ac-party-names" placeholder="PC name"'))}<datalist id="ac-party-names">${partyActors().map(a=>`<option value="${esc(a.name)}"></option>`).join('')}</datalist>${field('condType','Condition',sel('condType',[['Weak Disease','Weak Disease'],['Moderate Disease','Moderate Disease'],['Strong Disease','Strong Disease'],['Spite Sickness','Spite Sickness'],['Glint Infestation','Glint Infestation'],['Spite Infestation','Spite Infestation'],['Other','Other / GM Tracked']],'Weak Disease'))}${field('condAttr','Affected Attribute',sel('condAttr',['Accurate','Cunning','Discreet','Persuasive','Quick','Resolute','Strong','Vigilant'].map(x=>[x,x]),'Strong'))}${field('condScore','Current Attribute Score',inp('condScore','','type="number" min="1" max="20" placeholder="1–20"'))}<div class="ac-span">${field('condNotes','Notes / Treatment / Deadline',inp('condNotes','','type="text"'))}</div></div><label><input id="condApplySheet" type="checkbox" ${checked(prefs.conditionSheetDefault)}>Apply to Character Sheet</label><div id="condSheetField" ${prefs.conditionSheetDefault?'':'hidden'}>${field('condSheetActor','Linked World Actor',`<select id="condSheetActor">${conditionActorOptions('Weak Disease')}</select>`)}<small>Uses a separate temporary attribute effect; base attributes and other effects stay intact.</small></div>${btn('addCondition','Add Condition','Add a condition; sheet updates are opt-in.')}<div class="ac-row ac-inline-buttons ac-history-actions">${btn('clearRecovered','Clear Recovered','Remove only recovered conditions.','ac-destructive')}${btn('clearConditions','Clear All Conditions','Remove all tracked conditions without changing Actor sheets.','ac-destructive')}</div>`,false)}
 ${section('history','Expedition History',`<div class="ac-row ac-inline-buttons ac-history-actions">${btn('exportHistory','Export Expedition Record','Download your saved expedition before clearing history.')}${btn('clearFinds','Clear Finds History','Remove recorded finds only, preserving other activity and excavation progress.','ac-destructive')}${btn('clearHistory','Clear All History','Clear all recorded history and Recent Results after confirmation.','ac-destructive')}</div><div id="historyList"></div><small>Showing last 30 entries. Export includes up to 500 retained results and all saved ruins and conditions.</small>`,false)}
 </div>
 <div data-panel="GM Tools" class="ac-panel" ${prefs.tab==='GM Tools'?'':'hidden'}>
@@ -486,10 +497,10 @@ ${section('treasure','Treasure Generation',`<div class="ac-grid">${field('lootTy
 ${section('direct','Direct Tables',`<input id="poolFilter" type="search" value="${esc(prefs.filter)}" placeholder="Search Tables" aria-label="Search Tables"><div class="ac-grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">${field('pool','Roll Table',`<select id="pool">${poolOptions(prefs.filter)}</select>`)}${field('directQty','Quantity',inp('directQty',prefs.directQty,'type="text"'))}</div>${btn('direct','Draw Selected Table','Draw directly, without procedural follow-ups except for tracked ruins.','ac-primary')}`,true)}
 ${section('recent','Recent Results',`<div id="recentList"></div>`,false)}
 ${section('options','Options',`<div class="ac-ops" style="display:grid"><b>Ruin Management</b>
-${[['confirmActive','Confirm Clearing a Ruin with Finds Remaining'],['confirmExhausted','Confirm Clearing a Ruin with Finds Exhausted'],['confirmReplacement','Confirm Replacing a Ruin with Finds Remaining'],['autoSwitch','Automatically Switch to Excavation When a Ruin Is Discovered'],['compact','Compact Mode'],['disposition','Suggest Disposition for Suitable Encounters']].map(([k,l])=>`<label><input type="checkbox" id="${k}" ${checked(prefs[k])}>${l}</label>`).join('')}${field('scaleMode','Encounter Scaling (Optional House Rule)',sel('scaleMode',[['off','Disabled'],['party','Scale by Party Size'],['custom','Custom Multiplier']],prefs.scaleMode))}<div id="scalePartyField">${field('scaleSize','Party Size Override (1–30)',inp('scaleSize',prefs.scaleSize,'type="number" min="1" max="30" placeholder="Use Saved Party"'))}</div><div id="scaleCustomField">${field('scaleMultiplier','Custom Multiplier (0.1–10)',inp('scaleMultiplier',prefs.scaleMultiplier,'type="number" min="0.1" max="10" step="any"'))}</div><small id="scalePreview"></small></div><div class="ac-row ac-inline-buttons ac-history-actions">${btn('resetExpedition','Reset Expedition','Choose which saved expedition records to reset. No installed documents or awards are deleted.','ac-destructive')}</div>`,false)}
+${[['confirmActive','Confirm Clearing a Ruin with Finds Remaining'],['confirmExhausted','Confirm Clearing a Ruin with Finds Exhausted'],['confirmReplacement','Confirm Replacing a Ruin with Finds Remaining'],['autoSwitch','Automatically Switch to Excavation When a Ruin Is Discovered'],['compact','Compact Mode'],['disposition','Suggest Disposition for Suitable Encounters']].map(([k,l])=>`<label><input type="checkbox" id="${k}" ${checked(prefs[k])}>${l}</label>`).join('')}${field('scaleMode','Encounter Scaling (Optional House Rule)',sel('scaleMode',[['off','Disabled'],['party','Scale by Party Size'],['custom','Custom Multiplier']],prefs.scaleMode))}<div id="scalePartyField">${field('scaleSize','Party Size Override (1–30)',inp('scaleSize',prefs.scaleSize,'type="number" min="1" max="30" placeholder="Use Saved Party"'))}</div><div id="scaleCustomField">${field('scaleMultiplier','Custom Multiplier (0.1–10)',inp('scaleMultiplier',prefs.scaleMultiplier,'type="number" min="0.1" max="10" step="any"'))}</div><small id="scalePreview"></small><b>Diseases and Infestations</b><label><input id="conditionSheetDefault" type="checkbox" ${checked(prefs.conditionSheetDefault)}>Apply Conditions to Character Sheets by Default</label><small>New eligible conditions only; override individually. Existing conditions are not changed.</small></div><div class="ac-row ac-inline-buttons ac-history-actions">${btn('resetExpedition','Reset Expedition','Choose which saved expedition records to reset. No installed documents or awards are deleted.','ac-destructive')}</div>`,false)}
 </div><div id="recoveryBox" class="ac-notice warn" hidden><b>Interrupted Operation</b><p id="recoverySummary"></p><div class="ac-row ac-inline-buttons">${btn('resume','Resume Operation')}${btn('discard','Discard Recovery')}</div></div><p id="status" role="status" aria-live="polite"></p></div>`;
 const prefTextIds=['reg','hab','guide','bush','req','mod','orientationMode','stationPC','dis','lootType','lootQty','pool','directQty','success','scaleMode','scaleSize','scaleMultiplier'];
-const prefCheckIds=['confirmActive','confirmExhausted','confirmReplacement','autoSwitch','compact','disposition','countDays'];
+const prefCheckIds=['confirmActive','confirmExhausted','confirmReplacement','autoSwitch','compact','disposition','countDays','autoConditions','conditionSheetDefault'];
 const orientationInputs=['reg','hab','guide','vig','bush','req','mod','orientationMode'];
 const orientationSignature=root=>{
  const fields=orientationInputs.map(id=>root.querySelector('#'+id)?.value??'');
@@ -542,7 +553,9 @@ async function removeRuins(ruinId=null){
 }
 async function clearConditions(recoveredOnly=false){
  requireCleanupReady();
- const count=recoveredOnly?expedition.conditions.filter(c=>c.status==='Recovered').length:expedition.conditions.length;
+ const removing=recoveredOnly?expedition.conditions.filter(c=>c.status==='Recovered'):expedition.conditions;
+ if(removing.some(c=>c.sheetLink))throw Error('Uncheck Apply to Character Sheet for linked conditions before clearing them. This removes managed effects and avoids orphaned penalties.');
+ const count=removing.length;
  if(!count)return false;
  if(!await confirmAction(recoveredOnly?'Clear Recovered Conditions?':'Clear All Conditions?',`<p>Remove <b>${count} ${recoveredOnly?'recovered':'tracked'} condition ${count===1?'record':'records'}</b>? ${recoveredOnly?'Active and recovering conditions will be preserved.':'This does not cure or restore attributes on character sheets.'}</p>${cleanupPreserves}`))return false;
  await commitCleanup({...expedition,conditions:recoveredOnly?expedition.conditions.filter(c=>c.status!=='Recovered'):[]});
@@ -557,9 +570,23 @@ async function resetDay(){
 }
 const resetSections=[['day','Travel Day Count'],['ruins','Saved Ruins (including the active ruin)'],['history','Expedition History (including Recent Results)'],['conditions','Diseases and Infestations'],['roster','Party Roster (restore automatic party)']];
 function resetCount(key){return key==='day'?expedition.day:key==='roster'?(expedition.roster===null?'Automatic':expedition.roster.length+' saved PCs'):expedition[key].length;}
+function bindResetSelection(html){
+ const root=html?.[0]??html;
+ const master=root?.querySelector('input[name="ac-reset-all"]');
+ if(!master)return;
+ const choices=Array.from(root.querySelectorAll('input[name="ac-reset-section"]'));
+ const sync=()=>{
+   const count=choices.filter(el=>el.checked).length;
+   master.checked=choices.length>0&&count===choices.length;
+   master.indeterminate=count>0&&count<choices.length;
+ };
+ master.addEventListener('change',()=>{for(const el of choices)el.checked=master.checked;sync();});
+ for(const el of choices)el.addEventListener('change',sync);
+ sync();
+}
 function chooseResetSections(){
  return new Promise(resolve=>{
-   const dialog=new Dialog({title:'Reset Expedition',content:`<p>Select only the expedition records you want to reset. Nothing is selected by default.</p><div style="display:grid;gap:7px">${resetSections.map(([key,label])=>`<label style="display:flex;align-items:flex-start;gap:6px"><input type="checkbox" name="ac-reset-section" value="${key}"><span>${esc(label)} — ${esc(resetCount(key))}</span></label>`).join('')}</div><p>Export Expedition Record first to keep an archive.</p>${cleanupPreserves}`,buttons:{cancel:{label:'Cancel',callback:()=>resolve(null)},next:{label:'Continue',callback:html=>resolve(Array.from((html?.[0]??html).querySelectorAll('input[name="ac-reset-section"]:checked')).map(el=>el.value))}},default:'cancel',close:()=>resolve(null)},{width:440});
+   const dialog=new Dialog({title:'Reset Expedition',content:`<p>Select only the expedition records you want to reset. Nothing is selected by default.</p><label style="display:flex;align-items:center;gap:6px;font-weight:bold;border-bottom:1px solid #888;padding-bottom:7px;margin-bottom:7px"><input type="checkbox" name="ac-reset-all"><span>Select All</span></label><div style="display:grid;gap:7px">${resetSections.map(([key,label])=>`<label style="display:flex;align-items:flex-start;gap:6px"><input type="checkbox" name="ac-reset-section" value="${key}"><span>${esc(label)} — ${esc(resetCount(key))}</span></label>`).join('')}</div><p>Export Expedition Record first to keep an archive.</p>${cleanupPreserves}`,buttons:{cancel:{label:'Cancel',callback:()=>resolve(null)},next:{label:'Continue',callback:html=>resolve(Array.from((html?.[0]??html).querySelectorAll('input[name="ac-reset-section"]:checked')).map(el=>el.value))}},default:'cancel',render:bindResetSelection,close:()=>resolve(null)},{width:440});
    dialog.render(true);
  });
 }
@@ -568,6 +595,7 @@ async function resetExpedition(keys){
  const selected=new Set(Array.isArray(keys)?keys:[]);
  const chosen=resetSections.filter(([key])=>selected.has(key));
  if(!chosen.length)return false;
+ if(selected.has('conditions')&&expedition.conditions.some(c=>c.sheetLink))throw Error('Uncheck Apply to Character Sheet for linked conditions before resetting condition records.');
  if(!await confirmAction('Reset Selected Expedition Records?',`<p>The following records will be reset:</p><ul>${chosen.map(([key,label])=>'<li>'+esc(label)+' — '+esc(resetCount(key))+'</li>').join('')}</ul><p>Unselected records, the module settings and per-character overrides will be preserved. Clear the recorded Orientation separately if starting a new day.</p>${cleanupPreserves}`))return false;
  const next={...expedition};
  if(selected.has('day'))next.day=0;
@@ -740,9 +768,20 @@ async function run(root,act,pool){
      }else await draw(k,{search,beforeShow:scene=>encounterSuggestion(scene,k)});
    }
  };
+ if(['conditionLink','conditionUnlink','conditionRecover','conditionRemove'].includes(act)){
+   await changeConditionSheet(act,pool);return;
+ }
+ if(act==='conditionDay'){
+   if(prefs.autoConditions)throw Error('Disable automatic condition resolution before advancing an individual condition.');
+   await resolveCondition(expedition.conditions.find(c=>c.id===pool));return;
+ }
  if(pool)return directDraw(pool);
  if(act==='searchDay')act=prefs.method==='manual'?'search':'searchActors';
  switch(act){
+ case 'advanceDay':{
+   if(!Number.isSafeInteger(expedition.day+1))throw Error('Travel day count is too large.');
+   await advanceConditions();expedition.day++;await saveExpedition();break;
+ }
  case 'daily':
  case 'master':{
    let o=currentOrientation(root);
@@ -772,6 +811,7 @@ async function run(root,act,pool){
    if(enemies)events.push('Enemies');
    if(ruinFound)events.push('Ruin');
    if(terrainFound)events.push('Special Terrain');
+   await advanceConditions();
    await chat(`<div style="border-top:3px double #806444;border-bottom:3px double #806444;padding:8px 4px;margin:4px 0;text-align:center"><div style="background:#594d38;color:#fff;padding:5px;font-weight:bold;letter-spacing:1px">◆ END OF TRAVEL DAY ◆</div><p style="margin:8px 0 4px;font-weight:bold">${events.length?`${events.length} Daily Event ${events.length===1?'Category':'Categories'} Generated`:'No Daily Events Generated'}</p>${events.length?`<p style="margin:4px 0">${esc(events.join(' · '))}</p>`:''}${ruinSkipped?'<p style="margin:4px 0;color:#704522">Ruin discovery skipped — existing site retained.</p>':''}</div>`);record({kind:'travel',title:events.length?events.join(' · '):'No Daily Events'});if(prefs.countDays)expedition.day++;await saveExpedition();break;
  }
  case 'orient':{
@@ -794,7 +834,7 @@ async function run(root,act,pool){
  case 'cap':{if(!site)throw Error('Generate a ruin first.');const recovered=site.recovered??(site.total!=null?site.total-site.remaining:null);const raw=val('newCap').trim(),input=raw===''?NaN:Number(raw);if(!Number.isSafeInteger(input)||input<(recovered??0))throw Error(`Enter a whole-number cap of at least ${recovered??0}.`);if(recovered===null){site.remaining=input;}else{site.total=input;site.recovered=recovered;site.remaining=input-recovered;}await saveSite();await ruinStatus('Maximum Finds Updated',site.name,`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:5px">${[['Maximum',site.total??'Unknown'],['Recovered',site.recovered??'Unknown'],['Remaining',site.remaining]].map(([label,value])=>`<div><div style="font-size:11px">${label}</div><b${label==='Remaining'?` style="color:${site.remaining===0?'#842e2e':'#285b3b'}"`:''}>${esc(value)}</b></div>`).join('')}</div>`);break;}
  case 'refreshParty':{await persistPCs(root);for(const a of partyActors()){const v=vigilant(a),d=attribute(a,'discreet');pcPrefs[pcKey(a)]={...pcPrefs[pcKey(a)],...(v!==null?{v}:{}),...(d!==null?{d}:{})};}root.querySelector('#partyRows').innerHTML=partyRows();const guide=root.querySelector('#guide');const wanted=guide.value;guide.innerHTML=partySelect();if([...guide.options].some(o=>o.value===wanted))guide.value=wanted;else{guide.value='manual';changeGuide(root);prefs.guide='manual';}const snapshot={...pcPrefs};try{localStorage.setItem(pcStorageKey,JSON.stringify(snapshot));}catch(err){console.warn(err);}pcSave=pcSave.catch(()=>{}).then(()=>savePCSnapshot(snapshot));await pcSave;break;}
  case 'searchActors':
- case 'search':{if(!site||site.remaining===null)throw Error('Generate a ruin first.');if(site.remaining===0)throw Error('Site exhausted.');const location=await siteContext();let successes=0,findsRecovered=0,stationaryFailed=false;if(act==='searchActors'){const rows=[...root.querySelectorAll('[data-search-actor]')].map(el=>({name:el.cells[0].textContent,mode:el.querySelector('.search-mode').value,v:el.querySelector('.search-vig').value})).filter(x=>x.mode!=='skip');if(!rows.length)throw Error('No participating characters. Refresh party or use manual success count.');for(const x of rows)if(x.mode==='auto'&&(!x.v||!Number.isInteger(Number(x.v))||Number(x.v)<1||Number(x.v)>20))throw Error('Enter a valid Vigilant score for '+x.name);stationaryFailed=await startSearchDay({participants:rows.length});const failures=[],failureRolls=[];for(const x of rows){const r=x.mode==='auto'?await roll('1d20'):null;const pass=r?r.total<=Number(x.v):x.mode==='pass';if(pass)successes++;const result=`${x.name}: ${r?`${r.total} vs Vigilant ${x.v}`:'Manual result'} — ${pass?'SUCCESS':'FAILURE'}`;const banner=`<div style="background:${pass?'#285b3b':'#842e2e'};color:#fff;padding:8px;border-radius:4px;font-weight:bold;margin-bottom:6px">${esc(result)}</div>`;if(!pass){failures.push(esc(result));if(r)failureRolls.push(r);}if(pass){if(site.remaining>0){if(!await sparsePass()){await chat(`${banner}<p>Sparse with Treasure — no find.</p>`,r);continue;}await find(x.name,{html:banner,roll:r},location.region);site.remaining--;findsRecovered++;if(site.recovered!=null)site.recovered++;await saveSite();}else await chat(`${banner}<p>No find — site exhausted.</p>`,r);}}if(failures.length)await chat(`<div style="background:#842e2e;color:#fff;padding:8px;border-radius:4px;font-weight:bold"><div style="margin-bottom:6px">FAILED SEARCHES (${failures.length})</div>${failures.map((f,i)=>`<div style="${i?'border-top:1px solid rgba(255,255,255,.35);padding-top:5px;margin-top:5px':''}">${f}</div>`).join('')}</div>`,failureRolls.length?failureRolls:undefined);}else{const count=num('success');if(val('success').trim()===''||!Number.isInteger(count)||count<0||count>30)throw Error('Enter a whole number of successful PC searches from 0 to 30.');successes=count;stationaryFailed=await startSearchDay({manualSuccesses:count});for(let i=0;i<successes&&site.remaining>0;i++){if(!await sparsePass()){await note('Sparse with Treasure — no find.');continue;}await find('',null,location.region);site.remaining--;findsRecovered++;if(site.recovered!=null)site.recovered++;await saveSite();}}await chat(`<div style="border-top:3px double #806444;border-bottom:3px double #806444;padding:8px 4px;margin:4px 0;text-align:center"><div style="background:#594d38;color:#fff;padding:5px;font-weight:bold;letter-spacing:1px">◆ END OF SEARCH DAY ${site.day} ◆</div><p style="margin:8px 0 4px;font-weight:bold">${successes} Successful Vigilant ${successes===1?"Test":"Tests"}</p><p style="margin:4px 0;font-weight:bold">${findsRecovered} ${findsRecovered===1?"Find":"Finds"} Recovered</p>${stationaryFailed?'<p style="margin:4px 0;font-weight:bold;color:#704522">⚠ Stationary Discreet check failed.</p>':''}<p style="margin:4px 0;font-weight:bold">${esc(site.name)}: ${site.remaining} finds remaining.</p></div>`);record({kind:'search',title:site.name+' — Search Day '+site.day+' · '+findsRecovered+' Finds Recovered'});await saveExpedition();break;}
+ case 'search':{if(!site||site.remaining===null)throw Error('Generate a ruin first.');if(site.remaining===0)throw Error('Site exhausted.');const location=await siteContext();let successes=0,findsRecovered=0,stationaryFailed=false;if(act==='searchActors'){const rows=[...root.querySelectorAll('[data-search-actor]')].map(el=>({name:el.cells[0].textContent,mode:el.querySelector('.search-mode').value,v:el.querySelector('.search-vig').value})).filter(x=>x.mode!=='skip');if(!rows.length)throw Error('No participating characters. Refresh party or use manual success count.');for(const x of rows)if(x.mode==='auto'&&(!x.v||!Number.isInteger(Number(x.v))||Number(x.v)<1||Number(x.v)>20))throw Error('Enter a valid Vigilant score for '+x.name);stationaryFailed=await startSearchDay({participants:rows.length});const failures=[],failureRolls=[];for(const x of rows){const r=x.mode==='auto'?await roll('1d20'):null;const pass=r?r.total<=Number(x.v):x.mode==='pass';if(pass)successes++;const result=`${x.name}: ${r?`${r.total} vs Vigilant ${x.v}`:'Manual result'} — ${pass?'SUCCESS':'FAILURE'}`;const banner=`<div style="background:${pass?'#285b3b':'#842e2e'};color:#fff;padding:8px;border-radius:4px;font-weight:bold;margin-bottom:6px">${esc(result)}</div>`;if(!pass){failures.push(esc(result));if(r)failureRolls.push(r);}if(pass){if(site.remaining>0){if(!await sparsePass()){await chat(`${banner}<p>Sparse with Treasure — no find.</p>`,r);continue;}await find(x.name,{html:banner,roll:r},location.region);site.remaining--;findsRecovered++;if(site.recovered!=null)site.recovered++;await saveSite();}else await chat(`${banner}<p>No find — site exhausted.</p>`,r);}}if(failures.length)await chat(`<div style="background:#842e2e;color:#fff;padding:8px;border-radius:4px;font-weight:bold"><div style="margin-bottom:6px">FAILED SEARCHES (${failures.length})</div>${failures.map((f,i)=>`<div style="${i?'border-top:1px solid rgba(255,255,255,.35);padding-top:5px;margin-top:5px':''}">${f}</div>`).join('')}</div>`,failureRolls.length?failureRolls:undefined);}else{const count=num('success');if(val('success').trim()===''||!Number.isInteger(count)||count<0||count>30)throw Error('Enter a whole number of successful PC searches from 0 to 30.');successes=count;stationaryFailed=await startSearchDay({manualSuccesses:count});for(let i=0;i<successes&&site.remaining>0;i++){if(!await sparsePass()){await note('Sparse with Treasure — no find.');continue;}await find('',null,location.region);site.remaining--;findsRecovered++;if(site.recovered!=null)site.recovered++;await saveSite();}}await advanceConditions();await chat(`<div style="border-top:3px double #806444;border-bottom:3px double #806444;padding:8px 4px;margin:4px 0;text-align:center"><div style="background:#594d38;color:#fff;padding:5px;font-weight:bold;letter-spacing:1px">◆ END OF SEARCH DAY ${site.day} ◆</div><p style="margin:8px 0 4px;font-weight:bold">${successes} Successful Vigilant ${successes===1?"Test":"Tests"}</p><p style="margin:4px 0;font-weight:bold">${findsRecovered} ${findsRecovered===1?"Find":"Finds"} Recovered</p>${stationaryFailed?'<p style="margin:4px 0;font-weight:bold;color:#704522">⚠ Stationary Discreet check failed.</p>':''}<p style="margin:4px 0;font-weight:bold">${esc(site.name)}: ${site.remaining} finds remaining.</p></div>`);record({kind:'search',title:site.name+' — Search Day '+site.day+' · '+findsRecovered+' Finds Recovered'});await saveExpedition();break;}
  case 'stationary':await stationary();break;
  case 'find':await find();break;
  case 'direct':await directDraw(val('pool'));break;
@@ -803,16 +843,21 @@ async function run(root,act,pool){
 // Recovery stores the original inputs, dice, confirmations and chat delivery markers.
 // Re-execution uses the recorded tape, not newly rolled outcomes. Existing state
 // is not overwritten while replaying the completed prefix.
-const recoveryVersion='1.1.17';
+const recoveryVersion='1.1.18';
 function snapshotRoot(root){
  const fields={};for(const el of root.querySelectorAll('input[id],select[id]'))fields[el.id]={value:el.value,checked:el.checked,dataset:{...el.dataset}};
  const rows=Array.from(root.querySelectorAll('[data-search-actor]')).map(el=>({name:el.cells[0].textContent,v:el.querySelector('.search-vig').value,mode:el.querySelector('.search-mode').value}));
  return {fields,rows,partySizeSnapshot:partyActors().length||5,stationarySnapshot:selectedDiscreet(root)??null};
 }
 function restoreRoot(s){return {partySizeSnapshot:s.partySizeSnapshot,stationarySnapshot:s.stationarySnapshot,querySelector:k=>s.fields[k.slice(1)]??{value:'',dataset:{}},querySelectorAll:k=>k==='[data-search-actor]'?s.rows.map(row=>({cells:[{textContent:row.name}],querySelector:q=>({value:q==='.search-mode'?row.mode:row.v})})):[]};}
-const recoverable=new Set(['daily','master','orient','searchDay','search','searchActors']);
+const recoverable=new Set(['daily','master','orient','searchDay','search','searchActors','advanceDay','conditionDay','conditionLink','conditionUnlink','conditionRecover','conditionRemove']);
 async function runRecoverable(root,act,pool){
- if(act!=='resume'&&!recoverable.has(act))return run(root,act,pool);
+ if(act==='conditionLink'){
+   const c=expedition.conditions.find(c=>c.id===pool?.id),a=actorByUUID(pool?.actorUuid);
+   if(!activeCondition(c)||c.sheetLink||!supportsConditionSheet(a,c.type))throw Error('Choose a supported world Actor for an active condition.');
+   if(a.system.attributes[sheetAttribute(c.type)].total!==c.initial)throw Error('Restore the Actor’s original condition score ('+c.initial+') before linking, to prevent double application.');
+ }
+ if(act!=='resume'&&(!recoverable.has(act)||(act==='advanceDay'&&(!prefs.autoConditions||!expedition.conditions.some(activeCondition)))))return run(root,act,pool);
  if(act==='resume'){
    if(!interrupted)throw Error('No interrupted operation.');
    if(interrupted.version!==recoveryVersion)throw Error('Recovery was recorded by another release. Discard recovery to retain current progress.');
@@ -838,20 +883,177 @@ async function openGuidePage(cardId){
  const p=await game.modules.get(NS).api.pageFor(cardId);if(!p)throw Error('Journal page is unavailable.');
  if(p.parent?.sheet)p.parent.sheet.render(true,{pageId:p.id});else p.sheet?.render(true);
 }
+async function queueConditionLoss(c,loss){
+ if(!conditionLossChoices(c).includes(loss))throw Error('Choose a valid manual attribute loss for an active disease.');
+ c.pendingLoss=loss;await saveExpedition();
+}
+async function clearConditionLoss(c){
+ if(!c||c.pendingLoss===undefined)return;
+ delete c.pendingLoss;await saveExpedition();
+}
+async function advanceConditions(){
+ if(!prefs.autoConditions)return;
+ for(const c of expedition.conditions)if(activeCondition(c)){
+   progress('Advancing '+c.name+' — '+c.type+'…');
+   await resolveCondition(c);
+ }
+}
+// Actor changes are part of the replay tape. Apply absolute condition-owned
+// effects, not relative decrements, so a retry cannot double the penalty.
+async function sheetStep(key,work){
+ if(!operation)return work();
+ const old=nextEvent('conditionSheet',key),index=cursor;
+ if(old?.done){cursor++;return clone(old.result);}
+ if(!old){operation.events.push({type:'conditionSheet',key,done:false});await saveOperation();}
+ const result=await work();
+ Object.assign(operation.events[index],{done:true,result:clone(result)});
+ await saveOperation();cursor++;return result;
+}
+async function sheetRead(key,work){
+ if(!operation)return work();
+ const old=nextEvent('conditionSheet',key);
+ if(old?.done){cursor++;return clone(old.result);}
+ if(old)throw Error('Invalid condition snapshot; resolve the recorded operation.');
+ const result=await work();
+ await commitEvent({type:'conditionSheet',key,done:true,result:clone(result)});
+ return result;
+}
+function conditionEffectId(c){
+ const input=game.user.id+':'+c.id;
+ const hash=seed=>{let h=seed>>>0;for(const ch of input){h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;}return h.toString(16).padStart(8,'0');};
+ return hash(2166136261)+hash(2246822519);
+}
+function sheetEffects(a,c){
+ return Array.from(a.effects??[]).filter(e=>{
+   const f=e.getFlag?.(NS,'conditionEffect')??e.flags?.[NS]?.conditionEffect;
+   return f?.owner===game.user.id&&f?.condition===c.id;
+ });
+}
+function makeSheetLink(a,c){
+ if(!supportsConditionSheet(a,c.type))throw Error('Choose a supported Symbaroum world Actor for sheet updates.');
+ return {actorUuid:a.uuid,actorName:a.name,owner:game.user.id};
+}
+function linkedActor(c){return c.sheetLink?.owner===game.user.id?actorByUUID(c.sheetLink.actorUuid):null;}
+async function sheetSnapshot(c){
+ return sheetRead(c.id+':day:'+c.day+':input',async()=>{
+   const a=linkedActor(c);
+   if(!supportsConditionSheet(a,c.type))return {target:c.score,warning:'Linked Actor unavailable; no sheet update.'};
+   return {target:a.system.attributes[sheetAttribute(c.type)].total,warning:''};
+ });
+}
+async function syncSheetEffect(c,loss,step,unlink=false){
+ return sheetStep(c.id+':'+step,async()=>{
+   const a=linkedActor(c);
+   if(!a){return {warning:unlink?'Actor unavailable; no effect could be removed.':'Linked Actor unavailable; no sheet update.'};}
+   if(!supportsConditionSheet(a,c.type))throw Error('Linked Actor no longer supports safe sheet updates. Review its Adventure Console effect in Foundry.');
+   const existing=sheetEffects(a,c);
+   if(existing.length>1)throw Error('Multiple Adventure Console effects found for this condition. Correct the duplicates before resuming.');
+   const effect=existing[0],attr=sheetAttribute(c.type),key='system.attributes.'+attr+'.temporaryMod';
+   const before=a.system.attributes[attr].total;
+   const priorLoss=effect&&!effect.disabled?-(Number(effect.changes?.find(x=>x.key===key)?.value)||0):0;
+   const changes=[{key,mode:globalThis.CONST?.ACTIVE_EFFECT_MODES?.ADD??2,value:String(-loss),priority:20}];
+   if(loss===0){
+     if(effect)await a.deleteEmbeddedDocuments('ActiveEffect',[effect.id]);
+   }else if(effect){
+     const same=!effect.disabled&&effect.changes?.length===1&&effect.changes[0].key===key&&effect.changes[0].mode===changes[0].mode&&Number(effect.changes[0].value)===-loss;
+     if(!same)await a.updateEmbeddedDocuments('ActiveEffect',[{_id:effect.id,disabled:false,changes}]);
+   }else{
+     await a.createEmbeddedDocuments('ActiveEffect',[{_id:conditionEffectId(c),name:'Adventure Console — '+c.type,img:'icons/svg/poison.svg',disabled:false,transfer:false,changes,flags:{[NS]:{conditionEffect:{owner:game.user.id,condition:c.id}}}}],{keepId:true});
+   }
+   const after=a.system.attributes[attr].total;
+   const own=sheetEffects(a,c);
+   if((loss===0&&own.length)||(loss>0&&own.length!==1))throw Error('Condition effect was not saved. Resume Operation to retry safely.');
+   return {before,after,actor:a.name,loss,warning:after!==before+priorLoss-loss?'Managed effect saved; actual '+c.attribute+' '+before+' → '+after+' differs from the expected change. Check other Actor modifiers.':''};
+ });
+}
+async function reconcileDiscardedSheetSteps(){
+ if(!interrupted?.events?.some(e=>e.type==='conditionSheet'))return;
+ const saved=new Map(expedition.conditions.map(c=>[c.id,c]));
+ const ids=new Set([...(interrupted.initial?.expedition?.conditions??[]).map(c=>c.id),...saved.keys()]);
+ for(const c of saved.values())if(c.sheetLink){
+   const result=await syncSheetEffect(c,Math.max(0,c.initial-c.score),'discard');
+   if(result.warning&&actorByUUID(c.sheetLink.actorUuid))throw Error(result.warning);
+ }
+ for(const a of game.actors??[]){
+   for(const e of Array.from(a.effects??[])){
+     const flag=e.getFlag?.(NS,'conditionEffect')??e.flags?.[NS]?.conditionEffect;
+     if(flag?.owner!==game.user.id||!ids.has(flag.condition))continue;
+     const c=saved.get(flag.condition);
+     if(c?.sheetLink?.actorUuid!==a.uuid)await a.deleteEmbeddedDocuments('ActiveEffect',[e.id]);
+   }
+ }
+}
+async function changeConditionSheet(act,pool){
+ const c=expedition.conditions.find(c=>c.id===(typeof pool==='string'?pool:pool?.id));
+ if(!c)throw Error('Condition record no longer exists.');
+ if(act==='conditionLink'){
+   if(!activeCondition(c)||!conditionDisease(c.type)||c.sheetLink)throw Error('This condition cannot be linked.');
+   const a=actorByUUID(pool.actorUuid);
+   const link=await sheetRead(c.id+':link-input',async()=>{
+     const result=makeSheetLink(a,c);
+     // Require an unadjusted baseline for a previously tracked condition.
+     const total=a.system.attributes[sheetAttribute(c.type)].total;
+     if(total!==c.initial)throw Error("The linked Actor must have the original score ("+c.initial+"). Remove any manually applied disease loss first, or keep tracking only.");
+     return result;
+   });
+   c.sheetLink=link;c.name=link.actorName;
+   const result=await syncSheetEffect(c,Math.max(0,c.initial-c.score),'link');
+   c.sheetWarning=result.warning||'';
+ }else{
+   if(act==='conditionUnlink'&&!c.sheetLink)return;
+   if(c.sheetLink){
+     const result=await syncSheetEffect(c,0,act,true);
+     if(result.warning)await note(c.name+' — '+result.warning);
+     delete c.sheetLink;delete c.sheetWarning;
+     if(act==='conditionRecover')c.score=c.initial;
+   }
+   if(act==='conditionRecover'){c.status='Recovered';delete c.pendingLoss;}
+   if(act==='conditionRemove')expedition.conditions=expedition.conditions.filter(x=>x.id!==c.id);
+ }
+ await saveExpedition(true);
+}
 async function resolveCondition(c,manualLoss=null){
- if(!c||!['Active','Recovering'].includes(c.status))return;
- c.day++;if(c.status==='Recovering'){c.score=Math.min(c.initial,c.score+1);if(c.score===c.initial)c.status='Recovered';await saveExpedition();await note(c.name+' — '+c.type+': recovery day '+c.day+'; '+c.attribute+' '+c.score+'/'+c.initial+'. Actor unchanged.');return;}const rolls=[];let lost=0;
- const severity=c.type==='Spite Sickness'?'Moderate Disease':c.type;
- if(/Disease/.test(severity)&&Number.isInteger(c.score)&&c.score>0){
-   const tests=severity==='Moderate Disease'?2:1,unavoidable=severity==='Strong Disease'?1:0;
-   lost=unavoidable;if(manualLoss!==null)lost=manualLoss;else for(let i=0;i<tests;i++){const r=await roll('1d20');rolls.push(r);if(r.total>c.score)lost++;}
-   c.score=Math.max(0,c.score-lost);
-   if(severity==='Strong Disease')c.good=lost===1?(c.good??0)+1:0;else if(lost===0)c.good=(c.good??0)+1;
-   if(c.score>0&&c.good>=(severity==='Weak Disease'?1:2))c.status=c.score===c.initial?'Recovered':'Recovering';
- }else if(c.status==='Active'&&c.score===0){c.status='GM Adjudication';}
- if(c.score===0)c.status='GM Adjudication';
- await saveExpedition();
- await chat(`<div class="ac-condition-result" style="border:1px solid #aa8a5c;padding:6px"><b>${esc(c.name)} — ${esc(c.type)} · Day ${c.day}</b><p>${(rolls.length||manualLoss!==null)?esc(c.attribute)+' '+c.score+' / '+c.initial+' · Loss '+lost+' · '+esc(c.status):'GM-tracked day advanced; apply the condition effects manually.'}</p><small>No Actor attributes changed.${c.status==='Recovering'?' Restore lost points as appropriate; mark recovered when complete.':''}</small></div>`,rolls);
+ if(!activeCondition(c))return;
+ const chosen=manualLoss??c.pendingLoss??null,manual=chosen!==null&&conditionLossChoices(c).includes(chosen);
+ const before=c.score;
+ const snapshot=c.sheetLink?await sheetSnapshot(c):null;
+ const target=snapshot?Math.max(0,snapshot.target):c.score;
+ c.day=(c.day??0)+1;
+ delete c.pendingLoss;
+ const rolls=[];let lost=0,detail='';
+ if(c.status==='Recovering'){
+   c.score=Math.min(c.initial,c.score+1);if(c.score===c.initial)c.status='Recovered';
+   detail='Recovery · '+esc(c.attribute)+' '+before+' → '+c.score+' / '+c.initial+' · '+esc(c.status);
+ }else{
+   const severity=c.type==='Spite Sickness'?'Moderate Disease':c.type;
+   if(conditionLossChoices(c).length&&Number.isInteger(c.score)&&c.score>0&&target>0){
+     const tests=severity==='Moderate Disease'?2:1,unavoidable=severity==='Strong Disease'?1:0;
+     lost=unavoidable;if(manual)lost=chosen;else for(let i=0;i<tests;i++){const r=await roll('1d20');rolls.push(r);if(r.total>target)lost++;}
+     c.score=Math.max(0,c.score-(snapshot?Math.min(lost,target):lost));
+     if(severity==='Strong Disease')c.good=lost===1?(c.good??0)+1:0;else if(lost===0)c.good=(c.good??0)+1;
+     if(c.score>0&&c.good>=(severity==='Weak Disease'?1:2))c.status=c.score===c.initial?'Recovered':'Recovering';
+     if(c.score===0)c.status='GM Adjudication';
+     detail=esc(c.attribute)+' '+before+' → '+c.score+' / '+c.initial+' · Loss '+lost+' · '+esc(c.status)+(manual?' · Manual outcome':snapshot?' · Test target '+target:'');
+   }else{
+     if(c.score===0||conditionDisease(c.type)&&target===0)c.status='GM Adjudication';
+     detail=conditionDisease(c.type)&&target===0?'Effective attribute is zero · GM Adjudication.':'GM-tracked day advanced; apply the condition effects manually.';
+   }
+ }
+ let sheetText='No Actor attributes changed.';
+ if(c.sheetLink){
+   const result=await syncSheetEffect(c,Math.max(0,c.initial-c.score),'day:'+c.day);
+   c.sheetWarning=result.warning||'';
+   if(result.warning)sheetText=result.warning;
+   else{
+     if(result.after<=0&&c.status!=='Recovered')c.status='GM Adjudication';
+     if(c.status==='Recovered'&&result.loss===0){delete c.sheetLink;delete c.sheetWarning;}
+     sheetText='Character sheet '+(result.before===result.after?'synchronized':'updated')+' · '+c.attribute+' '+result.before+' → '+result.after+' · Condition modifier '+(result.loss?'−'+result.loss:'0')+(c.status==='GM Adjudication'?' · GM Adjudication':'');
+   }
+ }
+ // The completed chat marker and resulting condition state share one User update.
+ // On recovery the saved initial expedition and original roll log reproduce this day.
+ await chat(`<div class="ac-condition-result" style="border:1px solid #aa8a5c;padding:6px"><b>${esc(c.name)} — ${esc(c.type)} · Day ${c.day}</b><p>${detail}</p><small>${esc(sheetText)}</small></div>`,rolls.length?rolls:undefined,true);
+ await saveExpedition(true);
 }
 const adventureDialog=new Dialog({
  title:'Symbaroum — Adventure Console',
@@ -912,7 +1114,7 @@ const adventureDialog=new Dialog({
      $('summary-location').textContent=`${$('reg').selectedOptions[0]?.textContent} • ${$('hab').selectedOptions[0]?.textContent}`;
      const p=currentOrientation(root),pendingStatus=$('orientationStatus');
      pendingStatus.hidden=!p;
-     if(p){pendingStatus.classList.toggle('warn',p.fail);pendingStatus.textContent=`Recorded Orientation — ${p.fail?'Failure • Misfortune Resolved':p.key==='Orientation Success 5+'?'Pass by 5+':p.key==='Master Daily Events'?'Pass • Baseline Events':'Pass'}`;}
+     if(p){pendingStatus.classList.toggle('warn',p.fail);pendingStatus.textContent=`Orientation Completed — ${p.fail?'Failure · Misfortune Generated':p.key==='Orientation Success 5+'?'Pass by 5+':p.key==='Master Daily Events'?'Pass • Baseline Events':'Pass'}`;}
      root.querySelector('[data-act="daily"]').textContent=p?'Continue Travel Day':'Run Full Travel Day';
      root.querySelector('[data-act="resetOrient"]').hidden=!p;
 
@@ -943,8 +1145,8 @@ const adventureDialog=new Dialog({
      $('summary-treasure').textContent=label+' • '+$('lootQty').value;
      $('summary-direct').textContent=($('pool').selectedOptions[0]?.textContent??'No Matching Table')+' • '+$('directQty').value;
    };
-   const updateDisabled=()=>{for(const el of root.querySelectorAll('input,select'))if(interrupted)el.disabled=true;
-     for(const b of root.querySelectorAll('button[data-act]')){
+   const updateDisabled=()=>{if($('condApplySheet'))$('condApplySheet').disabled=busy||!!interrupted||!conditionDisease($('condType').value);for(const el of root.querySelectorAll('input,select'))if(interrupted)el.disabled=true;
+     for(const b of root.querySelectorAll('button[data-act],input[data-condition-sheet]')){
        const act=b.dataset.act;
        b.disabled=busy||!!interrupted&&!['resume','discard'].includes(act)||(['cap','stationary','clearRuin'].includes(act)&&!site)||(act==='searchDay'&&(!site||site.remaining===0))||(act==='clearHistory'&&!expedition.history.length)||(act==='clearFinds'&&!expedition.history.some(isFindRecord))||(act==='clearRuins'&&!expedition.ruins.length)||(act==='clearRecovered'&&!expedition.conditions.some(c=>c.status==='Recovered'))||(act==='clearConditions'&&!expedition.conditions.length)||(act==='resetDay'&&!expedition.day)||(act==='direct'&&!$('pool').value)||(act==='resetOrient'&&!currentOrientation(root))||(act==='undoRuin'&&(!expedition.undo||expedition.undo.after!==expedition.activeRuin||expedition.undo.snapshot!==JSON.stringify(site)));
      }
@@ -975,6 +1177,7 @@ const adventureDialog=new Dialog({
    };
    const listRenderers={roster:['rosterList',rosterHTML],ruinHistory:['ruinHistoryList',ruinsHTML],conditions:['conditionList',conditionsHTML],history:['historyList',resultHTML],recent:['recentList',()=>resultHTML(true)]};
    const refreshExpedition=()=>{
+     $('autoConditionsNote').textContent=prefs.autoConditions?'Advance after completed travel days, search days and manually advanced days.':'Use Advance Day on individual conditions.';
      refreshQuickPreferences();$('expDay').value=String(expedition.day);
      const party=partyActors(),count=party.length;
      const names=party.map(a=>`<option value="${esc(a.name)}"></option>`).join('');if(renderedLists.get('partyNames')!==names){$('ac-party-names').innerHTML=names;renderedLists.set('partyNames',names);}
@@ -986,7 +1189,7 @@ const adventureDialog=new Dialog({
    };
    const refresh=()=>{syncAutomaticGuide(root);setTab();setSearchMode();refreshRuin();refreshStation();refreshTarget();updateTools();refreshExpedition();updateDisabled();resizeToContent();};
    // Update visible controls before waiting for persistence; don't rebuild hidden lists.
-   const persistInputs=async()=>{syncAutomaticGuide(root);readPrefs(root);const guideWrite=persistGuide(root),pcWrite=persistPCs(root),orientationWrite=invalidateOrientation(root);refreshStation();refreshTarget();updateTools();refreshQuickPreferences();updateDisabled();resizeToContent();await Promise.all([guideWrite,pcWrite,orientationWrite,savePrefs()]);};
+   const persistInputs=async()=>{syncAutomaticGuide(root);readPrefs(root);const guideWrite=persistGuide(root),pcWrite=persistPCs(root),orientationWrite=invalidateOrientation(root);refreshStation();refreshTarget();updateTools();refreshQuickPreferences();$('autoConditionsNote').textContent=prefs.autoConditions?'Advance after completed travel days, search days and manually advanced days.':'Use Advance Day on individual conditions.';refreshList(...listRenderers.conditions);updateDisabled();resizeToContent();await Promise.all([guideWrite,pcWrite,orientationWrite,savePrefs()]);};
    for(const el of root.querySelectorAll('details[data-section]'))on(el,'toggle',async()=>{if(el.open&&listRenderers[el.dataset.section]){refreshList(...listRenderers[el.dataset.section]);updateDisabled();}resizeToContent();await persistSections(root);});
    on($('guide'),'change',async()=>{
      changeGuide(root);
@@ -1007,11 +1210,30 @@ const adventureDialog=new Dialog({
    // A search is local until the input is committed, the dialog closes, or an action runs.
    on($('poolFilter'),'change',()=>savePrefs());
    for(const event of ['change','input'])on($('partyRows'),event,()=>{persistPCs(root);refreshStation();updateDisabled();});
-   const loadConditionScore=()=>{const type=$('condType').value;if(type==='Spite Sickness')$('condAttr').value='Cunning';else if(/Disease/.test(type))$('condAttr').value='Strong';const actor=partyActors().find(a=>a.name===$('condName').value);const score=actor?attribute(actor,$('condAttr').value.toLowerCase()):null;if(score!==null)$('condScore').value=String(score);};
-   on($('condName'),'change',loadConditionScore);on($('condType'),'change',loadConditionScore);on($('condAttr'),'change',()=>{if(!/Disease|Spite Sickness/.test($('condType').value))loadConditionScore();else $('condAttr').value=$('condType').value==='Spite Sickness'?'Cunning':'Strong';});
+   const loadConditionScore=()=>{
+     const type=$('condType').value,supported=conditionDisease(type),apply=$('condApplySheet'),select=$('condSheetActor');
+     if(supported)$('condAttr').value=type==='Spite Sickness'?'Cunning':'Strong';
+     if(!supported)apply.checked=false;
+     $('condSheetField').hidden=!supported||!apply.checked;apply.disabled=!supported||!!interrupted;
+     const prior=select.value,matched=conditionActors(type).filter(a=>a.name===$('condName').value);
+     select.innerHTML=conditionActorOptions(type,prior||(matched.length===1?matched[0].uuid:''));
+     const linked=apply.checked&&actorByUUID(select.value);
+     const actor=linked||partyActors().find(a=>a.name===$('condName').value);
+     if(linked)$('condName').value=linked.name;
+     const score=linked?linked.system.attributes[sheetAttribute(type)].total:actor?attribute(actor,$('condAttr').value.toLowerCase()):null;
+     if(score!==null&&score!==undefined)$('condScore').value=String(score);
+     $('condName').readOnly=!!linked;$('condScore').readOnly=!!linked;
+   };
+   const chooseSheet=c=>new Promise(resolve=>{
+     const matched=conditionActors(c.type).filter(a=>a.name===c.name);
+     const dialog=new Dialog({title:'Apply Condition to Character Sheet',content:`<p>Choose the exact world Actor. A separate temporary modifier preserves base attributes and unrelated effects.</p><p>For an existing condition, first remove any manually applied loss so the sheet shows its original score (${esc(c.initial)}).</p><select id="ac-condition-link-actor">${conditionActorOptions(c.type,matched.length===1?matched[0].uuid:'')}</select>`,buttons:{cancel:{label:'Cancel',callback:()=>resolve(null)},link:{label:'Link Sheet',callback:html=>resolve((html?.[0]??html).querySelector('#ac-condition-link-actor').value||null)}},default:'cancel',close:()=>resolve(null)},{width:420});dialog.render(true);
+   });
+   on($('condName'),'change',loadConditionScore);on($('condType'),'change',()=>{if(conditionDisease($('condType').value)&&$('condApplySheet').disabled)$('condApplySheet').checked=prefs.conditionSheetDefault;loadConditionScore();});on($('condAttr'),'change',loadConditionScore);on($('condApplySheet'),'change',loadConditionScore);on($('condSheetActor'),'change',loadConditionScore);
+   on($('conditionSheetDefault'),'change',()=>{$('condApplySheet').checked=$('conditionSheetDefault').checked;loadConditionScore();});
+   loadConditionScore();
    on($('sparse'),'change',async()=>{if(site){site.sparse=$('sparse').checked;await saveSite();}});
    const click=async e=>{
-     const b=e.target.closest?.('button');if(!b||!root.contains(b))return;
+     const b=e.target.closest?.('button,input[data-condition-sheet]');if(!b||!root.contains(b))return;
      if(!b.dataset.tab&&!b.dataset.ui&&!b.dataset.method&&!b.dataset.act&&!b.dataset.help&&!b.dataset.card&&!b.dataset.chat)return;
      e.preventDefault();if(busy||operationInProgress||b.disabled)return;
      if(b.dataset.help){e.stopPropagation();await openGuidePage('GM User Guide:'+b.dataset.help);return;}if(b.dataset.card){await openGuidePage(b.dataset.card);return;}if(b.dataset.chat){const m=game.messages?.get?.(b.dataset.chat);if(!m){ui.notifications.warn('Original chat message no longer exists. Open Journal instead.');return;}new Dialog({title:'Recorded GM Chat Result',content:m.content,buttons:{close:{label:'Close'}}},{width:400,resizable:true}).render(true);return;}
@@ -1026,7 +1248,7 @@ const adventureDialog=new Dialog({
      if(!b.dataset.act)return;
      const act=b.dataset.act;
      if(act==='discard'){
-       if(await confirmAction('Discard Recovery?', '<p>Keep completed cards and saved progress? Unresolved steps will be abandoned; no awards are reversed.</p>')){await clearOperation();for(const el of root.querySelectorAll('input,select'))el.disabled=false;refresh();}return;
+       if(await confirmAction('Discard Recovery?', '<p>Keep completed cards and saved progress? Unresolved steps will be abandoned; no awards are reversed. Linked condition effects will be reconciled with the last saved condition records.</p>')){try{await reconcileDiscardedSheetSteps();await clearOperation();for(const el of root.querySelectorAll('input,select'))el.disabled=false;refresh();}catch(err){report(err);}}return;
      }
      if(interrupted&&act!=='resume')return;
      busy=true;operationInProgress=true;
@@ -1046,21 +1268,39 @@ const adventureDialog=new Dialog({
          return;
        }
        if(act!=='resume')await Promise.all([persistGuide(root),persistPCs(root),savePrefs(),invalidateOrientation(root)]);
-       if(act==='setDay'||act==='advanceDay'){const n=act==='advanceDay'?expedition.day+1:Number($('expDay').value);if(!Number.isSafeInteger(n)||n<0)throw Error('Enter a nonnegative whole day count.');expedition.day=n;await saveExpedition();}
+       if(act==='setDay'){const n=Number($('expDay').value);if(!Number.isSafeInteger(n)||n<0)throw Error('Enter a nonnegative whole day count.');expedition.day=n;await saveExpedition();}
        else if(act==='exportHistory'){const save=foundry.utils?.saveDataToFile??globalThis.saveDataToFile;if(!save)throw Error('Foundry download helper unavailable.');save(JSON.stringify(expedition,null,2),'application/json','symbaroum-expedition.json');}
        else if(act==='saveRoster'||act==='autoRoster'){renderedLists.delete('rosterList');expedition.roster=act==='autoRoster'?null:Array.from(root.querySelectorAll('[data-roster]:checked')).map(e=>e.dataset.roster);await saveExpedition();$('partyRows').innerHTML=partyRows();const guide=$('guide');guide.innerHTML=partySelect();if(!guide.value)guide.value='auto';changeGuide(root);readPrefs(root);await invalidateOrientation(root);}
        else if(act==='selectRuin'){const r=expedition.ruins.find(r=>r.id===b.dataset.id);if(r&&(!site||!prefs.confirmReplacement||site.remaining===0||await confirmAction('Switch Active Ruin?','<p>Keep the current ruin and its progress in Expedition and activate the selected site?</p>')))await activateSite(r.site,r.id);}
        else if(act==='undoRuin'){if(await confirmAction('Restore Previous Ruin?','<p>Restore the previous active ruin. Existing awards and all saved sites remain unchanged.</p>'))await undoRuin();}
-       else if(act==='addCondition'){const name=$('condName').value.trim(),type=$('condType').value,attr=type==='Spite Sickness'?'Cunning':/Disease/.test(type)?'Strong':$('condAttr').value,raw=$('condScore').value.trim(),score=raw===''?null:Number(raw);if(!name)throw Error('Enter a character name.');if((/Disease|Spite Sickness/.test(type)&&score===null)||(score!==null&&(!Number.isInteger(score)||score<1||score>20)))throw Error('Enter a current attribute score from 1 to 20.');expedition.conditions.push({id:id(),name,type,attribute:attr,score,initial:score,day:0,good:0,status:'Active',notes:$('condNotes').value});await saveExpedition();}
-       else if(act==='conditionDay')await resolveCondition(expedition.conditions.find(c=>c.id===b.dataset.id));
-       else if(act==='conditionManual'){const c=expedition.conditions.find(c=>c.id===b.dataset.id);if(c){const choices=c.type==='Strong Disease'?[1,2]:c.type==='Weak Disease'?[0,1]:[0,1,2];const loss=Number(Array.from(root.querySelectorAll('[data-condition-loss]')).find(e=>e.dataset.conditionLoss===c.id)?.value);if(choices.includes(loss))await resolveCondition(c,loss);}}
-       else if(act==='conditionRecover'||act==='conditionRemove'){const c=expedition.conditions.find(c=>c.id===b.dataset.id);if(c&&await confirmAction(act==='conditionRecover'?'Mark Recovered?':'Remove Condition?','<p>This changes the expedition record only, not the Actor sheet.</p>')){if(act==='conditionRecover')c.status='Recovered';else expedition.conditions=expedition.conditions.filter(x=>x.id!==c.id);await saveExpedition();}}
+       else if(act==='addCondition'){
+         const type=$('condType').value,attr=type==='Spite Sickness'?'Cunning':conditionDisease(type)?'Strong':$('condAttr').value,raw=$('condScore').value.trim();
+         const linked=conditionDisease(type)&&$('condApplySheet').checked,actor=linked?actorByUUID($('condSheetActor').value):null;
+         if(linked&&!supportsConditionSheet(actor,type))throw Error('Choose a supported world Actor, or uncheck Apply to Character Sheet.');
+         const name=linked?actor.name:$('condName').value.trim(),score=linked?actor.system.attributes[sheetAttribute(type)].total:raw===''?null:Number(raw);
+         if(!name)throw Error('Enter a character name.');
+         if((conditionDisease(type)&&score===null)||(score!==null&&(!Number.isInteger(score)||score<1||score>20)))throw Error('Enter a current attribute score from 1 to 20.');
+         const c={id:id(),name,type,attribute:attr,score,initial:score,day:0,good:0,status:'Active',notes:$('condNotes').value};
+         if(linked)c.sheetLink=makeSheetLink(actor,c);
+         expedition.conditions.push(c);await saveExpedition();
+         $('condApplySheet').checked=conditionDisease(type)&&prefs.conditionSheetDefault;loadConditionScore();
+       }
+       else if(act==='conditionDay')await runRecoverable(root,act,b.dataset.id);
+       else if(act==='conditionManual'){const c=expedition.conditions.find(c=>c.id===b.dataset.id);const loss=Number(Array.from(root.querySelectorAll('[data-condition-loss]')).find(e=>e.dataset.conditionLoss===b.dataset.id)?.value);await queueConditionLoss(c,loss);}
+       else if(act==='conditionClearLoss')await clearConditionLoss(expedition.conditions.find(c=>c.id===b.dataset.id));
+       else if(act==='conditionLink'||act==='conditionUnlink'||act==='conditionRecover'||act==='conditionRemove'){
+         const c=expedition.conditions.find(c=>c.id===b.dataset.id);
+         if(c){
+           if(act==='conditionLink'){const actorUuid=await chooseSheet(c);if(actorUuid)await runRecoverable(root,act,{id:c.id,actorUuid});}
+           else if(await confirmAction(act==='conditionUnlink'?'Stop Updating Character Sheet?':act==='conditionRecover'?'Mark Recovered?':'Remove Condition?',c.sheetLink?'<p>Remove only this condition’s Adventure Console effect, restoring its applied modifier immediately. Unrelated effects and base attributes are preserved.'+(act==='conditionUnlink'?' Tracking will continue without changing the sheet.':'')+'</p>':'<p>This changes the expedition record only, not the Actor sheet.</p>'))await runRecoverable(root,act,c.id);
+         }
+       }
        else {await runRecoverable(root,act,b.dataset.pool);if(act==='resume'&&!interrupted){for(const id of prefTextIds){if($(id)&&prefs[id]!=null)$(id).value=prefs[id];}for(const id of prefCheckIds){if($(id))$(id).checked=!!prefs[id];}$('autoStationary').checked=!prefs.skipStationary;$('partyRows').innerHTML=partyRows();$('guide').innerHTML=partySelect();}}
-       await savePrefs();status.textContent='Complete — see GM chat.';
+       await savePrefs();status.textContent=act==='conditionManual'?'Manual loss saved for the next condition day.':act==='conditionClearLoss'?'Manual loss cleared.':'Complete — see GM chat.';
      }catch(err){report(err);}
      finally{
        busy=false;operationInProgress=false;fields.forEach(x=>{x.disabled=false;});if(act==='resume'&&!interrupted)for(const el of root.querySelectorAll('input,select'))el.disabled=false;
-       if(root.isConnected)refresh();
+       if(root.isConnected){if(act==='conditionLink'||act==='conditionUnlink')renderedLists.delete('conditionList');refresh();}
      }
    };
    on(root,'click',click);

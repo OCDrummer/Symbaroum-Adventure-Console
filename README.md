@@ -10,7 +10,7 @@ This module has been tested on Foundry V13.
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.17**
+**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.18**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 
@@ -24,14 +24,14 @@ Back up your world, enable **Symbaroum — Adventure Console**, and open the wor
 
 <img width="618" height="735" alt="image" src="https://github.com/user-attachments/assets/38d0c3fe-aecc-4560-a83a-bbbd77f0a0d1" />
 
-## Version 1.1.17
+## Version 1.1.18
 
-- Faster hotbar reopen, cached world Item and Actor lookups, concurrent chat enrichment, and fewer database round trips for recorded encounters and excavation updates. Startup still verifies installed content; interrupted operations remain recoverable.
-- Three optional encounter-scaling modes (Disabled, Scale by Party Size, Custom Multiplier). Eligible Experienced/Veteran fixed counts and dice show green scaled suggestions; click the original quantity formula once to see both results. No source odds change.
-- Hotbar macro toggles the console open or closed. Expedition cleanup includes separate Clear Finds History, Clear All History, Remove Ruin, Clear All Ruins, Clear Recovered, Clear All Conditions, Reset Day Count, and selective Reset Expedition.
-- Diseases and Infestations buttons wrap cleanly on narrow windows. Tracking remains GM-only; Actor sheets are not modified.
-- Direct Tables remain searchable and alphabetically sorted; table favorites have been removed.
-- Export Expedition Record sits beside the confirmed history-clear controls. Clearing finds or all history updates Recent Results without deleting chat or awarded Items.
+- Automatically resolve tracked conditions after a completed travel or search day (on by default). Manual advancement remains available when automation is off.
+- Optional per-condition **Apply to Character Sheet** and saved default in GM Tools → Options (off initially). Weak, Moderate and Strong diseases and Spite Sickness use individual temporary attribute effects; base attributes and other effects are preserved.
+- Enter Loss saves a manual outcome for the next elapsed day, including zero. Clear Loss cancels that override. Recovery removes only the condition’s own modifier.
+- Select All in Reset Expedition, larger Travel Days label, clearer recorded Orientation status. Bulk reset is record-only; unlink active sheet effects first.
+- Expanded GM User Guide and Wiki: exposure, progression, treatments, parasite rules, examples for every condition, and GM chat examples.
+- All previous table ranges, item data and illustrations retained.
 
 ## Features
 
@@ -40,7 +40,7 @@ Back up your world, enable **Symbaroum — Adventure Console**, and open the wor
 - **GM Tools:** Random and category-specific finds, independent draws from all native tables (with optional recommendations on encounter results including Settlements & Outposts), dice-expression quantities, slate-blue batch banners for zero or multiple results (single results need no separate banner), numbered find cards, and persistent preferences for ruin management.
 - **Chat and items:** Expandable GM-only cards with journal links, draggable native Item links, clickable and draggable matching world Actor links for encounter enemies, illustrations for finds, and player-facing descriptions with native artifact powers.
 - Four compact tabs, collapsible sections, section-level guide links, saved Compact Mode, a searchable Title Case table dropdown, recent results, and live progress.
-- **Expedition:** Persistent party roster, completed travel-day count, saved ruin history and restoration, condition and disease records, activity history with JSON export, separate confirmed find/all-history clearing, saved ruin removal, condition cleanup and a selective Reset Expedition action, and recovery for interrupted travel/Orientation/search operations. Clearing the active ruin preserves its progress; Remove Ruin and Clear All Ruins in Expedition permanently remove saved site records after confirmation. Optional scaling and disposition suggestions leave the original encounter odds unchanged.
+- **Expedition:** Persistent party roster, completed travel-day count, saved ruin history and restoration, condition and disease records (automatic daily advancement, optional character-sheet synchronization, queued manual losses, manual per-condition advancement when automation is off), activity history with JSON export, separate confirmed find/all-history clearing, saved ruin removal, condition cleanup and a selective Reset Expedition action with a Select All checkbox, and recovery for interrupted travel/Orientation/search/condition operations. Clearing the active ruin preserves its progress; Remove Ruin and Clear All Ruins in Expedition permanently remove saved site records after confirmation. Optional scaling and disposition suggestions leave the original encounter odds unchanged.
 
 ## Included Content
 
@@ -54,10 +54,10 @@ Back up your world, enable **Symbaroum — Adventure Console**, and open the wor
 | Bundled find artwork | 186 |
 | GM guide pages | 13 |
 
-The guide includes probability references, excavation examples, interface examples and 18 GM chat examples. See the GM User Guide in Foundry for detailed instructions and [docs](docs/) for installation macros and audit references.
+The guide includes probability references, excavation examples, interface examples, 18 GM chat examples, and a condition reference with progression, recovery, treatment, parasite rules and worked examples for every tracked condition type. See the GM User Guide in Foundry for detailed instructions and [docs](docs/) for installation macros and audit references.
 
 
 
 ## Documentation
 
-[GitHub Wiki](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki) · [Wiki source pages](wiki/Home.md)
+[GitHub Wiki](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki) · [Wiki source pages](wiki/Home.md) · [Diseases and Infestations](wiki/Diseases-and-Infestations.md)
