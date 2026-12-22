@@ -10,7 +10,7 @@ This module has been tested on Foundry V13.
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.19**
+**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.20**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 
@@ -31,13 +31,13 @@ The Adventure Console enables the GM to easily manage many aspects relating to t
 The GM can easily manage daily travel, as the Adventure Console handles the rules for Exploration Guides, Orientation tests, and levels of Bushcraft ability.
 It allows the GM to generate encounters, misfortunes, ruins, and terrain.
 
-<img width="616" height="774" alt="image" src="https://github.com/user-attachments/assets/4c8e9cc2-cdf4-4d72-a470-b0de7c0f2363" />
+![Travel Day](assets/guide/V37_Travel_Day.png)
 
 ## Excavation
 
 The GM can easily manage searching for Finds within a Ruin over multiple days. Stationary tests are automatically done from day 2, per the core game rules.
 
-<img width="614" height="661" alt="image" src="https://github.com/user-attachments/assets/b858d023-8d5d-494e-9aaa-395e063c9918" />
+![Excavation Party](assets/guide/V37_Excavation_Party.png)
 
 ## Expedition
 
@@ -45,24 +45,23 @@ The GM can easily manage and automatically log present and past Ruin sites encou
 Disease impacts are automatically tracked as days of travel progress.
 If GM desires, the impacts can be transmitted directly to the affected character's sheets.
 
-<img width="613" height="971" alt="image" src="https://github.com/user-attachments/assets/fb5bf38e-a815-4be3-ab09-40a603d6be6e" />
+![Expedition Conditions](assets/guide/V37_Expedition_Conditions.png)
 
 ## GM Tools
 
 The GM can directly draw ad hoc results from tables related to all aspects of above. Also, there are a rich set of options the GM can set at their discretion.
 
-<img width="619" height="1003" alt="image" src="https://github.com/user-attachments/assets/b5ee0533-cac8-467c-b576-afac2c25e16a" />
+![GM Roster](assets/guide/V37_GM_Roster.png)
 
-## Version 1.1.19
+## Version 1.1.20 (Package v37)
 
-- **New:** Character portraits, clickable Actor names and UUID tooltips; automatic dice/test targets and success/failure, queued manual loss, and optional fixed or rolled daily Toughness damage with separate sheet opt-in.
-- **Performance:** Current-version normal startup skips unnecessary artwork probes and full managed-document refresh; complete ID checks and repair paths retained. Direct Actor UUID lookup and one atomic initial recovery checkpoint reduce repeat work.
-- Automatically resolve tracked conditions after a completed travel or search day (on by default). Manual advancement remains available when automation is off.
-- Optional per-condition **Apply to Character Sheet** and saved default in GM Tools → Options (off initially). Weak, Moderate and Strong diseases and Spite Sickness use individual temporary attribute effects; base attributes and other effects are preserved.
-- Queue Loss saves a manual outcome for the next elapsed day, including zero. Restore Automatic Roll cancels that override. After resolution, the selector returns to Automatic Roll; chat displays the actual test targets, dice, and outcomes. Recovery removes only the condition’s own modifier.
-- Select All in Reset Expedition, larger Travel Days label, clearer recorded Orientation status. Bulk reset is record-only; unlink active sheet effects first.
-- Expanded GM User Guide and Wiki: exposure, progression, treatments, parasite rules, examples for every condition, and GM chat examples.
-- All previous table ranges, item data and illustrations retained.
+- GM Tools is the sole Party Roster editor; search actor name/UUID, add/remove, drag and drop, and use automatic party.
+- Expedition conditions configure both effects in one Add/Edit form with automatic fixed/dice detection. Built-in disease progression is preserved; custom effects use Failed Test or Every Active Day.
+- One sheet-update setting, compact grouped chat and structured condition history.
+- At most 100 active history entries in normal operation; 50-entry automatic GM-only journal batches, safe retry, pagination, export and separate archive clearing.
+- Reduced Actor enumeration, targeted refreshes and paginated/lazy rendering; no Performance Diagnostics panel.
+- GM Guide journal follows the four tabs, with screenshots of the renderer using mock Foundry documents. Live Foundry verification is separate.
+- Finish or discard pending v36 operations before upgrading; saved roster, conditions and retained history migrate. Back up your world before installation.
 
 ## Features
 
@@ -71,7 +70,7 @@ The GM can directly draw ad hoc results from tables related to all aspects of ab
 - **GM Tools:** Random and category-specific finds, independent draws from all native tables (with optional recommendations on encounter results including Settlements & Outposts), dice-expression quantities, slate-blue batch banners for zero or multiple results (single results need no separate banner), numbered find cards, and persistent preferences for ruin management.
 - **Chat and items:** Expandable GM-only cards with journal links, draggable native Item links, clickable and draggable matching world Actor links for encounter enemies, illustrations for finds, and player-facing descriptions with native artifact powers.
 - Four compact tabs, collapsible sections, section-level guide links, saved Compact Mode, a searchable Title Case table dropdown, recent results, and live progress.
-- **Expedition:** Persistent party roster, completed travel-day count, saved ruin history and restoration, condition and disease records (automatic daily advancement, optional character-sheet synchronization, queued manual losses, manual per-condition advancement when automation is off), activity history with JSON export, separate confirmed find/all-history clearing, saved ruin removal, condition cleanup and a selective Reset Expedition action with a Select All checkbox, and recovery for interrupted travel/Orientation/search/condition operations. Clearing the active ruin preserves its progress; Remove Ruin and Clear All Ruins in Expedition permanently remove saved site records after confirmation. Optional scaling and disposition suggestions leave the original encounter odds unchanged.
+- **Expedition:** Centralized roster references, completed travel-day count, saved ruin history and restoration, condition and disease records (automatic daily advancement, optional character-sheet synchronization, queued manual losses, manual per-condition advancement when automation is off or Actor leaves party), active history with automatic journal archiving and complete JSON export, separate confirmed find/all-history clearing, saved ruin removal, condition cleanup and a selective Reset Expedition action with a Select All checkbox, and recovery for interrupted travel/Orientation/search/condition operations. Clearing the active ruin preserves its progress; Remove Ruin and Clear All Ruins in Expedition permanently remove saved site records after confirmation. Optional scaling and disposition suggestions leave the original encounter odds unchanged.
 
 ## Included Content
 

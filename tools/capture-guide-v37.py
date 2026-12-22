@@ -1,0 +1,73 @@
+"""Browser-rendered guide captures of the actual console with mock Foundry documents.
+Not a substitute for a licensed live Foundry/Symbaroum system test.
+"""
+import json
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+root=Path(__file__).resolve().parents[1]
+data=json.loads((root/'data/catalog.json').read_text())
+pools={k:v[:2] for k,v in data['pools'].items()}
+js=(root/'scripts/console.mjs').read_text().replace('export const hasConsoleSession','const hasConsoleSession').replace('export async function launch','async function launch')
+with sync_playwright() as pw:
+ browser=pw.chromium.launch(args=['--no-sandbox'])
+ page=browser.new_page(viewport={'width':850,'height':1500},device_scale_factor=1)
+ errors=[]
+ page.on('pageerror',lambda e:errors.append(str(e)))
+ page.route('https://demo.invalid/**',lambda route:route.fulfill(status=200,content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="#68614d"/><circle cx="20" cy="15" r="8" fill="#e6d7b8"/><path d="M5 40Q7 22 20 22T35 40" fill="#e6d7b8"/></svg>') if route.request.url.endswith('.svg') else route.fulfill(status=200,content_type='text/html',body='<html></html>'))
+ page.goto('https://demo.invalid/')
+ page.set_content("""<!DOCTYPE html><html><head><style>body{margin:16px;background:#e4dfd4;color:#302b24;font:14px Arial,sans-serif}.window-app{width:620px;background:#f4f0e5;border:1px solid #716653;margin:auto;padding:9px;box-shadow:0 3px 12px #0002}h1{font-size:17px;margin:3px 0 9px}.ac button,.ac select,.ac input{border:1px solid #9d9484;background:#faf7ef;color:#352d21}.ac button{cursor:pointer}.ac [hidden]{display:none!important}.ac details{color:#302b24} #chat{width:345px;margin:15px auto;background:#f4f0e5;padding:10px;font-size:12px}</style></head><body></body></html>""")
+ page.evaluate("""pools=>{
+ const ns='symbaroum-adventure-console';const flags={symbaroumAdventurePreferencesV1:{tab:'Travel',autoConditions:false},symbaroumAdventureExpeditionV1:JSON.stringify({day:3,roster:['Actor.Ari','Actor.Boru'],history:[],conditions:[]}),symbaroumAdventureSite:{name:'The Broken Watchtower',region:'Wild',habitat:'forest',day:1,total:8,remaining:6,recovered:2,cap:'1d6+2'}};
+ window.captureFlags=flags; window.captureChat=[];
+ const make=(id,name,owner,strong,vig,dis,tough)=>({id,uuid:'Actor.'+id,name,hasPlayerOwner:owner,isOwner:true,img:'https://demo.invalid/portrait/'+id+'.svg',items:[],effects:[],system:{attributes:{strong:{value:strong,total:strong,temporaryMod:0},cunning:{value:11,total:11,temporaryMod:0},vigilant:{value:vig,total:vig,temporaryMod:0},discreet:{value:dis,total:dis,temporaryMod:0}},health:{toughness:{value:tough,max:15}}},sheet:{render(){}},async update(changes){for(const [key,v] of Object.entries(changes)){if(key==='system.health.toughness.value')this.system.health.toughness.value=v;else{const [,n,k]=key.split('.');(this.flags??={})[n]??={};this.flags[n][k]=v;}}},getFlag(n,k){return this.flags?.[n]?.[k]},async createEmbeddedDocuments(_t,docs){for(const d of docs){this.effects.push({...d,id:d._id});for(const c of d.changes){const a=this.system.attributes[c.key.split('.')[2]];a.total=a.value+Number(c.value);a.temporaryMod=Number(c.value);}}return docs},async updateEmbeddedDocuments(){},async deleteEmbeddedDocuments(){}});
+ const actors=[make('Ari','Arastor',true,13,15,12,15),make('Boru','Boru',true,12,12,13,14),make('Damaka','Damaka',false,14,13,10,13),...Array.from({length:500},(_,i)=>make('Npc'+i,'NPC '+i,false,10,10,10,12))];
+ actors.get=id=>actors.find(a=>a.id===id);
+ const user={id:'GM',isGM:true,getFlag:(n,k)=>flags[k],async setFlag(n,k,v){flags[k]=structuredClone(v)},async update(changes){for(const [k,v] of Object.entries(changes))flags[k.split('.').at(-1)]=structuredClone(v)}};
+ window.game={user,users:[],world:{id:'demo'},system:{id:'symbaroum'},actors,messages:[],modules:new Map([[ns,{api:{getPoolsForConsole:async()=>pools,getEncounterActorRevision:()=>0,countEncounterActorMatches:()=>0,scalingConfig:()=>null}}]])};
+ window.canvas={tokens:{controlled:[]}};window.ui={notifications:{warn:console.warn,info:console.log,error:m=>{window.captureError=m;console.error(m)}}};window.foundry={applications:{api:{DialogV2:{confirm:async()=>true}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t.replace(/@UUID\[([^\]]+)\]\{([^}]+)\}/g,'<a class="content-link" data-uuid="$1">$2</a>')}}}},utils:{}};window.ChatMessage={getWhisperRecipients:()=>[user],getSpeaker:()=>({}),create:async p=>{const m={...p,id:'M'+game.messages.length,getFlag:(n,k)=>p.flags?.[n]?.[k]};game.messages.push(m);captureChat.push(m.content);return m}};
+ window.Roll=class{constructor(formula){this.formula=formula}async evaluate(){this.total=this.formula==='1d20'?16:3;return this}toJSON(){return {formula:this.formula,total:this.total}}static fromData(d){return d}};
+ window.Dialog=class{constructor(data){this.data=data}render(){const wrap=document.createElement('div');wrap.className='window-app';wrap.innerHTML='<h1>'+this.data.title+'</h1>'+this.data.content;document.body.append(wrap);this.data.render(wrap.querySelector('.ac'))}setPosition(){}};
+ }""",pools)
+ page.add_script_tag(content=js+'\nwindow.launchConsole=launch;')
+ page.evaluate('launchConsole()')
+ page.wait_for_selector('.ac')
+ assert not page.evaluate('window.captureError'),page.evaluate('window.captureError')
+ out=root/'assets/guide';out.mkdir(exist_ok=True)
+ def tab(s):
+  page.locator('.ac-tabs button').filter(has_text=s).click();page.wait_for_timeout(150)
+ def snap(section,name):
+  el=page.locator('details[data-section="'+section+'"]')
+  el.evaluate("e=>e.open=true");page.wait_for_timeout(150)
+  el.screenshot(path=str(out/('V37_'+name+'.png')))
+ snap('location','Travel_Location');page.locator('[data-panel="Travel"]').screenshot(path=str(out/'V37_Travel_Day.png'));snap('orientation','Travel_Orientation');snap('actions','Travel_Actions')
+ tab('Excavation');snap('ruin','Excavation_Ruin');snap('party','Excavation_Party');snap('station','Excavation_Stationary')
+ tab('GM Tools');snap('roster','GM_Roster')
+ page.locator('#rosterSearch').fill('Damaka');page.wait_for_timeout(400)
+ assert page.locator('#rosterResults button[data-act="rosterAdd"]').count()==1
+ snap('roster','GM_Roster_Search')
+ page.locator('#rosterResults button[data-act="rosterAdd"]').click();page.wait_for_timeout(250)
+ assert page.locator('#rosterList').inner_text().find('Damaka')>=0
+ snap('treasure','GM_Treasure');snap('direct','GM_Direct');snap('recent','GM_Recent');snap('options','GM_Options')
+ tab('Expedition');snap('expedition','Expedition_Day');snap('ruinHistory','Expedition_Ruins')
+ page.locator('details[data-section="conditions"]').evaluate('e=>e.open=true');page.wait_for_timeout(100)
+ page.locator('#condName').select_option('Actor.Ari')
+ page.locator('#condType').select_option('Other')
+ page.locator('#condTest').select_option('Strong')
+ page.locator('#condAffectsAttr').check();page.locator('#condAffectsTough').check()
+ page.locator('#condApplySheet').check()
+ snap('conditions','Expedition_Conditions')
+ page.locator('[data-act="addCondition"]').click();page.wait_for_timeout(300)
+ assert not page.evaluate('window.captureError'),page.evaluate('window.captureError')
+ assert page.locator('[data-act="editCondition"]').count()==1
+ page.locator('[data-act="conditionDay"]').click();page.wait_for_timeout(400)
+ assert not page.evaluate('window.captureError'),page.evaluate('window.captureError')
+ assert page.evaluate("game.actors.get('Ari').system.health.toughness.value")==12
+ assert page.evaluate("game.actors.get('Ari').system.attributes.strong.total")==12
+ assert page.evaluate("JSON.parse(captureFlags.symbaroumAdventureExpeditionV1).history.some(e=>e.kind==='condition')")
+ snap('conditions','Expedition_Tracked')
+ snap('history','Expedition_History')
+ page.evaluate("""()=>{const el=document.createElement('div');el.id='chat';el.innerHTML=captureChat.at(-1);document.body.append(el)}""")
+ page.locator('#chat').screenshot(path=str(out/'V37_Condition_Chat.png'))
+ assert not errors,errors
+ print('PASS: real UI renderer, 500-actor search, add party member, combined custom condition, fixed attribute loss, rolled Toughness, sheet update, history; screenshots captured.')
+ browser.close()

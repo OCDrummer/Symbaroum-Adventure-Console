@@ -57,51 +57,39 @@ Only resolve an exposure when it actually occurs in the fiction. A normal diseas
 | Moderate | Bloody Flux, Stain Fever, Gut Plug |
 | Strong | Ink Soot, Lung Fall, Belly Rot |
 
-In Expedition → Diseases and Infestations, enter Character, Condition, Affected Attribute, Current Attribute Score and Notes / Treatment / Deadline, then click Add Condition. Enter the actual starting score; it is the recovery ceiling for that record. A matching party character can supply the score from their Actor, but the GM should check it. Disease uses Strong; Spite Sickness uses Cunning. Record separate illnesses and infestations separately, even for the same character. Attribute loss is not Toughness damage.
+Select a current Party Roster member by UUID. Disease uses Strong; Spite Sickness uses Cunning. The starting score comes from the Actor; check it before saving. Published disease tests and progression remain unchanged. Track attribute loss, Toughness damage, both or neither. Separate unrelated illnesses still require separate records.
+
+## Add or Edit a Condition
+
+
+![Unified condition form — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.20/assets/guide/V37_Expedition_Conditions.png)
+
+1. In GM Tools → Party Roster, add the affected world Actor.
+2. Select that Actor in Expedition → Diseases and Infestations. Names and UUIDs identify unique actors. The portrait and current scores come from the sheet.
+3. Choose a built-in disease/infestation or Other / GM Tracked. Built-in disease loss/recovery rules remain unchanged.
+4. For a custom condition, choose a Test Attribute (or None) and modifier. Enable Affects Attribute and/or Affects Toughness independently.
+5. Enter a fixed amount (e.g. 2) or bounded dice expression (e.g. 1d4, 2d6+1) in the same field; there is no mode selector.
+6. Choose Failed Test or Every Active Day. Attribute loss defaults to Failed Test and Toughness defaults to Every Active Day. A failed-test trigger requires a test attribute.
+7. Optionally check Apply to Character Sheet; otherwise the console tracks effects without changing the Actor. Add Condition.
+8. Edit Condition uses the same form. Actor and condition type remain fixed to protect existing modifiers and history. The active card displays results and configured Toughness, not a separate Configure button.
 
 ## Optional Character Sheet Updates
 
-In GM Tools → Options → Diseases and Infestations, **Apply Conditions to Character Sheets by Default** is off on installation. It is saved per GM and only preselects the option for new eligible conditions. Existing conditions are never retroactively enabled by changing this default.
-
-| Control | Behavior |
-| --- | --- |
-| Apply to Character Sheet (new condition) | Select the exact world Actor from Linked World Actor; the console reads its effective starting attribute. Uncheck for tracking only. |
-| Apply to Character Sheet (existing condition) | Choose the exact world Actor in the confirmation dialog. If earlier loss was applied manually, restore that condition's original uninjured score first, then link so the penalty is not doubled. |
-| Disable Apply to Character Sheet | Confirm removal of this condition’s module-managed effect. The tracker continues; reapply any desired penalty manually if necessary. |
-| Natural recovery | The condition’s modifier shrinks by one point each recovery day and is removed when its tracked deficit is zero. |
-| Mark Recovered / Remove | For linked conditions, confirm removal of only that condition’s effect immediately. Tracking-only records do not change the sheet. |
-
-The Actor selector displays the full UUID, for example **Test (UUID: Actor.JSjMNDg3AfGCGdPL)**. To verify it, open the world Actor from the Actors directory and hover over the ID icon in the sheet header for the Copy UUID action. Compare the full `Actor.` UUID when names are identical.
-
-Weak, Moderate and Strong Disease use Strong; Spite Sickness uses Cunning. The console creates a separate additive Active Effect named Adventure Console — [condition] on the selected world Actor using the Symbaroum system's temporary attribute modifier. The base attribute, unrelated effects and other conditions are preserved. The Actor’s own system recalculates derived values as usual. Multiple linked diseases may stack; each record owns its own modifier and recovery ceiling. Do not alter that managed modifier manually or apply the same disease loss a second time. Infestations and Other / GM Tracked do not use automatic attribute modifiers; optional Toughness damage is configured separately.
-
-Linked rolls use the current effective sheet score at the start of each condition resolution; the tracker shows the loss attributable to that individual record. Actual sheet totals can differ when multiple conditions or other modifiers apply. A missing Actor is reported in GM chat; the record can still progress as tracking only. The system schema and permission are checked before any write. Resume Operation reuses the recorded target, dice and absolute effect value, rather than subtracting loss again. Discard reconciles managed effects with the last saved condition records.
-
-| Example: linked Weak Disease | Tracker | Character sheet (base, modifier, total) |
-| --- | --- | --- |
-| Condition added, no loss | Day 0 · 10/10 Active | 10, 0, 10 |
-| Day 1: failure | 9/10 Active | 10, −1, 9 |
-| Day 2: successful test | 9/10 Recovering | 10, −1, 9 |
-| Day 3: restore one point | 10/10 Recovered | 10, 0, 10; effect removed |
-
-With a separate +2 modifier on the same attribute, a new disease's −1 shifts an effective 12 to 11 while preserving the +2. When recovered, the effect is removed and the total returns to 12. No base score is rewritten. If two linked conditions each apply −1, their combined modifier is −2; recovery of either restores only its own point. Every linked progression card reports the effective sheet result in addition to the tracked condition result, e.g. Character sheet updated · Strong 10 → 9 · Condition modifier −1.
+The saved default in GM Tools → Options affects new conditions only. One checkbox controls both effects. World actors must expose the supported Symbaroum schema and have write permission. For attribute effects the module owns an additive temporary modifier, not the base attribute; unrelated effects remain intact. Link existing tracked loss only when the original score has been restored on the sheet. Turning off sheet updates removes the managed attribute penalty but does not heal Toughness. Recover, remove or unlink a linked record before bulk clearing conditions.
 
 ## Optional Daily Toughness Damage
 
-Select **Configure** beside Daily Toughness Damage on an Active condition. This is a GM-configured option independent of automatic attribute loss, available for any condition including parasites and Other / GM Tracked. None is the default.
 
-| Damage Mode | Example | Result |
-| --- | --- | --- |
-| None | — | No additional damage |
-| Fixed Damage | 2 | 2 damage each active day |
-| Roll Damage | 1d4 | Fresh roll each active day |
-| Roll Damage | 2d6+1 | Dice expression with optional modifier |
+![Active condition card — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.20/assets/guide/V37_Expedition_Tracked.png)
 
-Fixed damage accepts 1–1000. Rolled expressions accept up to 100 dice, 2–1000 sides and a maximum possible total of 1000; negative totals count as zero. This is direct Toughness damage, with no automatic armor roll. Check **Apply Toughness Damage to Character Sheet** and choose the world Actor by UUID to apply current Toughness damage directly; otherwise chat reports the result only. Attribute and Toughness effects must target the same Actor when both are linked. Only current Toughness is directly changed, not its maximum; Strong modifiers may cause the system to recalculate maximum Toughness. Damage occurs only while the condition remains Active, not on the day it enters recovery. Zero Toughness pauses the record for GM adjudication. Mark Recovered, clear, remove, reset, unlink and discard do not heal previous damage. Resume reuses the recorded roll and Actor receipt; avoid manually applying already-applied wounds.
+Enable Affects Toughness in Add/Edit Condition. A value of 2 applies fixed damage; 1d4 rolls a new value each applicable day. Enter whole numbers 0–1000 or bounded dice expressions (up to 100 dice, 2–1000 sides, maximum total 1000); negative totals count as zero. Damage is direct, without automatic armor. Only current Toughness is directly reduced; the system may recalculate maximum Toughness after Strong changes. Active days are determined at the beginning of each day, so Every Active Day damage applies on the day the record enters recovery. Recovering days cause no new damage. At zero, the GM adjudicates. Recovery or deletion does not heal prior wounds.
 
-**Example:** Glint Infestation, current Toughness 12/15, roll damage 1d4. On the next active day a roll of 3 reduces current Toughness to 9/15 if sheet updates are enabled. Fixed 2 would reduce it to 10/15 instead. Chat-only mode reports the same roll but leaves the sheet untouched.
+**Example:** Arastor, Strong 13, Toughness 15/15. A Strong test 16 fails; fixed attribute loss 1 reduces Strong to 12; 1d4 rolls 3, so Toughness becomes 12/15. A successful test does not trigger the configured failed-test attribute loss. Toughness still applies when Every Active Day is configured.
 
-![Daily Toughness damage with Actor identity and current score](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.19/assets/guide/Symbaroum_Chat_19_Toughness_Damage.png)
+
+![Compact daily result — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.20/assets/guide/V37_Condition_Chat.png)
+
+Daily resolution is grouped in GM chat with a section per condition. Expand Details for UUID, cumulative losses and dice information. Structured results are saved in Expedition History. Actor names use native links when available.
 
 ## Daily Disease Progression
 
@@ -134,9 +122,9 @@ For normal disease, Strong 0 is fatal in the published rules; Spite Sickness is 
 | Orientation Only, Standalone Actions, Direct Tables, manual stationary test | None; these actions do not represent a full elapsed day. |
 | Set Day Count or Reset Day Count | None; these only edit the expedition counter. |
 
-These condition advances do not depend on whether automatic travel-day counting is enabled. Uncheck Automatically Resolve Conditions Each Day to stop all automatic condition progression; an individual Advance Day button then appears on each active or recovering record. It advances only that condition, not the expedition day. Use it once per actual elapsed day for that condition. Avoid advancing the same in-game day twice. Active infestations and Other / GM Tracked advance their own day counters without automatically applying disease tests or other effects.
+These condition advances do not depend on whether automatic travel-day counting is enabled. Uncheck Automatically Resolve Conditions Each Day to stop all automatic condition progression; an individual Advance Day button then appears on each active or recovering record. It advances only that condition, not the expedition day. Use it once per actual elapsed day for that condition. Avoid advancing the same in-game day twice. Active infestations and Other / GM Tracked apply only optional configured effects; published special rules remain GM-managed. Saved Actor UUIDs outside the current party pause automatically, with manual advancement available.
 
-Condition outcomes appear in GM-only chat. Resolve or resume an interrupted operation before starting another day. Mark Recovered is a GM override that ends further progression; for a linked condition it also removes that condition’s managed modifier after confirmation. For a tracking-only condition it does not restore points. Remove deletes one record; for a linked condition it removes its own effect after confirmation. Clear Recovered removes recovered records. Clear All Conditions and Reset Expedition remain record-only: first uncheck Apply to Character Sheet on any still-linked records to avoid leaving orphaned penalties.
+Condition outcomes appear in GM-only chat. Resolve or resume an interrupted operation before starting another day. Mark Recovered is a GM override that ends further progression; for a linked condition it also removes that condition’s managed modifier after confirmation. For a tracking-only condition it does not restore points. Remove deletes one record; for a linked condition it removes its own effect after confirmation. Clear Recovered removes recovered records. Clear All Conditions and Reset Expedition remain record-only: first recover, remove, or edit any still-linked records to remove their modifier to avoid leaving orphaned penalties.
 
 ## Manual Rolls and Treatment
 
@@ -201,7 +189,7 @@ A Strong Disease record starts the day at Strong 2 and fails the test, causing 2
 
 ### Example: GM Chat Progression
 
-Each elapsed condition day generates a compact GM-only card, not a new encounter or separate travel day. A weak disease may produce the following sequence:
+Each elapsed condition day generates a compact section within a grouped GM-only result, not a new encounter or separate travel day. A weak disease may produce the following sequence:
 
 | Chat heading | Result |
 | --- | --- |

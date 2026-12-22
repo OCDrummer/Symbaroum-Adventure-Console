@@ -42,6 +42,12 @@ The **Symbaroum — Adventure Console** is a GM-only companion for Symbaroum (1e
 
 ## Start Here
 
+First open GM Tools → Party Roster to set the party. Finish or discard any pending v36 operation before upgrading.
+
+
+![Configure party membership — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.20/assets/guide/V37_GM_Roster.png)
+
+
 1. Install or upgrade the module, enable it in your Symbaroum world, and open the world as GM. Content installs automatically; wait for the completion notification.
 2. Open the Macro Directory, then **Symbaroum — Adventure Console**. Drag the launcher of the same name to your hotbar if desired. The same macro toggles the console open and closed, preserving saved interface preferences. During active rolls or confirmations, wait for completion before closing.
 3. Choose Travel, Excavation, Expedition, or GM Tools. Each section can be expanded or collapsed. The top expand/collapse buttons act on the current tab and the location section. The last tab, section states, guide, PC scores, resolution choices and options are remembered.

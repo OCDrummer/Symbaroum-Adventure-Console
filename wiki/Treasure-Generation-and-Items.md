@@ -1,5 +1,10 @@
 # Treasure Generation and Items
 
+
+![Standalone Finds — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.20/assets/guide/V37_GM_Treasure.png)
+
+
+
 [Home](Home) · [Getting Started](Getting-Started) · [Probability Reference](Probability-Orientation-and-Daily-Events)
 
 ## Logic Flow

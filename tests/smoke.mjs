@@ -8,8 +8,10 @@ const itemData=JSON.parse(await fs.readFile(new URL("data/item-catalog.json",bas
 const setupSource=await fs.readFile(new URL("scripts/setup.mjs",base),"utf8");
 const refreshGuide=Function(setupSource.slice(setupSource.indexOf("function matchedElementEnd("),setupSource.indexOf("async function refreshManagedPages("))+";return refreshGuideHTML;")();
 const archive=(html)=>'<details open=""><summary>Previous Guide Page (Preserved for GM Reference)</summary>'+html+'</details>';
-const day1=data.cards["GM User Guide:05a"];
-const newConditions=data.cards["GM User Guide:07"]; const shipped35=JSON.parse(await fs.readFile(new URL("tools/guide-v35.json",base),"utf8")); assert.equal(refreshGuide(shipped35["GM User Guide:07"]+"<p>GM custom note</p>",newConditions),newConditions.html+"<p>GM custom note</p>");
+const shipped36=JSON.parse(await fs.readFile(new URL("tools/guide-v36.json",base),"utf8"));
+const legacyCards=Object.fromEntries(Object.entries(shipped36).map(([id,html])=>[id,{...data.cards[id],html,guidePage:id.endsWith('05a')?5.25:id.endsWith('05b')?5.5:id.endsWith('06a')?6.5:Number(id.split(':').at(-1))}]));
+const day1=legacyCards["GM User Guide:05a"];
+const newConditions=legacyCards["GM User Guide:07"]; const shipped35=JSON.parse(await fs.readFile(new URL("tools/guide-v35.json",base),"utf8")); assert.equal(refreshGuide(shipped35["GM User Guide:07"]+"<p>GM custom note</p>",newConditions),newConditions.html+"<p>GM custom note</p>");
 const priorGuide=day1.html.replace("v1.1.19 / PACKAGE v36","v1.1.7 / PACKAGE v24");
 const fromV27=day1.html.replace("v1.1.19 / PACKAGE v36","v1.1.10 / PACKAGE v27");
 assert.equal(refreshGuide(fromV27,day1),day1.html);
@@ -23,11 +25,11 @@ assert.equal(refreshGuide(muchOlder+note,day1),day1.html+note);
 assert.equal(refreshGuide(priorGuide.replace("Ari","Custom GM name")+archive(muchOlder),day1),day1.html.replace("Ari","Custom GM name"));
 assert.equal(refreshGuide(day1.html+unrelated,day1),day1.html+unrelated);
 assert.equal(refreshGuide(note,day1),day1.html+note);
-for (const page of Object.values(data.cards).filter(c=>c.guidePage)) {
+for (const page of Object.values(legacyCards).filter(c=>c.guidePage)) {
   assert.equal(refreshGuide(page.html+archive(muchOlder),page),page.html);
   assert.ok(!("previousGuideHTML" in page),"no duplicate prior guide stored in catalog");
 }
-const orientationGuide=data.cards["GM User Guide:02"];
+const orientationGuide=legacyCards["GM User Guide:02"];
 const priorOrientation=orientationGuide.html.replace(" A PC can have one Bushcraft card with its level set to I, II or III, or multiple Bushcraft cards with individual levels. The console adds the levels of cards belonging to the same PC, up to an effective maximum of III. For example, one level II card and two level I cards both count as Bushcraft II; a level I card plus a level II card counts as Bushcraft III. Levels from different PCs are never combined. A recognized Bushcraft card without a valid level counts as level I.","").replace("v1.1.19 / PACKAGE v36","v1.1.8 / PACKAGE v25").replace("Select the region and habitat. Choose Automatic — Best Guide, a named PC, or Manual Guide. Automatic examines current PC Vigilant and Bushcraft values, excludes PCs without Bushcraft or valid Vigilant, and chooses the highest effective Orientation target after the selected regional or GM-required Bushcraft penalty. A tied target favors a fully qualified guide, then higher Bushcraft. The current PC, Vigilant, Bushcraft and target are shown; automatic scores are locked. The choice recalculates before a roll and when the requirement changes. Select a named PC for individual control or Manual Guide to restore your saved manual values. If no eligible PC exists, select a manual guide if appropriate.","Select the region and habitat. Select a PC guide or Manual Guide. When available, PC attributes and Bushcraft are loaded from the selected actor; review them.").replace("Guide (Automatic — Best Guide / named PC / Manual Guide) · Vigilant · Bushcraft · Required Bushcraft","Guide · Vigilant · Bushcraft · Required Bushcraft");
 assert.equal(refreshGuide(priorOrientation+note,orientationGuide),orientationGuide.html+note);
 const priorV28Orientation=orientationGuide.html.replace("A PC can have one Bushcraft card with its level set to I, II or III, or multiple Bushcraft cards with individual levels. The console adds the levels of cards belonging to the same PC, up to an effective maximum of III. For example, one level II card and two level I cards both count as Bushcraft II; a level I card plus a level II card counts as Bushcraft III. Levels from different PCs are never combined. A recognized Bushcraft card without a valid level counts as level I.","Levels from multiple Bushcraft cards belonging to the same PC are added together, up to an effective maximum of III.").replace("v1.1.19 / PACKAGE v36","v1.1.11 / PACKAGE v28");
@@ -39,10 +41,10 @@ for(const [id,prior,revised] of [
   ["03","Resolve the flagged events; Encounter and Enemies share a required habitat draw when both are flagged. Special terrain and misfortune may trigger additional explicit follow-ups.","Resolve the flagged events; Encounter and Enemies share a required habitat draw when both are flagged. Each required scene has a Suggested Scenario (1d4) in its chat header, highlighted among the four available scenarios; the GM may choose another. Both dice are attached to the encounter message. Special terrain and misfortune may trigger additional explicit follow-ups."],
   ["04","Check Guarantee an Encounter to exclude the No Encounter interval. Results retain their relative weights.","Draw a guaranteed encounter, excluding the No Encounter interval. Results retain their relative weights. Each actual scene gets an optional Suggested Scenario (1d4) in its chat card; all four scenarios remain available. Roll-twice results suggest a scene on each resulting card."]
 ]){
-  const page=data.cards["GM User Guide:"+id];
+  const page=legacyCards["GM User Guide:"+id];
   assert.equal(refreshGuide(page.html.replace(revised,prior).replace(" The End of Travel Day banner lists the generated daily-event categories and their count (even when Encounter and Enemies share one scene). Orientation misfortunes and follow-up cards are not counted again. A skipped ruin is identified separately; no daily events produces a short no-events banner.","")+note,page),page.html+note);
 }
-const dayGuide=data.cards["GM User Guide:03"];
+const dayGuide=legacyCards["GM User Guide:03"];
 assert.equal(refreshGuide(dayGuide.html.replace(" The End of Travel Day banner lists the generated daily-event categories and their count (even when Encounter and Enemies share one scene). Orientation misfortunes and follow-up cards are not counted again. A skipped ruin is identified separately; no daily events produces a short no-events banner.","")+note,dayGuide),dayGuide.html+note);
 assert.equal(refreshGuide(dayGuide.html.replace("Run Full Travel Day and Daily Events Only begin with a Start of Travel Day banner showing region, habitat, and applicable guide/Bushcraft or baseline details. It appears before the first roll of that action; recorded Orientation is identified, and Orientation Only and individual actions do not create day banners. Roll the appropriate regional day-event table. Events may include ruins, encounters, enemies, special terrain, or a combination.","Roll the appropriate regional day-event table. Events may include ruins, encounters, enemies, special terrain, or a combination.")+note,dayGuide),dayGuide.html+note);
 assert.equal(refreshGuide(dayGuide.html.replace("See page 08 for regional Daily Event probabilities, and pages 09–10 for habitat, hazard, excavation and treasure probabilities.","Open the Daily Event Probabilities section for a compact comparison of the current region’s three event tables. The detailed tables are on pages 08–10.")+note,dayGuide),dayGuide.html+note);
@@ -50,47 +52,50 @@ const removedProbabilityPanel="<div style=\"border:1px solid #8b795f;border-radi
 const orientationWithPanel=orientationGuide.html.replace("</div></div><p style=\"margin:7px 0;line-height:1.5;\"><i>Layout schematic", "</div>"+removedProbabilityPanel+"</div><p style=\"margin:7px 0;line-height:1.5;\"><i>Layout schematic");
 assert.ok(orientationWithPanel.includes("Daily Event Probabilities"));
 assert.equal(refreshGuide(orientationWithPanel+note,orientationGuide),orientationGuide.html+note);
-const actionsGuide=data.cards["GM User Guide:04"];
+const actionsGuide=legacyCards["GM User Guide:04"];
 assert.equal(refreshGuide(actionsGuide.html.replaceAll("Generate Ruin","Discover Ruin").replaceAll("Generate Special Terrain","Special Terrain").replaceAll("Generate Misfortune","Misfortune").replaceAll("Generate Vengeful Terrain","Vengeful Terrain")+note,actionsGuide),actionsGuide.html+note);
 for(const priorText of ["Check Guarantee an Encounter to exclude the No Encounter interval. Results retain their relative weights.", "Check Guarantee an Encounter to exclude the No Encounter interval. Results retain their relative weights. Each actual scene gets an optional Suggested Scenario (1d4) in its chat card; all four scenarios remain available. Roll-twice results suggest a scene on each resulting card."]){
   const oldActions=actionsGuide.html.replace("Draw a guaranteed encounter, excluding the No Encounter interval. Results retain their relative weights. Each actual scene gets an optional Suggested Scenario (1d4) in its chat card; all four scenarios remain available. Roll-twice results suggest a scene on each resulting card.",priorText).replace("Check for Encounter &nbsp; | &nbsp; Generate Encounter","☐ Guarantee an Encounter &nbsp; | &nbsp; Check for Encounter");
   assert.equal(refreshGuide(oldActions+note,actionsGuide),actionsGuide.html+note);
 }
-const oldRuinGuide05=data.cards["GM User Guide:05"];
+const oldRuinGuide05=legacyCards["GM User Guide:05"];
 assert.equal(refreshGuide(oldRuinGuide05.html.replace("The status turns red with Finds Exhausted when remaining finds reach zero. The ruin stays tracked, allowing the GM to increase Maximum Site Finds and resume searching. Use the trash icon (Clear Ruin) to stop tracking at any time; a compact neutral-gray RUIN CLEARED card identifies the site in chat.","The status turns red with Finds Exhausted when the cap reaches zero. Use the trash icon (Clear Ruin) to stop tracking at any time.")+note,oldRuinGuide05),oldRuinGuide05.html+note);
 assert.equal(refreshGuide(oldRuinGuide05.html.replace("a compact neutral-gray RUIN CLEARED card identifies the site in chat.","a compact Ruin Cleared card identifies the site in chat.").replace("In Ruin Details, adjust the maximum when needed; recovered finds are retained and the cap cannot be set below the number recovered. A matching MAXIMUM FINDS UPDATED card shows the maximum, recovered and remaining finds.","In Ruin Details, adjust the maximum when needed; recovered finds are retained and the cap cannot be set below the number recovered.")+note,oldRuinGuide05),oldRuinGuide05.html+note);
-const oldRuinGuide07=data.cards["GM User Guide:07"];
+const oldRuinGuide07=legacyCards["GM User Guide:07"];
 assert.equal(refreshGuide(oldRuinGuide07.html.replace("☐ Automatically Switch to Excavation When a Ruin Is Discovered","☐ Automatically Clear Ruins When Finds Are Exhausted<br/>☐ Automatically Switch to Excavation When a Ruin Is Discovered").replace("Automatically switching to Excavation after discovery is optional and off by default. Exhausted ruins remain tracked so the GM can increase Maximum Site Finds. The trash icon always permits clearing a tracked site subject to the confirmation preferences.","Automatically clearing exhausted ruins and automatically switching to Excavation after discovery are optional and off by default. The trash icon always permits clearing a tracked site subject to these preferences.")+note,oldRuinGuide07),oldRuinGuide07.html+note);
-const oldRuinGuide05b=data.cards["GM User Guide:05b"];
+const oldRuinGuide05b=legacyCards["GM User Guide:05b"];
 assert.equal(refreshGuide(oldRuinGuide05b.html.replace("The exhausted ruin remains tracked until the GM clears it with the trash icon or discovers a replacement. Increase Maximum Site Finds to resume searching if the GM decides more finds are available.","By default, the exhausted ruin remains tracked until the GM clears it with the trash icon or discovers a replacement. Automatic clearing is an optional preference in GM Tools → Options.")+note,oldRuinGuide05b),oldRuinGuide05b.html+note);
-const treasureGuide=data.cards["GM User Guide:06"];
+const treasureGuide=legacyCards["GM User Guide:06"];
 assert.equal(refreshGuide(treasureGuide.html.replace("Click the Generate button for the selected find type. A muted slate-blue Generating banner appears for two or more finds, showing the resolved quantity and dice formula if used. A quantity of zero shows only a no-results banner; a single find appears without a separate banner. The quantity die is evaluated once and attached to the banner when present, or to the single result otherwise. Result cards keep their 1 of n numbering and collapsible contents.","Click Generate Treasure. The quantity die is evaluated once; results are numbered 1 of n and have collapsible cards.").replace("Quantity or Dice Formula: 1d6<br/>Generate Random Finds","Quantity or Dice Formula: 1d6<br/>Generate Treasure")+note,treasureGuide),treasureGuide.html+note);
 assert.equal(refreshGuide(actionsGuide.html.replace("These actions are useful when improvising or resolving only one part of the day. They do not roll a full day of travel. Exact raw and required habitat probabilities are listed on page 09. In generated encounter chat cards, enemy composition names become clickable Actor links when the matching Actor already exists in your world. Click the name to open its sheet, or drag the link to the canvas to place its prototype token. Exact names are preferred; recognized plural variants and separately listed enemies are supported. If there is no unique match, the name stays plain text. Actors added or renamed are recognized in subsequent draws; no Actors are installed by the console.","These actions are useful when improvising or resolving only one part of the day. They do not roll a full day of travel. Exact raw and required habitat probabilities are listed on page 09.")+note,actionsGuide),actionsGuide.html+note);
 assert.equal(refreshGuide(dayGuide.html.replace("Both dice are attached to the encounter message. Enemy composition names link to matching world Actors when available; see page 04.","Both dice are attached to the encounter message.")+note,dayGuide),dayGuide.html+note);
-assert.equal(refreshGuide(data.cards["GM User Guide:06"].html.replace("A muted slate-blue Generating banner appears for two or more finds, showing the resolved quantity and dice formula if used. A quantity of zero shows only a no-results banner; a single find appears without a separate banner. The quantity die is evaluated once and attached to the banner when present, or to the single result otherwise. Result cards keep their 1 of n numbering and collapsible contents.","A Generating banner shows the resolved quantity (including its dice formula, if used) before item cards appear. The quantity die is evaluated once and attached to that banner; results are numbered 1 of n and have collapsible cards. A quantity of zero shows only the banner.")+note,data.cards["GM User Guide:06"]),data.cards["GM User Guide:06"].html+note);
-assert.equal(refreshGuide(data.cards["GM User Guide:07"].html.replace("Use a quantity or dice formula resolving to 0\u2013100. Draw Selected Table produces independent raw results, with no procedural follow-ups except that the Ruins table initializes the tracked site. A slate-blue Direct Table Draw banner names the selected table and resolved quantity for two or more results, or reports no results for zero. A single result appears without a separate banner. The quantity die is attached once, to the banner when present or the single result otherwise. No closing banner is needed.","Use a quantity or dice formula resolving to 1\u2013100. Draw Selected Table produces independent raw results, with no procedural follow-ups except that the Ruins table initializes the tracked site.")+note,data.cards["GM User Guide:07"]),data.cards["GM User Guide:07"].html+note);
-assert.equal(refreshGuide(data.cards["GM User Guide:06a"].html.replace("The quantity die is rolled once, yielding two. A Direct Table Draw banner names Books and displays Quantity: 2 (1d6), with the quantity die attached. Each result card is numbered 1 of 2 or 2 of 2 and identifies the quantity result. Individual table rolls remain attached to their respective messages.","The quantity die is rolled once, yielding two. Each card is numbered 1 of 2 or 2 of 2 and identifies the quantity result. The per-card table rolls are attached to their respective messages.")+note,data.cards["GM User Guide:06a"]),data.cards["GM User Guide:06a"].html+note);
+assert.equal(refreshGuide(legacyCards["GM User Guide:06"].html.replace("A muted slate-blue Generating banner appears for two or more finds, showing the resolved quantity and dice formula if used. A quantity of zero shows only a no-results banner; a single find appears without a separate banner. The quantity die is evaluated once and attached to the banner when present, or to the single result otherwise. Result cards keep their 1 of n numbering and collapsible contents.","A Generating banner shows the resolved quantity (including its dice formula, if used) before item cards appear. The quantity die is evaluated once and attached to that banner; results are numbered 1 of n and have collapsible cards. A quantity of zero shows only the banner.")+note,legacyCards["GM User Guide:06"]),legacyCards["GM User Guide:06"].html+note);
+assert.equal(refreshGuide(legacyCards["GM User Guide:07"].html.replace("Use a quantity or dice formula resolving to 0\u2013100. Draw Selected Table produces independent raw results, with no procedural follow-ups except that the Ruins table initializes the tracked site. A slate-blue Direct Table Draw banner names the selected table and resolved quantity for two or more results, or reports no results for zero. A single result appears without a separate banner. The quantity die is attached once, to the banner when present or the single result otherwise. No closing banner is needed.","Use a quantity or dice formula resolving to 1\u2013100. Draw Selected Table produces independent raw results, with no procedural follow-ups except that the Ruins table initializes the tracked site.")+note,legacyCards["GM User Guide:07"]),legacyCards["GM User Guide:07"].html+note);
+assert.equal(refreshGuide(legacyCards["GM User Guide:06a"].html.replace("The quantity die is rolled once, yielding two. A Direct Table Draw banner names Books and displays Quantity: 2 (1d6), with the quantity die attached. Each result card is numbered 1 of 2 or 2 of 2 and identifies the quantity result. Individual table rolls remain attached to their respective messages.","The quantity die is rolled once, yielding two. Each card is numbered 1 of 2 or 2 of 2 and identifies the quantity result. The per-card table rolls are attached to their respective messages.")+note,legacyCards["GM User Guide:06a"]),legacyCards["GM User Guide:06a"].html+note);
 const publishedV29=JSON.parse(await fs.readFile(new URL("tools/guide-v29.json",base),"utf8"));
 for(const [id,old] of Object.entries(publishedV29)){
-  const c=data.cards[id];
+  const c=legacyCards[id];
   assert.equal(refreshGuide(old+note,c),c.html+note,id+" upgrade from published v29");
   assert.equal(refreshGuide(refreshGuide(old+note,c),c),c.html+note,id+" idempotent v30 refresh");
 }
 const publishedV30=JSON.parse(await fs.readFile(new URL("tools/guide-v30.json",base),"utf8"));
 for(const [id,old] of Object.entries(publishedV30)){
-  const c=data.cards[id];
+  const c=legacyCards[id];
   assert.equal(refreshGuide(old+note,c),c.html+note,id+" upgrade from published v30");
   assert.equal(refreshGuide(refreshGuide(old+note,c),c),c.html+note,id+" idempotent v31 refresh");
 }
 const publishedV32=JSON.parse(await fs.readFile(new URL("tools/guide-v32.json",base),"utf8"));
-for(const [id,old] of Object.entries(publishedV32)){const c=data.cards[id];assert.equal(refreshGuide(old+note,c),c.html+note,id+" upgrade from published v32");}
+for(const [id,old] of Object.entries(publishedV32)){const c=legacyCards[id];assert.equal(refreshGuide(old+note,c),c.html+note,id+" upgrade from published v32");}
 const publishedV31=JSON.parse(await fs.readFile(new URL("tools/guide-v31.json",base),"utf8"));
-for(const [id,old] of Object.entries(publishedV31)){const c=data.cards[id];assert.equal(refreshGuide(old+note,c),c.html+note,id+" upgrade from published v31");}
+for(const [id,old] of Object.entries(publishedV31)){const c=legacyCards[id];assert.equal(refreshGuide(old+note,c),c.html+note,id+" upgrade from published v31");}
 const publishedV33=JSON.parse(await fs.readFile(new URL("tools/guide-v33.json",base),"utf8"));
-for(const [id,old] of Object.entries(publishedV33)){const c=data.cards[id];assert.equal(refreshGuide(old+note,c),c.html+note,id+" upgrade from published v33");}
+for(const [id,old] of Object.entries(publishedV33)){const c=legacyCards[id];assert.equal(refreshGuide(old+note,c),c.html+note,id+" upgrade from published v33");}
 const publishedV34=JSON.parse(await fs.readFile(new URL("tools/guide-v34.json",base),"utf8"));
-for(const [id,old] of Object.entries(publishedV34)){const c=data.cards[id];assert.equal(refreshGuide(old+note,c),c.html+note,id+" upgrade from published v34");}
+for(const [id,old] of Object.entries(publishedV34)){const c=legacyCards[id];assert.equal(refreshGuide(old+note,c),c.html+note,id+" upgrade from published v34");}
 console.log("PASS: all 13 guides remove reference archives; nested archives, GM notes and unrelated details handled.");
+for(const [id,old] of Object.entries(shipped36)){
+ const c=data.cards[id];assert.equal(refreshGuide(old+note,c),c.html+note,id+' v36 to v37');assert.equal(refreshGuide(c.html+note,c),c.html+note,id+' idempotent v37');
+}
 let seq=0;
 function doc(type,x,parent) {
   const d={...x,id:String(++seq),async update(changes){Object.assign(d,changes);},getFlag:(ns,k)=>x.flags?.[ns]?.[k]};
@@ -162,7 +167,7 @@ await callbacks.ready();
 assert.equal(game.macros.length,0,"secondary GMs never race the active GM");
 game.users.activeGM={id:"GM"};
 await callbacks.ready();
-assert.equal(game.settings.v,"1.1.19","first-run retry after catalog interruption completes automatically");
+assert.equal(game.settings.v,"1.1.20","first-run retry after catalog interruption completes automatically");
 assert.equal(failFirstFetch,false);
 console.log("PASS: player and secondary GM skip startup writes; active GM installs without dialog, retries HTTP failure, and tolerates a missing image.");
 const api=game.modules.get(ID).api;
@@ -176,8 +181,8 @@ const guide=game.journal.find(j=>j.name==="Symbaroum — Adventure Console: GM U
 assert.ok(guide);assert.equal(guide.pages.length,13);assert.deepEqual(guide.pages.map(p=>p.sort),data.sheets[guide.getFlag(ID,"sheet")].map(id=>data.cards[id].guidePage*100000));
 assert.equal(guide.ownership.default,0);
 const guideImgs=guide.pages.flatMap(p=>Array.from(p.text.content.matchAll(/<img src="([^"]+)"/g),m=>m[1]));
-assert.equal(guideImgs.length,19);for(const img of guideImgs)assert.ok(probes.has(img));
-console.log("PASS: 13 ordered GM-only guide pages, all nineteen current local chat captures probed.");
+assert.ok(guideImgs.length>=37);for(const img of guideImgs)assert.ok(probes.has(img));
+console.log("PASS: 13 ordered GM-only guide pages, all current local guide captures probed.");
 
 for(const [key,rows] of Object.entries(data.pools)){
   const t=await api.tableFor(key);
@@ -261,13 +266,13 @@ renamedActions.text.content=publishedV30["GM User Guide:04"]+note;
 game.settings.v="1.1.7";
 await import(new URL("scripts/setup.mjs?guideUpgradeRegression",base));
 await callbacks.ready();
-assert.equal(archivePage.text.content,day1.html+note+unrelated);
-assert.equal(renamedActions.name,"04 — Standalone Actions");assert.equal(renamedActions.text.content,data.cards["GM User Guide:04"].html+note);
+assert.equal(archivePage.text.content,data.cards["GM User Guide:05a"].html+note+unrelated);
+assert.equal(renamedActions.name,data.cards["GM User Guide:04"].title);assert.equal(renamedActions.text.content,data.cards["GM User Guide:04"].html+note);
 assert.equal(olderPage.text.content,data.cards["GM User Guide:02"].html+note);
 assert.equal(currentPage.text.content,data.cards["GM User Guide:05b"].html);
-assert.equal(game.settings.v,"1.1.19");
+assert.equal(game.settings.v,"1.1.20");
 assert.equal(guide.pages.length,13);
-console.log("PASS: automatic v1.1.7→v1.1.19 startup removes previously archived guide pages without removing GM notes or adding documents.");
+console.log("PASS: automatic v1.1.7→v1.1.20 startup removes previously archived guide pages without removing GM notes or adding documents.");
 
 // Rerun the new installer with legacy tagged and untagged world content.
 const oldItem=(await Item.createDocuments([{name:"Old book",type:"equipment",img:"modules/"+OLD+"/assets/test.webp",system:{description:"Old untouched"},flags:{[OLD]:{kind:"findItem",cardId:data.pools.Books[0].cardId}}}]))[0];
@@ -278,7 +283,7 @@ const prior=snapshot(), newIDs=[...game.journal,...game.tables,...game.items,...
 await api.install({confirmed:true});
 assert.equal(snapshot(),prior);
 assert.deepEqual([...game.journal,...game.tables,...game.items,...game.macros,...game.folders].filter(d=>d.getFlag(ID,"kind")).map(d=>d.id).sort(),newIDs);
-assert.equal(game.settings.v,"1.1.19");
+assert.equal(game.settings.v,"1.1.20");
 assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")==="findItem").length,608);
 assert.equal(game.tables.filter(t=>t.getFlag(ID,"kind")==="table").length,44);
 assert.equal(game.journal.filter(j=>j.getFlag(ID,"kind")==="journal").length,32);

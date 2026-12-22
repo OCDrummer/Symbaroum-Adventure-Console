@@ -2,6 +2,18 @@
 
 [Home](Home) · [Getting Started](Getting-Started) · [Probability Reference](Probability-Orientation-and-Daily-Events)
 
+## Party Roster
+
+
+![Selected party members — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.20/assets/guide/V37_GM_Roster.png)
+
+Manage membership exclusively here. Search by partial name or full Actor UUID; results are capped at ten and list folder and UUID. Add a world Actor or drag one from the Actors directory. Remove changes membership, never deletes the actor. Sheet opens the actor and UUID copies its identifier. Adding/removing switches automatic selection to a saved roster. Use Automatic Party restores existing player-owned/assigned/controlled Actor selection. An empty manual roster remains empty.
+
+
+![Actor search results — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.20/assets/guide/V37_GM_Roster_Search.png)
+
+All other tabs consume the roster; search participation remains an independent per-day setting. Removing an Actor pauses their conditions automatically; rejoining resumes them. The module retains per-GM roster preferences in the current world.
+
 ## Which Tool Should I Use?
 
 | Goal | Control |
@@ -36,17 +48,32 @@ flowchart TD
 
 ## Direct Tables
 
+
+![Search and draw tables — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.20/assets/guide/V37_GM_Direct.png)
+
+
 See [Diseases and Infestations](Diseases-and-Infestations) for conditional misfortune/encounter chat cards, exposure, treatment and condition tracking in Expedition.
 
 Select any of the 44 native tables (the searchable dropdown sorts them alphabetically in Title Case). Use a quantity or dice formula resolving to 0–100. Draw Selected Table produces independent raw results, with no procedural follow-ups except that the Ruins table initializes the tracked site. Actual habitat encounters and the nine Settlements & Outposts results receive a 1d4 Suggested Scenario on the same chat card. Water encounters with regional composition tables highlight the region of the selected table, regardless of the Travel tab setting. Vengeful Terrain highlights the Travel region without another die roll. No Encounter and Roll Twice wrappers receive no recommendation; a direct Roll Twice result is not automatically resolved. A slate-blue Direct Table Draw banner names the selected table and resolved quantity for two or more results, or reports no results for zero. A single result appears without a separate banner. The quantity die is attached once, to the banner when present or the single result otherwise. No closing banner is needed. For automatic terrain, encounter or daily-event follow-ups, use Travel instead.
 
 Native roll table names now use the prefix **Symbaroum Adventure •**. The original internal pool keys, ranges, weights, formulas and links are preserved. Console actions use the shipped range definitions; edits to a native Foundry roll table affect its native draws, not the console’s internal pool. You can also roll native tables from the Roll Tables directory.
 
+## Recent Results
+
+
+![Recent results — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.20/assets/guide/V37_GM_Recent.png)
+
+Shows the latest 12 eligible results from active history. Use Expedition History or archives for older results.
+
 ## Reset Expedition
 
 Use **Reset Expedition** under Options for a new expedition. Select individual categories or use **Select All**, then confirm; unchecked categories and Foundry documents remain. See [Expedition — Reset Expedition](Expedition#reset-expedition) for the exact scope.
 
 ## GM Preferences
+
+
+![Options controls — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.20/assets/guide/V37_GM_Options.png)
+
 
 Options are saved per GM. By default, clearing or replacing a ruin with finds remaining requests confirmation. Clearing an exhausted ruin does not. Automatically switching to Excavation after discovery is optional and off by default. Exhausted ruins remain tracked so the GM can increase Maximum Site Finds. The trash icon always permits clearing a tracked site subject to the confirmation preferences.
 

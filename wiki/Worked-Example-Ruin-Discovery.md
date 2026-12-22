@@ -21,7 +21,7 @@ Follow the same site through two consecutive excavation days. Example party: Ari
 
 Select the guide, region and habitat, then press **Run Full Travel Day**. A roll of 8 against 13 passes by five. The daily events roll of 175 selects Ruins; the Ruins roll of 6 discovers an Ancient watchtower. Its capacity roll (1d6+2) gives four finds. The site cap initializes automatically, and the console tracks the site and its region/habitat.
 
-![GM chat orientation success, Ruins event and ancient watchtower with four finds](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.19/assets/guide/Symbaroum_Chat_01_Ruin_Discovery.png)
+![GM chat orientation success, Ruins event and ancient watchtower with four finds](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.20/assets/guide/Symbaroum_Chat_01_Ruin_Discovery.png)
 
 **Chat 1.** START OF TRAVEL DAY → Orientation success by 5+ → daily event → ruin discovery (Maximum Finds: 4 | Remaining: 4) → END OF TRAVEL DAY. The ruin is tracked, with one Daily Event Category Generated; searching has not begun.
 
@@ -29,7 +29,7 @@ Select the guide, region and habitat, then press **Run Full Travel Day**. A roll
 
 In Excavation, leave the searching PCs on automatic resolution. For this worked example the GM enables Sparse with Treasure. Press **Resolve Search Day**. The Start of Search Day 1 card announces four searching PCs and four finds remaining before any rolls. Ari and Boru pass their Vigilant tests, and both obtain a find; Eira and Ragna fail. Soren is not tested. The stationary test is not required on the first search day.
 
-![Day 1 chat with two successful PC rolls, skillet and debris, grouped failures, and two remaining finds](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.19/assets/guide/Symbaroum_Chat_02_Search_Day_One.png)
+![Day 1 chat with two successful PC rolls, skillet and debris, grouped failures, and two remaining finds](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.20/assets/guide/Symbaroum_Chat_02_Search_Day_One.png)
 
 **Chat 2.** The opening and closing cards mark the search day. Each success is followed immediately by the actual discovery card. Boru’s debris has an appraised value of 7 thaler; the two Vigilant failures appear together. The end card reports 2 Successful Vigilant Tests, 2 Finds Recovered, and 2 finds remaining.
 
@@ -37,6 +37,6 @@ In Excavation, leave the searching PCs on automatic resolution. For this worked 
 
 Click the colored card header to reveal the illustration, appearance, GM-only read-aloud text, value and guidance. Click its title to open the linked journal page. Drag the separate Item link onto a PC character sheet to award the corresponding player-facing Item; the GM may adjudicate its value or quantity first.
 
-![Expanded Ancient Cook’s Skillet curiosity with artwork, appearance, narration, value and draggable Item](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.19/assets/guide/Symbaroum_Chat_03_Expanded_Curiosity.png)
+![Expanded Ancient Cook’s Skillet curiosity with artwork, appearance, narration, value and draggable Item](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.20/assets/guide/Symbaroum_Chat_03_Expanded_Curiosity.png)
 
 **Chat 3.** The player Item shares the card’s appearance and image, but omits the GM-only read-aloud, source section and source-journal link.
