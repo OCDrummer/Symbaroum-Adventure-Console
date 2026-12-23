@@ -6,7 +6,7 @@ on:
     paths:
       - "module.json"
       - ".github/workflows/release.yml"
-      - "v38-upload/**"
+      - "v39-upload/**"
   workflow_dispatch:
 
 permissions:
@@ -23,14 +23,14 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Materialize verified v38 source update
-        if: ${{ hashFiles('v38-upload/part-*') != '' }}
+      - name: Materialize verified v39 source update
+        if: ${{ hashFiles('v39-upload/part-*') != '' }}
         run: |
           set -euo pipefail
           python3 - <<'PYCODE'
           from pathlib import Path, PurePosixPath
           import hashlib, io, zipfile
-          root=Path("v38-upload")
+          root=Path("v39-upload")
           data=b"".join(p.read_bytes() for p in sorted(root.glob("part-*")))
           assert hashlib.sha256(data).hexdigest()==(root/"SHA256").read_text().strip(), "Source archive checksum mismatch"
           with zipfile.ZipFile(io.BytesIO(data)) as z:
@@ -42,13 +42,13 @@ jobs:
               z.extractall(".")
           PYCODE
 
-      - name: Materialize v38 guide pages and capture interface examples
+      - name: Materialize v39 guide pages and capture interface examples
         run: |
           set -euo pipefail
-          python3 tools/materialize-guide-v38.py
+          python3 tools/materialize-guide-v39.py
           python3 -m pip install playwright
           python3 -m playwright install --with-deps chromium
-          python3 tools/capture-guide-v38.py
+          python3 tools/capture-guide-v39.py
 
       - name: Validate source and run mock Foundry tests
         run: |
@@ -102,7 +102,7 @@ jobs:
           assert len(cat["artwork"]["guideFiles"]) >= 40
           assert all(p.is_file() for p in Path("wiki").glob("*.md"))
           assert len(list(Path("wiki").glob("*.md"))) == 19
-          wiki_archive = dist / "Symbaroum_Adventure_Console_Wiki_v38.zip"
+          wiki_archive = dist / "Symbaroum_Adventure_Console_Wiki_v39.zip"
           with zipfile.ZipFile(wiki_archive,"w",zipfile.ZIP_DEFLATED) as w:
               for p in sorted(Path("wiki").glob("*.md")):
                   w.write(p,p.name)
@@ -120,18 +120,18 @@ jobs:
       - name: Upload validated package for review
         uses: actions/upload-artifact@v4
         with:
-          name: package-v38
+          name: package-v39
           path: dist/
 
-      - name: Commit validated v38 source and screenshots
+      - name: Commit validated v39 source and screenshots
         if: github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -d v38-upload ]; then git rm -r v38-upload; fi
+          if [ -d v39-upload ]; then git rm -r v39-upload; fi
           git add module.json README.md scripts tests tools wiki data assets docs
-          git diff --cached --quiet || git commit -m "Build verified Adventure Console v1.1.21 / Package v38"
+          git diff --cached --quiet || git commit -m "Build verified Adventure Console v1.1.22 / Package v39"
           git push origin HEAD:main
 
       - name: Publish versioned release
@@ -146,10 +146,10 @@ jobs:
             echo "Release $RELEASE_TAG already exists. Refusing to overwrite published release files."
             exit 0
           fi
-          gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt dist/Symbaroum_Adventure_Console_Wiki_v38.zip "docs/Symbaroum Corruption Catalog.xlsx" \
+          gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt dist/Symbaroum_Adventure_Console_Wiki_v39.zip "docs/Symbaroum Corruption Catalog.xlsx" \
             --target "$(git rev-parse HEAD)" \
             --title "Symbaroum — Adventure Console $RELEASE_TAG" \
-            --notes "Foundry VTT v13 • Package v38. New Adventure, Exploration, Conditions and GM Tools layout; time counters and optional history; party Toughness and corruption overview, recurring and immediate corruption, stigma assignment and integrated threshold warnings. 118 illustrated entries, companion workbook and updated GM guide/wiki. Existing 44 roll tables and 608 find Items preserved. Mock Foundry and browser fixture validation; live system testing in a backup world recommended." \
+            --notes "Foundry VTT v13 • Package v39. Shared selectable party, disease, recurring corruption and stigma editors; central per-PC health tracking; eight attributes; clickable portraits and artwork; source-aware condition, corruption and draw history; compact daily chat and configurable threshold suggestions. Revised tab-by-tab GM journal and wiki with browser-rendered screenshots. Existing 44 tables, 608 Items and 118 corruption entries retained. Mock Foundry validation; test in a backup Foundry world before campaign use." \
             --latest
 
 
@@ -183,7 +183,7 @@ jobs:
           git -C "$wiki_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C "$wiki_dir" add -- "Home.md" "_Sidebar.md" $(find wiki -maxdepth 1 -name '*.md' ! -name 'Home.md' ! -name '_Sidebar.md' -printf '%f ')
           if ! git -C "$wiki_dir" diff --cached --quiet; then
-            git -C "$wiki_dir" commit -m "Update Adventure Console Wiki for v1.1.21"
+            git -C "$wiki_dir" commit -m "Update Adventure Console Wiki for v1.1.22"
             git -C "$wiki_dir" -c "http.https://github.com/.extraheader=$auth" push origin HEAD
           fi
           echo "Wiki cloned and synchronized: $(git -C "$wiki_dir" rev-parse HEAD)"
