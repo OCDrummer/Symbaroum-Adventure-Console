@@ -13,7 +13,7 @@ https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest/downloa
 ## Establish one party
 
 Open [GM Tools → Party Roster](Direct-Tables-and-Options#1-party-roster). Search and add each PC, or use the automatic party. The same roster drives guides, search PCs and condition selectors.
-![GM Tools: the central party roster.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_GM_Roster.png)
+![GM Tools: the central party roster.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/V41_GM_Roster.png)
 
 *GM Tools: the central party roster.*
 
@@ -34,7 +34,7 @@ One completed travel day, search day or downtime day advances the expedition onc
 
 ## Read the results
 
-![Example current travel-day result with start and end cards.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/wiki-v40/Travel_Day_Chat.png)
+![Example current travel-day result with start and end cards.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/wiki-v41/Travel_Day_Chat.png)
 
 *Example current travel-day result with start and end cards.*
 

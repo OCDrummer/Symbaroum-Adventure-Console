@@ -6,7 +6,7 @@
 Generate additional finds, rewards or books independently of a ruin. The number is the quantity of treasure results, not the number of search successes. Each physical Item can be awarded separately; direct or treasure generation does not decrement site capacity.
 
 
-![Standalone Finds — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_GM_Treasure.png)
+![Standalone Finds — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/V41_GM_Treasure.png)
 
 
 
@@ -51,13 +51,13 @@ Search rewards appear in GM Tools → Expedition History; standalone treasure do
 
 In Treasure Generation choose Books; enter 2 for quantity, click Generate Treasure. Compare the banner and numbered cards with Direct Tables → Books → quantity 2 → Draw Selected Table. The actual cards link the installed Journal and native Item; each result is logged as an independent draw.
 
-![Current v40 treasure generation: batch and two result cards.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/wiki-v40/Treasure_Chat.png)
+![Current v41 treasure generation: batch and two result cards.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/wiki-v41/Treasure_Chat.png)
 
-*Current v40 treasure generation: batch and two result cards.*
+*Current v41 treasure generation: batch and two result cards.*
 
-![Current v40 direct-table generation: direct-draw banner and individual result cards.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/wiki-v40/Direct_Draw_Chat.png)
+![Current v41 direct-table generation: direct-draw banner and individual result cards.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/wiki-v41/Direct_Draw_Chat.png)
 
-*Current v40 direct-table generation: direct-draw banner and individual result cards.*
+*Current v41 direct-table generation: direct-draw banner and individual result cards.*
 
 
 ## Award and review a find

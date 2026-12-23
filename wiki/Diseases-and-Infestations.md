@@ -5,7 +5,7 @@
 ## What this section does
 Use it for a disease, parasite, infestation or custom lingering ailment acquired during play. Choose immediate application, recurring progression or both. The character's tracking source is set in Party Health, not separately on this record. Select the individual record (not merely a PC) to edit and treat it, since one PC can have several simultaneous conditions.
 ## 1. Create a condition
-![New condition configuration with independent attribute and Toughness controls](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Expedition_Conditions.png)
+![New condition configuration with independent attribute and Toughness controls](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/V41_Expedition_Conditions.png)
 
 1. Go to **Conditions → Diseases and Infestations**. If the character is missing, add them in **[GM Tools → Party Roster](Direct-Tables-and-Options)**.
 2. With no existing row selected, choose the character and infection type in the shared form. If editing, use **Cancel Edit** to return to a blank form. The portrait opens the Actor sheet. The tracking indicator follows **Party Health → Edit Character Stats** rather than a separate checkbox.
@@ -16,7 +16,7 @@ Use it for a disease, parasite, infestation or custom lingering ailment acquired
 **Example:** a custom fever tests Strong with −2, loses 1 Strong on failure and 1d4 Toughness on failure. A failed test and Toughness roll of 3 changes Strong 12 → 11 and Toughness 14 → 11. Both are stored in the PC's selected tracking source. The daily settings apply only once per completed day.
 
 ## 2. Select and edit an existing record
-![Selected condition and shared edit/action controls](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Expedition_Tracked.png)
+![Selected condition and shared edit/action controls](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/V41_Expedition_Tracked.png)
 
 1. Select the specific condition row above the editor (a PC can have multiple conditions). The form fills with that record; edit and save or cancel.
 2. Use shared controls to queue the next valid manual loss, restore automatic rolling, pause/resume, apply now, mark recovered, or remove. Applying now resolves an individual condition without advancing the global clock.
@@ -35,17 +35,17 @@ Arastor already contracted a disease in play. Choose established infection, the 
 
 The captured example below uses Arastor, Other, Strong test, both Affects Attribute and Affects Toughness, and default loss amounts. The daily resolution rolls against Strong and applies independent Toughness damage. The resulting report includes test target and roll or manual outcome, the effective attribute change, and the Toughness before/after. The tracking indicator identifies whether sheet values are actually updated.
 
-![Current v40 combined daily result: Strong test and separate attribute/Toughness changes.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Condition_Chat.png)
+![Current v41 combined daily result: Strong test and separate attribute/Toughness changes.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/V41_Condition_Chat.png)
 
-*Current v40 combined daily result: Strong test and separate attribute/Toughness changes.*
+*Current v41 combined daily result: Strong test and separate attribute/Toughness changes.*
 
 
 ### C. Apply immediately without completing the day
 Select a tracked record, then **Apply Now** if a specific incident warrants another resolution, or choose Apply Immediately (one time) when assigning a single effect. This resolves only that record, not the entire party or the global expedition clock. For a scheduled entry the next daily resolution still occurs normally.
 
-![Current v40: selected condition applied now, with actual test and damage reported.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/wiki-v40/Condition_Immediate_Chat.png)
+![Current v41: selected condition applied now, with actual test and damage reported.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/wiki-v41/Condition_Immediate_Chat.png)
 
-*Current v40: selected condition applied now, with actual test and damage reported.*
+*Current v41: selected condition applied now, with actual test and damage reported.*
 
 
 ### D. Recovery, queueing and cleanup
@@ -78,12 +78,12 @@ The wording changes for both attribute and Toughness loss so it is clear how oft
 
 **Example:** Arastor has Strong 13. In Other / GM Tracked, enable Affects Attribute, choose Strong as the test and affected attribute, modifier 0, loss 1 and Failed Daily Test. Enable Affects Toughness, set 1d4 loss and Every Active Day. Track daily. On a failed roll of 16 the attribute loses 1; if damage rolls 3, current Toughness drops 3. The next day uses the updated effective value. On a successful test the attribute stays unchanged but the unconditional Toughness effect still runs. With Test Attribute None and Every Active Day, no attribute test is required. These custom settings represent GM-directed effects, not automatic changes to the official infection rules.
 
-![Adding a custom condition with separate attribute and Toughness settings](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Expedition_Conditions.png)
+![Adding a custom condition with separate attribute and Toughness settings](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/V41_Expedition_Conditions.png)
 
 *Adding a custom condition with separate attribute and Toughness settings.*
-![Select a tracked condition to edit it or manage its next resolution](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Expedition_Tracked.png)
+![Select a tracked condition to edit it or manage its next resolution](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/V41_Expedition_Tracked.png)
 
 *Select a tracked condition to edit it or manage its next resolution.*
-![Daily result shows the actual tests, damage and changed values](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Condition_Chat.png)
+![Daily result shows the actual tests, damage and changed values](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/V41_Condition_Chat.png)
 
 *Daily result shows the actual tests, damage and changed values.*

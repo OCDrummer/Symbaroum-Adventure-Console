@@ -17,7 +17,7 @@ Use Exploration when the party investigates a discovered ruin. Manage a persiste
 | Resolve Search Day | Run stationary test (if required), search rolls, find generation and daily effects |
 | Discovered Ruins | Reopen saved sites, undo last switch/clear, or permanently remove unwanted records |
 
-![Search Party: each participating PC and method. The same roster is maintained in GM Tools.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Excavation_Party.png)
+![Search Party: each participating PC and method. The same roster is maintained in GM Tools.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/V41_Excavation_Party.png)
 
 *Search Party: each participating PC and method. The same roster is maintained in GM Tools.*
 
@@ -31,9 +31,9 @@ Use Exploration when the party investigates a discovered ruin. Manage a persiste
 5. Read the chat cards. A successful test may recover a find. Each actual find (including debris) consumes a slot; a sparse no-find does not. Open a journal by its image/title and drag the native Item link to a character sheet.
 6. Complete the day if required and check remaining finds. Keep the exhausted site, adjust maximum, or return to travel. Do not reset the global day merely to change ruins.
 
-![Current v40 search-day example, with numbered expedition and site days, a test result and closing summary.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/wiki-v40/Search_Day_Chat.png)
+![Current v41 search-day example, with numbered expedition and site days, a test result and closing summary.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/wiki-v41/Search_Day_Chat.png)
 
-*Current v40 search-day example, with numbered expedition and site days, a test result and closing summary.*
+*Current v41 search-day example, with numbered expedition and site days, a test result and closing summary.*
 
 
 ## Use the detailed guides

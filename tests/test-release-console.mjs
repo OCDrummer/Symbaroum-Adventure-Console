@@ -1357,3 +1357,10 @@ console.log('PASS: v39 recurring rule edit is in-place; on-assignment/daily hist
  await assert.rejects(blocked.recoverable('healthChange',{actorUuid:u,values:{mode:'console',attributes:attrs,res:attrs.resolute,tough:8,max:15,temp:0,perm:2}}),/Recover or remove active attribute penalties/);
 }
 console.log('PASS: v40 compact layout, official repeated threshold consequence, both stigma recoveries, explicit mode switch and GM-adjudication penalty guard.');
+{
+ const a=damageActor('Ari','V41Zero'),u=a.uuid;
+ const t=await setup({guideActors:[a],expeditionRecord:{roster:[u],health:{[u]:{mode:'console',res:0,temp:0,perm:0,tough:9,max:14}}}});
+ await assert.rejects(t.recoverable('corruptionApply',{actorUuid:u,type:'temporary',direction:'add',formula:'1',test:'none',mod:0,mode:'console'}),/positive Resolute/);
+ assert.notEqual(t.expedition().partyStatus[u],'Abomination');
+}
+console.log('PASS: v41 zero Resolute requires GM adjudication; no spurious transformation.');

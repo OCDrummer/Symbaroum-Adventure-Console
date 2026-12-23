@@ -592,6 +592,7 @@ const content=`<div class="sym-adventure-console ac" aria-label="Symbaroum Adven
 
 .ac .ac-editing{display:block;overflow-wrap:anywhere;margin:5px 0 1px}
 .ac .ac-editor-actions>button:only-of-type,.ac .ac-editor-actions>button:not([hidden]):first-child:has(+button[hidden]){grid-column:1/-1}
+.ac .ac-person-field>button[data-act="stigmaRandom"]{width:30px!important;min-width:30px!important;max-width:30px!important;flex:0 0 30px!important;padding:0!important;height:30px!important;display:flex;align-items:center;justify-content:center}.ac .ac-person-field:has(>button[data-act="stigmaRandom"])>select{flex:1 1 0!important;width:auto!important;min-width:0!important}
 .ac .ac-editor-actions button{width:100%!important;min-width:0!important;white-space:normal;height:auto!important;min-height:30px}
 .ac .ac-health-legend{margin:0;font-size:11px}.ac .ac-health-legend>summary{cursor:pointer;text-align:right;font-size:11px}.ac .ac-legend-grid{display:flex;flex-wrap:wrap;gap:4px 10px;padding:4px 0}
 .ac .ac-swatch{display:inline-block;width:8px;height:8px;margin-right:2px}.ac .ac-swatch.temp{background:#c99a4a}.ac .ac-swatch.perm{background:#795779}
@@ -610,7 +611,7 @@ const content=`<div class="sym-adventure-console ac" aria-label="Symbaroum Adven
 .ac .ac-health-actions{display:flex;gap:4px;flex-wrap:wrap}.ac .ac-health-actions button{flex:1 1 100px!important;width:auto!important;min-width:0!important}
 .ac .ac-stigma-row .ac-row{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.ac .ac-stigma-row .ac-thumb,.ac .ac-stigma-row .ac-thumb img{width:25px!important;height:25px!important;min-width:25px!important;min-height:25px!important;flex:0 0 25px!important}
 .ac .ac-stigma-row .ac-stigma-duration{font-size:10px;margin-left:auto;white-space:normal}
-.ac #status{font-size:11px;line-height:1.2;padding:0;margin:2px 0 0;min-height:0}.ac #status:empty{display:none!important}.ac #status.ac-error{color:#9a2525;font-weight:600}
+.ac #status{font-size:11px;line-height:1.2;padding:0;margin:2px 0 0;min-height:0}.ac #status:empty{display:none!important}.ac #status[data-progress]:not(.ac-error):not(:empty)::after{content:"";display:block;height:3px;margin-top:2px;border-radius:3px;background:linear-gradient(to right,#66845a var(--ac-progress),#d5d1c6 var(--ac-progress))}.ac #status.ac-error{color:#9a2525;font-weight:600}
 .ac [hidden]{display:none!important}
 @container (max-width:450px){.ac .ac-health-head{grid-template-columns:1fr 1fr}.ac .ac-health-head>b:first-child{display:none}.ac .ac-health-card{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px}.ac .ac-health-person{grid-column:1/-1}.ac .ac-health-stat{grid-column:auto}}
 </style>
@@ -1010,7 +1011,7 @@ async function run(root,act,pool){
 // Recovery stores the original inputs, dice, confirmations and chat delivery markers.
 // Re-execution uses the recorded tape, not newly rolled outcomes. Existing state
 // is not overwritten while replaying the completed prefix.
-const recoveryVersion='1.1.23';
+const recoveryVersion='1.1.24';
 const compatibleRecoveryVersions=new Set([recoveryVersion]);
 function snapshotRoot(root){
  const fields={};for(const el of root.querySelectorAll('input[id],select[id]'))fields[el.id]={value:el.value,checked:el.checked,dataset:{...el.dataset}};
@@ -1071,7 +1072,7 @@ async function advanceDailyEffects(){
    await advanceConditions();
    for(const c of expedition.recurringCorruption){
      if(c.paused||!eligibleCondition(c.actorUuid)||!partyActors().some(a=>a.uuid===c.actorUuid))continue;
-     const h=healthState(c.actorUuid);if(totalOf(h)===null||h.res===null||(h.mode==='sheet'&&!supportsCorruptionSheet(actorByUUID(c.actorUuid)))){c.paused=true;await note(healthName(c.actorUuid)+' — recurring corruption paused; review health source or missing values.');record({kind:'corruption',title:healthName(c.actorUuid)+' — recurring corruption paused',detail:{actorUuid:c.actorUuid,summary:'Review health source or missing values'}});continue;}
+     const h=healthState(c.actorUuid);if(totalOf(h)===null||thresholdOf(h)===null||(h.mode==='sheet'&&!supportsCorruptionSheet(actorByUUID(c.actorUuid)))){c.paused=true;await note(healthName(c.actorUuid)+' — recurring corruption paused; review health source or missing values.');record({kind:'corruption',title:healthName(c.actorUuid)+' — recurring corruption paused',detail:{actorUuid:c.actorUuid,summary:'Review health source or missing values'}});continue;}
      progress('Resolving daily corruption · '+healthName(c.actorUuid)+'…');await resolveCorruption({...c,mode:h.mode,source:'Daily Resolution'},c.id+':day:'+String(expedition.elapsedDays+1));
    }
  }finally{inDailyEffects=false;historySourceContext=priorSource;}
@@ -1099,7 +1100,7 @@ const sheetHealth=a=>{
  return {res:r,tough:whole(t?.value)?t.value:null,max:whole(t?.max,1)?t.max:null,temp:whole(c?.temporary)?c.temporary:null,perm:whole(c?.permanent)?c.permanent:null};
 };
 const supportsCorruptionSheet=a=>game.system?.id==='symbaroum'&&validConditionActor(a)&&a.isOwner!==false&&typeof a.update==='function'&&sheetHealth(a).temp!==null&&sheetHealth(a).perm!==null;
-const thresholdOf=h=>h.res===null||h.res===undefined?null:Math.ceil(h.res/2);
+const thresholdOf=h=>Number.isInteger(h.res)&&h.res>0?Math.ceil(h.res/2):null;
 const totalOf=h=>h.temp===null||h.perm===null||h.temp===undefined||h.perm===undefined?null:h.temp+h.perm;
 function hasUnresolvedPenalty(uuid){return expedition.conditions.some(c=>c.actorUuid===uuid&&c.status!=='Recovered'&&c.attributeEnabled!==false&&c.initial!=null&&c.initial!==c.score);}
 function localConditionLoss(uuid,key,unifiedOnly=true){return expedition.conditions.filter(c=>c.actorUuid===uuid&&!c.sheetLink&&(!unifiedOnly||c.unified)&&c.status!=='Recovered'&&String(c.attribute).toLowerCase()===key&&Number.isFinite(c.initial)&&Number.isFinite(c.score)).reduce((sum,c)=>sum+Math.max(0,c.initial-c.score),0);}
@@ -1127,7 +1128,7 @@ function healthBars(h){
  const t=thresholdOf(h),total=totalOf(h),base=h.res||1;
  const pct=(v,max)=>Math.max(0,Math.min(100,(v??0)/(max||1)*100));
  const perm=pct(h.perm,base),temp=Math.min(100-perm,pct(h.temp,base));
- const danger=(total!==null&&h.res!==null&&total>=h.res)||h.transformed;
+ const danger=(total!==null&&t!==null&&total>=h.res)||h.transformed;
  const color=danger?'#ff2424':total!==null&&t!==null&&total>=t?'#db7b19':total!==null&&t!==null?'#39834a':'#777';
  const thresholdPct=t===null?50:pct(t,base),labelPct=Math.min(82,Math.max(18,thresholdPct));
  return '<div class="ac-health-stat" aria-label="Toughness"><div class="ac-track"><span style="width:'+pct(h.tough,h.max)+'%;background:#66845a"></span></div><b>'+esc(h.tough??'—')+'/'+esc(h.max??'—')+'</b></div>'+
@@ -1239,7 +1240,7 @@ async function resolveCorruption(raw,key){
  const c=corruptionConfig(raw),uuid=c.actorUuid;
  if(statusOf(uuid)==='Abomination')throw Error('Abomination requires GM adjudication.');
  const before=await sheetRead('health-before:'+key,()=>healthState(uuid));
- if(before.temp===null||before.perm===null||before.res===null)throw Error('Set valid character corruption and Resolute first.');
+ if(before.temp===null||before.perm===null||thresholdOf(before)===null)throw Error('Set valid character corruption and a positive Resolute first; adjudicate zero Resolute before resolving corruption.');
  if(c.mode==='sheet'&&!supportsCorruptionSheet(actorByUUID(uuid)))throw Error('Sheet corruption values unavailable.');
  // Do not silently overwrite when switching ownership of differing values.
  if(c.mode&&c.mode!==before.mode)throw Error('Use Edit Character Stats first to change the source of truth.');
@@ -1339,7 +1340,7 @@ async function advanceConditions(){
  for(const c of work){
    rememberConditionActor(c);
    if(c.actorUuid&&!eligible.includes(c.actorUuid))continue;
-   progress('Resolving conditions · '+(++index)+'/'+work.length+' · '+c.name+'…');
+   progress('Resolving conditions · '+(++index)+'/'+work.length+' · '+c.name+'…',index/work.length);
    await resolveCondition(c,null,group);
  }
  if(group.length){const shown=group.filter(g=>g.visible),dice=shown.flatMap(g=>g.rolls);const message=shown.length?await chat('<b>Daily Condition Resolution</b>'+shown.map(g=>g.html).join(''),dice.length?dice:undefined,true):null;for(const g of group)record({...g.event,messageId:g.visible?message?.id??null:null});await saveExpedition(true);}
@@ -1593,7 +1594,7 @@ const adventureDialog=new Dialog({
  },
  render:html=>{
    const root=html?.[0]??html;
-   const $=id=>root.querySelector('#'+id), status=$('status');progress=text=>{status.classList.remove('ac-error');status.textContent=text;};
+   const $=id=>root.querySelector('#'+id), status=$('status');progress=(text,fraction=null)=>{status.classList.remove('ac-error');status.textContent=text;if(Number.isFinite(fraction)){status.dataset.progress='1';status.style.setProperty('--ac-progress',Math.round(fraction*100)+'%');}else delete status.dataset.progress;};
    let resizeFrame=0,editParty=false;
    const resizeToContent=()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{
      if(!root.isConnected)return;

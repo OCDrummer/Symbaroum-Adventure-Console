@@ -17,7 +17,7 @@ Use Conditions to monitor the party’s current health and handle changes betwee
 | Corruption Management | Add/subtract either corruption type immediately or daily, optionally test Resolute | Change card or threshold warning |
 | Active Stigmas | Assign, review, edit, heal or delete marks | Assignment/healing cards; changes also recorded in history |
 
-![Party Health Overview: compact side-by-side bars; click a row to select the PC for shared actions; click the portrait for its sheet.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Party_Health.png)
+![Party Health Overview: compact side-by-side bars; click a row to select the PC for shared actions; click the portrait for its sheet.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/V41_Party_Health.png)
 
 *Party Health Overview: compact side-by-side bars; click a row to select the PC for shared actions; click the portrait for its sheet.*
 
@@ -30,7 +30,7 @@ Use Conditions to monitor the party’s current health and handle changes betwee
 4. Review the compact chat cards and bars. Each effect identifies the PC and the outcome. A threshold warning can require a stigma decision; an abomination warning requires immediate GM adjudication.
 5. Select individual records to edit, pause, heal or remove. Review [GM Tools → Expedition History](Expedition) for the full audit, including events filtered out of compact chat.
 
-![Example condition resolution: a test, attribute penalty, rolled Toughness loss and sheet result.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Condition_Chat.png)
+![Example condition resolution: a test, attribute penalty, rolled Toughness loss and sheet result.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/V41_Condition_Chat.png)
 
 *Example condition resolution: a test, attribute penalty, rolled Toughness loss and sheet result.*
 
