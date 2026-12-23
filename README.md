@@ -10,7 +10,7 @@ This module has been tested on Foundry V13.
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.20**
+**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.21**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 
@@ -22,55 +22,17 @@ Alternatively, download the ZIP from [Releases](https://github.com/OCDrummer/Sym
 
 Back up your world, enable **Symbaroum — Adventure Console**, and open the world as GM. World content installs automatically; no installer macro or confirmation is required. Wait for the completion notification. Interrupted installations retry automatically and resume on the next GM load. Run the macro of the same name from the Macro Directory or hotbar. Click the same macro again to close the console, and again to reopen it with its saved preferences. The toggle waits for active operations to complete. The GM User Guide is in the module's journal folder.
 
-## Overview
+## Version 1.1.21 (Package v38)
 
-The Adventure Console enables the GM to easily manage many aspects relating to travel, ruins and site excavation, expeditions, along with a robust set of GM tools and options -- all in one compact user interface.
+- **Adventure:** numbered day banners, travel workflow, optional pending manual day completion.
+- **Exploration:** ruin management and saved sites, searches, stationary tests and finds.
+- **Conditions:** compact party health, immediate/daily diseases and infestations, independent attribute and Toughness changes, fixed/dice corruption additions and reductions, optional Resolute tests and modifiers, threshold and abomination warnings, individual stigma management.
+- **GM Tools:** centralized roster, travel/exploration/cumulative and consecutive downtime counts, optional history with confirmed clearing, archived log/export, treasure and direct tables.
+- 68 illustrated stigma entries (18 paraphrased published examples and 50 original) plus 50 original abomination transformations with original narration and GM guidance.
+- GM journal and wiki organized by tab and function. Screenshots are mock Foundry renderer examples. Live Foundry integration requires validation in a backup world. External sheet changes only detect net changes while closed; GM confirms rule consequences.
+- Complete or review interrupted operations before upgrading. Back up your world. Retained data migrates; changing display day counters does not rewind elapsed condition time.
 
-## Travel
-
-The GM can easily manage daily travel, as the Adventure Console handles the rules for Exploration Guides, Orientation tests, and levels of Bushcraft ability.
-It allows the GM to generate encounters, misfortunes, ruins, and terrain.
-
-![Travel Day](assets/guide/V37_Travel_Day.png)
-
-## Excavation
-
-The GM can easily manage searching for Finds within a Ruin over multiple days. Stationary tests are automatically done from day 2, per the core game rules.
-
-![Excavation Party](assets/guide/V37_Excavation_Party.png)
-
-## Expedition
-
-The GM can easily manage and automatically log present and past Ruin sites encountered, and also conditions that party members incur.
-Disease impacts are automatically tracked as days of travel progress.
-If GM desires, the impacts can be transmitted directly to the affected character's sheets.
-
-![Expedition Conditions](assets/guide/V37_Expedition_Conditions.png)
-
-## GM Tools
-
-The GM can directly draw ad hoc results from tables related to all aspects of above. Also, there are a rich set of options the GM can set at their discretion.
-
-![GM Roster](assets/guide/V37_GM_Roster.png)
-
-## Version 1.1.20 (Package v37)
-
-- GM Tools is the sole Party Roster editor; search actor name/UUID, add/remove, drag and drop, and use automatic party.
-- Expedition conditions configure both effects in one Add/Edit form with automatic fixed/dice detection. Built-in disease progression is preserved; custom effects use Failed Test or Every Active Day.
-- One sheet-update setting, compact grouped chat and structured condition history.
-- At most 100 active history entries in normal operation; 50-entry automatic GM-only journal batches, safe retry, pagination, export and separate archive clearing.
-- Reduced Actor enumeration, targeted refreshes and paginated/lazy rendering; no Performance Diagnostics panel.
-- GM Guide journal follows the four tabs, with screenshots of the renderer using mock Foundry documents. Live Foundry verification is separate.
-- Finish or discard pending v36 operations before upgrading; saved roster, conditions and retained history migrate. Back up your world before installation.
-
-## Features
-
-- **Travel:** Orientation tests, automatic best-guide selection (including combined Bushcraft card levels), manual player-roll overrides, regional daily events with opening and closing chat banners, Check for Encounter, Generate Encounter, Generate Ruin, Generate Special Terrain, Generate Misfortune and Generate Vengeful Terrain. Both encounter actions suggest one of four scenarios when an encounter occurs; Check for Encounter may still return No Encounter. Stationary and Lair of Evil encounters use the same recommendation. Vengeful Terrain automatically highlights the selected Davokar regional profile without another roll. Water encounters with regional quantities highlight the applicable table. Vengeful Terrain and Lair of Evil merge their automatic trigger and resulting encounter into a single chat message, preserving both original rolls and links. The Standalone Actions section does not create travel-day banners. End-of-day counts represent daily event categories, not individual scenes. Detailed daily-event probabilities remain in the GM User Guide.
-- **Excavation:** An active tracked ruin with saved history, site capacity and remaining finds, per-character Vigilant and Discreet scores, optional automatic stationary checks (enabled by default, with a saved checkbox above Resolve Search Day), opening and closing search-day chat cards with distinct counts of successful Vigilant tests and recovered finds, sparse-site handling and manual success counts. Exhausted ruins stay tracked until the GM clears or switches them; saved sites remain in Expedition; increasing Maximum Site Finds allows searching to resume without losing progress. Excavate remains available at exhausted sites. Compact neutral-gray ruin-management cards confirm cap adjustments and explicit clearing.
-- **GM Tools:** Random and category-specific finds, independent draws from all native tables (with optional recommendations on encounter results including Settlements & Outposts), dice-expression quantities, slate-blue batch banners for zero or multiple results (single results need no separate banner), numbered find cards, and persistent preferences for ruin management.
-- **Chat and items:** Expandable GM-only cards with journal links, draggable native Item links, clickable and draggable matching world Actor links for encounter enemies, illustrations for finds, and player-facing descriptions with native artifact powers.
-- Four compact tabs, collapsible sections, section-level guide links, saved Compact Mode, a searchable Title Case table dropdown, recent results, and live progress.
-- **Expedition:** Centralized roster references, completed travel-day count, saved ruin history and restoration, condition and disease records (automatic daily advancement, optional character-sheet synchronization, queued manual losses, manual per-condition advancement when automation is off or Actor leaves party), active history with automatic journal archiving and complete JSON export, separate confirmed find/all-history clearing, saved ruin removal, condition cleanup and a selective Reset Expedition action with a Select All checkbox, and recovery for interrupted travel/Orientation/search/condition operations. Clearing the active ruin preserves its progress; Remove Ruin and Clear All Ruins in Expedition permanently remove saved site records after confirmation. Optional scaling and disposition suggestions leave the original encounter odds unchanged.
+See the [Wiki](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki) for instructions and examples. The release includes the companion corruption catalog workbook.
 
 ## Included Content
 

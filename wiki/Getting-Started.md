@@ -1,62 +1,34 @@
 # Getting Started
-
-[Home](Home) · [Getting Started](Getting-Started) · [Probability Reference](Probability-Orientation-and-Daily-Events)
-
-## Installation
-
-Install in Foundry Setup → Add-on Modules → Install Module with the manifest URL:
-
+Install the manifest from Foundry Setup → Add-on Modules:
 ```text
 https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest/download/module.json
 ```
+Back up the world. Finish or carefully discard any interrupted operation before upgrading. Enable the module and wait for automatic installation as the active GM. Run **Symbaroum — Adventure Console**; rerun to close or reopen. The GM User Guide is installed in the module journal folder; existing notes and content are retained. New corruption journals install automatically.
 
-Alternatively, obtain the full archive from [Releases](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases). Back up your world, enable the module, and launch the world as GM. The installer imports all managed content automatically. Do not reinstall to update: install the new module version and reopen the world.
-
-## Logic Flow
-
-```mermaid
-flowchart TD
- A["Open Adventure Console"] --> T["Travel"]
- A --> E["Excavation"]
- A --> X["Expedition"]
- A --> G["GM Tools"]
- X --> P["Saved party, sites, history and conditions"]
- T --> O["Orientation and daily events"]
- T --> S["Standalone Actions"]
- O -->|Ruin discovered| E
- S -->|Generate Ruin| E
- E --> R["Resolve Search Day"]
- R --> F["Award finds using Item links"]
- G --> B["Treasure Generation"]
- G --> D["Direct Tables"]
-```
-
-The **Symbaroum — Adventure Console** is a GM-only companion for Symbaroum (1e) in Foundry VTT 13. It supports travel, encounters, hazards, excavation and treasure generation using the audited workbook pools. The GM remains responsible for interpreting results and adjudicating the campaign.
-
-| Included | Quantity |
-| --- | --- |
-| Managed journal entries / pages | 32 / 1,831 |
-| Native roll tables / results | 44 / 2,228 |
-| Illustrated physical Items | 608 |
-| Guide pages / GM chat captures | 13 / 19 |
-
-## Start Here
-
-First open GM Tools → Party Roster to set the party. Finish or discard any pending v36 operation before upgrading.
+## Adventure
 
 
-![Configure party membership — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.20/assets/guide/V37_GM_Roster.png)
+![Illustrative renderer screenshot](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.21/assets/guide/V38_Travel_Day.png)
+
+Select region/habitat, guide, Orientation method and modifier. Run Full Travel Day or use standalone actions. Day banners include the expedition day. Standalone actions do not advance the day.
+
+## Exploration
 
 
-1. Install or upgrade the module, enable it in your Symbaroum world, and open the world as GM. Content installs automatically; wait for the completion notification.
-2. Open the Macro Directory, then **Symbaroum — Adventure Console**. Drag the launcher of the same name to your hotbar if desired. The same macro toggles the console open and closed, preserving saved interface preferences. During active rolls or confirmations, wait for completion before closing.
-3. Choose Travel, Excavation, Expedition, or GM Tools. Each section can be expanded or collapsed. The top expand/collapse buttons act on the current tab and the location section. The last tab, section states, guide, PC scores, resolution choices and options are remembered.
-4. In chat, click a card header to reveal GM information. The title links to its journal page; the separate Item link can be dragged to a character sheet.
+![Illustrative renderer screenshot](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.21/assets/guide/V38_Excavation_Party.png)
 
-## Fresh Installation
+Select a tracked ruin; roll PC searches or enter successes, then resolve a search day. The Discovered Ruins list remembers sites; switching sites preserves their finds.
 
-This release is a separate module with a new identity, new world documents and new preferences. It does not import, change, or delete content from the earlier Travel Console. Use a clean test world to avoid duplicates, or back up your existing world and remove old package content before installation. The nineteen chat examples use the console’s output with fixed example rolls. Foundry themes and native dice widgets may look different.
+## Conditions
 
-The fourth tab, [Expedition](Expedition), keeps the roster, saved ruins, completed travel-day count, conditions, history and export. Section help buttons open guide pages; the toolbar also toggles Compact Mode. The large, bold Travel Days counter in the toolbar displays completed travel days, including when automatic counting is disabled.
 
-Normal startup verifies required managed content by ID without repeating the artwork probes or full refresh. First installation, upgrade, automatic repair of missing content and the explicit Install Missing Content macro still perform the full audit. Normal-session chat files use validated bundled artwork; previous installed artwork remains unchanged.
+![Illustrative renderer screenshot](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.21/assets/guide/V38_Party_Health.png)
+
+View Toughness and combined Corruption and their thresholds. Manage daily or immediate conditions, temporary and permanent corruption, and stigmas. Advance a downtime day here when resting in town.
+
+## GM Tools
+
+
+![Illustrative renderer screenshot](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.21/assets/guide/V38_GM_Roster.png)
+
+Maintain the central roster; change day counters, history retention, tables, treasure, and options. All other tabs draw from the roster. IDs remain available in actor tooltips. Day resolution uses one current expedition day; one travel or search day or downtime day advances it once. Manual completion queues a day and requires explicit completion before another day can begin.

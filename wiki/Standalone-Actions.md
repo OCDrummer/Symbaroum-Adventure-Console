@@ -1,7 +1,7 @@
 # Standalone Actions
 
 
-![Standalone Actions — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.20/assets/guide/V37_Travel_Actions.png)
+![Standalone Actions — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.21/assets/guide/V38_Travel_Actions.png)
 
 
 
@@ -58,7 +58,7 @@ flowchart TD
 | --- | --- |
 | Check for Encounter | Raw habitat roll. No Encounter is a possible result. Each actual encounter gets a Suggested Scenario (1d4); Roll Twice suggests one for each resulting scene. |
 | Generate Encounter | Draw a guaranteed encounter, excluding the No Encounter interval. Results retain their relative weights. Each actual scene gets an optional Suggested Scenario (1d4) in its chat card; all four scenarios remain available. Roll-twice results suggest a scene on each resulting card. |
-| Generate Ruin | Draw a ruin and initialize its maximum finds. A new discovery can switch the active tracked site; saved progress remains in Expedition. |
+| Generate Ruin | Draw a ruin and initialize its maximum finds. A new discovery can switch the active tracked site; saved progress remains in Exploration. |
 | Generate Special Terrain | Regional terrain draw plus its required follow-ups. |
 | Generate Misfortune | Regional misfortune draw plus explicit follow-ups. |
 | Generate Vengeful Terrain | Draw from the shared Vengeful Terrain table; the chance of reaching it through special terrain varies by region. The card recommends and highlights the selected Davokar region (including Water for Choking Undine). All three regional profiles remain available. No extra die is rolled for the recommendation. |
@@ -67,11 +67,11 @@ These actions are useful when improvising or resolving only one part of the day.
 
 ## Example: Generate Encounter
 
-See [Diseases and Infestations](Diseases-and-Infestations) for conditional misfortune/encounter chat cards, exposure, treatment and condition tracking in Expedition.
+See [Diseases and Infestations](Diseases-and-Infestations) for conditional misfortune/encounter chat cards, exposure, treatment and condition tracking in Exploration.
 
 In Mountain habitat, Generate Encounter excludes No Encounter. A generated encounter draw of 8396 produces Wraith Owl Over the Silent Camp; a separate 1d4 suggests scenario 3. Expand the card to review all four options. If a unique Wraith Owl Actor exists in the world, the enemy name in the composition table is clickable and draggable. The GM can use the suggested scenario or choose a different one. The chat context reads Generated Encounter; no travel-day bookends appear for this action.
 
-![Expanded Wraith Owl encounter with suggested scenario and native Actor link](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.20/assets/guide/Symbaroum_Chat_12_Actor_Linked_Encounter.png)
+![Expanded Wraith Owl encounter with suggested scenario and native Actor link](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.21/assets/guide/Symbaroum_Chat_12_Actor_Linked_Encounter.png)
 
 **Actor link.** The encounter title links to its GM journal page. The underlined Wraith Owl name links to an existing world Actor. The Exp. and Vet. quantities remain independent.
 

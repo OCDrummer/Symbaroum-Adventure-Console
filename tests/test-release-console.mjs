@@ -118,7 +118,7 @@ console.log('PASS: all 11 regional water profiles and nine settlement cards pres
 const pools=Object.fromEntries(Object.entries(d.pools).map(([k,rs])=>[k,rs.map(r=>({...r,html:d.cards[r.cardId].html}))]));
 // Test the real console action function before constructing the Dialog.
 // Stubs are limited to Foundry services and the HTML template boundary.
-const instrument=source.replace('export const hasConsoleSession=','const hasConsoleSession=').replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {run,setToughnessDamage:(id,config)=>{const c=expedition.conditions.find(c=>c.id===id);c.toughnessDamage=parseToughnessDamage(config.mode,config.formula,config.apply,config.actorUuid);if(config.actorUuid)c.actorUuid=config.actorUuid;return saveExpedition();},archiveHistory,completeHistory,rosterSearchHTML,parseToughnessDamage,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation,requiredBushcraftLabel,runRecoverable,activateSite,undoRuin,resolveCondition,reconcileDiscardedSheetSteps,queueLoss:(id,loss)=>queueConditionLoss(expedition.conditions.find(c=>c.id===id),loss),clearLoss:id=>clearConditionLoss(expedition.conditions.find(c=>c.id===id)),getExpedition:()=>structuredClone(expedition),getInterrupted:()=>structuredClone(interrupted),rosterHTML,partyActors,savePrefs,clearHistory,resultHTML,performCleanup,resetExpedition,bindResetSelection,chooseResetSections,ruinsHTML,isFindRecord};\nconst adventureDialog=new Dialog(');
+const instrument=source.replace('export const hasConsoleSession=','const hasConsoleSession=').replace('export async function handleV38ChatAction','async function handleV38ChatAction').replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {run,setToughnessDamage:(id,config)=>{const c=expedition.conditions.find(c=>c.id===id);c.toughnessDamage=parseToughnessDamage(config.mode,config.formula,config.apply,config.actorUuid);if(config.actorUuid)c.actorUuid=config.actorUuid;return saveExpedition();},archiveHistory,completeHistory,rosterSearchHTML,parseToughnessDamage,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation,requiredBushcraftLabel,runRecoverable,activateSite,undoRuin,resolveCondition,reconcileDiscardedSheetSteps,queueLoss:(id,loss)=>queueConditionLoss(expedition.conditions.find(c=>c.id===id),loss),clearLoss:id=>clearConditionLoss(expedition.conditions.find(c=>c.id===id)),getExpedition:()=>structuredClone(expedition),getInterrupted:()=>structuredClone(interrupted),rosterHTML,partyActors,savePrefs,clearHistory,resultHTML,performCleanup,resetExpedition,bindResetSelection,chooseResetSections,ruinsHTML,isFindRecord};\nconst adventureDialog=new Dialog(');
 const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
 const execute=new AsyncFunction(instrument+'\nreturn launch();');
 const valdef={guide:'manual',reg:'Wild',hab:'forest',vig:'13',bush:'2',req:'0',mod:'0',orientationMode:'auto',dis:'',newCap:'8',success:'3',lootQty:'1',directQty:'1',pool:'Books'};
@@ -126,7 +126,7 @@ const actors=[['Ari',13,10],['Boru',13,12],['Skip',15,20]].map(([name,v,ds],i)=>
 function pkey(a){return encodeURIComponent(a.uuid).replace(/\./g,'%2E')}
 async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},pending=null,confirm=true,guideActors=actors,guideVig=undefined,expeditionRecord=null,operationRecord=null,operationBaseRecord=null,failChatAt=null,failAfterChat=false,priorMessages=[],failFlag=null,systemId='symbaroum'}={}){
  const queue=[...dice], messages=[...priorMessages], rolls=[], timeline=[], flagWrites=[], saved={symbaroumAdventureSite:structuredClone(site),symbaroumAdventureGuideVigilant:guideVig,symbaroumAdventurePCPrefsV1:prefs,symbaroumAdventurePreferencesV1:adventure,symbaroumAdventureOrientationV1:pending,symbaroumAdventureExpeditionV1:expeditionRecord,symbaroumAdventureOperationV1:operationRecord,symbaroumAdventureOperationBaseV1:operationBaseRecord};
- globalThis.game={system:{id:systemId},modules:new Map([[ID,{api:{getPoolsForConsole:async()=>pools,tableFor:async k=>({name:k,results:pools[k].map(r=>({range:[r.l,r.u]}))}),pageFor:async cid=>({uuid:'JournalEntry.Journal.JournalEntryPage.'+cid.replace(/[^a-z0-9]/gi,'') }),getItemLinkForCard:cid=>process.env.AC_CAPTURE==='render'&&/^(Artifacts|Mystical Treasures|Curiosities|Books|Debris):/.test(cid)?itemLinkMarkup({uuid:'Item.Example'+cid.replace(/[^a-z0-9]/gi,'')}):'',linkEncounterActors,countEncounterActorMatches,decorateEncounterScaling,scalingConfig,placeItemLinkInHeader:process.env.AC_CAPTURE==='render'?itemHeader:(html)=>({html,placed:false}),getCardForConsole:async cid=>({cardId:cid,n:d.cards[cid].title,html:d.cards[cid].html})}}]]),user:{isGM:true,id:'GM',getFlag:(n,k)=>saved[k],setFlag:async(n,k,v)=>{if(k===failFlag)throw Error('Injected flag failure');flagWrites.push({key:k,value:structuredClone(v)});saved[k]=structuredClone(v)},update:async changes=>{const entries=Object.entries(changes).map(([path,value])=>[path.split('.').at(-1),value]);if(entries.some(([key])=>key===failFlag))throw Error('Injected flag failure');for(const [key,value] of entries){flagWrites.push({key,value:structuredClone(value),atomic:true});saved[key]=structuredClone(value);}}},actors:guideActors,messages,users:[],world:{id:'TEST'}};
+ globalThis.game={system:{id:systemId},modules:new Map([[ID,{api:{getPoolsForConsole:async()=>pools,getCorruptionCatalog:async()=>d.corruption,tableFor:async k=>({name:k,results:pools[k].map(r=>({range:[r.l,r.u]}))}),pageFor:async cid=>({uuid:'JournalEntry.Journal.JournalEntryPage.'+cid.replace(/[^a-z0-9]/gi,'') }),getItemLinkForCard:cid=>process.env.AC_CAPTURE==='render'&&/^(Artifacts|Mystical Treasures|Curiosities|Books|Debris):/.test(cid)?itemLinkMarkup({uuid:'Item.Example'+cid.replace(/[^a-z0-9]/gi,'')}):'',linkEncounterActors,countEncounterActorMatches,decorateEncounterScaling,scalingConfig,placeItemLinkInHeader:process.env.AC_CAPTURE==='render'?itemHeader:(html)=>({html,placed:false}),getCardForConsole:async cid=>({cardId:cid,n:d.cards[cid].title,html:d.cards[cid].html})}}]]),user:{isGM:true,id:'GM',getFlag:(n,k)=>saved[k],setFlag:async(n,k,v)=>{if(k===failFlag)throw Error('Injected flag failure');flagWrites.push({key:k,value:structuredClone(v)});saved[k]=structuredClone(v)},update:async changes=>{const entries=Object.entries(changes).map(([path,value])=>[path.split('.').at(-1),value]);if(entries.some(([key])=>key===failFlag))throw Error('Injected flag failure');for(const [key,value] of entries){flagWrites.push({key,value:structuredClone(value),atomic:true});saved[key]=structuredClone(value);}}},actors:guideActors,messages,users:[],world:{id:'TEST'}};
  globalThis.canvas={tokens:{controlled:[]}};globalThis.localStorage={getItem:()=>null,setItem(){}};
  globalThis.foundry={applications:{api:{DialogV2:{confirm:async()=>confirm}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t}}}},utils:{getProperty:()=>undefined},applications:{api:{DialogV2:{confirm:async()=>confirm}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t}}}}};
  globalThis.document={createElement:()=>({content:{firstElementChild:null,querySelectorAll:()=>[]},innerHTML:''})};
@@ -858,10 +858,10 @@ console.log('PASS: confirmed Clear History preserves all other expedition data, 
  const msg=[{id:'M1',content:'Original result remains in chat'}];
  const create=options=>setup({site:active,expeditionRecord:record,priorMessages:msg,...options});
  const verify=(t,before,changes,siteExpected=active)=>{
-  assert.deepEqual(t.expedition(),{...before,...changes});assert.deepEqual(t.site(),siteExpected);assert.deepEqual(t.messages,msg);
+  assert.deepEqual(t.expedition(),{...before,...changes,...(changes.day===0?{dayCounts:{travel:0,exploration:0,downtime:0,consecutive:0}}:{})});assert.deepEqual(t.site(),siteExpected);assert.deepEqual(t.messages,msg);
  };
  let t=await create();let before=t.expedition();
- assert.match(t.content,/Clear Finds History/);assert.match(t.content,/Clear All History/);assert.match(t.content,/Clear All Ruins/);assert.match(t.content,/Clear All Conditions/);assert.match(t.content,/Clear Recovered/);assert.match(t.content,/Reset Day Count/);assert.match(t.content,/Reset Expedition/);
+ assert.match(t.content,/Clear Finds History/);assert.match(t.content,/Clear Active History/);assert.match(t.content,/Clear All Ruins/);assert.match(t.content,/Clear All Conditions/);assert.match(t.content,/Clear Recovered/);assert.match(t.content,/Reset All Day Counts/);assert.match(t.content,/Reset Expedition/);
  assert.match(t.ruinsHTML(),/Active &lt;Ruin&gt;/);assert.match(t.ruinsHTML(),/Finds Exhausted/);
  assert.equal((t.ruinsHTML().match(/title="Remove Ruin"/g)||[]).length,3);
  assert.equal(await t.performCleanup('clearFinds'),true);
@@ -914,7 +914,7 @@ console.log('PASS: confirmed Clear History preserves all other expedition data, 
  t=await create();before=t.expedition();assert.equal(await t.performCleanup('resetExpedition',null,async()=>null),false);verify(t,before,{});
  for(const key of ['symbaroumAdventureSite','symbaroumAdventureExpeditionV1']){
   // Start with a byte-identical existing flag so launch's migration is a no-op.
-  t=await create({expeditionRecord:JSON.stringify(record),failFlag:key});before=t.expedition();
+  t=await create({expeditionRecord:JSON.stringify({...record,dayCounts:{travel:9,exploration:0,downtime:0,consecutive:0},elapsedDays:9,stigmas:[],health:{},recurringCorruption:[],partyStatus:{},historyEnabled:true}),failFlag:key});before=t.expedition();
   await assert.rejects(t.performCleanup('clearRuins'),/Injected flag failure/);verify(t,before,{});
   assert.deepEqual(JSON.parse(t.saved.symbaroumAdventureExpeditionV1),before);
   assert.deepEqual(t.saved.symbaroumAdventureSite,active);
@@ -991,11 +991,11 @@ assert.match(source,/Orientation Completed — \$\{p\.fail\?'Failure · Misfortu
  assert.equal(re.expedition().conditions[0].score,10);
  assert.equal(re.expedition().conditions[0].status,'Recovered');
  re.done();
- // The elapsed day is independent of whether the travel counter increments.
+ // All completed days now advance the shared expedition clock, including legacy countDays=false.
  for(const act of ['master','daily','searchDay']){
   const site={name:'Old Ruin',cap:'1d4',total:3,remaining:3,recovered:0,day:0,sparse:false,region:'Wild',habitat:'forest'};
   const a=await setup({expeditionRecord:{day:4,conditions:[structuredClone(other)]},site,adventure:{method:'manual',countDays:false},values:{orientationMode:'pass',success:'0'},dice:act==='searchDay'?[]:[['1d1000',1]]});
-  await a.recoverable(act);a.done();assert.equal(a.expedition().day,4);assert.equal(a.expedition().conditions[0].day,2);
+  await a.recoverable(act);a.done();assert.equal(a.expedition().day,5);assert.equal(a.expedition().conditions[0].day,2);
   assert.ok(a.messages.at(-2).content.includes('Glint Infestation'));assert.ok(a.messages.at(-1).content.includes('END OF'));
  }
  const manual=await setup({expeditionRecord:structuredClone(record),adventure:{autoConditions:false}});
@@ -1114,7 +1114,7 @@ console.log('PASS: interrupted condition effect reconciles to saved progress on 
  a.img='worlds/test/portraits/ari.webp';
  const c=disease('P','Weak Disease',12,{sheetLink:linkFor(a),pendingLoss:1});
  const t=await setup({guideActors:[a],adventure:{conditionSheetDefault:true},expeditionRecord:{conditions:[c]}});
- assert.match(t.content,/Ari \(UUID: Actor\.SheetA\)/);
+ assert.match(t.content,/Actor\.SheetA/);
  assert.match(t.content,/condName/);
  await t.recoverable('advanceDay');
  assert.match(t.joined(),/src="worlds\/test\/portraits\/ari\.webp"/);
@@ -1291,9 +1291,31 @@ console.log('PASS: optional fixed/rolled Toughness damage, independent sheet opt
  await t.recoverable('advanceDay');t.done();
  assert.equal(t.expedition().conditions[0].score,10);
  assert.equal(a.system.health.toughness.value,10);
- const e=t.expedition().history.at(-1);assert.equal(e.kind,'condition');assert.equal(e.detail.attribute.roll,2);assert.equal(e.detail.toughness.actual,2);
+ const e=t.expedition().history.findLast(x=>x.kind==='condition');assert.equal(e.kind,'condition');assert.equal(e.detail.attribute.roll,2);assert.equal(e.detail.toughness.actual,2);
  assert.equal(t.parseToughnessDamage(null,'2').mode,'fixed');assert.equal(t.parseToughnessDamage(null,'1d4+1').mode,'roll');
  const suspended=await setup({guideActors:[a],expeditionRecord:{...t.expedition(),roster:[]}});
  await suspended.recoverable('advanceDay');assert.equal(suspended.expedition().conditions[0].day,1);assert.equal(suspended.messages.length,0);
 }
 console.log('PASS: v37 archive failure and retry, 501-record migration, export dedupe, combined custom effects, expression inference, history and off-roster suspension.');
+
+// v38: corruption catalog and daily counters; threshold and transformation cards.
+{
+ const a=damageActor('Ari','CorruptionA'),u=a.uuid;
+ const initial={roster:[u],health:{[u]:{mode:'console',res:13,temp:4,perm:2,tough:9,max:14}}};
+ const t=await setup({guideActors:[a],expeditionRecord:initial,dice:[['1d4',2],['1d68',9]]});
+ await t.recoverable('corruptionApply',{actorUuid:u,type:'temporary',direction:'add',formula:'1',test:'none',mod:0,mode:'console'});t.done();
+ assert.equal(t.expedition().health[u].perm,4);assert.equal(t.expedition().health[u].temp,5);
+ assert.equal(t.messages.length,1);assert.match(t.joined(),/CORRUPTION THRESHOLD REACHED/);
+ const sug=Object.values(t.expedition().stigmaSuggestions)[0];assert.ok(sug);
+ await t.recoverable('stigmaAssign',{...sug,days:1});assert.equal(t.expedition().stigmas.length,1);assert.equal(t.messages.length,1);
+ await t.recoverable('advanceDay');assert.equal(t.expedition().dayCounts.downtime,1);assert.equal(t.expedition().dayCounts.consecutive,1);assert.equal(t.expedition().stigmas[0].healed,true);
+ const b=await setup({guideActors:[a],expeditionRecord:{roster:[u],health:{[u]:{mode:'console',res:13,temp:5,perm:6,tough:9,max:14}}},dice:[['1d4',2],['1d50',1]]});
+ await b.recoverable('corruptionApply',{actorUuid:u,type:'permanent',direction:'add',formula:'1',test:'none',mod:0,mode:'console'});b.done();
+ assert.equal(b.messages.length,1);assert.match(b.joined(),/ABOMINATION THRESHOLD REACHED/);assert.equal(b.expedition().partyStatus[u],'Abomination');
+}
+{
+ const a=damageActor('Ari','CorruptionB'),u=a.uuid;
+ const t=await setup({guideActors:[a],expeditionRecord:{roster:[u],historyEnabled:false,health:{[u]:{mode:'console',res:13,temp:3,perm:1,tough:9,max:14}},recurringCorruption:[{id:'daily',actorUuid:u,type:'temporary',direction:'subtract',formula:'1d4',test:'pass',mod:2,mode:'console'}]},dice:[['1d20',15],['1d4',2]]});
+ await t.recoverable('advanceDay');t.done();assert.equal(t.expedition().health[u].temp,1);assert.equal(t.expedition().history.length,0);assert.equal(t.expedition().dayCounts.downtime,1);
+}
+console.log('PASS: v38 threshold, integrated transformation, stigma assignment and expiry, recurring Resolute effect, counters and disabled history.');

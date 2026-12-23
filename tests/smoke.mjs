@@ -94,7 +94,7 @@ const publishedV34=JSON.parse(await fs.readFile(new URL("tools/guide-v34.json",b
 for(const [id,old] of Object.entries(publishedV34)){const c=legacyCards[id];assert.equal(refreshGuide(old+note,c),c.html+note,id+" upgrade from published v34");}
 console.log("PASS: all 13 guides remove reference archives; nested archives, GM notes and unrelated details handled.");
 for(const [id,old] of Object.entries(shipped36)){
- const c=data.cards[id];assert.equal(refreshGuide(old+note,c),c.html+note,id+' v36 to v37');assert.equal(refreshGuide(c.html+note,c),c.html+note,id+' idempotent v37');
+ const c=data.cards[id];assert.equal(refreshGuide(old+note,c),c.html+note,id+' v36 to v38');assert.equal(refreshGuide(c.html+note,c),c.html+note,id+' idempotent v38');
 }
 let seq=0;
 function doc(type,x,parent) {
@@ -167,14 +167,14 @@ await callbacks.ready();
 assert.equal(game.macros.length,0,"secondary GMs never race the active GM");
 game.users.activeGM={id:"GM"};
 await callbacks.ready();
-assert.equal(game.settings.v,"1.1.20","first-run retry after catalog interruption completes automatically");
+assert.equal(game.settings.v,"1.1.21","first-run retry after catalog interruption completes automatically");
 assert.equal(failFirstFetch,false);
 console.log("PASS: player and secondary GM skip startup writes; active GM installs without dialog, retries HTTP failure, and tolerates a missing image.");
 const api=game.modules.get(ID).api;
 const {patchFindItemLink}=await import(new URL("scripts/item-links.mjs",base));
-assert.equal(game.journal.length,33); assert.equal(game.tables.length,45);
+assert.equal(game.journal.length,35); assert.equal(game.tables.length,45);
 assert.equal(game.macros.length,3); assert.equal(game.folders.length,10);
-assert.equal(game.journal.slice(1).flatMap(j=>j.pages).length,1831);
+assert.equal(game.journal.slice(1).flatMap(j=>j.pages).length,1949);
 assert.equal(game.tables.slice(1).flatMap(t=>t.results).length,2228);
 assert.equal(oldJ.pages.length,0); assert.equal(oldT.results.length,0);
 const guide=game.journal.find(j=>j.name==="Symbaroum — Adventure Console: GM User Guide");
@@ -270,9 +270,9 @@ assert.equal(archivePage.text.content,data.cards["GM User Guide:05a"].html+note+
 assert.equal(renamedActions.name,data.cards["GM User Guide:04"].title);assert.equal(renamedActions.text.content,data.cards["GM User Guide:04"].html+note);
 assert.equal(olderPage.text.content,data.cards["GM User Guide:02"].html+note);
 assert.equal(currentPage.text.content,data.cards["GM User Guide:05b"].html);
-assert.equal(game.settings.v,"1.1.20");
+assert.equal(game.settings.v,"1.1.21");
 assert.equal(guide.pages.length,13);
-console.log("PASS: automatic v1.1.7→v1.1.20 startup removes previously archived guide pages without removing GM notes or adding documents.");
+console.log("PASS: automatic v1.1.7→v1.1.21 startup removes previously archived guide pages without removing GM notes or adding documents.");
 
 // Rerun the new installer with legacy tagged and untagged world content.
 const oldItem=(await Item.createDocuments([{name:"Old book",type:"equipment",img:"modules/"+OLD+"/assets/test.webp",system:{description:"Old untouched"},flags:{[OLD]:{kind:"findItem",cardId:data.pools.Books[0].cardId}}}]))[0];
@@ -283,16 +283,16 @@ const prior=snapshot(), newIDs=[...game.journal,...game.tables,...game.items,...
 await api.install({confirmed:true});
 assert.equal(snapshot(),prior);
 assert.deepEqual([...game.journal,...game.tables,...game.items,...game.macros,...game.folders].filter(d=>d.getFlag(ID,"kind")).map(d=>d.id).sort(),newIDs);
-assert.equal(game.settings.v,"1.1.20");
+assert.equal(game.settings.v,"1.1.21");
 assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")==="findItem").length,608);
 assert.equal(game.tables.filter(t=>t.getFlag(ID,"kind")==="table").length,44);
-assert.equal(game.journal.filter(j=>j.getFlag(ID,"kind")==="journal").length,32);
+assert.equal(game.journal.filter(j=>j.getFlag(ID,"kind")==="journal").length,34);
 assert.equal(game.macros.filter(m=>m.getFlag(ID,"kind")==="consoleMacro")[0].command,`await game.modules.get("${ID}").api.launch();`);
 assert.ok(game.tables.filter(t=>t.getFlag(ID,"kind")==="table").every(t=>t.name.startsWith("Symbaroum Adventure • ")));
 assert.equal((await api.tableFor("Bright forest")).name,"Symbaroum Adventure • Bright Forest");
 assert.equal((await api.tableFor("Artifacts expanded")).name,"Symbaroum Adventure • Artifacts Expanded");
 assert.ok(Array.from(probes).every(p=>!p.includes(OLD)));
-console.log("PASS: separate new namespace, legacy documents untouched, 608 Items / 44 tables / 32 journals, idempotent reinstall and no old artwork paths.");
+console.log("PASS: separate new namespace, legacy documents untouched, 608 Items / 44 tables / 34 journals, idempotent reinstall and no old artwork paths.");
 // Simulate next GM load with a partial world despite a current version marker.
 // Preserve a custom table formula and existing document IDs while repairing it.
 const managed=game.tables.find(t=>t.getFlag(ID,"kind")==="table");

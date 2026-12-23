@@ -1,7 +1,7 @@
 # Treasure Generation and Items
 
 
-![Standalone Finds — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.20/assets/guide/V37_GM_Treasure.png)
+![Standalone Finds — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.21/assets/guide/V38_GM_Treasure.png)
 
 
 
@@ -39,4 +39,4 @@ Random Finds uses the current region’s 1d20 distribution. Category-specific dr
 
 Open the compact find card to review appearance and GM-only information. The journal title opens the GM card. Drag the separate native Item link from the header onto a character sheet. Item descriptions are player-facing, omitting source and GM narration; artifacts have native power entries.
 
-Search rewards appear in Expedition History and GM Tools → Recent Results; standalone treasure does not reduce any saved ruin’s capacity. Resume an interrupted search rather than starting another search day.
+Search rewards appear in Exploration History and GM Tools → Recent Results; standalone treasure does not reduce any saved ruin’s capacity. Resume an interrupted search rather than starting another search day.

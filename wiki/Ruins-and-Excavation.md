@@ -1,7 +1,7 @@
 # Ruins and Excavation
 
 
-![Track and Search a Ruin — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.20/assets/guide/V37_Excavation_Ruin.png)
+![Track and Search a Ruin — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.21/assets/guide/V38_Excavation_Ruin.png)
 
 
 
@@ -17,7 +17,7 @@
 
 ## Logic Flow
 
-See [Diseases and Infestations](Diseases-and-Infestations) for conditional misfortune/encounter chat cards, exposure, treatment and condition tracking in Expedition.
+See [Diseases and Infestations](Diseases-and-Infestations) for conditional misfortune/encounter chat cards, exposure, treatment and condition tracking in Exploration.
 
 ```mermaid
 flowchart TD
@@ -62,9 +62,13 @@ flowchart TD
 5. Choose the stationary Discreet tester: Automatic (highest participating PC), a named participating PC, or a GM target override. The selected name and score appear in the section. Day 2 and later automatically run the test, regardless of search resolution mode, when Automatically Roll Stationary Discreet Tests is checked immediately above Resolve Search Day (default). Uncheck it to skip automatic tests. This per-GM preference is saved; manual stationary tests remain available independently. A failure triggers an Encounter Check (which can return No Encounter). If a scene occurs, a 1d4 suggests one of its four scenarios, without restricting the GM’s choice. The manual button runs an additional stationary test without advancing the day; its success or failure banner identifies it as manual. With automatic tests enabled, a manual test does not replace the next day’s automatic test.
 6. Click Resolve Search Day. A Start of Search Day card shows the ruin, starting finds remaining, participating PC count (or the entered successful Vigilant test count), and whether the Day 2+ automatic stationary test is required or skipped. It appears before the rolls. The day number advances by one (for example, a site showing Day 2 is about to start Search Day 3). Each recovered find immediately rolls its type and item, decrementing the site cap by one (even debris). Results are tied to the site’s original region and habitat. If automatic condition resolution is enabled, each active or recovering condition advances once before the closing card, independently of the completed travel-day counter. The day summary separately reports Successful Vigilant Tests, Finds Recovered, and remaining finds; a stationary failure is reported only when applicable.
 
-A depleted site remains active until cleared or switched. All discovered sites and their progress remain available in Expedition. No automatic clearing occurs. Use the worked examples on pages 05a and 05b for GM chat output.
+A depleted site remains active until cleared or switched. All discovered sites and their progress remain available in Exploration. No automatic clearing occurs. Use the worked examples on pages 05a and 05b for GM chat output.
 
-Use [Expedition → Discovered Ruins](Expedition#discovered-ruins) to reopen a previously saved site. Clear Ruin only clears the active selection; it preserves its maximum, remaining finds, region, habitat and search day. Undo Last Clear or Switch is available only until the current active site changes.
+Use Exploration → Discovered Ruins to reopen a previously saved site. Clear Ruin only clears the active selection; it preserves its maximum, remaining finds, region, habitat and search day. Undo Last Clear or Switch is available only until the current active site changes.
 
 
-**Removing saved ruins:** Clear Ruin in Travel or Excavation archives the active site. To permanently remove a saved site, use its Remove Ruin icon in Expedition → Discovered Ruins, or Clear All Ruins to remove every site. Both require confirmation; excavation progress for removed sites is lost, but chat, awarded Items and Expedition History are preserved.
+**Removing saved ruins:** Clear Ruin in Travel or Excavation archives the active site. To permanently remove a saved site, use its Remove Ruin icon in Exploration → Discovered Ruins, or Clear All Ruins to remove every site. Both require confirmation; excavation progress for removed sites is lost, but chat, awarded Items and Expedition History are preserved.
+
+## Discovered Ruins
+
+![Discovered ruins](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.21/assets/guide/V38_Expedition_Ruins.png)
