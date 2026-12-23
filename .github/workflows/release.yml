@@ -41,6 +41,13 @@ jobs:
                   assert not path.is_absolute() and ".." not in path.parts
                   assert path.parts[0] in ("module.json","README.md","scripts","tests","tools","wiki","data","assets","docs")
               z.extractall(".")
+          fix=root/"fix.zip"
+          if fix.is_file():
+              data=fix.read_bytes()
+              assert hashlib.sha256(data).hexdigest()=="073c20a8c2b1bf72a7486089ee6be192a227c7f9c9215df69a69a377b91a996c"
+              with zipfile.ZipFile(io.BytesIO(data)) as z:
+                  assert set(z.namelist())=={"tools/capture-guide-v42.py","scripts/actor-audit.mjs"} and z.testzip() is None
+                  z.extractall(".")
           PYCODE
 
       - name: Materialize v42 guide pages and capture interface examples
