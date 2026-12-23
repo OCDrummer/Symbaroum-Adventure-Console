@@ -2,7 +2,7 @@
 
 [Exploration overview](Exploration) · [Home](Home) · [Getting Started](Getting-Started) · [Probability Reference](Probability-Orientation-and-Daily-Events)
 
-These worked sequences use earlier chat captures for the same underlying rolls; v39 adds expedition-day context, thumbnails and shared controls. See the [current v41 search-day example](Exploration#typical-gm-workflow).
+These worked sequences use earlier chat captures for the same underlying rolls; v39 adds expedition-day context, thumbnails and shared controls. See the [current v42 search-day example](Exploration#typical-gm-workflow).
 
 ## Logic Flow
 

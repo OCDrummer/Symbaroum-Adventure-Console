@@ -173,7 +173,7 @@ await callbacks.ready();
 assert.equal(game.macros.length,0,"secondary GMs never race the active GM");
 game.users.activeGM={id:"GM"};
 await callbacks.ready();
-assert.equal(game.settings.v,"1.1.24","first-run retry after catalog interruption completes automatically");
+assert.equal(game.settings.v,"1.1.25","first-run retry after catalog interruption completes automatically");
 assert.equal(failFirstFetch,false);
 console.log("PASS: player and secondary GM skip startup writes; active GM installs without dialog, retries HTTP failure, and tolerates a missing image.");
 const api=game.modules.get(ID).api;
@@ -276,9 +276,9 @@ assert.equal(archivePage.text.content,data.cards["GM User Guide:05a"].html+note+
 assert.equal(renamedActions.name,data.cards["GM User Guide:04"].title);assert.equal(renamedActions.text.content,data.cards["GM User Guide:04"].html+note);
 assert.equal(olderPage.text.content,data.cards["GM User Guide:02"].html+note);
 assert.equal(currentPage.text.content,data.cards["GM User Guide:05b"].html);
-assert.equal(game.settings.v,"1.1.24");
+assert.equal(game.settings.v,"1.1.25");
 assert.equal(guide.pages.length,13);
-console.log("PASS: automatic v1.1.7→v1.1.24 startup removes previously archived guide pages without removing GM notes or adding documents.");
+console.log("PASS: automatic v1.1.7→v1.1.25 startup removes previously archived guide pages without removing GM notes or adding documents.");
 
 // Rerun the new installer with legacy tagged and untagged world content.
 const oldItem=(await Item.createDocuments([{name:"Old book",type:"equipment",img:"modules/"+OLD+"/assets/test.webp",system:{description:"Old untouched"},flags:{[OLD]:{kind:"findItem",cardId:data.pools.Books[0].cardId}}}]))[0];
@@ -289,7 +289,7 @@ const prior=snapshot(), newIDs=[...game.journal,...game.tables,...game.items,...
 await api.install({confirmed:true});
 assert.equal(snapshot(),prior);
 assert.deepEqual([...game.journal,...game.tables,...game.items,...game.macros,...game.folders].filter(d=>d.getFlag(ID,"kind")).map(d=>d.id).sort(),newIDs);
-assert.equal(game.settings.v,"1.1.24");
+assert.equal(game.settings.v,"1.1.25");
 assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")==="findItem").length,608);
 assert.equal(game.tables.filter(t=>t.getFlag(ID,"kind")==="table").length,44);
 assert.equal(game.journal.filter(j=>j.getFlag(ID,"kind")==="journal").length,34);

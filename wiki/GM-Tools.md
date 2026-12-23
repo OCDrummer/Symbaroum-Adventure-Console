@@ -11,14 +11,15 @@ Use GM Tools to establish the party once, manage expedition time and the audit l
 
 | Section (screen order) | Use it to |
 |---|---|
-| Expedition Day | Check or correct travel, exploration and downtime totals; advance a downtime day manually |
-| Expedition History | Find events by action, source, character or text; revisit chat/journal; export/clear |
+| Expedition Time Management | Check or correct travel, exploration and downtime totals; advance a downtime day manually |
 | Party Roster | Search Actors, add/remove members, manage participation and statuses |
+| Actor Link Audit | Open the standalone maintenance window to identify and resolve missing or mismatched encounter Actor links |
 | Treasure Generation | Produce one or more items or debris, independent of a ruin |
 | Direct Tables | Roll a specific table without running a day or automatic follow-ups |
 | Options | Customize confirmations, day completion, health mode, stigma handling, chat display and reset choices |
+| Expedition History | Find events by source, character or text; revisit chat/journal; export/clear |
 
-![Roster example: search a world Actor by name or UUID rather than scrolling a long list.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/V41_GM_Roster_Search.png)
+![Roster example: search a world Actor by name or UUID rather than scrolling a long list.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/V42_GM_Roster_Search.png)
 
 *Roster example: search a world Actor by name or UUID rather than scrolling a long list.*
 
@@ -27,7 +28,7 @@ Use GM Tools to establish the party once, manage expedition time and the audit l
 
 1. Add participating PCs in **Party Roster**. Check identities/portraits and status.
 2. Review **Options**. Decide sheet linkage and daily chat details. Use the same roster everywhere else.
-3. Check **Expedition Day**. Number adjustments correct display counters, not elapsed recovery clocks. Do not use reset for ordinary changes of location.
+3. Check **Expedition Time Management**. Number adjustments correct display counters, not elapsed recovery clocks. Do not use reset for ordinary changes of location.
 
 ## During and after play
 
@@ -35,14 +36,22 @@ Use GM Tools to establish the party once, manage expedition time and the audit l
 2. Open **Expedition History** to filter what happened, including the source and any known PC. Click portrait, result art or Chat for details.
 3. Export your record if needed. Archive retention and clear/reset actions do not undo Actor updates or awarded Items.
 
-![Current v41 direct-table chat: one batch banner and numbered results with native Item links.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/wiki-v41/Direct_Draw_Chat.png)
+![Current v42 direct-table chat: one batch banner and numbered results with native Item links.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/wiki-v42/Direct_Draw_Chat.png)
 
-*Current v41 direct-table chat: one batch banner and numbered results with native Item links.*
+*Current v42 direct-table chat: one batch banner and numbered results with native Item links.*
 
 
 ## Use the detailed guides
 
-- [Expedition Day and History](Expedition) — time counters, history sources and retention, reopening cards.
+- [Expedition Time Management and History](Expedition) — time counters, history sources and retention, reopening cards.
 - [Roster, Tables and Options](Direct-Tables-and-Options) — practical setup and controls.
 - [Treasure Generation and Items](Treasure-Generation-and-Items) — quantities, draw results and awarding.
 - [Chat Examples](Chat-Examples) — recognize the output of each type of operation.
+
+## Maintain encounter Actor links
+
+Open **Actor Link Audit**, directly below Party Roster. Scan, inspect possible matches, and confirm the intended world Actor. The last scan status appears on the collapsed section. See [Actor Link Audit](Actor-Link-Audit) for the complete standalone workflow.
+
+![Audit launcher](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/V42_Actor_Audit_Launcher.png)
+
+For counter definitions and a ten-day worked expedition, see [Understanding Time and Day Counters](Understanding-Time-and-Day-Counters).

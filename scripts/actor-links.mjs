@@ -1,7 +1,7 @@
 // Native world Actor links for the Enemy / Exp. / Vet. composition tables.
 // Match the current world's actors at chat generation time; never import
 // actors or use partial-name search. Ambiguous matches stay plain text.
-const normalizeName=name=>String(name??"").normalize("NFKC").replace(/[‘’]/g,"'").replace(/[‐‑–—]/g,"-").replace(/\s+/g," ").trim().toLowerCase();
+export const normalizeName=name=>String(name??"").normalize("NFKC").replace(/[‘’]/g,"'").replace(/[‐‑–—]/g,"-").replace(/\s+/g," ").trim().toLowerCase();
 const validActorUUID=uuid=>/^Actor\.[A-Za-z0-9]+$/.test(uuid??"");
 const actorList=actors=>Array.from(actors?.contents??actors??[]);
 const aliases=new Map();
@@ -29,6 +29,7 @@ for(const group of [
 }
 function actorIndex(actors){
  const index=new Map();
+ if(actors===globalThis.game?.actors)index.mappings=getActorMappings();
  for(const actor of actorList(actors)){
   if(!validActorUUID(actor?.uuid)||!actor.name)continue;
   const key=normalizeName(actor.name),found=index.get(key)??new Set();
@@ -36,8 +37,11 @@ function actorIndex(actors){
  }
  return index;
 }
+const NS="symbaroum-adventure-console";
+export function getActorMappings(){try{return globalThis.game?.settings?.get(NS,"actorLinkMappings")??{};}catch{return {};}}
 function resolve(index,name,{allowAliases=true}={}){
- const key=normalizeName(name),exact=index.get(key);
+ const key=normalizeName(name),mapping=index.mappings?.[key],exact=index.get(key);
+ if(mapping?.uuid)return {uuid:[...index.values()].some(ids=>ids.has(mapping.uuid))?mapping.uuid:null,ambiguous:false,broken:![...index.values()].some(ids=>ids.has(mapping.uuid))};
  if(exact?.size)return {uuid:exact.size===1?[...exact][0]:null,ambiguous:exact.size>1};
  if(!allowAliases)return {uuid:null,ambiguous:false};
  const ids=new Set((aliases.get(key)??[]).flatMap(k=>[...(index.get(k)??[])]));
@@ -76,7 +80,7 @@ function linkSegment(text,index){
  const left=text.slice(0,text.indexOf(trimmed)),right=text.slice(left.length+trimmed.length);
  const exact=resolve(index,trimmed);
  if(exact.uuid)return left+markup(exact.uuid,trimmed)+right;
- if(exact.ambiguous)return text;
+ if(exact.ambiguous||exact.broken)return text;
  const {base,note}=baseAndNote(trimmed);
  const prefix=/^(?:optional\s+|one bound\s+|one\s+)/i.exec(base)?.[0]??"";
  const candidate=base.slice(prefix.length);
@@ -89,7 +93,7 @@ function linkSegment(text,index){
 function linkCell(text,index){
  if(/[<>&{}]/.test(text)||/@UUID\[/i.test(text))return text;
  const complete=resolve(index,text.trim());
- if(complete.uuid||complete.ambiguous)return linkSegment(text,index);
+ if(complete.uuid||complete.ambiguous||complete.broken)return linkSegment(text,index);
  return listParts(text).map(part=>part.separator??linkSegment(part.label,index)).join("");
 }
 let worldActorIndex,worldActorCollection,actorRevision=0;
@@ -144,4 +148,45 @@ export function activateChatActorDrag(html){
    event.stopPropagation();
   });
  }
+}
+
+// Audit exactly the same composition-table labels used by card enrichment.
+export function encounterActorReferences(content){
+ const names=[];
+ if(typeof content!=="string")return names;
+ for(const m of content.matchAll(/<table\b[^>]*>[\s\S]*?<\/table>/gi)){
+  const rows=[...m[0].matchAll(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi)].map(x=>x[0]);
+  const header=[...(rows.shift()??"").matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(x=>x[1].replace(/<[^>]+>/g,"").trim().toLowerCase());
+  if(header.join("|")!=="enemy|exp.|vet.")continue;
+  for(const row of rows){
+   const cell=/<td\b[^>]*>([\s\S]*?)<\/td>/i.exec(row)?.[1]??"";
+   if(/[<>&{}]/.test(cell)||/@UUID\[/i.test(cell))continue;
+   for(const part of listParts(cell)){
+    const label=part.label?.trim();
+    if(!label||/^(?:none\b|conditional manifestations\b|corrupted nature\b)/i.test(label))continue;
+    const {base}=baseAndNote(label);const candidate=base.replace(/^(?:optional\s+|one bound\s+|one\s+)/i,"");
+    if(candidate)names.push(candidate);
+   }
+  }
+ }
+ return names;
+}
+const singularKey=name=>normalizeName(name).replace(/[^\p{L}\p{N} ]/gu," ").split(/\s+/).filter(Boolean).map(w=>w.replace(/ies$/,"y").replace(/(?:ches|shes|xes|sses)$/,"$&").replace(/s$/,"")).sort().join(" ");
+function distance(a,b){
+ let row=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){const next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(row[j]+1,next[j-1]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));row=next;}return row[b.length];
+}
+export function auditActorReferences(sources,actors=globalThis.game?.actors,mappings=getActorMappings()){
+ const list=actorList(actors).filter(a=>validActorUUID(a.uuid));const index=actorIndex(actors);index.mappings=mappings;
+ const refs=new Map();
+ for(const source of sources)for(const name of encounterActorReferences(source.html)){
+  const key=normalizeName(name);if(!refs.has(key))refs.set(key,{key,name,references:[]});const entry=refs.get(key);if(!entry.references.some(r=>r.id===source.id))entry.references.push({id:source.id,title:source.title,uuid:source.uuid,cardId:source.cardId});
+ }
+ return [...refs.values()].map(r=>{
+  const m=mappings[r.key],match=resolve(index,r.name);
+  const same=singularKey(r.name);
+  const candidates=list.filter(a=>normalizeName(a.name)===r.key||singularKey(a.name)===same||(same.length>=5&&Math.abs(same.length-singularKey(a.name).length)<=2&&distance(same,singularKey(a.name))<=2));
+  const status=match.broken?"Broken":match.uuid?"Linked":m?.ignored?"Ignored":match.ambiguous||candidates.length>1?"Ambiguous":candidates.length?"Possible Match":"Missing";
+  return {...r,status,uuid:match.uuid??m?.uuid??null,candidates:candidates.map(a=>a.uuid)};
+ }).sort((a,b)=>a.name.localeCompare(b.name));
 }

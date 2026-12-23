@@ -11,13 +11,14 @@ Use Exploration when the party investigates a discovered ruin. Manage a persiste
 
 | Section | Use it to |
 |---|---|
-| Active ruin and Ruin Details | Review search day, maximum and remaining finds; adjust maximum or clear active selection |
+| Discovered Ruins | Active ruin appears first; activate previously saved ruins, undo last clear/switch, or remove ruins |
+| Ruin Details | Review site-local search days, maximum and remaining finds; adjust maximum |
 | Search Party | Choose PC tests or an entered success count; set participation and sparse-site check |
 | Stationary Discreet Test | Choose a tester; automatically check on day 2+ or run a standalone check |
 | Resolve Search Day | Run stationary test (if required), search rolls, find generation and daily effects |
-| Discovered Ruins | Reopen saved sites, undo last switch/clear, or permanently remove unwanted records |
 
-![Search Party: each participating PC and method. The same roster is maintained in GM Tools.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/V41_Excavation_Party.png)
+
+![Search Party: each participating PC and method. The same roster is maintained in GM Tools.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/V42_Excavation_Party.png)
 
 *Search Party: each participating PC and method. The same roster is maintained in GM Tools.*
 
@@ -31,9 +32,9 @@ Use Exploration when the party investigates a discovered ruin. Manage a persiste
 5. Read the chat cards. A successful test may recover a find. Each actual find (including debris) consumes a slot; a sparse no-find does not. Open a journal by its image/title and drag the native Item link to a character sheet.
 6. Complete the day if required and check remaining finds. Keep the exhausted site, adjust maximum, or return to travel. Do not reset the global day merely to change ruins.
 
-![Current v41 search-day example, with numbered expedition and site days, a test result and closing summary.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/wiki-v41/Search_Day_Chat.png)
+![Current v42 search-day example, with numbered expedition and site days, a test result and closing summary.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/wiki-v42/Search_Day_Chat.png)
 
-*Current v41 search-day example, with numbered expedition and site days, a test result and closing summary.*
+*Current v42 search-day example, with numbered expedition and site days, a test result and closing summary.*
 
 
 ## Use the detailed guides
@@ -42,3 +43,11 @@ Use Exploration when the party investigates a discovered ruin. Manage a persiste
 - [Worked Example: Discover a ruin and search Day 1](Worked-Example-Ruin-Discovery) — an entire travel-to-exploration workflow.
 - [Worked Example: Day 2 and awarding finds](Worked-Example-Search-Day-Two) — stationary failure, sparse no-find, exhausted capacity, item award.
 - [Conditions](Conditions) — what happens to infections and corruption as time passes.
+
+## Unified ruin layout
+
+The active ruin is highlighted at the top of **Discovered Ruins**. The collapsed header shows its name and remaining finds. Without an active ruin, search and stationary controls are disabled; discover one in Adventure or activate a saved ruin first. The stationary portrait opens the selected PC’s sheet. Switch back to Roll PC Tests to adjust participants before entering successes.
+
+![Unified Exploration layout](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/V42_Exploration_Layout.png)
+
+Read [Understanding Time and Day Counters](Understanding-Time-and-Day-Counters) for the difference between Ruin Search Day and Expedition Day.

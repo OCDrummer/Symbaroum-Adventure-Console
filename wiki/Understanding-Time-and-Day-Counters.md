@@ -1,0 +1,69 @@
+# Understanding Time and Day Counters
+
+[Home](Home) · [Adventure](Adventure) · [Exploration](Exploration) · [Conditions](Conditions) · [GM Tools](GM-Tools)
+
+## What the clocks mean
+
+The console separates the current expedition day from counters that describe what the party has actually done. The top header is the **current** day, not the number of days already completed. A new expedition begins on Expedition Day 1 with every completed counter at zero.
+
+| Term | Meaning | When it changes |
+|---|---|---|
+| Expedition Day | Current shared day | Increases once after a completed travel, exploration or downtime day |
+| Completed Expedition Days | Total completed travel + exploration + cumulative downtime | Increases once when a day completes |
+| Travel Days | Cumulative completed travel days | Run Full Travel Day or Daily Events Only, at completion |
+| Exploration Days | Cumulative completed ruin search days, across all ruins | Resolve Search Day, at completion |
+| Ruin Search Day | Search sequence for the active ruin only | Starts at 1 for each ruin; resumes when revisiting that ruin |
+| Cumulative Downtime Days | Total completed downtime days throughout the expedition | Advance Downtime Day & Resolve Conditions |
+| Consecutive Downtime Days | Uninterrupted current downtime streak | Increases on downtime; resets to zero on completed travel or exploration |
+| Condition Day | Number of actual resolutions of that particular condition | Daily resolution or explicit Apply Now; not the expedition day |
+| Elapsed expedition days | Internal monotonic clock used for duration and recovery | Increases only on actual day completion; adjusting/resetting display counts does not rewind it |
+
+The compact header uses **Downtime Days** for cumulative downtime and **Completed** for Completed Expedition Days. Open **GM Tools → Expedition Time Management** to see the full labels and both downtime counters. Conditions shows the consecutive downtime streak.
+
+![Expedition Time Management shows the separate counters.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/V42_Expedition_Day.png)
+
+## A continuous ten-day expedition
+
+Imagine the party travelling from Thistle Hold, searching the Broken Watchtower (Ruin A), resting in town, then exploring the Lantern Canal (Ruin B) and returning to the watchtower. All numerical counters below are shown **after** the day's completion.
+
+| Day played | GM action | Travel | Exploration | Cumulative downtime | Consecutive downtime | Ruin search day | Next Expedition Day |
+|---|---|---:|---:|---:|---:|---|---:|
+| 1 | Adventure — travel | 1 | 0 | 0 | 0 | — | 2 |
+| 2 | Adventure — travel, discover A | 2 | 0 | 0 | 0 | — | 3 |
+| 3 | Exploration — search A | 2 | 1 | 0 | 0 | A: 1 | 4 |
+| 4 | Exploration — search A again | 2 | 2 | 0 | 0 | A: 2 | 5 |
+| 5 | Conditions — town rest | 2 | 2 | 1 | 1 | — | 6 |
+| 6 | Conditions — town rest | 2 | 2 | 2 | 2 | — | 7 |
+| 7 | Adventure — travel, discover B | 3 | 2 | 2 | 0 | — | 8 |
+| 8 | Exploration — search B | 3 | 3 | 2 | 0 | B: 1 | 9 |
+| 9 | Exploration — activate A and search | 3 | 4 | 2 | 0 | A: 3 | 10 |
+| 10 | Conditions — downtime | 3 | 4 | 3 | 1 | — | 11 |
+
+### How the GM plays day 4
+
+1. In Exploration, activate the Broken Watchtower in **Discovered Ruins**. It retains one completed Ruin Search Day and its remaining finds.
+2. Choose search participants and station tester. Click **Resolve Search Day 2**.
+3. An opening card identifies Expedition Day 4 and Ruin Search Day 2. The closing card reports successes, finds recovered, remaining capacity and Next Expedition Day 5.
+4. After completion the top header says Expedition Day 5. The Day 4 chat is correct: it records the day you just played.
+
+![Example search bookends identify both the shared expedition day and site-local search day.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/wiki-v42/Search_Day_Chat.png)
+
+### How conditions fit into this story
+
+After day 4 resolves, assign Arastor a tracked condition with **Track — Resolve Each Day** before day 5 begins. If automatic condition resolution is enabled and the condition remains active, it resolves on expedition days 5, 6, 7 and 8 (Condition Days 1, 2, 3 and 4 respectively). A condition can advance during travel, exploration or downtime. **Apply Now** can resolve a selected condition independently without advancing expedition time.
+
+A temporary stigma with one elapsed day of duration expires at the next completed expedition day, regardless of whether that was travel, exploration or downtime. Scene-end temporary corruption clearing is not a day advancement.
+
+![Downtime chat shows the condition result and downtime day summary.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/wiki-v42/Downtime_Chat.png)
+
+## Manual completion and actions that do not advance time
+
+If **Complete Generated Travel and Search Days Manually** is on, generating the day's events records results but leaves that expedition day pending. Read the awaiting-completion message; use the shared **Complete Day & Resolve Conditions** action once after playing out the results. Only then do completed-day counts and elapsed-duration clocks move. Do not start another travel/search/downtime operation while pending.
+
+Orientation Only, standalone encounter/treasure/table draws (except explicitly generating a tracked ruin), switching ruins, manual stationary checks, Apply Now, scene-end clearing, and editing health do not complete a day. Generating a tracked ruin changes the site selection but does not by itself advance time either.
+
+## Correct a counting mistake
+
+In **GM Tools → Expedition Time Management**, edit the four counters and click **Adjust Day Counts**. For example, correct 2 travel days to 3 after discovering you overlooked a day in your notes. This changes display totals, not prior chat/history, conditions or elapsed durations. **Reset All Day Counts** resets display counters and preserves existing records and elapsed duration clocks. It is not a substitute for resolving a day or for switching sites.
+
+See [Expedition Time Management and History](Expedition), [Travel Day](Travel-Day), [Ruins and Excavation](Ruins-and-Excavation) and [Conditions](Conditions).

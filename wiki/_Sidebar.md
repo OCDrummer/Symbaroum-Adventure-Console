@@ -18,7 +18,9 @@
 - [Corruption and Stigmas](Corruption-and-Stigmas)
 ### GM Tools
 - [Tab Overview & Workflow](GM-Tools)
-- [Expedition Day and History](Expedition)
+- [Expedition Time Management and History](Expedition)
+- [Understanding Time and Day Counters](Understanding-Time-and-Day-Counters)
+- [Actor Link Audit](Actor-Link-Audit)
 - [Roster, Tables and Options](Direct-Tables-and-Options)
 - [Treasure and Items](Treasure-Generation-and-Items)
 ### Reference

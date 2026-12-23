@@ -17,7 +17,7 @@ Use Conditions to monitor the party’s current health and handle changes betwee
 | Corruption Management | Add/subtract either corruption type immediately or daily, optionally test Resolute | Change card or threshold warning |
 | Active Stigmas | Assign, review, edit, heal or delete marks | Assignment/healing cards; changes also recorded in history |
 
-![Party Health Overview: compact side-by-side bars; click a row to select the PC for shared actions; click the portrait for its sheet.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/V41_Party_Health.png)
+![Party Health Overview: compact side-by-side bars; click a row to select the PC for shared actions; click the portrait for its sheet.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/V42_Party_Health.png)
 
 *Party Health Overview: compact side-by-side bars; click a row to select the PC for shared actions; click the portrait for its sheet.*
 
@@ -26,11 +26,11 @@ Use Conditions to monitor the party’s current health and handle changes betwee
 
 1. First establish membership in [GM Tools → Party Roster](Direct-Tables-and-Options#1-party-roster). Check each PC's mode under **Party Health Overview → Edit Character Stats**. Pick Sheet Linked for actual sheet updates, or Console Only if you prefer separate tracked values.
 2. If an encounter causes immediate damage/corruption, select the character and apply the appropriate one-time adjustment. Configure an infection or recurring corruption if the effect continues each day.
-3. When the party rests in town for a full day, press **Advance Day & Resolve Conditions** once at the top. Do not use this button again after the same completed travel/search day: those tabs already invoke daily effects. Set scheduling/preferences according to your campaign.
+3. When the party rests in town for a full day, press **Advance Downtime Day & Resolve Conditions** once at the top. Do not use this button again after the same completed travel/search day: those tabs already invoke daily effects. Set scheduling/preferences according to your campaign.
 4. Review the compact chat cards and bars. Each effect identifies the PC and the outcome. A threshold warning can require a stigma decision; an abomination warning requires immediate GM adjudication.
 5. Select individual records to edit, pause, heal or remove. Review [GM Tools → Expedition History](Expedition) for the full audit, including events filtered out of compact chat.
 
-![Example condition resolution: a test, attribute penalty, rolled Toughness loss and sheet result.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/V41_Condition_Chat.png)
+![Example condition resolution: a test, attribute penalty, rolled Toughness loss and sheet result.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/V42_Condition_Chat.png)
 
 *Example condition resolution: a test, attribute penalty, rolled Toughness loss and sheet result.*
 
@@ -44,3 +44,5 @@ Use Conditions to monitor the party’s current health and handle changes betwee
 ## Feedback during operations
 
 The footer appears only during processing or when an error needs attention. Completed operations clear the status line; results remain in GM chat and History. If an interrupted operation is displayed, resolve or discard the checkpoint before starting another action. Close the console using its title-bar X (or the launch macro toggle), not an extra bottom button.
+
+When no condition is tracked, select an On Assignment immediate option to apply once; **Apply Now** appears after selecting an existing tracked condition. Assign Stigma remains disabled until both character and stigma are selected. Use [Understanding Time and Day Counters](Understanding-Time-and-Day-Counters) to distinguish Condition Day from Expedition Day and elapsed recovery time.

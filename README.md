@@ -10,7 +10,7 @@ This module has been tested on Foundry V13.
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.24**
+**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.25**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 
@@ -22,9 +22,9 @@ Alternatively, download the ZIP from [Releases](https://github.com/OCDrummer/Sym
 
 Back up your world, enable **Symbaroum — Adventure Console**, and open the world as GM. World content installs automatically; no installer macro or confirmation is required. Wait for the completion notification. Interrupted installations retry automatically and resume on the next GM load. Run the macro of the same name from the Macro Directory or hotbar. Click the same macro again to close the console, and again to reopen it with its saved preferences. The toggle waits for active operations to complete. The GM User Guide is in the module's journal folder.
 
-## Version 1.1.24 (Package v41)
+## Version 1.1.25 (Package v42)
 
-- **v41:** responsive compact party dashboard with collapsible legend; color-coded threshold markers; consistent add/edit forms; consolidated Edit Character Stats; protected tracking-mode transitions and separate party/PC scene-end confirmations; improved recovery cards; compact transient progress and no redundant Close button.
+- **v42:** responsive compact party dashboard with collapsible legend; color-coded threshold markers; consistent add/edit forms; consolidated Edit Character Stats; protected tracking-mode transitions and separate party/PC scene-end confirmations; improved recovery cards; compact transient progress and no redundant Close button.
 - **Official corruption mechanics:** Symbaroum 1e core pp. 176–177 and official errata v1.1.4; total vs permanent threshold, permanent consequence on gains, expiry/recovery, and GM review of external changes. Original narrative content is optional.
 - **Adventure:** numbered day banners, travel workflow, optional pending manual day completion.
 - **Exploration:** ruin management and saved sites, searches, stationary tests and finds.
@@ -55,3 +55,5 @@ The guide includes probability references, excavation examples, interface exampl
 ## Documentation
 
 [GitHub Wiki](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki) · [Wiki source pages](wiki/Home.md) · [Diseases and Infestations](wiki/Diseases-and-Infestations.md)
+
+Package v42 adds the standalone **Actor Link Audit**, unified Discovered Ruins, shared region/habitat controls, consistent expedition time terminology, and explicit GM correction of accidental abomination transformations. See the [GM Tools handbook](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/GM-Tools), [Actor Link Audit](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/Actor-Link-Audit) and [Understanding Time and Day Counters](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/Understanding-Time-and-Day-Counters).

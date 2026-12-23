@@ -7,7 +7,7 @@
 Use these three controls to complete a travel day; choose one route through the procedure. A full day can use a saved Orientation outcome or resolve a new one, then generate the daily events, follow-ups and any applicable condition effects.
 
 
-![Three Travel Controls — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/V41_Travel_Day.png)
+![Three Travel Controls — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/V42_Travel_Day.png)
 
 
 
@@ -79,9 +79,9 @@ Completed Full Travel Days and Daily Events Only advance travel time once; with 
 
 Choose Wild Davokar / Forest, then **Daily Events Only** if you deliberately want a baseline day (no recorded Orientation). The example has no events. In the GM chat, the beginning/ending banners identify the current expedition day. There is no need to generate more events simply because the result is uneventful.
 
-![Current v41 example: start, daily-events outcome and end of the travel day.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.24/assets/guide/wiki-v41/Travel_Day_Chat.png)
+![Current v42 example: start, daily-events outcome and end of the travel day.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/wiki-v42/Travel_Day_Chat.png)
 
-*Current v41 example: start, daily-events outcome and end of the travel day.*
+*Current v42 example: start, daily-events outcome and end of the travel day.*
 
 
 When Ruins is selected, the card announces the discovered site and its maximum finds. Use **Explore** to move to the Exploration tab; the discovery itself did not search the site. For the full discovery sequence with corresponding cards, follow [Worked Example: Ruin Discovery](Worked-Example-Ruin-Discovery).
