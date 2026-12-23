@@ -341,3 +341,5 @@ Actual Foundry world testing remains pending.
 
 
 Version 1.1.22 / Package v39: shared selection editors, per-PC tracking, clickable art, history source and actor filters, compact chat preferences, guide/wiki rewritten. Existing content counts unchanged: 44 tables, 2228 table rows, 608 Items, 34 journals, 1949 pages. Mock Foundry regression tests and browser fixture are required before publication; live Foundry testing is recommended.
+
+Version 1.1.23 / Package v40: compact responsive health dashboard, legend, threshold label/marker colors, context-sensitive scene-end confirmations, consolidated stats and safe mode changes, compact shared editors, random stigma tooltip, timing-aware loss triggers, recovery chat/art/history, status cleanup and title-bar closure. Recheck corruption on Resolute changes; preserve official core 1e pp. 176–177 and errata; original narrative material remains optional. Rendered mock Foundry screenshots and workflow tests; live world validation remains separate.

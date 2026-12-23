@@ -7,7 +7,7 @@
 Use the individual buttons when the GM needs one event — for example, an encounter during a rest, a misfortune triggered by a failed player test, or a new ruin outside the travel sequence. Set Region and Habitat first. None of these actions completes an expedition day. Unlike raw Direct Tables, these controls resolve their prescribed follow-ups.
 
 
-![Standalone Actions — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Travel_Actions.png)
+![Standalone Actions — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Travel_Actions.png)
 
 
 

@@ -1327,3 +1327,33 @@ console.log('PASS: v38 threshold, integrated transformation, stigma assignment a
  await t.recoverable('advanceDay');assert.equal(t.expedition().health[u].temp,3);
 }
 console.log('PASS: v39 recurring rule edit is in-place; on-assignment/daily history and Actor attribution; pause prevents repeat.');
+// v40 compact interface, threshold rules and tracking transitions.
+{
+ const a=damageActor('Ari','V40'),u=a.uuid;
+ const t=await setup({guideActors:[a],expeditionRecord:{roster:[u],health:{[u]:{mode:'console',res:13,temp:4,perm:2,tough:9,max:14}},stigmas:[]},dice:[['1d4',1],['1d68',1],['1d4',1]]});
+ assert.match(t.content,/id="healthLegend"/);assert.match(t.content,/Random Stigma/);assert.doesNotMatch(t.content,/data-act="(?:newCondition|corNew|stigmaNew)"/);
+ await t.recoverable('corruptionApply',{actorUuid:u,type:'temporary',direction:'add',formula:'1',test:'none',mod:0,mode:'console'});const mark=Object.values(t.expedition().stigmaSuggestions)[0];assert.equal(mark.permanent,false);
+ await t.recoverable('stigmaAssign',{...mark,days:1});
+ await t.recoverable('corruptionApply',{actorUuid:u,type:'temporary',direction:'add',formula:'1',test:'none',mod:0,mode:'console'});assert.equal(t.expedition().health[u].perm,4,'further gain adds official 1d4 permanent');
+ await t.recoverable('advanceDay');assert.equal(t.expedition().stigmas[0].healed,true);assert.match(t.joined(),/TEMPORARY STIGMA HEALED/);assert.match(t.joined(),/duration elapsed/);t.done();
+}
+{
+ const a=damageActor('Ari','V40P'),u=a.uuid;
+ const t=await setup({guideActors:[a],expeditionRecord:{roster:[u],health:{[u]:{mode:'console',res:13,temp:0,perm:8,tough:9,max:14}},stigmas:[{id:'s',actorUuid:u,catalogId:'S019',permanent:true,expires:null,day:0}]}});
+ await t.recoverable('corruptionApply',{actorUuid:u,type:'permanent',direction:'subtract',formula:'2',test:'none',mod:0,mode:'console'});
+ assert.equal(t.expedition().stigmas[0].healed,true);assert.match(t.joined(),/PERMANENT STIGMA HEALED/);assert.match(t.joined(),/Permanent 8 → 6/);assert.ok(t.expedition().history.some(r=>r.kind==='stigma'&&r.detail.summary.includes('below threshold')));
+}
+{
+ const a=damageActor('Ari','V40Switch'),u=a.uuid;
+ for(const k of ['accurate','cunning','discreet','persuasive','quick','resolute','strong','vigilant'])a.system.attributes[k]??={total:13,value:13,temporaryMod:0};
+ a.system.health.corruption={temporary:0,permanent:2};
+ const attrs=Object.fromEntries(Object.keys(a.system.attributes).map(k=>[k,a.system.attributes[k].total]));
+ const initial={roster:[u],health:{[u]:{mode:'sheet',res:attrs.resolute,temp:0,perm:2,tough:12,max:15}}};
+ const t=await setup({guideActors:[a],expeditionRecord:initial});
+ await t.recoverable('healthChange',{actorUuid:u,values:{mode:'console',attributes:attrs,res:attrs.resolute,tough:8,max:15,temp:0,perm:2}});
+ assert.equal(a.system.health.toughness.value,12);assert.equal(t.expedition().health[u].tough,8);assert.match(t.joined(),/TRACKING MODE CHANGED/);
+ await t.recoverable('healthChange',{actorUuid:u,adopt:true,values:{mode:'sheet',attributes:attrs,res:attrs.resolute,tough:12,max:15,temp:0,perm:2}});assert.equal(t.expedition().health[u].tough,12);
+ const blocked=await setup({guideActors:[a],expeditionRecord:{...initial,conditions:[{...disease('blocked','Weak Disease',a,{status:'GM Adjudication'}),score:0,initial:10,actorUuid:u,status:'GM Adjudication'}]}});
+ await assert.rejects(blocked.recoverable('healthChange',{actorUuid:u,values:{mode:'console',attributes:attrs,res:attrs.resolute,tough:8,max:15,temp:0,perm:2}}),/Recover or remove active attribute penalties/);
+}
+console.log('PASS: v40 compact layout, official repeated threshold consequence, both stigma recoveries, explicit mode switch and GM-adjudication penalty guard.');

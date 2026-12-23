@@ -5,7 +5,7 @@
 ## What these sections do
 Use Daily Condition Resolution when a whole day elapses outside travel or exploration. Use Party Health Overview whenever you need to review or change one character's current values. The top button advances time; the shared health buttons do not. Start here before configuring diseases or corruption.
 ## 1. Complete a day of downtime
-![Daily Condition Resolution at the top of Conditions](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Daily_Conditions.png)
+![Daily Condition Resolution at the top of Conditions](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Daily_Conditions.png)
 
 1. Open **Conditions**. Check the current expedition day and consecutive downtime.
 2. Click **Advance Day & Resolve Conditions** when the party has spent a day resting, recovering or remaining in town. The internal elapsed-day counter advances once, and eligible daily conditions, corruption and stigma expiry resolve.
@@ -14,19 +14,31 @@ Use Daily Condition Resolution when a whole day elapses outside travel or explor
 Travel and exploration days use their respective tabs. Neither advancing a day nor recovering from disease automatically clears temporary corruption.
 
 ## 2. Select and manage a PC
-![Select a PC in Party Health Overview; shared actions below the roster](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Party_Health.png)
+![Compact dashboard with side-by-side Toughness and Corruption, mixed tracking modes and a selected PC](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Party_Health.png)
 
-1. Click the PC's row to select it. The shared action row at the bottom applies to that character only. Click the portrait instead to open the Actor sheet.
-2. Read Toughness (green, current/maximum) and combined Corruption (gold temporary, purple permanent). Threshold is half Resolute rounded up; the right-hand value turns bright red at the abomination limit. A stigma marker indicates an active mark and navigates to its management section.
-3. Click **Adjust Toughness** to heal or damage by a number or dice formula. The value stays between zero and maximum. For example, change 9/14 by healing 1d4; a roll of 3 results in 12/14.
-4. Click **Edit / Link Health** to review all eight attributes, current/maximum Toughness and both corruption values.
-   - **Sheet Linked — Adopt Sheet:** read actual sheet health and effective attributes; subsequent console-managed damage/corruption updates the sheet, and disease penalties use module-owned effects.
-   - **Sheet Linked — Write Entered Health:** explicitly synchronize the entered Toughness and corruption; derived maximum Toughness and attributes remain on the sheet.
-   - **Console Only:** maintain independent effective attributes and health locally. Neither daily nor one-off effects modify the Actor.
-   ![Edit and link health dialog with all eight attributes](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Health_Editor.png)
-5. Select **Clear Temp. Corruption** for the selected PC; use **End Scene** for eligible party-wide clearing. This is not a day advancement.
+*Compact dashboard with side-by-side Toughness and Corruption, mixed tracking modes and a selected PC.*
 
-Changing tracking mode with active attribute penalties is deliberately blocked until the GM recovers/removes those penalties, to prevent double application. Review legacy conditions where tracking was configured individually. No unrelated Actor effects are removed.
+1. Click a character row. Its highlight identifies the PC that the shared buttons below the roster will affect. Click the portrait instead to open the sheet.
+2. Compare Toughness current/maximum and corruption total/Resolute. Purple represents permanent and gold temporary corruption; the two numbers below each corruption bar show their respective amounts. Threshold is half Resolute rounded up.
+3. Click **Legend** for a key to the tracking/state icons and threshold colors. The console remembers whether it is expanded. Linked and console-only tracking are independent of active party status; a stigma indicator opens Active Stigmas.
+4. Click **Edit Character Stats** to update current Toughness, corruption and console-only attributes. In linked mode the sheet controls attributes and derived maximum Toughness. Click **Clear Temp. Corruption** to clear just the selected PC; use **End Scene — Clear Party Temporary Corruption** for eligible party members.
+
+![Expand the legend whenever the status icons or color key need clarification](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Health_Legend.png)
+
+*Expand the legend whenever the status icons or color key need clarification.*
+
+| Threshold state | Cue | GM response |
+|---|---|---|
+| Below half Resolute (rounded up) | Green label and marker | Continue normally. |
+| Total reaches/exceeds that threshold | Orange label and marker | Review the integrated warning and choose a stigma when appropriate. |
+| Total reaches/exceeds Resolute | Bright red label, marker and total | Stop routine PC resolution and adjudicate the abomination. |
+
+At a narrow window width, the character name appears above the two shorter bars rather than crowding the columns.
+![Responsive dashboard at reduced window width](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Health_Narrow.png)
+
+*Responsive dashboard at reduced window width.*
+
+The selected action row replaces separate buttons for every character. You can scroll through party members and click a different PC before using the controls.
 
 See [Diseases and Infestations](Diseases-and-Infestations), [Corruption and Stigmas](Corruption-and-Stigmas), and [GM Tools](Direct-Tables-and-Options) for roster and default tracking options.
 
@@ -35,31 +47,57 @@ See [Diseases and Infestations](Diseases-and-Infestations), [Corruption and Stig
 
 Assume the party is resting for two days. On day 1, click **Advance Day & Resolve Conditions** once. Active conditions, recurring corruption and stigma expiry run automatically as applicable; on the second day, click once again. Do not separately advance the same time using GM Tools.
 
-![Current v39: an elapsed day produces compact disease/attribute and Toughness resolution chat for eligible tracked records.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Downtime_Chat.png)
+![Current v40: an elapsed day produces compact disease/attribute and Toughness resolution chat for eligible tracked records.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/wiki-v40/Downtime_Chat.png)
 
-*Current v39: an elapsed day produces compact disease/attribute and Toughness resolution chat for eligible tracked records.*
+*Current v40: an elapsed day produces compact disease/attribute and Toughness resolution chat for eligible tracked records.*
 
 If no tracked effect produces a message, a separate downtime banner is not guaranteed: the expedition counters and history still show completion. View consecutive and cumulative downtime in [GM Tools → Expedition Day](Expedition).
 
 ## Worked example: take damage or heal now
 
-Select Boru in Party Health. Choose **Adjust Toughness**, Damage, fixed amount 2, Apply. Starting 14/15 becomes 12/15. Use Heal or a dice formula when appropriate. The result card reports actual Toughness before/after; compare the health bar.
+Boru takes 2 damage, beginning at 14/15. Select Boru, click **Edit Character Stats**, choose **Sheet Linked — Write Toughness & Corruption to Sheet**, change Current Toughness to 12 and click Apply. Leave both corruption values unchanged. His sheet and health bar now show 12/15. To heal later, enter the resulting current Toughness, without exceeding the maximum. Roll any healing dice in Foundry first, then enter the result. Console-only PCs can edit the same field without writing to the sheet.
 
-![Health Updated: Boru takes 2 Toughness damage; current value changes from 14 to 12 of 15.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Health_Adjust_Chat.png)
+![Edit Character Stats includes all eight attributes and health/corruption fields](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Health_Editor.png)
 
-*Health Updated: Boru takes 2 Toughness damage; current value changes from 14 to 12 of 15.*
+*Edit Character Stats includes all eight attributes and health/corruption fields.*
+![Health Updated confirms the actual Toughness before and after the change](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/wiki-v40/Health_Adjust_Chat.png)
 
+*Health Updated confirms the actual Toughness before and after the change.*
 
-## Edit / Link Health: choose the correct source
+## Switching tracking modes: choose the source deliberately
 
-This form is for deliberate setup or synchronization, not for scheduling damage. With linked mode, derived sheet values are read-only; adopt reads sheet values, write-entered-health explicitly writes editable health/corruption values, and Console Only maintains its own values. Existing Actor effects are preserved; switching with active disease penalties requires recovery/review. A saved health change is confirmed by a Health Updated card (or corruption threshold card if applicable) and logged. View this card using **Chat** in History.
+| Mode | What is used on Apply |
+|---|---|
+| Console Only | The displayed editable values become independent local values. Future console effects do not update the Actor. |
+| Sheet Linked — Adopt Sheet | Sheet values become authoritative; differing console values are replaced. |
+| Sheet Linked — Write Toughness & Corruption to Sheet | Entered current Toughness and both corruption values are written; attributes and maximum Toughness still come from the sheet. |
+
+**Example:** Idogai has 14/14 on the sheet. Switch to Console Only, set Toughness to 10/14 and apply. The sheet stays 14/14. Re-link by adopting the sheet to return the console to 14/14; choose Write Toughness & Corruption to Sheet to transfer 10/14 instead. The confirmation shows differing attributes, Toughness, corruption and threshold, and explicitly warns when the new values meet a corruption limit. Cancel preserves both sets of values. Changing the dropdown without applying preserves the editable draft.
+
+![Before switching, review the differences and confirm only if the new source is correct](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Mode_Switch_Confirm.png)
+
+*Before switching, review the differences and confirm only if the new source is correct.*
+![Tracking Mode Changed is recorded in chat and history, including the old and new modes](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/wiki-v40/Mode_Changed_Chat.png)
+
+*Tracking Mode Changed is recorded in chat and history, including the old and new modes.*
+
+Unresolved attribute penalties (including conditions awaiting adjudication) block switching so a managed modifier is not lost or applied twice. Resolve or remove the condition safely first. Existing disease records, recurring corruption rules and stigmas are otherwise retained; future effects use the selected mode. Recovery follows normal rules. Reconcile any threshold consequences caused by manual synchronization with the GM instead of automatically adding corruption a second time.
+
+The chat and History retain prior changes; they are not a full character backup. Back up the world before major changes.
 
 ## End a scene
 
-Select **Clear Temp. Corruption** for one PC or **End Scene — Clear Party Temporary Corruption** for the party. Confirm if enabled. This does not advance time or remove permanent corruption. It is independent of scheduled temporary stigma recovery.
+Select **Clear Temp. Corruption** for one PC or **End Scene — Clear Party Temporary Corruption** for the party. Confirm the selected scope if enabled; No/Cancel leaves values untouched. This does not advance time or remove permanent corruption. It is independent of scheduled temporary stigma recovery.
 
-![Current v39 end-of-scene note: selected temporary corruption cleared; no expedition time advanced.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Scene_End_Chat.png)
+![Current v40 end-of-scene note: selected temporary corruption cleared; no expedition time advanced.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/wiki-v40/Scene_End_Chat.png)
 
-*Current v39 end-of-scene note: selected temporary corruption cleared; no expedition time advanced.*
+*Current v40 end-of-scene note: selected temporary corruption cleared; no expedition time advanced.*
 
 
+
+![Only the selected character’s temporary corruption is cleared](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_PC_Clear_Confirm.png)
+
+*Only the selected character’s temporary corruption is cleared.*
+![Party-wide confirmation explicitly names the party scope](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Party_Clear_Confirm.png)
+
+*Party-wide confirmation explicitly names the party scope.*

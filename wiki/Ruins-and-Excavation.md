@@ -7,7 +7,7 @@
 Track a site discovered in Adventure or drawn directly, decide who searches and which tests to use, and recover a limited number of actual finds. You may revisit previously saved sites. Each completed search day counts as one expedition day, with the site’s own day count tracked separately.
 
 
-![Track and Search a Ruin — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Excavation_Ruin.png)
+![Track and Search a Ruin — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Excavation_Ruin.png)
 
 
 
@@ -77,13 +77,13 @@ Use Exploration → Discovered Ruins to reopen a previously saved site. Clear Ru
 
 ## Discovered Ruins
 
-![Discovered ruins](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Expedition_Ruins.png)
+![Discovered ruins](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Expedition_Ruins.png)
 
 ## Step-by-step controls and matching chat
 
 ### 1. Ruin Details — capacity and active site
 
-![Ruin Details: maximum and remaining capacity.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Excavation_Ruin.png)
+![Ruin Details: maximum and remaining capacity.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Excavation_Ruin.png)
 
 *Ruin Details: maximum and remaining capacity.*
 
@@ -96,7 +96,7 @@ Enter the new **Maximum Site Finds**, then select **Adjust Maximum Finds**. Exam
 
 ### 2. Search Party — Vigilant tests
 
-![Search Party: select the search method, participating PCs and sparse-site option.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Excavation_Party.png)
+![Search Party: select the search method, participating PCs and sparse-site option.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Excavation_Party.png)
 
 *Search Party: select the search method, participating PCs and sparse-site option.*
 
@@ -109,7 +109,7 @@ Click **Roll PC Tests**; choose automatic/manual outcomes for each named PC or N
 
 ### 3. Stationary Discreet Test — danger of remaining in place
 
-![Stationary Discreet Test: choose the tester or manual target.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Excavation_Stationary.png)
+![Stationary Discreet Test: choose the tester or manual target.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Excavation_Stationary.png)
 
 *Stationary Discreet Test: choose the tester or manual target.*
 
@@ -128,9 +128,9 @@ Select Automatic or choose a PC/GM target. Enable automatic checks for search da
 
 Press **Resolve Search Day** only when ready to search. Read the opening and closing cards. Distinguish passed tests, recovered finds and remaining cap; apply the encounter narration as desired. With manual completion, resolve the pending day once you finish playing out the scene.
 
-![Current v39 search-day chat example: start, find and end summary.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Search_Day_Chat.png)
+![Current v40 search-day chat example: start, find and end summary.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/wiki-v40/Search_Day_Chat.png)
 
-*Current v39 search-day chat example: start, find and end summary.*
+*Current v40 search-day chat example: start, find and end summary.*
 
 
 ### 5. Discovered Ruins — return to an earlier site

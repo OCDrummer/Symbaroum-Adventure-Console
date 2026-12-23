@@ -6,16 +6,16 @@
 
 Manage the party and preferences before play, and use treasure or table draws for one-off GM needs. Roster/option changes affect what is available elsewhere; the two generation sections produce chat results without consuming a full day.
 ## 1. Party Roster
-![Central party roster](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_GM_Roster.png)
+![Central party roster](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_GM_Roster.png)
 
-![Search available world Actors by name or UUID](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_GM_Roster_Search.png)
+![Search available world Actors by name or UUID](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_GM_Roster_Search.png)
 
 1. Open **GM Tools → Party Roster**. Search by name or Actor UUID, then select Add for the correct Actor; alternatively use the automatic party or drag a world Actor into the roster.
 2. Click portraits to open sheets. Set statuses to exclude absent or transformed members. Removing a PC suspends their daily effects rather than deleting their records. Roster edits affect selectors and health bars; they do not generate adventure chat cards.
 3. Adventure guides, Exploration searches and all Conditions editors draw from this same roster. Avoid maintaining independent party lists.
 
 ## 2. Treasure Generation
-![Treasure generation options](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_GM_Treasure.png)
+![Treasure generation options](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_GM_Treasure.png)
 
 Choose Random Finds or a category, then enter a fixed quantity or dice (e.g. 1d6). Quantity rolls once and results are numbered. Click the result's journal artwork/link for reference; drag its native Item link to an Actor sheet. See [Treasure Generation and Items](Treasure-Generation-and-Items).
 
@@ -23,13 +23,13 @@ Choose Random Finds or a category, then enter a fixed quantity or dice (e.g. 1d6
 
 Choose Books, enter 2 for quantity, then click Generate Treasure. Read the batch banner followed by the two numbered item cards. An input of 1d6 would roll the quantity once; result rolls are separate. Drag the native Item link to award the treasure. 
 
-![Current v39 treasure batch: separate item results under a single Generating Books banner.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Treasure_Chat.png)
+![Current v40 treasure batch: separate item results under a single Generating Books banner.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/wiki-v40/Treasure_Chat.png)
 
-*Current v39 treasure batch: separate item results under a single Generating Books banner.*
+*Current v40 treasure batch: separate item results under a single Generating Books banner.*
 
 
 ## 3. Direct Tables
-![Direct table search and draw](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_GM_Direct.png)
+![Direct table search and draw](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_GM_Direct.png)
 
 Search the table name, choose fixed or dice quantity (0–100), then draw. Ruin draws establish a site; most other direct draws do not advance time. History labels these as **Manual Draw**, distinguishing them from travel and exploration. Use the single **[Expedition History](Expedition)** section instead.
 
@@ -37,13 +37,13 @@ Search the table name, choose fixed or dice quantity (0–100), then draw. Ruin 
 
 Search Tables for Books, choose Books from the table selector, type 2, then click **Draw Selected Table**. The batch identifies this as a Direct Table Draw rather than the Treasure procedure. Each numbered result is independent; it does not consume site cap or advance time.
 
-![Current v39 direct table draw: Books quantity 2 and two results.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Direct_Draw_Chat.png)
+![Current v40 direct table draw: Books quantity 2 and two results.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/wiki-v40/Direct_Draw_Chat.png)
 
-*Current v39 direct table draw: Books quantity 2 and two results.*
+*Current v40 direct table draw: Books quantity 2 and two results.*
 
 
 ## 4. Options before play
-![Options including tracking, stigma and chat preferences](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_GM_Options.png)
+![Options including tracking, stigma and chat preferences](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_GM_Options.png)
 
 - **Confirmations:** clearing/replacing tracked ruins, clearing temporary corruption (default on), optional downtime confirmation (default off).
 - **Day completion:** automatically complete generated travel/search days by default; manual completion requires a final explicit completion.

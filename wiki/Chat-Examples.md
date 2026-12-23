@@ -13,7 +13,7 @@ Most examples are embedded directly in their corresponding action guide. Use the
 
 ## Additional chat examples
 
-These retained earlier captures illustrate the same underlying workflow; current v39 screenshots are included in the action guides.
+These retained earlier captures illustrate the same underlying workflow; current v40 screenshots are included in the action guides.
 
 [Home](Home) · [Getting Started](Getting-Started) · [Probability Reference](Probability-Orientation-and-Daily-Events)
 
@@ -87,4 +87,4 @@ Automatic disease cards display the actual attribute test target and each d20 re
 
 Optional direct or rolled damage appears alongside any attribute result. In this example a 1d4 roll inflicts 3 current Toughness points (12 → 9 of 15). The card identifies the Actor and sheet result. Console Only updates the local tracked values, not the Actor.
 
-![Combined attribute and Toughness resolution — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Condition_Chat.png)
+![Combined attribute and Toughness resolution — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Condition_Chat.png)

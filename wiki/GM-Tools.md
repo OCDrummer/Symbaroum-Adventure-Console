@@ -18,7 +18,7 @@ Use GM Tools to establish the party once, manage expedition time and the audit l
 | Direct Tables | Roll a specific table without running a day or automatic follow-ups |
 | Options | Customize confirmations, day completion, health mode, stigma handling, chat display and reset choices |
 
-![Roster example: search a world Actor by name or UUID rather than scrolling a long list.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_GM_Roster_Search.png)
+![Roster example: search a world Actor by name or UUID rather than scrolling a long list.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_GM_Roster_Search.png)
 
 *Roster example: search a world Actor by name or UUID rather than scrolling a long list.*
 
@@ -35,9 +35,9 @@ Use GM Tools to establish the party once, manage expedition time and the audit l
 2. Open **Expedition History** to filter what happened, including the source and any known PC. Click portrait, result art or Chat for details.
 3. Export your record if needed. Archive retention and clear/reset actions do not undo Actor updates or awarded Items.
 
-![Current v39 direct-table chat: one batch banner and numbered results with native Item links.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Direct_Draw_Chat.png)
+![Current v40 direct-table chat: one batch banner and numbered results with native Item links.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/wiki-v40/Direct_Draw_Chat.png)
 
-*Current v39 direct-table chat: one batch banner and numbered results with native Item links.*
+*Current v40 direct-table chat: one batch banner and numbered results with native Item links.*
 
 
 ## Use the detailed guides

@@ -5,7 +5,7 @@
 ## What these sections do
 Use Expedition Day to review and correct time counts without conflating travel, exploration and downtime; use Expedition History for the single audit trail of events and effect changes. This is where the GM returns to chat or journal cards instead of maintaining duplicate recent-results sections.
 ## 1. View or reset day counts
-![Expedition counters and reset controls](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Expedition_Day.png)
+![Expedition counters and reset controls](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Expedition_Day.png)
 
 1. Open **GM Tools → Expedition Day**. Travel days, exploration days, cumulative downtime and consecutive downtime have separate counts.
 2. Complete travel in Adventure, search in Exploration and downtime in Conditions. The consecutive downtime counter resets when travel or exploration completes. Cumulative downtime remains until explicitly changed/reset.
@@ -14,7 +14,7 @@ Use Expedition Day to review and correct time counts without conflating travel, 
 If manual completion is enabled, complete the pending day in its original tab before starting another. Do not resolve conditions twice for the same day.
 
 ## 2. Find and review history
-![History with source, actor and event filters](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Expedition_History.png)
+![History with source, actor and event filters](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Expedition_History.png)
 
 1. Open **GM Tools → Expedition History**. Filter by text, event type, source or PC, and page through results. Include archives to search older entries.
 2. Inspect source labels: manual draws, travel, exploration, daily resolution, one-time/on-assignment effects, and manual adjustments. Known PC associations include the portrait and character name; unassigned group results are not attributed to a random PC.
@@ -29,7 +29,7 @@ Disabling history asks for confirmation, then clears active and archived records
 
 The party has three travel days, two exploration days and four downtime days: nine completed days; expedition day 10 is next. If you have been in the current town for two days, set consecutive downtime to 2, not 4. In this example, **Adjust Day Counts** corrects the displayed counts without executing effects. **Advance Day Manually** counts as a downtime day and executes eligible effects, just like Conditions → Advance Day & Resolve Conditions.
 
-![When time actually advances, eligible conditions can produce these cards. Adjusting counters alone does not rerun conditions.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Downtime_Chat.png)
+![When time actually advances, eligible conditions can produce these cards. Adjusting counters alone does not rerun conditions.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/wiki-v40/Downtime_Chat.png)
 
 *When time actually advances, eligible conditions can produce these cards. Adjusting counters alone does not rerun conditions.*
 
@@ -42,11 +42,11 @@ Reset All Day Counts preserves elapsed time used by conditions and stigma durati
 3. Read the entry's day, source and before/after changes. Click **Chat** to open the original result if it still exists. Click the PC portrait to open the sheet.
 4. Remove filters when looking for group travel/search results, because not every result is associated with a PC.
 
-![Current v39 history filtered to Boru corruption changes.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/History_Filtered.png)
+![Current v40 history filtered to Boru corruption changes.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/wiki-v40/History_Filtered.png)
 
-*Current v39 history filtered to Boru corruption changes.*
+*Current v40 history filtered to Boru corruption changes.*
 
-![The matching ordinary corruption chat card that produced the one-time result.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Corruption_Ordinary_Chat.png)
+![The matching ordinary corruption chat card that produced the one-time result.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/wiki-v40/Corruption_Ordinary_Chat.png)
 
 *The matching ordinary corruption chat card that produced the one-time result.*
 

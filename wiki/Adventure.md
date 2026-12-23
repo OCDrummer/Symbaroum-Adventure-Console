@@ -16,7 +16,7 @@ Use Adventure to run a day of overland or water travel, determine whether the pa
 | Travel-day controls | Complete an entire travel sequence, or use split controls | Numbered start/end chat banners, event cards, optional new ruin and daily condition effects |
 | Standalone Actions | Generate a specific kind of event at any time | Isolated result card and required follow-ups; no full day |
 
-![Adventure tab: controls for location, travel sequence and standalone events.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Travel_Day.png)
+![Adventure tab: controls for location, travel sequence and standalone events.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/V40_Travel_Day.png)
 
 *Adventure tab: controls for location, travel sequence and standalone events.*
 
@@ -29,9 +29,9 @@ Use Adventure to run a day of overland or water travel, determine whether the pa
 4. Read the GM-only cards. Expand encounter narration and decide which scene applies. If you discover a ruin, click **Explore** to switch to Exploration; the site already has a maximum find count.
 5. The completed day advances the expedition and eligible daily effects once. If manual completion is enabled, finish the pending day when play is complete. Review [History](Expedition).
 
-![Current v39 travel-day chat example: numbered start/end and the generated event result.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Travel_Day_Chat.png)
+![Current v40 travel-day chat example: numbered start/end and the generated event result.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.23/assets/guide/wiki-v40/Travel_Day_Chat.png)
 
-*Current v39 travel-day chat example: numbered start/end and the generated event result.*
+*Current v40 travel-day chat example: numbered start/end and the generated event result.*
 
 
 ## Use the detailed section guides
