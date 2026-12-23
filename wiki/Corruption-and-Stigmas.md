@@ -1,31 +1,34 @@
 # Conditions — Corruption and Stigmas
-## Manage corruption
+## 1. Add, subtract or schedule corruption
+![Corruption Management editor](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Corruption_Management.png)
 
+1. Select **New Condition**, then choose the PC, Temporary or Permanent, Add or Subtract, and a fixed amount or dice expression.
+2. Select timing: immediate, every day, or both. Select No Test or apply on a passed/failed Resolute test; a signed modifier is available for either test outcome and disabled for No Test.
+3. The source indicator matches Party Health. Console Only still accumulates values in the local progress bars; Sheet Linked writes to the Actor.
+4. Click the save/apply button. Immediate operations resolve now; recurring rules appear in the list.
 
-![Illustrative renderer screenshot](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.21/assets/guide/V38_Corruption_Management.png)
+**Example:** +1 temporary per day without a test represents a corrupting location. To represent recovery, subtract 1d4 temporary on a successful Resolute test with +2. Corruption cannot become negative.
 
-Choose the PC, Temporary or Permanent, Add or Subtract, fixed/dice amount and either no test, apply on successful Resolute test, or apply on failed Resolute test. Enter a signed test modifier. Apply immediately or schedule for each completed day. Pause or remove recurring rules. Edit / Link Health controls whether the sheet or local health is authoritative. A source mismatch pauses recurring resolution until reviewed.
+## 2. Edit an existing recurring rule
+![Select one recurring rule to populate its shared editor](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Corruption_Editing.png)
 
-### Rules and thresholds
-Symbaroum 1e Core Rulebook p. 176 and official errata v1.14: threshold = Resolute divided by two, rounded up. Combined temporary and permanent corruption at or above it causes a stigma; further corruption gained at/above the threshold has a 1d4 permanent corruption consequence. The module applies that consequence to its positive corruption operations reaching or exceeding the threshold. Total corruption at or above Resolute is the abomination limit. Example: Resolute 13, threshold 7; Temporary 4 + Permanent 2 = 6. Adding 1 temporary reaches threshold. If the consequence roll adds 2 permanent, the total becomes 9/13. A temporary stigma normally lasts one day; a permanent stigma persists until permanent corruption falls below threshold, unless the GM overrides duration. Temporary corruption clearing at scene end is separate from stigma expiry. The GM adjudicates exceptions. See [official errata](https://freeleaguepublishing.com/wp-content/uploads/2023/08/Symbaroum_Errata_v1.14-1.pdf).
+Select the specific rule, not merely the character; save edits without applying an extra day's corruption. Use the shared Apply Now, Pause/Resume or Remove actions as appropriate. Removing a schedule does not reverse previously applied corruption. Click PC art to open the sheet. Each actual application and configuration change is recorded in [Expedition History](Expedition), if enabled.
 
-## Threshold warnings
+## 3. Understand thresholds
+Symbaroum 1e Core Rulebook p. 176 and [official errata v1.14](https://freeleaguepublishing.com/wp-content/uploads/2023/08/Symbaroum_Errata_v1.14-1.pdf): corruption threshold is half Resolute rounded up. Combined temporary and permanent corruption reaching the threshold produces a stigma. The console's positive corruption operation reaching/above threshold applies its 1d4 permanent consequence. Total corruption at or above Resolute is the abomination limit. Example: Resolute 13, threshold 7, temporary 4 and permanent 2. Add 1 temporary; if the 1d4 consequence is 2, total becomes 9/13. GM adjudicates exceptions.
+![Integrated threshold warning with PC portrait and stigma illustration](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Stigma_Chat.png)
 
+The single prominent card shows values, the consequence, and the stigma suggestion. Click PC art for the Actor, stigma art for the Journal. Default is GM approval; set automatic or manual selection and the collection in **[GM Tools → Options](Direct-Tables-and-Options)**. External sheet changes are detected while the console is open; after reopening only the net change can be detected. The GM checks the rule consequence; no duplicate automatic 1d4 is added.
 
-![Illustrative renderer screenshot](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.21/assets/guide/V38_Stigma_Chat.png)
+## 4. Assign, edit or heal a stigma
+![Compact stigma roster and inline assignment editor](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Stigmas.png)
 
-A single warning card includes the portrait, change, threshold, consequence and suggested stigma (if not already assigned). Choose Assign This Stigma or Choose Another, then review the entry. The suggestion is not applied automatically. External changes are monitored while the console is open; on reopening only the net change can be detected, and the GM verifies any consequence already applied by the game system. No duplicate automatic 1d4 is added to an externally changed sheet.
+1. Select **Assign Stigma** for a new mark, or click an existing row to edit it. Select PC and collection, filter by name, choose an entry or randomize. Preview the art and description. Click art to open the Journal.
+2. Temporary marks default to one elapsed expedition day. Permanent marks normally persist until permanent corruption falls below the threshold. Enable override to set a different temporary duration or prevent automatic permanent recovery.
+3. Save; select the existing record for Heal or Delete. Heal records recovery; Delete corrects a mistaken assignment. Changing notes alone does not restart its duration. See **[Party Health](Party-Health-and-Downtime)** for stigma indicators.
+4. The companion workbook combines 18 paraphrased published examples and 50 original stigmas with an origin column. The verified published examples are not an exhaustive survey of every rulebook.
 
-## Active stigmas
+## 5. Abomination
+![High-priority integrated abomination warning](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Abomination_Chat.png)
 
-
-![Illustrative renderer screenshot](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.21/assets/guide/V38_Stigmas.png)
-
-Assign manually by selecting an entry, character, duration and override; heal or delete assigned marks. Heal records recovery; delete corrects a mistaken assignment. Published-source examples are paraphrased with original GM narration, and 50 new entries are clearly marked Original. The verified examples are not an exhaustive survey of every rulebook. A companion worksheet contains a combined stigma tab with source/origin and an abomination transformation tab.
-
-## Abomination
-
-
-![Illustrative renderer screenshot](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.21/assets/guide/V38_Abomination_Chat.png)
-
-If total reaches or exceeds Resolute, the more prominent single red card replaces the lesser threshold warning for that change, with a randomly suggested transformation, art, read-aloud and GM guidance. The PC is marked Abomination and suspended from routine daily resolution; the GM adjudicates control, stats and the scene. The 50 transformations are original narrative suggestions, not automatic creature stat blocks. Undo or reversal requires GM review; reducing corruption does not automatically restore a transformed character.
+At or above Resolute, the single pronounced red warning supersedes the ordinary threshold warning for that operation. The PC is marked Abomination and excluded from routine resolution. The suggested transformation has original narration, artwork and GM guidance. Choose or reroll a transformation with the controls within the same card; no automatic Actor conversion or stat block is applied. The GM decides control, scene consequences and any reversal. There are 50 original transformations in the Journal and companion workbook.

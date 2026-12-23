@@ -10,7 +10,7 @@ This module has been tested on Foundry V13.
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.21**
+**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.22**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 
@@ -22,8 +22,9 @@ Alternatively, download the ZIP from [Releases](https://github.com/OCDrummer/Sym
 
 Back up your world, enable **Symbaroum — Adventure Console**, and open the world as GM. World content installs automatically; no installer macro or confirmation is required. Wait for the completion notification. Interrupted installations retry automatically and resume on the next GM load. Run the macro of the same name from the Macro Directory or hotbar. Click the same macro again to close the console, and again to reopen it with its saved preferences. The toggle waits for active operations to complete. The GM User Guide is in the module's journal folder.
 
-## Version 1.1.21 (Package v38)
+## Version 1.1.22 (Package v39)
 
+- **v39:** selectable PC/condition/stigma/recurring-corruption rows with shared editors and actions; central tracking mode with all eight attributes; clickable portraits/art; searchable source-aware history replacing Recent Results; daily chat preferences and expanded GM guide.
 - **Adventure:** numbered day banners, travel workflow, optional pending manual day completion.
 - **Exploration:** ruin management and saved sites, searches, stationary tests and finds.
 - **Conditions:** compact party health, immediate/daily diseases and infestations, independent attribute and Toughness changes, fixed/dice corruption additions and reductions, optional Resolute tests and modifiers, threshold and abomination warnings, individual stigma management.
@@ -38,8 +39,8 @@ See the [Wiki](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki) fo
 
 | Contents | Count |
 |---|---:|
-| Journal entries | 32 |
-| Journal pages | 1,831 |
+| Journal entries | 34 |
+| Journal pages | 1,949 |
 | Native roll tables | 44 |
 | Table results | 2,228 |
 | Native find Items | 608 |

@@ -1,5 +1,5 @@
 # Symbaroum — Adventure Console
-**Version 1.1.21 · Package v38 · Foundry VTT 13**
+**Version 1.1.22 · Package v39 · Foundry VTT 13**
 
 An unofficial Symbaroum GM companion. Four tabs: Adventure, Exploration, Conditions, and GM Tools. Generate travel encounters, investigate ruins, manage the party's health and corruption, and maintain the expedition record.
 
@@ -10,4 +10,4 @@ An unofficial Symbaroum GM companion. Four tabs: Adventure, Exploration, Conditi
 - [GM Tools: expedition days and history](Expedition), [roster, tables and options](Direct-Tables-and-Options)
 - [Chat examples](Chat-Examples) and probability reference in the sidebar.
 
-[Release and worksheet](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.21). The screenshots use simulated actors; validate sheet integration in a backup world before using it in a campaign.
+[Release and worksheet](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.22). The screenshots use simulated actors; validate sheet integration in a backup world before using it in a campaign.

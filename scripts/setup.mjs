@@ -8,7 +8,7 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum — Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = "1.1.21";
+const VERSION = "1.1.22";
 let catalogPromise, artworkCatalogPromise, consolePoolCatalog, consolePools, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false,sessionReady=false,findIndex;
 
 function flags(values) { return {[ID]: values}; }
@@ -117,14 +117,14 @@ function getItemLinkForCard(cardId) {
 }
 async function getPoolsForConsole() {
   const d=await catalog();
-  if(consolePoolCatalog!==d){consolePools=Object.fromEntries(Object.entries(d.pools).map(([key,rows])=>[key,rows.map(row=>({...row,html:d.cards[row.cardId].html}))]));consolePoolCatalog=d;}
+  if(consolePoolCatalog!==d){consolePools=Object.fromEntries(Object.entries(d.pools).map(([key,rows])=>[key,rows.map(row=>({...row,html:d.cards[row.cardId].html,img:d.cards[row.cardId].img}))]));consolePoolCatalog=d;}
   return consolePools;
 }
 async function getCorruptionCatalog(){const d=await catalog();return d.corruption??[];}
 async function getCardForConsole(id) {
   const d=await catalog(), card=d.cards[id];
   if(!card) throw new Error(`Unknown reference card: ${id}`);
-  return {cardId:id,n:card.title,html:card.html};
+  return {cardId:id,n:card.title,html:card.html,img:card.img};
 }
 async function folder(type) {
   const existing=game.folders.find(f=>f.type===type && flag(f,"kind")==="folder");
@@ -204,7 +204,7 @@ function refreshGuideHTML(before,c) {
   if(typeof before!=="string")return before;
   let clean=stripGuideArchives(before);
   // v37 reorganizes the managed guide blocks by tab. Preserve sibling GM notes.
-  if(c.html.includes("v1.1.21 / PACKAGE v38")||c.html.includes("v1.1.20 / PACKAGE v37")){
+  if(c.html.includes("v1.1.22 / PACKAGE v39")||c.html.includes("v1.1.21 / PACKAGE v38")||c.html.includes("v1.1.20 / PACKAGE v37")){
     if(clean.startsWith(c.html))return clean;
     const first=/^\s*<div\b[^>]*>/i.exec(clean);
     if(first && /v1\.1\.\d+ \/ PACKAGE v\d+/.test(clean)){
@@ -367,7 +367,7 @@ async function refreshManagedPages(entry,cards) {
       const before=page.text?.content,after=refreshGuideHTML(before,c);
       const update={_id:page.id};
       if(typeof after==="string" && before!==after)update["text.content"]=after;
-      if(c.html.includes("v1.1.21 / PACKAGE v38")||c.html.includes("v1.1.20 / PACKAGE v37")){if(page.name!==c.title)update.name=c.title;if(page.sort!==c.guidePage*100000)update.sort=c.guidePage*100000;}else if(c.guidePage===4 && page.name==="04 — Individual Travel Actions")update.name=c.title;
+      if(c.html.includes("v1.1.22 / PACKAGE v39")||c.html.includes("v1.1.21 / PACKAGE v38")||c.html.includes("v1.1.20 / PACKAGE v37")){if(page.name!==c.title)update.name=c.title;if(page.sort!==c.guidePage*100000)update.sort=c.guidePage*100000;}else if(c.guidePage===4 && page.name==="04 — Individual Travel Actions")update.name=c.title;
       if(Object.keys(update).length>1)updates.push(update);
       continue;
     }
@@ -616,8 +616,10 @@ Hooks.once("init",()=>{
 Hooks.on("renderChatMessageHTML",(_message,html)=>{activateChatItemDrag(ID,html);activateChatActorDrag(html);activateScaledQuantityRolls(ID,_message,html);
  if(!game.user.isGM)return;
  const root=html?.[0]??html;
- for(const el of root?.querySelectorAll?.("[data-ac-stigma],[data-ac-stigma-choice],[data-ac-card]")??[]){
-   el.addEventListener("click",async e=>{e.preventDefault();try{const {handleV38ChatAction}=await import("./console.mjs");await handleV38ChatAction({suggestion:el.dataset.acStigma??el.dataset.acStigmaChoice,choose:!!el.dataset.acStigmaChoice,card:el.dataset.acCard});}catch(error){ui.notifications.error(error.message);}});
+ for(const el of root?.querySelectorAll?.("[data-ac-actor]")??[]){el.addEventListener("click",e=>{e.preventDefault();game.actors.get(el.dataset.acActor?.replace(/^Actor\./,""))?.sheet?.render(true);});}
+ for(const el of root?.querySelectorAll?.("[data-ac-card]")??[]){el.addEventListener("click",async e=>{e.preventDefault();try{const p=await pageFor(el.dataset.acCard);p?.parent?.sheet?.render(true,{pageId:p.id});}catch(error){ui.notifications.error(error.message);}});}
+ for(const el of root?.querySelectorAll?.("[data-ac-stigma],[data-ac-stigma-choice],[data-ac-transform]")??[]){
+   el.addEventListener("click",async e=>{e.preventDefault();try{const {handleV38ChatAction}=await import("./console.mjs");await handleV38ChatAction({suggestion:el.dataset.acStigma??el.dataset.acStigmaChoice,choose:!!el.dataset.acStigmaChoice,card:el.dataset.acCard,transform:el.dataset.acTransform});}catch(error){ui.notifications.error(error.message);}});
  }
 });
 for(const kind of ["JournalEntry","JournalEntryPage","RollTable","TableResult","Macro","Item"]){

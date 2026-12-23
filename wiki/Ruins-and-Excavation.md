@@ -1,7 +1,7 @@
 # Ruins and Excavation
 
 
-![Track and Search a Ruin — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.21/assets/guide/V38_Excavation_Ruin.png)
+![Track and Search a Ruin — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Excavation_Ruin.png)
 
 
 
@@ -71,4 +71,4 @@ Use Exploration → Discovered Ruins to reopen a previously saved site. Clear Ru
 
 ## Discovered Ruins
 
-![Discovered ruins](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.21/assets/guide/V38_Expedition_Ruins.png)
+![Discovered ruins](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Expedition_Ruins.png)

@@ -338,3 +338,6 @@ pages and 17 wiki Markdown files reviewed; nineteen chat captures.
 Mock Foundry tests cover fixed/rolled damage, linked and tracking-only,
 recovery, zero, uncertain Actor and chat delivery, and old recovery tapes.
 Actual Foundry world testing remains pending.
+
+
+Version 1.1.22 / Package v39: shared selection editors, per-PC tracking, clickable art, history source and actor filters, compact chat preferences, guide/wiki rewritten. Existing content counts unchanged: 44 tables, 2228 table rows, 608 Items, 34 journals, 1949 pages. Mock Foundry regression tests and browser fixture are required before publication; live Foundry testing is recommended.
