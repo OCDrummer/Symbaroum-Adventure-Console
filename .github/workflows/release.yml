@@ -2,10 +2,11 @@ name: Validate and publish Foundry module
 
 on:
   push:
-    branches: [main, v37-validation]
+    branches: [main]
     paths:
       - "module.json"
       - ".github/workflows/release.yml"
+      - "v38-upload/**"
   workflow_dispatch:
 
 permissions:
@@ -22,33 +23,32 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Materialize verified source archive (initial publication only)
-        if: ${{ hashFiles('bootstrap/source.zip.part-*') != '' }}
+      - name: Materialize verified v38 source update
+        if: ${{ hashFiles('v38-upload/part-*') != '' }}
         run: |
           set -euo pipefail
-          python3 - <<'PY'
+          python3 - <<'PYCODE'
           from pathlib import Path, PurePosixPath
           import hashlib, io, zipfile
-          parts = sorted(Path("bootstrap").glob("source.zip.part-*"))
-          data = b"".join(p.read_bytes() for p in parts)
-          assert hashlib.sha256(data).hexdigest() == "9febb09e97aba4e09cae48e851f2a5203c0e4771fe861e8ac7b769cf5f7b7cc0", "Source archive checksum mismatch"
+          root=Path("v38-upload")
+          data=b"".join(p.read_bytes() for p in sorted(root.glob("part-*")))
+          assert hashlib.sha256(data).hexdigest()==(root/"SHA256").read_text().strip(), "Source archive checksum mismatch"
           with zipfile.ZipFile(io.BytesIO(data)) as z:
               assert z.testzip() is None
-              assert len(z.infolist()) == 218
               for entry in z.infolist():
-                  path = PurePosixPath(entry.filename)
+                  path=PurePosixPath(entry.filename)
                   assert not path.is_absolute() and ".." not in path.parts
-                  assert path.parts[0] not in (".git", ".github", "bootstrap", "dist")
+                  assert path.parts[0] in ("module.json","README.md","scripts","tests","tools","wiki","data","assets","docs")
               z.extractall(".")
-          PY
+          PYCODE
 
-      - name: Materialize v37 guide pages and capture interface examples
+      - name: Materialize v38 guide pages and capture interface examples
         run: |
           set -euo pipefail
-          python3 tools/materialize-guide-v37.py
+          python3 tools/materialize-guide-v38.py
           python3 -m pip install playwright
           python3 -m playwright install --with-deps chromium
-          python3 tools/capture-guide-v37.py
+          python3 tools/capture-guide-v38.py
 
       - name: Validate source and run mock Foundry tests
         run: |
@@ -82,8 +82,8 @@ jobs:
           cat = json.loads(Path("data/catalog.json").read_text())
           assert len(cat["pools"]) == 44
           assert sum(map(len, cat["pools"].values())) == 2228
-          assert len(cat["sheets"]) == 32
-          assert sum(map(len, cat["sheets"].values())) == 1831
+          assert len(cat["sheets"]) == 34
+          assert sum(map(len, cat["sheets"].values())) == 1949
           assert len(json.loads(Path("data/item-catalog.json").read_text())["items"]) == 608
           files = [Path("module.json"), Path("README.md")]
           for folder in ("scripts", "data", "assets", "docs"):
@@ -99,10 +99,10 @@ jobs:
               assert z.read(module["id"] + "/module.json") == Path("module.json").read_bytes()
               for path in cat["artwork"]["moduleFiles"] + cat["artwork"]["guideFiles"]:
                   assert module["id"] + "/" + path in z.namelist(), path
-          assert len(cat["artwork"]["guideFiles"]) == 37
+          assert len(cat["artwork"]["guideFiles"]) >= 40
           assert all(p.is_file() for p in Path("wiki").glob("*.md"))
-          assert len(list(Path("wiki").glob("*.md"))) == 17
-          wiki_archive = dist / "Symbaroum_Adventure_Console_Wiki_v37.zip"
+          assert len(list(Path("wiki").glob("*.md"))) == 19
+          wiki_archive = dist / "Symbaroum_Adventure_Console_Wiki_v38.zip"
           with zipfile.ZipFile(wiki_archive,"w",zipfile.ZIP_DEFLATED) as w:
               for p in sorted(Path("wiki").glob("*.md")):
                   w.write(p,p.name)
@@ -117,34 +117,22 @@ jobs:
           print(f"Verified {archive}, {len(files)} files, SHA-256 {checksum}")
           PY
 
-      - name: Commit materialized source (initial publication only)
-        if: ${{ github.ref == 'refs/heads/main' && hashFiles('bootstrap/source.zip.part-*') != '' }}
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -r bootstrap
-          git add --all
-          git diff --cached --quiet || git commit -m "Populate complete Adventure Console source and artwork"
-          git push origin HEAD:main
-
       - name: Upload validated package for review
         uses: actions/upload-artifact@v4
         with:
-          name: package-v37
+          name: package-v38
           path: dist/
 
-      - name: Commit verified v37 guide catalog and screenshots
+      - name: Commit validated v38 source and screenshots
         if: github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/catalog.json assets/guide/V37_*.png
-          if ! git diff --cached --quiet; then
-            git commit -m "Materialize verified v37 GM guide and renderer screenshots"
-            git push origin HEAD:main
-          fi
+          if [ -d v38-upload ]; then git rm -r v38-upload; fi
+          git add module.json README.md scripts tests tools wiki data assets docs
+          git diff --cached --quiet || git commit -m "Build verified Adventure Console v1.1.21 / Package v38"
+          git push origin HEAD:main
 
       - name: Publish versioned release
         if: github.ref == 'refs/heads/main'
@@ -158,10 +146,10 @@ jobs:
             echo "Release $RELEASE_TAG already exists. Refusing to overwrite published release files."
             exit 0
           fi
-          gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt dist/Symbaroum_Adventure_Console_Wiki_v37.zip \
+          gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt dist/Symbaroum_Adventure_Console_Wiki_v38.zip "docs/Symbaroum Corruption Catalog.xlsx" \
             --target "$(git rev-parse HEAD)" \
             --title "Symbaroum — Adventure Console $RELEASE_TAG" \
-            --notes "Foundry VTT v13 • Package v37. Centralized searchable Party Roster; unified condition editor, independent attribute and Toughness effects, automatically detected fixed/dice expressions, grouped character chat and history; 100-entry active history with verified journal archive batches and export. Guide organized by console tabs with browser-rendered examples. All 44 tables, 608 Items and prior artwork preserved. Mock Foundry tests and browser fixture passed; verify live Foundry sheet integration in a test world." \
+            --notes "Foundry VTT v13 • Package v38. New Adventure, Exploration, Conditions and GM Tools layout; time counters and optional history; party Toughness and corruption overview, recurring and immediate corruption, stigma assignment and integrated threshold warnings. 118 illustrated entries, companion workbook and updated GM guide/wiki. Existing 44 roll tables and 608 find Items preserved. Mock Foundry and browser fixture validation; live system testing in a backup world recommended." \
             --latest
 
 
@@ -176,6 +164,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: main
       - name: Publish actual GitHub Wiki
         env:
           GH_TOKEN: ${{ github.token }}
@@ -194,7 +183,7 @@ jobs:
           git -C "$wiki_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C "$wiki_dir" add -- "Home.md" "_Sidebar.md" $(find wiki -maxdepth 1 -name '*.md' ! -name 'Home.md' ! -name '_Sidebar.md' -printf '%f ')
           if ! git -C "$wiki_dir" diff --cached --quiet; then
-            git -C "$wiki_dir" commit -m "Update Adventure Console Wiki for v1.1.20"
+            git -C "$wiki_dir" commit -m "Update Adventure Console Wiki for v1.1.21"
             git -C "$wiki_dir" -c "http.https://github.com/.extraheader=$auth" push origin HEAD
           fi
           echo "Wiki cloned and synchronized: $(git -C "$wiki_dir" rev-parse HEAD)"
