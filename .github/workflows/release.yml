@@ -6,7 +6,8 @@ on:
     paths:
       - "module.json"
       - ".github/workflows/release.yml"
-      - "v41-upload/**"
+      - "v42-upload/**"
+      - "release-approval-v42.txt"
   workflow_dispatch:
 
 permissions:
@@ -23,14 +24,14 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Materialize verified v41 source update
-        if: ${{ hashFiles('v41-upload/part-*') != '' }}
+      - name: Materialize verified v42 source update
+        if: ${{ hashFiles('v42-upload/part-*') != '' }}
         run: |
           set -euo pipefail
           python3 - <<'PYCODE'
           from pathlib import Path, PurePosixPath
           import hashlib, io, zipfile
-          root=Path("v41-upload")
+          root=Path("v42-upload")
           data=b"".join(p.read_bytes() for p in sorted(root.glob("part-*")))
           assert hashlib.sha256(data).hexdigest()==(root/"SHA256").read_text().strip(), "Source archive checksum mismatch"
           with zipfile.ZipFile(io.BytesIO(data)) as z:
@@ -42,20 +43,22 @@ jobs:
               z.extractall(".")
           PYCODE
 
-      - name: Materialize v41 guide pages and capture interface examples
+      - name: Materialize v42 guide pages and capture interface examples
+        if: ${{ hashFiles('v42-upload/part-*') != '' }}
         run: |
           set -euo pipefail
-          python3 tools/materialize-guide-v41.py
+          python3 tools/materialize-guide-v42.py
           python3 -m pip install playwright
           python3 -m playwright install --with-deps chromium
-          python3 tools/capture-guide-v41.py
-          python3 tools/capture-wiki-v41.py
+          python3 tools/capture-guide-v42.py
+          python3 tools/capture-wiki-v42.py
 
       - name: Validate source and run mock Foundry tests
         run: |
           set -euo pipefail
           for file in scripts/*.mjs; do node --check "$file"; done
           node tests/test-release-console.mjs
+          node tests/test-actor-audit.mjs
           node tests/test-item-chat.mjs
           node tests/test-encounter-scaling.mjs
           node tests/test-cleanup.mjs
@@ -102,12 +105,12 @@ jobs:
                   assert module["id"] + "/" + path in z.namelist(), path
           assert len(cat["artwork"]["guideFiles"]) >= 40
           assert all(p.is_file() for p in Path("wiki").glob("*.md"))
-          assert len(list(Path("wiki").glob("*.md"))) == 23
+          assert len(list(Path("wiki").glob("*.md"))) == 25
           for p in Path("wiki").glob("*.md"):
               for image in re.findall(r"https://raw\.githubusercontent\.com/OCDrummer/Symbaroum-Adventure-Console/[^/]+/(assets/guide/[^)\s]+)",p.read_text()):
                   assert Path(image).is_file(), (p,image)
-          print("Wiki screenshots and all 23 managed pages verified.")
-          wiki_archive = dist / "Symbaroum_Adventure_Console_Wiki_v41.zip"
+          print("Wiki screenshots and all 25 managed pages verified.")
+          wiki_archive = dist / "Symbaroum_Adventure_Console_Wiki_v42.zip"
           with zipfile.ZipFile(wiki_archive,"w",zipfile.ZIP_DEFLATED) as w:
               for p in sorted(Path("wiki").glob("*.md")):
                   w.write(p,p.name)
@@ -125,22 +128,22 @@ jobs:
       - name: Upload validated package for review
         uses: actions/upload-artifact@v4
         with:
-          name: package-v41
+          name: package-v42
           path: dist/
 
-      - name: Commit validated v41 source and screenshots
+      - name: Commit validated v42 source and screenshots
         if: github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -d v41-upload ]; then git rm -r v41-upload; fi
+          if [ -d v42-upload ]; then git rm -r v42-upload; fi
           git add module.json README.md scripts tests tools wiki data assets docs
-          git diff --cached --quiet || git commit -m "Build verified Adventure Console v1.1.24 / Package v41"
+          git diff --cached --quiet || git commit -m "Build verified Adventure Console v1.1.25 / Package v42"
           git push origin HEAD:main
 
       - name: Publish versioned release
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-v42]')
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.build.outputs.tag }}
@@ -151,17 +154,17 @@ jobs:
             echo "Release $RELEASE_TAG already exists. Refusing to overwrite published release files."
             exit 0
           fi
-          gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt dist/Symbaroum_Adventure_Console_Wiki_v41.zip "docs/Symbaroum Corruption Catalog.xlsx" \
+          gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt dist/Symbaroum_Adventure_Console_Wiki_v42.zip "docs/Symbaroum Corruption Catalog.xlsx" \
             --target "$(git rev-parse HEAD)" \
             --title "Symbaroum — Adventure Console $RELEASE_TAG" \
-            --notes "Foundry VTT v13 • Package v41. Compact responsive party health dashboard and collapsible legend; color-coded corruption thresholds; unified character stats and protected tracking-mode transitions; consistent add/edit workflows; contextual scene-end confirmations; enhanced automatic stigma recovery; concise operation status and redundant button removal, fixed-width dice control and icon rendering. Official Symbaroum 1e corruption mechanics retained. Expanded tab-by-tab GM journal and Wiki, with browser-rendered examples and tested chat workflows. Existing 44 tables, 608 Items and 118 corruption entries retained. Mock Foundry validation; verify in a backup live world before campaign use." \
+            --notes "Foundry VTT v13 • Package v42. Standalone Actor Link Audit with world-specific confirmed UUID mappings, unified Discovered Ruins, participant validation and stationary portrait fix, global region/habitat, consistent expedition time terminology, explicit GM abomination correction, scene-end protection, compact action ordering and updated GM handbook with practical examples and browser-rendered screenshots. Existing 44 tables, 608 Items and 118 corruption entries retained. Mock Foundry validation; verify in a backup live world before campaign use." \
             --latest
 
 
 
 
   wiki:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-v42]')
     needs: release
     runs-on: ubuntu-latest
     steps:
@@ -188,7 +191,7 @@ jobs:
           git -C "$wiki_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C "$wiki_dir" add -- "Home.md" "_Sidebar.md" $(find wiki -maxdepth 1 -name '*.md' ! -name 'Home.md' ! -name '_Sidebar.md' -printf '%f ')
           if ! git -C "$wiki_dir" diff --cached --quiet; then
-            git -C "$wiki_dir" commit -m "Update Adventure Console Wiki for v1.1.24"
+            git -C "$wiki_dir" commit -m "Update Adventure Console Wiki for v1.1.25"
             git -C "$wiki_dir" -c "http.https://github.com/.extraheader=$auth" push origin HEAD
           fi
           echo "Wiki cloned and synchronized: $(git -C "$wiki_dir" rev-parse HEAD)"
