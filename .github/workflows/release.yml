@@ -187,3 +187,5 @@ jobs:
             git -C "$wiki_dir" -c "http.https://github.com/.extraheader=$auth" push origin HEAD
           fi
           echo "Wiki cloned and synchronized: $(git -C "$wiki_dir" rev-parse HEAD)"
+
+# v39 validation retry: update isolated chat renderer fixture.
