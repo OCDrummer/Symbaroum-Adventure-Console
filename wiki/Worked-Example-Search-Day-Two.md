@@ -1,6 +1,8 @@
 # Worked Example: Day 2 and Awarding Finds
 
-[Home](Home) · [Getting Started](Getting-Started) · [Probability Reference](Probability-Orientation-and-Daily-Events)
+[Exploration overview](Exploration) · [Home](Home) · [Getting Started](Getting-Started) · [Probability Reference](Probability-Orientation-and-Daily-Events)
+
+These worked sequences use earlier chat captures for the same underlying rolls; v39 adds expedition-day context, thumbnails and shared controls. See the [current v39 search-day example](Exploration#typical-gm-workflow).
 
 ## Logic Flow
 
@@ -47,7 +49,7 @@ Expand Eira’s Feud Crystal card to review the GM description, powers and bindi
 
 Site exhausted
 
-The watchtower now has zero finds remaining. Resolve Search Day is disabled; Excavate remains available. The exhausted ruin remains active until the GM clears it with the trash icon or switches sites. Its progress is saved in Exploration. Increase Maximum Site Finds to resume searching if the GM decides more finds are available.
+The watchtower now has zero finds remaining. Resolve Search Day is disabled; Explore remains available. The exhausted ruin remains active until the GM clears it with the trash icon or switches sites. Its progress is saved in Exploration. Increase Maximum Site Finds to resume searching if the GM decides more finds are available.
 
 ## Adjust or Clear the Tracked Ruin
 

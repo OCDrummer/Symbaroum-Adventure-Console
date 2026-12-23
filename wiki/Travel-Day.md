@@ -1,4 +1,10 @@
-# Travel Day
+# Adventure — Resolve a Travel Day
+
+[Adventure overview](Adventure) · [Orientation setup](Orientation-Test)
+
+## What this section does
+
+Use these three controls to complete a travel day; choose one route through the procedure. A full day can use a saved Orientation outcome or resolve a new one, then generate the daily events, follow-ups and any applicable condition effects.
 
 
 ![Three Travel Controls — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Travel_Day.png)
@@ -67,4 +73,17 @@ With no recorded Orientation, this action draws from the baseline daily-event ta
 
 **Daily Events Only.** The start and end cards surround the daily-event result, even when no event is generated.
 
-Completed Full Travel Days and Daily Events Only advance the Expedition travel-day count if enabled. Orientation Only and Standalone Actions do not. Condition advancement is independent of the travel counter; see [Diseases and Infestations](Diseases-and-Infestations). See [Expedition](Expedition) for the independent day count, saved ruins and interrupted-operation recovery.
+Completed Full Travel Days and Daily Events Only advance travel time once; with manual completion enabled, the day remains pending until completed. Orientation Only and Standalone Actions do not. Each completed day invokes eligible daily effects once; see [Diseases and Infestations](Diseases-and-Infestations). See [Expedition](Expedition) for the independent day count, saved ruins and interrupted-operation recovery.
+
+## Worked example: read the result in order
+
+Choose Wild Davokar / Forest, then **Daily Events Only** if you deliberately want a baseline day (no recorded Orientation). The example has no events. In the GM chat, the beginning/ending banners identify the current expedition day. There is no need to generate more events simply because the result is uneventful.
+
+![Current v39 example: start, daily-events outcome and end of the travel day.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Travel_Day_Chat.png)
+
+*Current v39 example: start, daily-events outcome and end of the travel day.*
+
+
+When Ruins is selected, the card announces the discovered site and its maximum finds. Use **Explore** to move to the Exploration tab; the discovery itself did not search the site. For the full discovery sequence with corresponding cards, follow [Worked Example: Ruin Discovery](Worked-Example-Ruin-Discovery).
+
+When an encounter or misfortune produces an ongoing effect, enter it under [Diseases and Infestations](Diseases-and-Infestations) or [Corruption Management](Corruption-and-Stigmas). These records resolve at subsequent daily completions.

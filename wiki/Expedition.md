@@ -1,4 +1,9 @@
 # GM Tools — Expedition Day and History
+
+[GM Tools overview](GM-Tools)
+
+## What these sections do
+Use Expedition Day to review and correct time counts without conflating travel, exploration and downtime; use Expedition History for the single audit trail of events and effect changes. This is where the GM returns to chat or journal cards instead of maintaining duplicate recent-results sections.
 ## 1. View or reset day counts
 ![Expedition counters and reset controls](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Expedition_Day.png)
 
@@ -18,3 +23,33 @@ If manual completion is enabled, complete the pending day in its original tab be
 5. Export the record as JSON before clearing. The normal active limit is 100; batches of 50 roll into GM-only archive journal pages. History is independent of operation recovery.
 
 Disabling history asks for confirmation, then clears active and archived records; re-enabling starts fresh. Clearing history does not reverse effects or delete generated content. Clear archives separately when appropriate.
+
+
+## Worked example: travel to town and recover
+
+The party has three travel days, two exploration days and four downtime days: nine completed days; expedition day 10 is next. If you have been in the current town for two days, set consecutive downtime to 2, not 4. In this example, **Adjust Day Counts** corrects the displayed counts without executing effects. **Advance Day Manually** counts as a downtime day and executes eligible effects, just like Conditions → Advance Day & Resolve Conditions.
+
+![When time actually advances, eligible conditions can produce these cards. Adjusting counters alone does not rerun conditions.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Downtime_Chat.png)
+
+*When time actually advances, eligible conditions can produce these cards. Adjusting counters alone does not rerun conditions.*
+
+Reset All Day Counts preserves elapsed time used by conditions and stigma durations. Never reset merely to start searching another ruin.
+
+## Worked example: find Boru's one-time corruption
+
+1. Open Expedition History and leave Enable Expedition History checked.
+2. Filter Character = Boru, Event Type = corruption; narrow Source to One-Time (or Daily Resolution to see a recurring application).
+3. Read the entry's day, source and before/after changes. Click **Chat** to open the original result if it still exists. Click the PC portrait to open the sheet.
+4. Remove filters when looking for group travel/search results, because not every result is associated with a PC.
+
+![Current v39 history filtered to Boru corruption changes.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/History_Filtered.png)
+
+*Current v39 history filtered to Boru corruption changes.*
+
+![The matching ordinary corruption chat card that produced the one-time result.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Corruption_Ordinary_Chat.png)
+
+*The matching ordinary corruption chat card that produced the one-time result.*
+
+
+History filtering, exporting and clearing are administrative operations, not new dice rolls; they don't generate new adventure cards. Existing chat is not erased by clearing history. Use archive inclusion to search past records. With history disabled, the log is erased after confirmation; effects still continue according to their configured rules.
+

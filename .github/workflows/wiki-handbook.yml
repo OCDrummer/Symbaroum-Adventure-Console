@@ -1,0 +1,77 @@
+name: Publish GM handbook wiki
+on:
+  push:
+    branches: [main]
+    paths:
+      - "wiki/**"
+      - "tools/capture-wiki-v39.py"
+      - ".github/workflows/wiki-handbook.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: adventure-console-wiki-handbook
+  cancel-in-progress: false
+jobs:
+  handbook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render matching chat cards from the v39 console
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 tools/capture-wiki-v39.py
+      - name: Verify screenshots and wiki navigation
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          wiki=Path('wiki')
+          pages={p.stem for p in wiki.glob('*.md')}
+          count=0
+          local=0
+          for p in wiki.glob('*.md'):
+              md=p.read_text()
+              for path in re.findall(r'https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/(?:main|v1\.1\.22)/(assets/guide/[^)\s]+\.png)',md):
+                  assert Path(path).is_file(), (p,path)
+                  count+=1
+                  if 'wiki-v39/' in path: local+=1
+              for target in re.findall(r'\]\(([A-Za-z][A-Za-z0-9-]+)(?:#[^)]+)?\)',md):
+                  assert target in pages,(p,target)
+          for name in ('Adventure','Exploration','Conditions','GM-Tools'):
+              assert '## Overview' in (wiki/(name+'.md')).read_text()
+          shots=list(Path('assets/guide/wiki-v39').glob('*.png'))
+          assert len(shots)==14, [x.name for x in shots]
+          assert local>=14
+          print(f'Validated {len(pages)} wiki pages, {count} screenshot references, {len(shots)} new chat/history captures')
+          PY
+      - name: Commit the verified handbook screenshots
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/guide/wiki-v39
+          if ! git diff --cached --quiet; then
+            git commit -m "Add verified v39 handbook chat screenshots"
+            git push origin HEAD:main
+          fi
+      - name: Publish handbook to the separate GitHub Wiki repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          wiki_dir="$RUNNER_TEMP/adventure-wiki"
+          credential="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$credential"
+          auth="AUTHORIZATION: basic $credential"
+          git -c "http.https://github.com/.extraheader=$auth" clone "https://github.com/$GITHUB_REPOSITORY.wiki.git" "$wiki_dir"
+          cp wiki/*.md "$wiki_dir/"
+          git -C "$wiki_dir" config user.name "github-actions[bot]"
+          git -C "$wiki_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$wiki_dir" add -- $(find wiki -maxdepth 1 -name '*.md' -printf '%f ')
+          if ! git -C "$wiki_dir" diff --cached --quiet; then
+            git -C "$wiki_dir" commit -m "Publish practical four-tab GM handbook and matching v39 chat examples"
+            git -C "$wiki_dir" -c "http.https://github.com/.extraheader=$auth" push origin HEAD
+          fi
+          echo "Wiki synchronized: $(git -C "$wiki_dir" rev-parse HEAD)"

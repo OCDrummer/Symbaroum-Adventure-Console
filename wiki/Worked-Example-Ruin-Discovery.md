@@ -1,6 +1,8 @@
 # Worked Example: Ruin Discovery and Day 1
 
-[Home](Home) · [Getting Started](Getting-Started) · [Probability Reference](Probability-Orientation-and-Daily-Events)
+[Exploration overview](Exploration) · [Home](Home) · [Getting Started](Getting-Started) · [Probability Reference](Probability-Orientation-and-Daily-Events)
+
+These worked sequences use earlier chat captures for the same underlying rolls; v39 adds expedition-day context, thumbnails and shared controls. See the [current v39 search-day example](Exploration#typical-gm-workflow).
 
 ## Logic Flow
 
@@ -27,7 +29,7 @@ Select the guide, region and habitat, then press **Run Full Travel Day**. A roll
 
 ## 2. Search the site on Day 1
 
-In Excavation, leave the searching PCs on automatic resolution. For this worked example the GM enables Sparse with Treasure. Press **Resolve Search Day**. The Start of Search Day 1 card announces four searching PCs and four finds remaining before any rolls. Ari and Boru pass their Vigilant tests, and both obtain a find; Eira and Ragna fail. Soren is not tested. The stationary test is not required on the first search day.
+In Exploration, leave the searching PCs on automatic resolution. For this worked example the GM enables Sparse with Treasure. Press **Resolve Search Day**. The Start of Search Day 1 card announces four searching PCs and four finds remaining before any rolls. Ari and Boru pass their Vigilant tests, and both obtain a find; Eira and Ragna fail. Soren is not tested. The stationary test is not required on the first search day.
 
 ![Day 1 chat with two successful PC rolls, skillet and debris, grouped failures, and two remaining finds](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_02_Search_Day_One.png)
 

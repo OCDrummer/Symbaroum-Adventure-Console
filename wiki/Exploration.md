@@ -1,0 +1,44 @@
+# Exploration
+
+[Home](Home) · [Getting Started](Getting-Started)
+
+## Overview
+
+Use Exploration when the party investigates a discovered ruin. Manage a persistent site with a finite number of finds; choose how to resolve each character's Vigilant search; check stationary danger after the first day; award items; and switch between saved ruins without losing their progress. This is not the same as travelling — each completed search day advances expedition time once and may resolve recurring conditions.
+
+
+## What you can accomplish
+
+| Section | Use it to |
+|---|---|
+| Active ruin and Ruin Details | Review search day, maximum and remaining finds; adjust maximum or clear active selection |
+| Search Party | Choose PC tests or an entered success count; set participation and sparse-site check |
+| Stationary Discreet Test | Choose a tester; automatically check on day 2+ or run a standalone check |
+| Resolve Search Day | Run stationary test (if required), search rolls, find generation and daily effects |
+| Discovered Ruins | Reopen saved sites, undo last switch/clear, or permanently remove unwanted records |
+
+![Search Party: each participating PC and method. The same roster is maintained in GM Tools.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Excavation_Party.png)
+
+*Search Party: each participating PC and method. The same roster is maintained in GM Tools.*
+
+
+## Typical GM workflow
+
+1. Discover a ruin in [Adventure](Adventure) or draw one using GM Tools. Click **Explore**, or activate the saved site under **Discovered Ruins**.
+2. Check **Ruin Details**. A maximum of 8 and 6 remaining means 2 finds were already recovered. Adjust maximum only if the GM deliberately changes the site's capacity.
+3. Choose **Roll PC Tests** if the console rolls; set individuals to automatic, manual pass/fail, or Not Searching. Choose **Enter Successes** if your players already rolled. Check **Sparse with Treasure** only when appropriate.
+4. Confirm your stationary tester. Day 1 has no automatic stationary test; Day 2+ runs it if enabled. Then press **Resolve Search Day**.
+5. Read the chat cards. A successful test may recover a find. Each actual find (including debris) consumes a slot; a sparse no-find does not. Open a journal by its image/title and drag the native Item link to a character sheet.
+6. Complete the day if required and check remaining finds. Keep the exhausted site, adjust maximum, or return to travel. Do not reset the global day merely to change ruins.
+
+![Current v39 search-day example, with numbered expedition and site days, a test result and closing summary.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Search_Day_Chat.png)
+
+*Current v39 search-day example, with numbered expedition and site days, a test result and closing summary.*
+
+
+## Use the detailed guides
+
+- [Manage and Search Ruins](Ruins-and-Excavation) — all sections in screen order, including saved ruins.
+- [Worked Example: Discover a ruin and search Day 1](Worked-Example-Ruin-Discovery) — an entire travel-to-exploration workflow.
+- [Worked Example: Day 2 and awarding finds](Worked-Example-Search-Day-Two) — stationary failure, sparse no-find, exhausted capacity, item award.
+- [Conditions](Conditions) — what happens to infections and corruption as time passes.

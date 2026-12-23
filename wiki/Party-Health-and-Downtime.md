@@ -1,4 +1,9 @@
-# Conditions — Party Health and Downtime
+# Conditions — Daily Resolution and Party Health
+
+[Conditions overview](Conditions)
+
+## What these sections do
+Use Daily Condition Resolution when a whole day elapses outside travel or exploration. Use Party Health Overview whenever you need to review or change one character's current values. The top button advances time; the shared health buttons do not. Start here before configuring diseases or corruption.
 ## 1. Complete a day of downtime
 ![Daily Condition Resolution at the top of Conditions](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Daily_Conditions.png)
 
@@ -24,3 +29,37 @@ Travel and exploration days use their respective tabs. Neither advancing a day n
 Changing tracking mode with active attribute penalties is deliberately blocked until the GM recovers/removes those penalties, to prevent double application. Review legacy conditions where tracking was configured individually. No unrelated Actor effects are removed.
 
 See [Diseases and Infestations](Diseases-and-Infestations), [Corruption and Stigmas](Corruption-and-Stigmas), and [GM Tools](Direct-Tables-and-Options) for roster and default tracking options.
+
+
+## Worked example: recover from a day of travel in town
+
+Assume the party is resting for two days. On day 1, click **Advance Day & Resolve Conditions** once. Active conditions, recurring corruption and stigma expiry run automatically as applicable; on the second day, click once again. Do not separately advance the same time using GM Tools.
+
+![Current v39: an elapsed day produces compact disease/attribute and Toughness resolution chat for eligible tracked records.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Downtime_Chat.png)
+
+*Current v39: an elapsed day produces compact disease/attribute and Toughness resolution chat for eligible tracked records.*
+
+If no tracked effect produces a message, a separate downtime banner is not guaranteed: the expedition counters and history still show completion. View consecutive and cumulative downtime in [GM Tools → Expedition Day](Expedition).
+
+## Worked example: take damage or heal now
+
+Select Boru in Party Health. Choose **Adjust Toughness**, Damage, fixed amount 2, Apply. Starting 14/15 becomes 12/15. Use Heal or a dice formula when appropriate. The result card reports actual Toughness before/after; compare the health bar.
+
+![Health Updated: Boru takes 2 Toughness damage; current value changes from 14 to 12 of 15.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Health_Adjust_Chat.png)
+
+*Health Updated: Boru takes 2 Toughness damage; current value changes from 14 to 12 of 15.*
+
+
+## Edit / Link Health: choose the correct source
+
+This form is for deliberate setup or synchronization, not for scheduling damage. With linked mode, derived sheet values are read-only; adopt reads sheet values, write-entered-health explicitly writes editable health/corruption values, and Console Only maintains its own values. Existing Actor effects are preserved; switching with active disease penalties requires recovery/review. A saved health change is confirmed by a Health Updated card (or corruption threshold card if applicable) and logged. View this card using **Chat** in History.
+
+## End a scene
+
+Select **Clear Temp. Corruption** for one PC or **End Scene — Clear Party Temporary Corruption** for the party. Confirm if enabled. This does not advance time or remove permanent corruption. It is independent of scheduled temporary stigma recovery.
+
+![Current v39 end-of-scene note: selected temporary corruption cleared; no expedition time advanced.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Scene_End_Chat.png)
+
+*Current v39 end-of-scene note: selected temporary corruption cleared; no expedition time advanced.*
+
+

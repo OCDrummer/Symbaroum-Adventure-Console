@@ -1,4 +1,19 @@
-# Chat Examples
+# GM Chat Examples — result reference
+
+## Find an example by tab
+
+Most examples are embedded directly in their corresponding action guide. Use the links below to jump to them. Administrative actions (roster, preferences, count corrections, history filters) change the console or log, and do not necessarily create a chat message.
+
+| Tab | Corresponding examples |
+|---|---|
+| Adventure | [Orientation](Orientation-Test#worked-example-successful-navigation), [Travel Day](Travel-Day#worked-example-read-the-result-in-order), [Standalone Actions](Standalone-Actions#which-chat-output-should-i-expect) |
+| Exploration | [Search and stationary tests](Ruins-and-Excavation#step-by-step-controls-and-matching-chat), [Discovery and Day 1](Worked-Example-Ruin-Discovery), [Day 2](Worked-Example-Search-Day-Two) |
+| Conditions | [Health and downtime](Party-Health-and-Downtime#worked-example-recover-from-a-day-of-travel-in-town), [Condition effects](Diseases-and-Infestations#worked-examples), [Corruption and stigmas](Corruption-and-Stigmas#worked-example-one-time-corruption-below-the-threshold) |
+| GM Tools | [History](Expedition#worked-example-find-borus-one-time-corruption), [Treasure and Direct Tables](Treasure-Generation-and-Items#worked-example-standalone-treasure-vs-a-direct-draw) |
+
+## Additional chat examples
+
+These retained earlier captures illustrate the same underlying workflow; current v39 screenshots are included in the action guides.
 
 [Home](Home) · [Getting Started](Getting-Started) · [Probability Reference](Probability-Orientation-and-Daily-Events)
 
@@ -62,7 +77,7 @@ The new Expedition history retains result references. Use GM Tools → Expeditio
 
 ## Condition Progression
 
-GM-only progression cards appear before the end of a completed travel or excavation day when condition advancement is enabled. A linked condition adds the actual sheet update: **Character sheet updated · Strong 10 → 9 · Condition modifier −1**. On recovery its own effect is removed; when the checkbox is off the card instead notes that no Actor attributes changed. See the [worked condition examples](Diseases-and-Infestations#worked-examples).
+GM-only progression cards appear before the end of a completed travel or excavation day when condition advancement is enabled. A linked condition adds the actual sheet update: **Character sheet updated · Strong 10 → 9 · Condition modifier −1**. On recovery its own effect is removed; Console Only records update tracked values rather than the Actor. See the [worked condition examples](Diseases-and-Infestations#worked-examples).
 
 Grouped daily condition progression and recovery sections display the world Actor portrait and a clickable Actor name when the character can be identified. Hover over the name or portrait to see its full UUID. Tracking-only conditions use an exact, unique world Actor name if no UUID has been saved; a missing or ambiguous Actor instead shows a generic portrait and plain name. Identification does not enable sheet updates.
 
@@ -70,6 +85,6 @@ Automatic disease cards display the actual attribute test target and each d20 re
 
 ## Daily Toughness Damage
 
-Optional direct or rolled damage appears alongside any attribute result. In this example a 1d4 roll inflicts 3 current Toughness points (12 → 9 of 15). The card identifies the Actor and sheet result. Chat-only mode never writes an Actor.
+Optional direct or rolled damage appears alongside any attribute result. In this example a 1d4 roll inflicts 3 current Toughness points (12 → 9 of 15). The card identifies the Actor and sheet result. Console Only updates the local tracked values, not the Actor.
 
 ![Combined attribute and Toughness resolution — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Condition_Chat.png)

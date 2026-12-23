@@ -1,24 +1,28 @@
-### Start
+### GM Handbook
 - [Home](Home)
 - [Getting Started](Getting-Started)
 ### Adventure
-- [Orientation](Orientation-Test)
-- [Travel Day](Travel-Day)
+- [Tab Overview & Workflow](Adventure)
+- [Region, Guide & Orientation](Orientation-Test)
+- [Resolve a Travel Day](Travel-Day)
 - [Standalone Actions](Standalone-Actions)
 ### Exploration
-- [Ruins and Searches](Ruins-and-Excavation)
-- [Example Day 1](Worked-Example-Ruin-Discovery)
-- [Example Day 2](Worked-Example-Search-Day-Two)
+- [Tab Overview & Workflow](Exploration)
+- [Manage & Search Ruins](Ruins-and-Excavation)
+- [Example: Discovery & Day 1](Worked-Example-Ruin-Discovery)
+- [Example: Day 2 & Awards](Worked-Example-Search-Day-Two)
 ### Conditions
-- [Party Health and Downtime](Party-Health-and-Downtime)
+- [Tab Overview & Workflow](Conditions)
+- [Daily Resolution & Party Health](Party-Health-and-Downtime)
 - [Diseases and Infestations](Diseases-and-Infestations)
 - [Corruption and Stigmas](Corruption-and-Stigmas)
 ### GM Tools
+- [Tab Overview & Workflow](GM-Tools)
 - [Expedition Day and History](Expedition)
-- [Roster, Direct Tables and Options](Direct-Tables-and-Options)
+- [Roster, Tables and Options](Direct-Tables-and-Options)
 - [Treasure and Items](Treasure-Generation-and-Items)
+### Reference
 - [Chat Examples](Chat-Examples)
-### Probability
 - [Orientation and Daily Events](Probability-Orientation-and-Daily-Events)
 - [Habitats and Hazards](Probability-Habitats-and-Hazards)
 - [Exploration and Treasure](Probability-Excavation-and-Treasure)

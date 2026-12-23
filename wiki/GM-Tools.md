@@ -1,0 +1,48 @@
+# GM Tools
+
+[Home](Home) · [Getting Started](Getting-Started)
+
+## Overview
+
+Use GM Tools to establish the party once, manage expedition time and the audit log, roll individual reference tables or treasure on demand, and configure the console. This tab is the administrative hub: the central roster provides the available characters across Adventure, Exploration and Conditions. Routine travel, searching and downtime still belong to their respective tabs.
+
+
+## What you can accomplish
+
+| Section (screen order) | Use it to |
+|---|---|
+| Expedition Day | Check or correct travel, exploration and downtime totals; advance a downtime day manually |
+| Expedition History | Find events by action, source, character or text; revisit chat/journal; export/clear |
+| Party Roster | Search Actors, add/remove members, manage participation and statuses |
+| Treasure Generation | Produce one or more items or debris, independent of a ruin |
+| Direct Tables | Roll a specific table without running a day or automatic follow-ups |
+| Options | Customize confirmations, day completion, health mode, stigma handling, chat display and reset choices |
+
+![Roster example: search a world Actor by name or UUID rather than scrolling a long list.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_GM_Roster_Search.png)
+
+*Roster example: search a world Actor by name or UUID rather than scrolling a long list.*
+
+
+## Before play
+
+1. Add participating PCs in **Party Roster**. Check identities/portraits and status.
+2. Review **Options**. Decide sheet linkage and daily chat details. Use the same roster everywhere else.
+3. Check **Expedition Day**. Number adjustments correct display counters, not elapsed recovery clocks. Do not use reset for ordinary changes of location.
+
+## During and after play
+
+1. Draw a wanted item under **Treasure Generation**, or a specific encounter/table result under **Direct Tables**. These are standalone operations. Open the result's reference or drag an actual Item link to the recipient.
+2. Open **Expedition History** to filter what happened, including the source and any known PC. Click portrait, result art or Chat for details.
+3. Export your record if needed. Archive retention and clear/reset actions do not undo Actor updates or awarded Items.
+
+![Current v39 direct-table chat: one batch banner and numbered results with native Item links.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Direct_Draw_Chat.png)
+
+*Current v39 direct-table chat: one batch banner and numbered results with native Item links.*
+
+
+## Use the detailed guides
+
+- [Expedition Day and History](Expedition) — time counters, history sources and retention, reopening cards.
+- [Roster, Tables and Options](Direct-Tables-and-Options) — practical setup and controls.
+- [Treasure Generation and Items](Treasure-Generation-and-Items) — quantities, draw results and awarding.
+- [Chat Examples](Chat-Examples) — recognize the output of each type of operation.

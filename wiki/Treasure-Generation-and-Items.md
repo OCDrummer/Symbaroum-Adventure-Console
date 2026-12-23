@@ -1,4 +1,9 @@
-# Treasure Generation and Items
+# GM Tools — Treasure Generation and Items
+
+[GM Tools overview](GM-Tools) · [Direct Tables](Direct-Tables-and-Options#3-direct-tables)
+
+## What this section does
+Generate additional finds, rewards or books independently of a ruin. The number is the quantity of treasure results, not the number of search successes. Each physical Item can be awarded separately; direct or treasure generation does not decrement site capacity.
 
 
 ![Standalone Finds — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_GM_Treasure.png)
@@ -40,3 +45,31 @@ Random Finds uses the current region’s 1d20 distribution. Category-specific dr
 Open the compact find card to review appearance and GM-only information. The journal title opens the GM card. Drag the separate native Item link from the header onto a character sheet. Item descriptions are player-facing, omitting source and GM narration; artifacts have native power entries.
 
 Search rewards appear in GM Tools → Expedition History; standalone treasure does not reduce any saved ruin’s capacity. Resume an interrupted search rather than starting another search day.
+
+
+## Worked example: standalone treasure vs. a direct draw
+
+In Treasure Generation choose Books; enter 2 for quantity, click Generate Treasure. Compare the banner and numbered cards with Direct Tables → Books → quantity 2 → Draw Selected Table. The actual cards link the installed Journal and native Item; each result is logged as an independent draw.
+
+![Current v39 treasure generation: batch and two result cards.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Treasure_Chat.png)
+
+*Current v39 treasure generation: batch and two result cards.*
+
+![Current v39 direct-table generation: direct-draw banner and individual result cards.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Direct_Draw_Chat.png)
+
+*Current v39 direct-table generation: direct-draw banner and individual result cards.*
+
+
+## Award and review a find
+
+An expanded result reveals GM-only narration, powers, appearance and value. Click the Journal image/title and use the separate **Drag Item to Character Sheet** link for an actual award. Do not drag the GM Journal as the player Item.
+
+![Example expanded curiosity card (earlier capture): illustration, read-aloud, appearance, value and native Item link.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_03_Expanded_Curiosity.png)
+
+*Example expanded curiosity card (earlier capture): illustration, read-aloud, appearance, value and native Item link.*
+
+![Example expanded artifact card (earlier capture): reference guidance and separate player Item link.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_06_Expanded_Artifact.png)
+
+*Example expanded artifact card (earlier capture): reference guidance and separate player Item link.*
+
+

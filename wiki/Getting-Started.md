@@ -1,34 +1,45 @@
 # Getting Started
-Install the manifest from Foundry Setup → Add-on Modules:
+
+## Install and open the console
+
+1. Back up your Foundry world and finish or carefully discard any interrupted operation before upgrading.
+2. At Foundry Setup → Add-on Modules, install this manifest:
 ```text
 https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest/download/module.json
 ```
-Back up the world. Finish or carefully discard any interrupted operation before upgrading. Enable the module and wait for automatic installation as the active GM. Run **Symbaroum — Adventure Console**; rerun to close or reopen. The GM User Guide is installed in the module journal folder; existing notes and content are retained. New corruption journals install automatically.
+3. Enable **Symbaroum — Adventure Console** in your Symbaroum world. Wait for automatic installation as the active GM. The module installs its reference journals, roll tables, Items and GM guide; do not manually duplicate them.
+4. Run the **Symbaroum — Adventure Console** macro; run it again to close/reopen. Expand sections with their headings and use the question-mark help links where available.
 
-## Adventure
+## Establish one party
 
+Open [GM Tools → Party Roster](Direct-Tables-and-Options#1-party-roster). Search and add each PC, or use the automatic party. The same roster drives guides, search PCs and condition selectors.
+![GM Tools: the central party roster.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_GM_Roster.png)
 
-![Illustrative renderer screenshot](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Travel_Day.png)
+*GM Tools: the central party roster.*
 
-Select region/habitat, guide, Orientation method and modifier. Run Full Travel Day or use standalone actions. See [Orientation Test](Orientation-Test), [Full Travel Day](Travel-Day), and [Standalone Actions](Standalone-Actions). Day banners include the expedition day. Standalone actions do not advance the day.
+In [Conditions → Party Health](Party-Health-and-Downtime), verify values and tracking mode per PC. Sheet Linked makes supported edits to their actual sheets; Console Only maintains separate tracked values. Existing penalties should be reviewed before changing modes.
 
-## Exploration
+## Pick a tab according to the scene
 
+| Tab | Main job | A typical action |
+|---|---|---|
+| [Adventure](Adventure) | Travelling | Choose Wild Davokar and forest, then run a travel day |
+| [Exploration](Exploration) | Searching a ruin | Activate a site, choose participating PCs, resolve a search day |
+| [Conditions](Conditions) | Health, infection, corruption, stigma and downtime | Apply an immediate effect or resolve a town recovery day |
+| [GM Tools](GM-Tools) | Roster, counters, history, standalone draws and preferences | Search/add a PC, draw treasure or review what occurred |
 
-![Illustrative renderer screenshot](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Excavation_Party.png)
+## Understand days
 
-Select a tracked ruin; roll PC searches or enter successes, then resolve a search day. The Discovered Ruins list remembers sites; switching sites preserves their finds. See [Ruins and Excavation](Ruins-and-Excavation) and the [worked search-day example](Worked-Example-Search-Day-Two).
+One completed travel day, search day or downtime day advances the expedition once. Orientation Only, standalone draws, manual stationary checks, Apply Now for a condition, and an end-of-scene corruption clear do not advance global time. With manual day completion enabled, resolve the pending day on its original tab before starting another.
 
-## Conditions
+## Read the results
 
+![Example current travel-day result with start and end cards.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Travel_Day_Chat.png)
 
-![Illustrative renderer screenshot](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Party_Health.png)
+*Example current travel-day result with start and end cards.*
 
-View Toughness and combined Corruption and their thresholds. Manage daily or immediate conditions, temporary and permanent corruption, and stigmas. Advance a downtime day here when resting in town. Start at the daily resolution button, then select a PC or specific record to use the shared controls. See [Party Health](Party-Health-and-Downtime), [Diseases](Diseases-and-Infestations), and [Corruption](Corruption-and-Stigmas).
+GM whisper cards give you the roll, result, narration and linked references. Open a portrait for a PC sheet, a relevant thumbnail/title for the Journal, or drag an Item link onto a sheet to award it. Reopen previous results in [Expedition History](Expedition). See [Chat Examples](Chat-Examples) for output patterns.
 
-## GM Tools
+## Navigate the handbook
 
-
-![Illustrative renderer screenshot](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_GM_Roster.png)
-
-Maintain the central roster; change day counters, history retention, tables, treasure, and options. All other tabs draw from the roster. See [Party Roster and Options](Direct-Tables-and-Options) and [Expedition History](Expedition). IDs remain available in actor tooltips. Day resolution uses one current expedition day; one travel or search day or downtime day advances it once. Manual completion queues a day and requires explicit completion before another day can begin.
+Begin at the tab overview. Each section guide explains the purpose, when to use it, the controls, a worked example, and the corresponding chat when the action generates one. Setup-only actions have no chat card; their result appears in the console or history.

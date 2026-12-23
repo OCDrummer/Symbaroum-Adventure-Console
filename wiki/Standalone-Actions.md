@@ -1,4 +1,10 @@
-# Standalone Actions
+# Adventure — Standalone Actions
+
+[Adventure overview](Adventure)
+
+## What this section does
+
+Use the individual buttons when the GM needs one event — for example, an encounter during a rest, a misfortune triggered by a failed player test, or a new ruin outside the travel sequence. Set Region and Habitat first. None of these actions completes an expedition day. Unlike raw Direct Tables, these controls resolve their prescribed follow-ups.
 
 
 ![Standalone Actions — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Travel_Actions.png)
@@ -78,3 +84,39 @@ In Mountain habitat, Generate Encounter excludes No Encounter. A generated encou
 The matched-Actor availability preview on Travel reflects the current world and habitat. Optional party-size or custom-multiplier scaling (green suggested quantities; the original die rolls once) and disposition suggestions live in GM Tools → Options; they do not alter encounter or find probabilities. See [Direct Tables and Options](Direct-Tables-and-Options#optional-encounter-suggestions).
 
 See [Combined Follow-ups and Regional Suggestions](Chat-Examples#combined-follow-ups-and-regional-suggestions) for all four new examples.
+
+## Which chat output should I expect?
+
+### Check for Encounter / Generate Encounter
+Use Check when no encounter is an acceptable result; Generate when introducing an actual scene deliberately. The card contains the suggested scenario and applicable creature composition. Click the enemy name if a matching world Actor was found. 
+
+![Example encounter with linked composition and suggested scenario (earlier chat capture).](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_12_Actor_Linked_Encounter.png)
+
+*Example encounter with linked composition and suggested scenario (earlier chat capture).*
+
+
+### Generate Ruin
+The result card tracks a site and its maximum find count. Move to [Exploration](Exploration) to search.
+
+![Ruin discovery is the central card in this earlier travel sequence; standalone discovery omits the start/end travel banners.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_01_Ruin_Discovery.png)
+
+*Ruin discovery is the central card in this earlier travel sequence; standalone discovery omits the start/end travel banners.*
+
+
+### Generate Special Terrain / Generate Vengeful Terrain
+Special Terrain rolls the regional terrain table; Vengeful Terrain directly chooses an elemental manifestation. A terrain trigger and its required elemental follow-up can be combined in one message.
+
+![Special Terrain example: trigger and elemental follow-up combined, with region recommendation.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_15_Combined_Vengeful_Terrain.png)
+
+*Special Terrain example: trigger and elemental follow-up combined, with region recommendation.*
+
+
+### Generate Misfortune
+Resolve the indicated obstacle and any explicit follow-up. A Lair of Evil can include the additional encounter in the same message. If no Orientation test was made, there is no orientation failure header in the standalone result.
+
+![Illustrative Lair of Evil follow-up; this earlier capture also includes the Orientation failure that triggered it.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_16_Combined_Lair_of_Evil.png)
+
+*Illustrative Lair of Evil follow-up; this earlier capture also includes the Orientation failure that triggered it.*
+
+
+For direct raw draws instead, use [GM Tools → Direct Tables](Direct-Tables-and-Options#3-direct-tables).

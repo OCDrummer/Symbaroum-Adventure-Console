@@ -1,4 +1,10 @@
-# Ruins and Excavation
+# Exploration — Manage and Search Ruins
+
+[Exploration overview](Exploration)
+
+## What this section does
+
+Track a site discovered in Adventure or drawn directly, decide who searches and which tests to use, and recover a limited number of actual finds. You may revisit previously saved sites. Each completed search day counts as one expedition day, with the site’s own day count tracked separately.
 
 
 ![Track and Search a Ruin — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Excavation_Ruin.png)
@@ -13,7 +19,7 @@
 - Remaining = maximum minus recovered finds. Each recovered result, including debris, consumes one slot.
 - A successful Vigilant test can yield no find because of the sparse check or because the site is exhausted. The summary separates those successful tests from physically recovered finds. Roll PC Tests still resolves participating tests when capacity runs out mid-day; Enter Successes uses the entered count and stops generating finds once the cap is reached.
 - Automatic stationary checks start on Day 2 only when the preference is enabled. A manual stationary test is independent and does not advance the search day. A failure can generate an encounter but does not itself use a find slot.
-- A site with zero remaining is retained. **Excavate** still opens it so the GM can increase maximum finds; **Resolve Search Day** is disabled until finds are available.
+- A site with zero remaining is retained. **Explore** still opens it so the GM can increase maximum finds; **Resolve Search Day** is disabled until finds are available.
 
 ## Logic Flow
 
@@ -55,7 +61,7 @@ flowchart TD
 
 ## Track and Search a Ruin
 
-1. Use Generate Ruin (or discover one during a travel day); its maximum find formula is rolled once. The compact gold status shows the site, day and remaining finds. The status turns red with Finds Exhausted when remaining finds reach zero. The ruin stays tracked, allowing the GM to increase Maximum Site Finds and resume searching. Excavate remains available even when Finds Exhausted. Use the trash icon (Clear Ruin) to stop tracking at any time; a compact neutral-gray RUIN CLEARED card identifies the site in chat.
+1. Use Generate Ruin (or discover one during a travel day); its maximum find formula is rolled once. The compact gold status shows the site, day and remaining finds. The status turns red with Finds Exhausted when remaining finds reach zero. The ruin stays tracked, allowing the GM to increase Maximum Site Finds and resume searching. Explore remains available even when Finds Exhausted. Use the trash icon (Clear Ruin) to stop tracking at any time; a compact neutral-gray RUIN CLEARED card identifies the site in chat.
 2. In Ruin Details, adjust the maximum when needed; recovered finds are retained and the cap cannot be set below the number recovered. A matching MAXIMUM FINDS UPDATED card shows the maximum, recovered and remaining finds.
 3. Choose Roll PC Tests to roll Vigilant or enter each PC’s manual pass/fail; Not Searching excludes them. Choose Enter Successes when players have already rolled: enter only successful Vigilant tests. Edit Participating PCs to identify who is present for the stationary test.
 4. Enable Sparse with Treasure only for a sparse site. Each successful search then has the additional 50% find check; no find consumes no slot.
@@ -72,3 +78,61 @@ Use Exploration → Discovered Ruins to reopen a previously saved site. Clear Ru
 ## Discovered Ruins
 
 ![Discovered ruins](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Expedition_Ruins.png)
+
+## Step-by-step controls and matching chat
+
+### 1. Ruin Details — capacity and active site
+
+![Ruin Details: maximum and remaining capacity.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Excavation_Ruin.png)
+
+*Ruin Details: maximum and remaining capacity.*
+
+Enter the new **Maximum Site Finds**, then select **Adjust Maximum Finds**. Example: 4 recovered from a site with maximum 4; raise maximum to 6 to make 2 finds available. Clearing the active selection keeps the saved site; permanently removing a saved site is different.
+
+![Earlier example of Maximum Finds Updated and Ruin Cleared confirmation cards.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_11_Ruin_Management.png)
+
+*Earlier example of Maximum Finds Updated and Ruin Cleared confirmation cards.*
+
+
+### 2. Search Party — Vigilant tests
+
+![Search Party: select the search method, participating PCs and sparse-site option.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Excavation_Party.png)
+
+*Search Party: select the search method, participating PCs and sparse-site option.*
+
+Click **Roll PC Tests**; choose automatic/manual outcomes for each named PC or Not Searching. Alternatively, choose **Enter Successes** after players roll. Use **Edit Participating PCs** for stationary eligibility in the latter mode. A successful test does not automatically guarantee a find on a sparse site.
+
+![Earlier search example: success cards with actual rewards and grouped failures.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_02_Search_Day_One.png)
+
+*Earlier search example: success cards with actual rewards and grouped failures.*
+
+
+### 3. Stationary Discreet Test — danger of remaining in place
+
+![Stationary Discreet Test: choose the tester or manual target.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/V39_Excavation_Stationary.png)
+
+*Stationary Discreet Test: choose the tester or manual target.*
+
+Select Automatic or choose a PC/GM target. Enable automatic checks for search day 2 onward; use **Manual Stationary Discreet Test** for an additional check without advancing the site/global day. Failure triggers a raw encounter check, not guaranteed enemies.
+
+![Earlier example: failed stationary test and resulting encounter.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_04_Stationary_Encounter.png)
+
+*Earlier example: failed stationary test and resulting encounter.*
+
+![Earlier example: manual stationary test succeeds, no full day advances.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_10_Manual_Stationary_Test.png)
+
+*Earlier example: manual stationary test succeeds, no full day advances.*
+
+
+### 4. Resolve Search Day — complete the action
+
+Press **Resolve Search Day** only when ready to search. Read the opening and closing cards. Distinguish passed tests, recovered finds and remaining cap; apply the encounter narration as desired. With manual completion, resolve the pending day once you finish playing out the scene.
+
+![Current v39 search-day chat example: start, find and end summary.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/main/assets/guide/wiki-v39/Search_Day_Chat.png)
+
+*Current v39 search-day chat example: start, find and end summary.*
+
+
+### 5. Discovered Ruins — return to an earlier site
+
+Choose Activate beside a saved site. Undo Last Clear or Switch restores the preceding active site as available. Saved-site removal/clear-all explicitly discards site progress; it does not undo awarded Items. If the operation generates a confirmation card, it identifies the site. Compare the ruin-management example above. For a clear worked sequence, see [Day 2 and Awarding Finds](Worked-Example-Search-Day-Two).
