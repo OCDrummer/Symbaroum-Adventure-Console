@@ -377,7 +377,7 @@ const twice=pools.Mountain.find(r=>/^Roll twice/i.test(r.n)).l;
 const second=pools.Mountain.find(r=>r.l>2200&&r.l!==kotka&&!/corrupted nature|roll twice/i.test(r.n)).l;
 t=await setup({values:{hab:'Mountain'},dice:[['1d7800+2200',twice],['1d7800+2200',kotka],['1d4',4],['1d7800+2200',kotka],['1d7800+2200',second],['1d4',2]]});
 await t.run('scene');t.done();assert.equal(t.messages.length,3);assert.ok(!t.messages[0].content.includes('Suggested Scenario:'));assert.ok(t.messages[1].content.includes('Suggested Scenario: 4'));assert.ok(t.messages[2].content.includes('Suggested Scenario: 2'));
-assert.equal(t.messages[1].rolls.length,2);assert.equal(t.messages[2].rolls.length,2);
+assert.equal(t.messages[1].rolls.length,2);assert.deepEqual(t.messages[2].rolls.map(r=>r.total),[kotka,second,2]);assert.match(t.messages[2].content,/Reroll/);
 // Raw Roll Twice: the wrapper gets no suggestion; each distinct actual card
 // gets its own optional suggestion, and the conditioned follow-up draws remain unchanged.
 t=await setup({values:{hab:'Mountain'},dice:[['1d10000',twice],['1d7800+2200',kotka],['1d4',1],['1d7800+2200',second],['1d4',3]]});
