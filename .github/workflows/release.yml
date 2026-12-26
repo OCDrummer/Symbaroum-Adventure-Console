@@ -32,6 +32,7 @@ jobs:
           python3 -m pip install markdown playwright
           python3 -m playwright install --with-deps chromium
           python3 tools/prepare-v43.py
+          python3 tests/audit-browser.py
           python3 tools/capture-guide-v43.py
           python3 tools/capture-wiki-v43.py
       - name: Validate source and run mock Foundry tests

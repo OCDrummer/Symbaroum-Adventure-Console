@@ -271,7 +271,7 @@ async function grouped(work){
  try{
   const result=await work();
   if(group.parts.length){
-   const guidance=group.waves>1?'<p>Multiple creature groups in one zone. Start with the weakest and stagger arrivals by 1d6+5 turns.</p>':'';
+   const guidance=group.waves>1?'<p>Multiple creature groups in one zone. Start with the weakest and stagger arrivals by 1d6+5 turns.</p>':group.waves&&group.conditionalWave?'<p>If Daemon response produces another attacking group, stage the groups weakest first, 1d6+5 turns apart.</p>':'';
    const summary=group.labels.map(esc).join(' → ');
    const html=group.parts.length===1&&!group.rejected.length?group.parts[0]:
     '<details><summary style="cursor:pointer;background:#43533d;color:white;padding:7px"><b>'+summary+'</b></summary><p><b>Roll sequence</b> '+group.dice.map(r=>esc(r.formula)+' = '+esc(r.total)).join(' · ')+'</p>'+group.rejected.join('')+guidance+group.parts.join('<hr>')+'</details>';
@@ -855,7 +855,7 @@ async function run(root,act,pool){
    const seen=new Set();let vir=false;
    for(let i=0;i<count;i++){
     const x=await draw('Corrupted Nature dangers',{exclude:x=>seen.has(x.l)||(vir&&x.family==='Virulent Corruption'),beforeShow:async d=>{
-      if(d.family==='Materialization')chain.waves++;
+      if(d.family==='Materialization')chain.waves++;if(d.l===8)chain.conditionalWave=true;
       const name=({8:'Intruder',11:'Blight-Born Human',12:'Blight-Born Human',13:'Blight-Born Elk',14:'Blight-Born Elk',15:'Intruder',16:'Intruder',17:'Blight-Born Aboar',18:'Blight-Born Aboar',19:'Scorner',20:'Primal Blight Beast'})[d.l];
       if(!name)return null;
       const table='<table><tr><th>Enemy</th><th>Exp.</th><th>Vet.</th></tr><tr><td>'+name+'</td><td>—</td><td>—</td></tr></table>';
