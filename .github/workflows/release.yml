@@ -2,12 +2,12 @@ name: Validate and publish Foundry module
 
 on:
   push:
-    branches: [main]
+    branches: [main, release-v43]
     paths:
       - "module.json"
       - ".github/workflows/release.yml"
-      - "v42-upload/**"
-      - "release-approval-v42.txt"
+      - "v43-upload/**"
+      - "release-approval-v43.txt"
   workflow_dispatch:
 
 permissions:
@@ -24,42 +24,14 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Materialize verified v42 source update
-        if: ${{ hashFiles('v42-upload/part-*') != '' }}
+      - name: Inspect danger definitions
         run: |
-          set -euo pipefail
-          python3 - <<'PYCODE'
-          from pathlib import Path, PurePosixPath
-          import hashlib, io, zipfile
-          root=Path("v42-upload")
-          data=b"".join(p.read_bytes() for p in sorted(root.glob("part-*")))
-          assert hashlib.sha256(data).hexdigest()==(root/"SHA256").read_text().strip(), "Source archive checksum mismatch"
-          with zipfile.ZipFile(io.BytesIO(data)) as z:
-              assert z.testzip() is None
-              for entry in z.infolist():
-                  path=PurePosixPath(entry.filename)
-                  assert not path.is_absolute() and ".." not in path.parts
-                  assert path.parts[0] in ("module.json","README.md","scripts","tests","tools","wiki","data","assets","docs")
-              z.extractall(".")
-          fix=root/"fix.zip"
-          if fix.is_file():
-              data=fix.read_bytes()
-              assert hashlib.sha256(data).hexdigest()=="073c20a8c2b1bf72a7486089ee6be192a227c7f9c9215df69a69a377b91a996c"
-              with zipfile.ZipFile(io.BytesIO(data)) as z:
-                  assert set(z.namelist())=={"tools/capture-guide-v42.py","scripts/actor-audit.mjs"} and z.testzip() is None
-                  z.extractall(".")
-          PYCODE
-
-      - name: Materialize v42 guide pages and capture interface examples
-        if: ${{ hashFiles('v42-upload/part-*') != '' }}
-        run: |
-          set -euo pipefail
-          python3 tools/materialize-guide-v42.py
-          python3 -m pip install playwright
-          python3 -m playwright install --with-deps chromium
-          python3 tools/capture-guide-v42.py
-          python3 tools/capture-wiki-v42.py
-
+          python3 - <<'PY'
+          import json,re
+          d=json.load(open("data/catalog.json"))
+          for r in d["pools"]["Corrupted Nature dangers"]:
+              print(r["l"],r["n"],r.get("family"),re.sub("<[^>]+>"," ",d["cards"][r["cardId"]]["html"])[:500])
+          PY
       - name: Validate source and run mock Foundry tests
         run: |
           set -euo pipefail
@@ -117,7 +89,7 @@ jobs:
               for image in re.findall(r"https://raw\.githubusercontent\.com/OCDrummer/Symbaroum-Adventure-Console/[^/]+/(assets/guide/[^)\s]+)",p.read_text()):
                   assert Path(image).is_file(), (p,image)
           print("Wiki screenshots and all 25 managed pages verified.")
-          wiki_archive = dist / "Symbaroum_Adventure_Console_Wiki_v42.zip"
+          wiki_archive = dist / "Symbaroum_Adventure_Console_Wiki_v43.zip"
           with zipfile.ZipFile(wiki_archive,"w",zipfile.ZIP_DEFLATED) as w:
               for p in sorted(Path("wiki").glob("*.md")):
                   w.write(p,p.name)
@@ -135,22 +107,22 @@ jobs:
       - name: Upload validated package for review
         uses: actions/upload-artifact@v4
         with:
-          name: package-v42
+          name: package-v43
           path: dist/
 
-      - name: Commit validated v42 source and screenshots
+      - name: Commit validated v43 source and screenshots
         if: github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -d v42-upload ]; then git rm -r v42-upload; fi
+          if [ -d v43-upload ]; then git rm -r v43-upload; fi
           git add module.json README.md scripts tests tools wiki data assets docs
-          git diff --cached --quiet || git commit -m "Build verified Adventure Console v1.1.25 / Package v42"
+          git diff --cached --quiet || git commit -m "Build verified Adventure Console v1.1.26 / Package v43"
           git push origin HEAD:main
 
       - name: Publish versioned release
-        if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-v42]')
+        if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-v43]')
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.build.outputs.tag }}
@@ -161,17 +133,17 @@ jobs:
             echo "Release $RELEASE_TAG already exists. Refusing to overwrite published release files."
             exit 0
           fi
-          gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt dist/Symbaroum_Adventure_Console_Wiki_v42.zip "docs/Symbaroum Corruption Catalog.xlsx" \
+          gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt dist/Symbaroum_Adventure_Console_Wiki_v43.zip "docs/Symbaroum Corruption Catalog.xlsx" \
             --target "$(git rev-parse HEAD)" \
             --title "Symbaroum — Adventure Console $RELEASE_TAG" \
-            --notes "Foundry VTT v13 • Package v42. Standalone Actor Link Audit with world-specific confirmed UUID mappings, unified Discovered Ruins, participant validation and stationary portrait fix, global region/habitat, consistent expedition time terminology, explicit GM abomination correction, scene-end protection, compact action ordering and updated GM handbook with practical examples and browser-rendered screenshots. Existing 44 tables, 608 Items and 118 corruption entries retained. Mock Foundry validation; verify in a backup live world before campaign use." \
+            --notes "Foundry VTT v13 • Package v43. Standalone Actor Link Audit with world-specific confirmed UUID mappings, unified Discovered Ruins, participant validation and stationary portrait fix, global region/habitat, consistent expedition time terminology, explicit GM abomination correction, scene-end protection, compact action ordering and updated GM handbook with practical examples and browser-rendered screenshots. Existing 44 tables, 608 Items and 118 corruption entries retained. Mock Foundry validation; verify in a backup live world before campaign use." \
             --latest
 
 
 
 
   wiki:
-    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-v42]')
+    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-v43]')
     needs: release
     runs-on: ubuntu-latest
     steps:
@@ -198,7 +170,7 @@ jobs:
           git -C "$wiki_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C "$wiki_dir" add -- "Home.md" "_Sidebar.md" $(find wiki -maxdepth 1 -name '*.md' ! -name 'Home.md' ! -name '_Sidebar.md' -printf '%f ')
           if ! git -C "$wiki_dir" diff --cached --quiet; then
-            git -C "$wiki_dir" commit -m "Update Adventure Console Wiki for v1.1.25"
+            git -C "$wiki_dir" commit -m "Update Adventure Console Wiki for v1.1.26"
             git -C "$wiki_dir" -c "http.https://github.com/.extraheader=$auth" push origin HEAD
           fi
           echo "Wiki cloned and synchronized: $(git -C "$wiki_dir" rev-parse HEAD)"
