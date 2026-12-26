@@ -7,7 +7,7 @@
 Track a site discovered in Adventure or drawn directly, decide who searches and which tests to use, and recover a limited number of actual finds. You may revisit previously saved sites. Each completed search day counts as one expedition day, with the site’s own day count tracked separately.
 
 
-![Track and Search a Ruin — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/V42_Excavation_Ruin.png)
+![Track and Search a Ruin — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Excavation_Ruin.png)
 
 
 
@@ -19,7 +19,7 @@ Track a site discovered in Adventure or drawn directly, decide who searches and 
 - Remaining = maximum minus recovered finds. Each recovered result, including debris, consumes one slot.
 - A successful Vigilant test can yield no find because of the sparse check or because the site is exhausted. The summary separates those successful tests from physically recovered finds. Roll PC Tests still resolves participating tests when capacity runs out mid-day; Enter Successes uses the entered count and stops generating finds once the cap is reached.
 - Automatic stationary checks start on Day 2 only when the preference is enabled. A manual stationary test is independent and does not advance the search day. A failure can generate an encounter but does not itself use a find slot.
-- A site with zero remaining is retained. **Explore** still opens it so the GM can increase maximum finds; **Resolve Search Day** is disabled until finds are available.
+- A site with zero remaining is retained. **Explore** still opens it so the GM can increase maximum finds; **Resolve Expedition Day** is disabled until finds are available.
 
 ## Logic Flow
 
@@ -28,7 +28,7 @@ See [Diseases and Infestations](Diseases-and-Infestations) for conditional misfo
 ```mermaid
 flowchart TD
  A["Generate or discover ruin"] --> B["Roll maximum finds once; remaining = maximum"]
- B --> C{"Resolve Search Day?"}
+ B --> C{"Resolve Expedition Day?"}
  C -->|No| T["Keep tracked; GM may adjust or clear"]
  C -->|Yes| D{"Remaining > 0?"}
  D -->|No| T
@@ -65,8 +65,8 @@ flowchart TD
 2. In Ruin Details, adjust the maximum when needed; recovered finds are retained and the cap cannot be set below the number recovered. A matching MAXIMUM FINDS UPDATED card shows the maximum, recovered and remaining finds.
 3. Choose Roll PC Tests to roll Vigilant or enter each PC’s manual pass/fail; Not Searching excludes them. Choose Enter Successes when players have already rolled: enter only successful Vigilant tests. Switch to Roll PC Tests to set participants, then return to Enter Successes. The manual count cannot exceed the eligible participants.
 4. Enable Sparse with Treasure only for a sparse site. Each successful search then has the additional 50% find check; no find consumes no slot.
-5. Choose the stationary Discreet tester: Automatic (highest participating PC), a named participating PC, or a GM target override. The selected name and score appear in the section. Day 2 and later automatically run the test, regardless of search resolution mode, when Automatically Roll Stationary Discreet Tests is checked immediately above Resolve Search Day (default). Uncheck it to skip automatic tests. This per-GM preference is saved; manual stationary tests remain available independently. A failure triggers an Encounter Check (which can return No Encounter). If a scene occurs, a 1d4 suggests one of its four scenarios, without restricting the GM’s choice. The manual button runs an additional stationary test without advancing the day; its success or failure banner identifies it as manual. With automatic tests enabled, a manual test does not replace the next day’s automatic test.
-6. Click Resolve Search Day. A Start of Search Day card shows the ruin, starting finds remaining, participating PC count (or the entered successful Vigilant test count), and whether the Day 2+ automatic stationary test is required or skipped. It appears before the rolls. The day number advances by one (for example, a site showing Day 2 is about to start Search Day 3). Each recovered find immediately rolls its type and item, decrementing the site cap by one (even debris). Results are tied to the site’s original region and habitat. If automatic condition resolution is enabled, each active or recovering condition advances once before the closing card, independently of the completed travel-day counter. The day summary separately reports Successful Vigilant Tests, Finds Recovered, and remaining finds; a stationary failure is reported only when applicable.
+5. Choose the stationary Discreet tester: Automatic (highest participating PC), a named participating PC, or a GM target override. The selected name and score appear in the section. Day 2 and later automatically run the test, regardless of search resolution mode, when Automatically Roll Stationary Discreet Tests is checked immediately above Resolve Expedition Day (default). Uncheck it to skip automatic tests. This per-GM preference is saved; manual stationary tests remain available independently. A failure triggers an Encounter Check (which can return No Encounter). If a scene occurs, a 1d4 suggests one of its four scenarios, without restricting the GM’s choice. The manual button runs an additional stationary test without advancing the day; its success or failure banner identifies it as manual. With automatic tests enabled, a manual test does not replace the next day’s automatic test.
+6. Click Resolve Expedition Day. A Start of Search Day card shows the ruin, starting finds remaining, participating PC count (or the entered successful Vigilant test count), and whether the Day 2+ automatic stationary test is required or skipped. It appears before the rolls. The day number advances by one (for example, a site showing Day 2 is about to start Search Day 3). Each recovered find immediately rolls its type and item, decrementing the site cap by one (even debris). Results are tied to the site’s original region and habitat. If automatic condition resolution is enabled, each active or recovering condition advances once before the closing card, independently of the completed travel-day counter. The day summary separately reports Successful Vigilant Tests, Finds Recovered, and remaining finds; a stationary failure is reported only when applicable.
 
 A depleted site remains active until cleared or switched. All discovered sites and their progress remain available in Exploration. No automatic clearing occurs. Use the worked examples on pages 05a and 05b for GM chat output.
 
@@ -77,13 +77,13 @@ Use Exploration → Discovered Ruins to reopen a previously saved site. Clear Ru
 
 ## Discovered Ruins
 
-![Discovered ruins](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/V42_Expedition_Ruins.png)
+![Discovered ruins](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Expedition_Ruins.png)
 
 ## Step-by-step controls and matching chat
 
 ### 1. Ruin Details — capacity and active site
 
-![Ruin Details: maximum and remaining capacity.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/V42_Excavation_Ruin.png)
+![Ruin Details: maximum and remaining capacity.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Excavation_Ruin.png)
 
 *Ruin Details: maximum and remaining capacity.*
 
@@ -96,7 +96,7 @@ Enter the new **Maximum Site Finds**, then select **Adjust Maximum Finds**. Exam
 
 ### 2. Search Party — Vigilant tests
 
-![Search Party: select the search method, participating PCs and sparse-site option.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/V42_Excavation_Party.png)
+![Search Party: select the search method, participating PCs and sparse-site option.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Excavation_Party.png)
 
 *Search Party: select the search method, participating PCs and sparse-site option.*
 
@@ -109,7 +109,7 @@ Click **Roll PC Tests**; choose automatic/manual outcomes for each named PC or N
 
 ### 3. Stationary Discreet Test — danger of remaining in place
 
-![Stationary Discreet Test: choose the tester or manual target.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/V42_Excavation_Stationary.png)
+![Stationary Discreet Test: choose the tester or manual target.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Excavation_Stationary.png)
 
 *Stationary Discreet Test: choose the tester or manual target.*
 
@@ -124,17 +124,17 @@ Select Automatic or choose a PC/GM target. Enable automatic checks for search da
 *Earlier example: manual stationary test succeeds, no full day advances.*
 
 
-### 4. Resolve Search Day — complete the action
+### 4. Resolve Expedition Day — complete the action
 
-Press **Resolve Search Day** only when ready to search. Read the opening and closing cards. Distinguish passed tests, recovered finds and remaining cap; apply the encounter narration as desired. With manual completion, resolve the pending day once you finish playing out the scene.
+Press **Resolve Expedition Day** only when ready to search. Read the opening and closing cards. Distinguish passed tests, recovered finds and remaining cap; apply the encounter narration as desired. With manual completion, resolve the pending day once you finish playing out the scene.
 
-![Current v42 search-day chat example: start, find and end summary.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/wiki-v42/Search_Day_Chat.png)
+![Current v43 search-day chat example: start, find and end summary.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/wiki-v43/Search_Day_Chat.png)
 
-*Current v42 search-day chat example: start, find and end summary.*
+*Current v43 search-day chat example: start, find and end summary.*
 
 
 ### 5. Discovered Ruins — return to an earlier site
 
 Choose Activate beside a saved site. Undo Last Clear or Switch restores the preceding active site as available. Saved-site removal/clear-all explicitly discards site progress; it does not undo awarded Items. If the operation generates a confirmation card, it identifies the site. Compare the ruin-management example above. For a clear worked sequence, see [Day 2 and Awarding Finds](Worked-Example-Search-Day-Two).
 
-**Screen order:** Discovered Ruins → Ruin Details → Search Party → Stationary Discreet Test → automatic check option → Resolve Search Day. The active ruin is first in the saved list. Search controls are disabled without an active site. The closing card identifies the expedition day played, the site-local Ruin Search Day, and either Next Expedition Day or Awaiting Day Completion. See [time terminology](Understanding-Time-and-Day-Counters).
+**Screen order:** Discovered Ruins → Ruin Details → Search Party → Stationary Discreet Test → automatic check option → Resolve Expedition Day. The active ruin is first in the saved list. Search controls are disabled without an active site. The closing card identifies the expedition day played, the site-local Ruin Search Day, and either Next Expedition Day or Awaiting Day Completion. See [time terminology](Understanding-Time-and-Day-Counters).

@@ -11,7 +11,7 @@ Set the travel environment and guide before a full travel day. The test determin
 Choose the actual current region and habitat above Orientation Test. For example, Wild Davokar / Forest uses the Wild forest encounters and requires Bushcraft II by default. Changing the environment changes the displayed requirement and invalidates an incompatible recorded test.
 
 
-![Orientation Test — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/V42_Travel_Orientation.png)
+![Orientation Test — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Travel_Orientation.png)
 
 
 
@@ -76,9 +76,9 @@ When an Orientation failure has been recorded, the status reads **Orientation Co
 
 With **Manual Guide**, Vigilant 13 and Bushcraft II in Wild Davokar, the normal modifier is 0 and target is 13. If the GM chooses **Manual — Pass by 5+** because the players already rolled 8, click Orientation Only. The green banner is the recorded result, not an additional player roll. Click Continue Travel Day to use it.
 
-![Current v42 orientation success output for a recorded manual pass by 5+.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/wiki-v42/Orientation_Success_Chat.png)
+![Current v43 orientation success output for a recorded manual pass by 5+.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/wiki-v43/Orientation_Success_Chat.png)
 
-*Current v42 orientation success output for a recorded manual pass by 5+.*
+*Current v43 orientation success output for a recorded manual pass by 5+.*
 
 
 ## Worked example: failure

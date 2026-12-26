@@ -11,7 +11,7 @@ The console separates the current expedition day from counters that describe wha
 | Expedition Day | Current shared day | Increases once after a completed travel, exploration or downtime day |
 | Completed Expedition Days | Total completed travel + exploration + cumulative downtime | Increases once when a day completes |
 | Travel Days | Cumulative completed travel days | Run Full Travel Day or Daily Events Only, at completion |
-| Exploration Days | Cumulative completed ruin search days, across all ruins | Resolve Search Day, at completion |
+| Exploration Days | Cumulative completed ruin search days, across all ruins | Resolve Expedition Day, at completion |
 | Ruin Search Day | Search sequence for the active ruin only | Starts at 1 for each ruin; resumes when revisiting that ruin |
 | Cumulative Downtime Days | Total completed downtime days throughout the expedition | Advance Downtime Day & Resolve Conditions |
 | Consecutive Downtime Days | Uninterrupted current downtime streak | Increases on downtime; resets to zero on completed travel or exploration |
@@ -20,7 +20,7 @@ The console separates the current expedition day from counters that describe wha
 
 The compact header uses **Downtime Days** for cumulative downtime and **Completed** for Completed Expedition Days. Open **GM Tools → Expedition Time Management** to see the full labels and both downtime counters. Conditions shows the consecutive downtime streak.
 
-![Expedition Time Management shows the separate counters.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/V42_Expedition_Day.png)
+![Expedition Time Management shows the separate counters.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Expedition_Day.png)
 
 ## A continuous ten-day expedition
 
@@ -42,11 +42,11 @@ Imagine the party travelling from Thistle Hold, searching the Broken Watchtower 
 ### How the GM plays day 4
 
 1. In Exploration, activate the Broken Watchtower in **Discovered Ruins**. It retains one completed Ruin Search Day and its remaining finds.
-2. Choose search participants and station tester. Click **Resolve Search Day 2**.
+2. Choose search participants and station tester. Click **Resolve Expedition Day 2**.
 3. An opening card identifies Expedition Day 4 and Ruin Search Day 2. The closing card reports successes, finds recovered, remaining capacity and Next Expedition Day 5.
 4. After completion the top header says Expedition Day 5. The Day 4 chat is correct: it records the day you just played.
 
-![Example search bookends identify both the shared expedition day and site-local search day.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/wiki-v42/Search_Day_Chat.png)
+![Example search bookends identify both the shared expedition day and site-local search day.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/wiki-v43/Search_Day_Chat.png)
 
 ### How conditions fit into this story
 
@@ -54,7 +54,7 @@ After day 4 resolves, assign Arastor a tracked condition with **Track — Resolv
 
 A temporary stigma with one elapsed day of duration expires at the next completed expedition day, regardless of whether that was travel, exploration or downtime. Scene-end temporary corruption clearing is not a day advancement.
 
-![Downtime chat shows the condition result and downtime day summary.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/wiki-v42/Downtime_Chat.png)
+![Downtime chat shows the condition result and downtime day summary.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/wiki-v43/Downtime_Chat.png)
 
 ## Manual completion and actions that do not advance time
 

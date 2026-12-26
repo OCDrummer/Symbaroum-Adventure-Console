@@ -2,7 +2,7 @@
 
 [Exploration overview](Exploration) · [Home](Home) · [Getting Started](Getting-Started) · [Probability Reference](Probability-Orientation-and-Daily-Events)
 
-These worked sequences use earlier chat captures for the same underlying rolls; v39 adds expedition-day context, thumbnails and shared controls. See the [current v42 search-day example](Exploration#typical-gm-workflow).
+These worked sequences use earlier chat captures for the same underlying rolls; v39 adds expedition-day context, thumbnails and shared controls. See the [current v43 search-day example](Exploration#typical-gm-workflow).
 
 ## Logic Flow
 
@@ -25,7 +25,7 @@ Continue searching the same watchtower with two finds remaining. The same four P
 
 ## 4. Automatic stationary check
 
-Press **Resolve Search Day** again. The Start of Search Day 2 card announces two finds remaining, four searching PCs and the required stationary test. On Day 2 and later, the console automatically runs the stationary Discreet test before the search rolls unless the GM disables automatic tests. This example uses the default enabled setting. It uses the highest Discreet among participating searchers: Boru (12), not Soren (14). A roll of 17 fails, triggering an Encounter Check. The example result is The Rope in the Broken Well. An additional 1d4 suggests a scenario on the encounter card; the GM can choose any of the four. The console then proceeds with the configured searches; adjudicate the encounter in play.
+Press **Resolve Expedition Day** again. The Start of Search Day 2 card announces two finds remaining, four searching PCs and the required stationary test. On Day 2 and later, the console automatically runs the stationary Discreet test before the search rolls unless the GM disables automatic tests. This example uses the default enabled setting. It uses the highest Discreet among participating searchers: Boru (12), not Soren (14). A roll of 17 fails, triggering an Encounter Check. The example result is The Rope in the Broken Well. An additional 1d4 suggests a scenario on the encounter card; the GM can choose any of the four. The console then proceeds with the configured searches; adjudicate the encounter in play.
 
 ![Stationary Discreet failure with raw habitat scenario triggered](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_04_Stationary_Encounter.png)
 
@@ -49,7 +49,7 @@ Expand Eira’s Feud Crystal card to review the GM description, powers and bindi
 
 Site exhausted
 
-The watchtower now has zero finds remaining. Resolve Search Day is disabled; Explore remains available. The exhausted ruin remains active until the GM clears it with the trash icon or switches sites. Its progress is saved in Exploration. Increase Maximum Site Finds to resume searching if the GM decides more finds are available.
+The watchtower now has zero finds remaining. Resolve Expedition Day is disabled; Explore remains available. The exhausted ruin remains active until the GM clears it with the trash icon or switches sites. Its progress is saved in Exploration. Increase Maximum Site Finds to resume searching if the GM decides more finds are available.
 
 ## Adjust or Clear the Tracked Ruin
 
@@ -61,7 +61,7 @@ The GM can keep the exhausted Ancient watchtower tracked. In Ruin Details, enter
 
 ## Optional: Disable Automatic Stationary Tests
 
-For a separate site, The Court of Whispering Pillars, the GM chooses Enter Successes and enters one successful Vigilant test. Before resolving Search Day 2, uncheck **Automatically Roll Stationary Discreet Tests** just above Resolve Search Day. The preference persists. This affects only automatic stationary checks, not Vigilant searches, the site cap, or the separate manual test.
+For a separate site, The Court of Whispering Pillars, the GM chooses Enter Successes and enters one successful Vigilant test. Before resolving Search Day 2, uncheck **Automatically Roll Stationary Discreet Tests** just above Resolve Expedition Day. The preference persists. This affects only automatic stationary checks, not Vigilant searches, the site cap, or the separate manual test.
 
 ![Start and end of Search Day 2 with automatic stationary tests disabled and one debris find](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_09_Automatic_Stationary_Disabled.png)
 

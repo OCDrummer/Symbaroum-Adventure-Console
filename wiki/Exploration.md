@@ -15,10 +15,10 @@ Use Exploration when the party investigates a discovered ruin. Manage a persiste
 | Ruin Details | Review site-local search days, maximum and remaining finds; adjust maximum |
 | Search Party | Choose PC tests or an entered success count; set participation and sparse-site check |
 | Stationary Discreet Test | Choose a tester; automatically check on day 2+ or run a standalone check |
-| Resolve Search Day | Run stationary test (if required), search rolls, find generation and daily effects |
+| Resolve Expedition Day | Run stationary test (if required), search rolls, find generation and daily effects |
 
 
-![Search Party: each participating PC and method. The same roster is maintained in GM Tools.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/V42_Excavation_Party.png)
+![Search Party: each participating PC and method. The same roster is maintained in GM Tools.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Excavation_Party.png)
 
 *Search Party: each participating PC and method. The same roster is maintained in GM Tools.*
 
@@ -28,13 +28,13 @@ Use Exploration when the party investigates a discovered ruin. Manage a persiste
 1. Discover a ruin in [Adventure](Adventure) or draw one using GM Tools. Click **Explore**, or activate the saved site under **Discovered Ruins**.
 2. Check **Ruin Details**. A maximum of 8 and 6 remaining means 2 finds were already recovered. Adjust maximum only if the GM deliberately changes the site's capacity.
 3. Choose **Roll PC Tests** if the console rolls; set individuals to automatic, manual pass/fail, or Not Searching. Choose **Enter Successes** if your players already rolled. Check **Sparse with Treasure** only when appropriate.
-4. Confirm your stationary tester. Day 1 has no automatic stationary test; Day 2+ runs it if enabled. Then press **Resolve Search Day**.
+4. Confirm your stationary tester. Day 1 has no automatic stationary test; Day 2+ runs it if enabled. Then press **Resolve Expedition Day**.
 5. Read the chat cards. A successful test may recover a find. Each actual find (including debris) consumes a slot; a sparse no-find does not. Open a journal by its image/title and drag the native Item link to a character sheet.
 6. Complete the day if required and check remaining finds. Keep the exhausted site, adjust maximum, or return to travel. Do not reset the global day merely to change ruins.
 
-![Current v42 search-day example, with numbered expedition and site days, a test result and closing summary.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/wiki-v42/Search_Day_Chat.png)
+![Current v43 search-day example, with numbered expedition and site days, a test result and closing summary.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/wiki-v43/Search_Day_Chat.png)
 
-*Current v42 search-day example, with numbered expedition and site days, a test result and closing summary.*
+*Current v43 search-day example, with numbered expedition and site days, a test result and closing summary.*
 
 
 ## Use the detailed guides
@@ -48,6 +48,6 @@ Use Exploration when the party investigates a discovered ruin. Manage a persiste
 
 The active ruin is highlighted at the top of **Discovered Ruins**. The collapsed header shows its name and remaining finds. Without an active ruin, search and stationary controls are disabled; discover one in Adventure or activate a saved ruin first. The stationary portrait opens the selected PC’s sheet. Switch back to Roll PC Tests to adjust participants before entering successes.
 
-![Unified Exploration layout](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/V42_Exploration_Layout.png)
+![Unified Exploration layout](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Exploration_Layout.png)
 
 Read [Understanding Time and Day Counters](Understanding-Time-and-Day-Counters) for the difference between Ruin Search Day and Expedition Day.
