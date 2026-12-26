@@ -28,12 +28,12 @@ for(const group of [
  for(const key of keys)aliases.set(key,keys.filter(k=>k!==key));
 }
 function actorIndex(actors){
- const index=new Map();
+ const index=new Map();index.ids=new Set();
  if(actors===globalThis.game?.actors)index.mappings=getActorMappings();
  for(const actor of actorList(actors)){
   if(!validActorUUID(actor?.uuid)||!actor.name)continue;
   const key=normalizeName(actor.name),found=index.get(key)??new Set();
-  found.add(actor.uuid);index.set(key,found);
+  index.ids.add(actor.uuid);found.add(actor.uuid);index.set(key,found);
  }
  return index;
 }
@@ -41,7 +41,8 @@ const NS="symbaroum-adventure-console";
 export function getActorMappings(){try{return globalThis.game?.settings?.get(NS,"actorLinkMappings")??{};}catch{return {};}}
 function resolve(index,name,{allowAliases=true}={}){
  const key=normalizeName(name),mapping=index.mappings?.[key],exact=index.get(key);
- if(mapping?.uuid)return {uuid:[...index.values()].some(ids=>ids.has(mapping.uuid))?mapping.uuid:null,ambiguous:false,broken:![...index.values()].some(ids=>ids.has(mapping.uuid))};
+ if(mapping?.ignored)return {uuid:null,ambiguous:false,broken:true};
+ if(mapping?.uuid)return {uuid:index.ids.has(mapping.uuid)?mapping.uuid:null,ambiguous:false,broken:!index.ids.has(mapping.uuid)};
  if(exact?.size)return {uuid:exact.size===1?[...exact][0]:null,ambiguous:exact.size>1};
  if(!allowAliases)return {uuid:null,ambiguous:false};
  const ids=new Set((aliases.get(key)??[]).flatMap(k=>[...(index.get(k)??[])]));
@@ -136,6 +137,11 @@ export function activateChatActorDrag(html){
   const uuid=a.dataset.uuid;
   if(!validActorUUID(uuid))continue;
   a.draggable=true;
+  const doc=globalThis.game?.actors?.get?.(uuid.slice(6));
+  if(doc&&a.ownerDocument&&!a.querySelector("img")){
+   a.title="Open Character Sheet: "+doc.name;
+   const img=a.ownerDocument.createElement("img");img.src=doc.img||"icons/svg/mystery-man.svg";img.alt="";img.draggable=false;img.style.cssText="width:26px;height:26px;object-fit:cover;vertical-align:middle;margin-right:4px";a.prepend(img);
+  }
   if(a.style)for(const [key,value] of Object.entries({"color":"#945522","background":"transparent","border":"0","padding":"0","white-space":"normal","overflow-wrap":"anywhere","font-size":"inherit","text-decoration":"underline","cursor":"grab"}))a.style.setProperty(key,value,"important");
   if(a.dataset.acActorDragBound==="true")continue;
   a.dataset.acActorDragBound="true";
@@ -186,7 +192,7 @@ export function auditActorReferences(sources,actors=globalThis.game?.actors,mapp
   const m=mappings[r.key],match=resolve(index,r.name);
   const same=singularKey(r.name);
   const candidates=list.filter(a=>normalizeName(a.name)===r.key||singularKey(a.name)===same||(same.length>=5&&Math.abs(same.length-singularKey(a.name).length)<=2&&distance(same,singularKey(a.name))<=2));
-  const status=match.broken?"Broken":match.uuid?"Linked":m?.ignored?"Ignored":match.ambiguous||candidates.length>1?"Ambiguous":candidates.length?"Possible Match":"Missing";
-  return {...r,status,uuid:match.uuid??m?.uuid??null,candidates:candidates.map(a=>a.uuid)};
+  const status=m?.ignored?"Ignored":match.uuid&&m?.auto?"Auto-Linked":match.broken?"Broken":match.uuid?"Linked":m?.ignored?"Ignored":match.ambiguous||candidates.length>1?"Ambiguous":candidates.length?"Possible Match":"Missing";
+  return {...r,status,exact:[...(index.get(r.key)??[])].sort(),uuid:match.uuid??m?.uuid??null,candidates:candidates.map(a=>a.uuid)};
  }).sort((a,b)=>a.name.localeCompare(b.name));
 }

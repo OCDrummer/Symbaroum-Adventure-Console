@@ -453,6 +453,7 @@ console.log('PASS: Lair of Evil merged with actual encounter or No Encounter, re
 const corrupted=first('Special Terrain / Wild','Corrupted nature');
 t=await setup({dice:[['1d100',corrupted],['1d100',1],['1d20',1],['1d20',2],['1d20',1],['1d20',5],['1d20',5],['1d20',6]]});
 await t.run('terrain');t.done();assert.ok(t.joined().includes('One corruption zone'));
+assert.equal(t.messages.length,1);assert.equal(t.messages[0].rolls.length,8);assert.ok(!t.joined().includes("stagger arrivals"));assert.ok(t.joined().includes("Reroll ·"));
 // Persisted tracked locale survives the travel selector's default on reopen;
 // sparse manual attempts continue after misses (previous bug).
 const site={name:'Test ruin',cap:'1d6+2',total:4,remaining:1,recovered:3,day:1,sparse:true,region:'Dark',habitat:'water'};

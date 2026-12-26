@@ -262,6 +262,26 @@ function decorateSuggestedRegion(content,region,journalMarkup){
  });
  return {html,placed:placed&&!!journalMarkup,highlighted:true,fallback:placed?'':suggestion};
 }
+// Collect only the linked results of one automatic event. Preserve the recovery tape
+// by committing one chat intent after its dice have been evaluated.
+let chain=null;
+async function grouped(work){
+ if(chain)return work();
+ const group=chain={parts:[],dice:[],labels:[],events:[],rejected:[],waves:0};
+ try{
+  const result=await work();
+  if(group.parts.length){
+   const guidance=group.waves>1?'<p>Multiple creature groups in one zone. Start with the weakest and stagger arrivals by 1d6+5 turns.</p>':'';
+   const summary=group.labels.map(esc).join(' → ');
+   const html=group.parts.length===1&&!group.rejected.length?group.parts[0]:
+    '<details><summary style="cursor:pointer;background:#43533d;color:white;padding:7px"><b>'+summary+'</b></summary><p><b>Roll sequence</b> '+group.dice.map(r=>esc(r.formula)+' = '+esc(r.total)).join(' · ')+'</p>'+group.rejected.join('')+guidance+group.parts.join('<hr>')+'</details>';
+   const msg=await chat(html,group.dice,true);
+   for(const e of group.events)record({...e,messageId:msg?.id??null});
+   await saveExpedition(true);
+  }
+  return result;
+ }finally{chain=null;}
+}
 async function show(k,x,r,t,context='',search=null,extra=null){
  const p=await page(k,x);
  // Use distinct native UUID links for the source journal and the physical Item.
@@ -305,8 +325,14 @@ async function show(k,x,r,t,context='',search=null,extra=null){
    a.style.setProperty('font-weight','bold');
  }
  const title=placement.placed?'':`<div style="font-size:14px;line-height:1.3;font-weight:bold;margin:3px 0;overflow-wrap:anywhere;white-space:normal">${titleTemplate.innerHTML}</div>`;
- const message=await chat(`<div>${search?.html??''}${x.img?cardThumb(x.cardId,x.img,true):''}${title}${itemLink}<p>${esc(k)} • ${r.total}${context?' • '+esc(context):''}</p>${placement.fallback??''}${body}${scaled.count?'<p style="font-size:11px"><b>Optional House Rule — Party Scaling:</b> '+esc(extra.scaling.label)+'. Green quantities are suggestions; click original dice once to roll and scale. Unique and conditional groups stay unchanged.</p>':''}${extra?.html??''}</div>`,[search?.roll,r,extra?.roll].flat().filter(Boolean),true);
- record({kind:'result',pool:k,title:x.n,cardId:x.cardId,img:x.img??cardArt.get(x.cardId),total:r.total,messageId:message?.id??null,context,source:search?.source??historySourceContext,actorUuid:search?.actorUuid??null});await saveExpedition(true);
+ const html=`<div>${search?.html??''}${x.img?cardThumb(x.cardId,x.img,true):''}${title}${itemLink}<p>${esc(k)} • ${r.total}${context?' • '+esc(context):''}</p>${placement.fallback??''}${body}${scaled.count?'<p style="font-size:11px"><b>Optional House Rule — Party Scaling:</b> '+esc(extra.scaling.label)+'. Green quantities are suggestions; click original dice once to roll and scale. Unique and conditional groups stay unchanged.</p>':''}${extra?.html??''}</div>`,dice=[search?.roll,r,extra?.roll].flat().filter(Boolean);
+ const event={kind:'result',pool:k,title:x.n,cardId:x.cardId,img:x.img??cardArt.get(x.cardId),total:r.total,context,source:search?.source??historySourceContext,actorUuid:search?.actorUuid??null};
+ if(chain){
+   chain.parts.push(html);chain.dice.push(...dice);chain.events.push(event);
+   chain.labels.push(x.n+(extra?.scenario?' · Suggested Scenario: '+extra.scenario:''));
+   return;
+ }
+ const message=await chat(html,dice,true);record({...event,messageId:message?.id??null});await saveExpedition(true);
 }
 // Compact, clickable provenance strip for a one-result automatic follow-up.
 // Keep the previously rolled die and prior banner on the resulting card.
@@ -323,13 +349,17 @@ async function draw(k,{min,exclude=()=>false,context='',quiet=false,search=null,
  if(!rows.some(x=>x.u>=lo&&!exclude(x)))throw Error('No eligible results in '+k);
  for(let i=0;i<200;i++){
  const r=await roll(`1d${hi-lo+1}${lo>1?'+'+(lo-1):''}`);
- const x=rows.find(x=>x.l<=r.total&&x.u>=r.total);if(!x||exclude(x))continue;
+ const x=rows.find(x=>x.l<=r.total&&x.u>=r.total);if(!x||exclude(x)){
+  if(chain&&x){chain.dice.push(r);chain.rejected.push('<p>Reroll · '+esc(k)+' · '+r.total+' — '+esc(x.n)+' excluded by the table rules.</p>');chain.events.push({kind:'result',pool:k,total:r.total,title:'Reroll · '+x.n,cardId:x.cardId});}
+  continue;
+ }
  // The evaluated workbook roll is authoritative. Do not call t.roll again:
  // Foundry may re-evaluate or filter results, particularly for conditional ranges.
  // The native table is retained as a reference; no existing table is modified.
  const nativeMatch=Array.from(t.results ?? []).some(y=>Number(y.range?.[0])===x.l && Number(y.range?.[1])===x.u);
  if(!nativeMatch) console.warn('Adventure Console: stored table range differs from workbook; using workbook result.',t.name,x.l,x.u);
  let extra=beforeShow?await beforeShow(x,r,t):null;
+ if(chain&&extra?.defer){chain.labels.push(x.n);chain.events.push({kind:'result',pool:k,title:x.n,cardId:x.cardId,total:r.total});}
  if(!quiet&&!extra?.defer&&prefs.scaleMode!=='off'&&/<table\b/i.test(x.html)){
   const scaling=game.modules.get(NS).api.scalingConfig(prefs,operation?.root?.partySizeSnapshot??(partyActors().length||5));
   if(scaling)extra={...extra,scaling};else if(prefs.scaleMode==='custom')ui.notifications.warn('Encounter Scaling: enter a custom multiplier between 0.1 and 10. Original quantities retained.');
@@ -447,11 +477,11 @@ const tableChoices=Object.keys(DATA).map(key=>[key,titleCase(key)]).sort((a,b)=>
 const poolOptions=filter=>{const f=String(filter??'').trim().toLowerCase();return opt(tableChoices.filter(([,label])=>label.toLowerCase().includes(f)),prefs.pool);};
 let selectedHealth=null,editingCondition=null,editingCorruption=null,editingStigma=null;
 const selectedClass=(value,key)=>value===key?' ac-selected':'';
-const portraitMarkup=(a,chatMode=false)=>{const img='<img loading="lazy" src="'+esc(safePortrait(a))+'" alt="" style="width:32px;height:32px;object-fit:cover;flex:none;border-radius:3px">';return a?.uuid?(chatMode?'<a data-ac-actor="'+esc(a.uuid)+'" title="Open Character Sheet">'+img+'</a>':'<button type="button" class="ac-thumb fixed" data-act="rosterOpen" data-id="'+esc(a.uuid)+'" title="Open Character Sheet — '+esc(a.uuid)+'" aria-label="Open Character Sheet">'+img+'</button>'):img;};
+const portraitMarkup=(a,chatMode=false)=>{const img='<img loading="lazy" src="'+esc(safePortrait(a))+'" alt="" style="width:32px;height:32px;object-fit:cover;flex:none;border-radius:3px">';return a?.uuid?(chatMode?'<a data-ac-actor="'+esc(a.uuid)+'" title="Open Character Sheet: '+esc(a.name)+'">'+img+'</a>':'<button type="button" class="ac-thumb fixed" data-act="rosterOpen" data-id="'+esc(a.uuid)+'" title="Open Character Sheet: '+esc(a.name)+'" aria-label="Open Character Sheet">'+img+'</button>'):img;};
 const actorThumb=a=>portraitMarkup(a);
 const cardThumb=(cardId,img,chatMode=false)=>{const art='<img src="'+esc(img||'icons/svg/book.svg')+'" alt="" style="width:30px;height:30px;object-fit:cover;border-radius:3px">';return cardId?(chatMode?'<a data-ac-card="'+esc(cardId)+'" title="Open Journal">'+art+'</a>':'<button type="button" class="ac-thumb fixed" data-card="'+esc(cardId)+'" title="Open Journal" aria-label="Open Journal">'+art+'</button>'):art;};
 const selectRow=(act,key,name)=>' tabindex="0" role="button" data-select-act="'+esc(act)+'" data-select-id="'+esc(key)+'" aria-label="'+esc(name)+'"';
-const rosterHTML=()=>partyActors().map(a=>'<div class="ac-row">'+actorThumb(a)+'<div class="grow"><b>'+esc(a.name)+'</b><small style="display:block;overflow-wrap:anywhere">'+esc(a.uuid)+'</small><select data-party-status="'+esc(a.uuid)+'" aria-label="Participation status">'+opt(['Active','Recovering','Absent','Incapacitated','Abomination'].map(v=>[v,v]),statusOf(a.uuid))+'</select></div><button type="button" class="fixed" data-act="rosterCopy" data-id="'+esc(a.uuid)+'" title="Copy UUID">UUID</button><button type="button" class="fixed" data-act="rosterRemove" data-id="'+esc(a.uuid)+'">Remove</button></div>').join('')||'<p>No party members. Search to add an Actor.</p>';
+const rosterHTML=()=>partyActors().map(a=>'<div style="display:grid;grid-template-columns:34px minmax(0,1fr) minmax(95px,28%) auto;align-items:center;gap:5px;padding:3px 0;border-bottom:1px solid #aaa6">'+actorThumb(a)+'<b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+esc(a.name)+'">'+esc(a.name)+'</b><select style="min-width:0;width:100%" data-party-status="'+esc(a.uuid)+'" aria-label="Participation status">'+opt(['Active','Recovering','Absent','Incapacitated','Abomination'].map(v=>[v,v]),statusOf(a.uuid))+'</select><button type="button" class="fixed" data-act="rosterRemove" data-id="'+esc(a.uuid)+'">Remove</button></div>').join('')||'<p>No party members. Search to add an Actor.</p>';
 const rosterSearchHTML=q=>{q=String(q??'').trim().toLowerCase();if(!q)return '';const actors=collectActors(),selected=new Set(partyActors(actors).map(a=>a.uuid));return sortActors(actors.filter(a=>!selected.has(a.uuid)&&((a.name+' '+a.uuid).toLowerCase().includes(q)))).slice(0,10).map(a=>'<div class="ac-row">'+actorThumb(a)+'<div class="grow"><b>'+esc(a.name)+'</b><small style="display:block;overflow-wrap:anywhere">'+esc(a.folder?.name??'World Actors')+' · '+esc(a.uuid)+'</small></div><button type="button" class="fixed" data-act="rosterAdd" data-id="'+esc(a.uuid)+'">Add</button></div>').join('')||'<p>No matching Actors.</p>';};
 const findFamily=/^(Curiosities|Mystical Treasures|Artifacts|Books|Debris|Monster Trophies)(?:$|[ :])/;
 const isFindRecord=e=>e.kind==='result'&&(findFamily.test(e.pool??'')||findFamily.test(e.cardId??''));
@@ -656,11 +686,11 @@ ${section('stigmas','Active Stigmas',`<div id="stigmaList"></div><b class="ac-ed
 ${section('expedition','Expedition Time Management',`<div id="dayCounts" class="ac-grid"></div><div class="ac-grid"><label>Travel Days<input id="expDay" type="number" min="0"></label><label>Exploration Days<input id="expSearch" type="number" min="0"></label><label>Cumulative Downtime Days<input id="expDowntime" type="number" min="0"></label><label>Consecutive Downtime Days<input id="expConsecutive" type="number" min="0"></label></div>${btn('setDay','Adjust Day Counts')}${btn('advanceDay','Advance Downtime Day & Resolve Conditions','Counts as downtime; resolves conditions.','ac-primary')}${btn('resetDay','Reset All Day Counts','Preserves condition durations and history.','ac-destructive')}<input type="checkbox" id="countDays" checked hidden>`,true)}
 
 ${section('roster','Party Roster',`<div id="rosterMode" class="ac-summary-text"></div><label>Find and Add Character<input id="rosterSearch" type="search" placeholder="Actor name or UUID"></label><div id="rosterDrop" class="ac-notice">Drop a world Actor here to add to the party</div><div id="rosterResults"></div><div id="rosterList"></div>${btn('autoRoster','Use Automatic Party')}`,false)}
-${section('actorAudit','Actor Link Audit',btn('actorAudit','Open Actor Link Audit','Open the standalone world Actor reference audit.'),false)}
+
 ${section('treasure','Treasure Generation',`<div class="ac-grid">${field('lootType','Find Type',sel('lootType',[['lootRandom','Random Finds'],['lootCuriosities','Curiosities'],['lootMystical','Mystical Treasures'],['lootArtifacts','Artifacts'],['lootBooks','Books'],['lootDebris','Debris']],prefs.lootType))}${field('lootQty','Quantity or Dice Formula',inp('lootQty',prefs.lootQty,'type="text"'))}</div>${btn('loot','Generate Treasure','Standalone draws do not alter the tracked ruin.','ac-primary')}`,true)}
 ${section('direct','Direct Tables',`<input id="poolFilter" type="search" value="${esc(prefs.filter)}" placeholder="Search Tables" aria-label="Search Tables"><div class="ac-grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">${field('pool','Roll Table',`<select id="pool">${poolOptions(prefs.filter)}</select>`)}${field('directQty','Quantity',inp('directQty',prefs.directQty,'type="text"'))}</div>${btn('direct','Draw Selected Table','Draw directly, without procedural follow-ups except for tracked ruins.','ac-primary')}`,true)}
 
-${section('options','Options',`<div class="ac-ops" style="display:grid"><b>Ruin Management</b>
+${section('options','Options',`${section('actorAudit','Actor Link Audit',btn('actorAudit','Open Actor Link Audit','Open the standalone world Actor reference audit.'),false)}<div class="ac-ops" style="display:grid"><b>Ruin Management</b>
 ${[['confirmActive','Confirm Clearing a Ruin with Finds Remaining'],['confirmExhausted','Confirm Clearing a Ruin with Finds Exhausted'],['confirmReplacement','Confirm Replacing a Ruin with Finds Remaining'],['autoSwitch','Automatically Switch to Exploration When a Ruin Is Discovered'],['disposition','Suggest Disposition for Suitable Encounters']].map(([k,l])=>`<label><input type="checkbox" id="${k}" ${checked(prefs[k])}>${l}</label>`).join('')}${field('scaleMode','Encounter Scaling (Optional House Rule)',sel('scaleMode',[['off','Disabled'],['party','Scale by Party Size'],['custom','Custom Multiplier']],prefs.scaleMode))}<div id="scalePartyField">${field('scaleSize','Party Size Override (1–30)',inp('scaleSize',prefs.scaleSize,'type="number" min="1" max="30" placeholder="Use Saved Party"'))}</div><div id="scaleCustomField">${field('scaleMultiplier','Custom Multiplier (0.1–10)',inp('scaleMultiplier',prefs.scaleMultiplier,'type="number" min="0.1" max="10" step="any"'))}</div><small id="scalePreview"></small><input type="checkbox" id="compact" hidden><b>Day Completion</b><label><input id="manualDayCompletion" type="checkbox" ${checked(prefs.manualDayCompletion)}>Complete Generated Travel and Search Days Manually</label><b>Character Management</b>${field('defaultHealthMode','Default Tracking Mode for New Party Members',sel('defaultHealthMode',[['sheet','Sheet Linked'],['console','Console Only']],prefs.defaultHealthMode))}<label><input id="confirmTemp" type="checkbox" ${checked(prefs.confirmTemp)}>Confirm Clearing Temporary Corruption</label><b>Corruption and Stigmas</b>${field('stigmaCollection','Default Stigma Collection',sel('stigmaCollection',[['','All'],['Published','Published'],['Homebrew','Original']],prefs.stigmaCollection))}${field('stigmaAssignment','Stigma Assignment',sel('stigmaAssignment',[['suggest','Suggest for GM Approval'],['auto','Assign Random Stigma'],['manual','GM Chooses']],prefs.stigmaAssignment))}${field('transformationMode','Abomination Transformation',sel('transformationMode',[['suggest','Suggest for GM Approval'],['manual','GM Chooses']],prefs.transformationMode))}<b>Day Resolution and Chat</b><label><input id="confirmDowntime" type="checkbox" ${checked(prefs.confirmDowntime)}>Confirm Advancing Downtime Day</label>${field('dailyChat','Daily Condition Chat',sel('dailyChat',[['changes','Changes and Failed Tests Only'],['all','All Resolutions']],prefs.dailyChat))}</div><div class="ac-row ac-inline-buttons ac-history-actions">${btn('resetExpedition','Reset Expedition','Choose which saved expedition records to reset. No installed documents or awards are deleted.','ac-destructive')}</div>`,false)}
 ${section('history','Expedition History',`<label><input type="checkbox" id="historyEnabled" ${checked(expedition.historyEnabled)}>Enable Expedition History</label><div class="ac-grid"><label>Search History<input id="historyQuery" type="search" placeholder="Search..."></label><label>Event Type<select id="historyKind">${opt([['','All Events'],...["travel","search","downtime","result","condition","corruption","stigma","health","ruin"].map(k=>[k,titleCase(k)])],'')}</select></label><label>Character<select id="historyActor"></select></label><label>Source<select id="historySource"></select></label><label><input id="historyIncludeArchives" type="checkbox">Include Archived History</label></div><div class="ac-row ac-inline-buttons ac-history-actions">${btn('exportHistory','Export Expedition Record','Download your saved expedition before clearing history.')}${btn('clearFinds','Clear Finds History','Remove recorded finds only, preserving other activity and excavation progress.','ac-destructive')}${btn('clearHistory','Clear Active History','Clear all recorded history  after confirmation.','ac-destructive')}</div><div id="historyStats"></div><div id="historyList"></div><div class="ac-row">${btn('historyPrev','Previous')}${btn('historyNext','Next')}${btn('historyArchives','View Archives')}${btn('clearArchives','Clear Archives','Permanently remove archived history after confirmation.','ac-destructive')}</div><small>20 entries per page. Older entries are archived automatically in GM-only journals. Export includes active and archived records.</small>`,false)}
 </div><div id="recoveryBox" class="ac-notice warn" hidden><b>Interrupted Operation</b><p id="recoverySummary"></p><div class="ac-row ac-inline-buttons">${btn('resume','Resume Operation')}${btn('discard','Discard Recovery')}</div></div><p id="status" role="status" aria-live="polite"></p></div>`;
@@ -819,7 +849,23 @@ async function run(root,act,pool){
  };
  const orient=async()=>{progress('Resolving Orientation…');validateOrientation();const b=num('bush'),req=requiredBushcraft(reg,hab,val('req')),short=Math.max(0,req-b),pen=bushcraftPenalty(req,b),target=num('vig')+num('mod')-pen,autoName=val('guide')==='auto'?root.querySelector('#guide').dataset?.autoName:'';if(!b){const search=await orientationBanner(true,'Master Daily Events','No eligible guide — no Orientation die rolled.');return {fail:true,key:'Master Daily Events',search};}const mode=val('orientationMode');if(mode!=='auto'){const fail=mode==='fail',key=fail||short?'Master Daily Events':mode==='great'?'Orientation Success 5+':'Orientation Success';const search=await orientationBanner(fail,key,`Orientation (GM manual override${autoName?' — '+autoName:''}): ${fail?'failure':mode==='great'?'pass by 5+':'pass (0–4)'}; ${key}${short&&!fail?' (underqualified guide)':''}. No Orientation die rolled.`);return {fail,key,search};}const r=await roll('1d20'),margin=target-r.total,fail=margin<0,key=fail||short?'Master Daily Events':margin>=5?'Orientation Success 5+':'Orientation Success';const search=await orientationBanner(fail,key,`Orientation${autoName?' — '+autoName:''}: ${r.total} vs ${target} (Vigilant ${num('vig')}, GM modifier ${num('mod')>=0?'+':''}${num('mod')}, Bushcraft penalty ${pen}); margin ${margin}; ${fail?'failure':key}`,r);return {fail,key,search};};
  const ruin=async(context='',search=null,reportSkip=true)=>{if(site?.remaining>0&&prefs.confirmReplacement){const ok=await confirmAction('Replace Tracked Ruin?',`<p><b>${esc(site.name)}</b> has ${site.remaining} finds remaining. Discover a new ruin and switch the active site? Its existing progress will be saved in Expedition.</p>`);if(!ok){if(reportSkip)await note('Ruin discovery skipped — existing tracked ruin retained.');return null;}}const result=await draw('Ruins',{context,search,beforeShow:async x=>{const next={name:x.n,cap:x.cap,remaining:null,day:0,sparse:false,region:reg,habitat:hab};const r=await initializeSite(next);await activateSite(next);const capHTML=plainRolls(x.html).replace(/(<strong[^>]*>Maximum finds — GM only<\/strong>[\s\S]*?<div style="font-weight:bold;font-size:14px;">)[\s\S]*?(<\/div>)/i,(_,before,after)=>before+esc(String(site.total))+after);return {html:`<p style="margin:6px 0 0"><b>Maximum Finds: ${site.total} | Remaining: ${site.remaining}</b></p>`,roll:r,cardHtml:capHTML};}});if(site&&prefs.autoSwitch){prefs.tab='Excavation';await savePrefs();}return result;};
- const corruption=async (count,region=reg)=>{await draw(regional('Corrupted Nature Forms',region));const seen=new Set();let vir=false;for(let i=0;i<count;i++){const x=await draw('Corrupted Nature dangers',{exclude:x=>seen.has(x.l)||(vir&&x.family==='Virulent Corruption')});seen.add(x.l);if(x.family==='Virulent Corruption')vir=true;}await note('One corruption zone; stagger creature waves by 1d6+5 turns, weakest first.');};
+ const corruption=async(count,region=reg)=>{
+   chain.labels.push('One corruption zone · '+count+' danger'+(count===1?'':'s'));
+   await draw(regional('Corrupted Nature Forms',region));
+   const seen=new Set();let vir=false;
+   for(let i=0;i<count;i++){
+    const x=await draw('Corrupted Nature dangers',{exclude:x=>seen.has(x.l)||(vir&&x.family==='Virulent Corruption'),beforeShow:async d=>{
+      if(d.family==='Materialization')chain.waves++;
+      const name=({8:'Intruder',11:'Blight-Born Human',12:'Blight-Born Human',13:'Blight-Born Elk',14:'Blight-Born Elk',15:'Intruder',16:'Intruder',17:'Blight-Born Aboar',18:'Blight-Born Aboar',19:'Scorner',20:'Primal Blight Beast'})[d.l];
+      if(!name)return null;
+      const table='<table><tr><th>Enemy</th><th>Exp.</th><th>Vet.</th></tr><tr><td>'+name+'</td><td>—</td><td>—</td></tr></table>';
+      const linked=game.modules.get(NS).api.linkEncounterActors(table).match(/<td>(.*?)<\/td>/)?.[1]??name;
+      const editor=foundry.applications.ux.TextEditor?.implementation??globalThis.TextEditor;
+      return {html:'<p>Creature profile · '+await editor.enrichHTML(linked,{async:true})+'</p>'};
+    }});
+    seen.add(x.l);if(x.family==='Virulent Corruption')vir=true;
+   }
+ };
  let zone=false;
  const encounterSuggestion=async(scene,key)=>{
    if(key==='Vengeful Terrain')return {suggestedRegion:reg};
@@ -832,7 +878,7 @@ async function run(root,act,pool){
    return {scenario:r.total,roll:rolls,waterRegion,html:hints.length?`<div style="font-size:11px;margin:4px 0;padding:5px;border:1px solid #aaa79e">${hints.join('<hr>')}</div>`:''};
  };
  const vengeful=async(search=null)=>draw('Vengeful Terrain',{search,beforeShow:async()=>({suggestedRegion:reg})});
- const terrain=async()=>{
+ const terrain=async()=>grouped(async()=>{
    const key=regional('Special Terrain');let trigger=null;
    const x=await draw(key,{beforeShow:async(result,r)=>{
      if(!/^Vengeful Terrain$/i.test(result.n))return null;
@@ -841,30 +887,32 @@ async function run(root,act,pool){
    if(trigger)await vengeful(trigger);
    if(/corrupted nature/i.test(x.n)){zone=true;await corruption(/severely/i.test(x.n)?5:/slightly/i.test(x.n)?1:3);}
    return x;
- };
+ });
  const habitat=async(required,context,search=null,location={region:reg,habitat:hab})=>{
    const {region,habitat:localHab}=location, key=['forest','water'].includes(localHab)?region+' '+localHab:localHab;
    const rows=DATA[key],min=required?rows[0].u+1:undefined;
    // Roll one suggestion per actual scene, whether raw or required, and attach that die
    // to the same message as the habitat roll. A roll-twice wrapper is not a scene.
    const suggest=scene=>encounterSuggestion(scene,key);
-   const x=await draw(key,{min,context,search,beforeShow:suggest});let scenes=[x];
+   const sceneDraw=opts=>grouped(async()=>{
+    const sc=await draw(key,opts);
+    if(/corrupted nature/i.test(sc.n)&&!zone){zone=true;await corruption(region==='Bright'?1:region==='Wild'?3:5,region);}
+    return sc;
+   });
+   const x=await sceneDraw({min,context,search,beforeShow:suggest});let scenes=[x];
    if(/roll twice/i.test(x.n)){
      scenes=[];const seen=new Set();
-     for(let i=0;i<2;i++){const next=await draw(key,{min:rows[0].u+1,exclude:r=>/roll twice/i.test(r.n)||seen.has(r.l),context:'Additional compatible scene',beforeShow:suggest});seen.add(next.l);scenes.push(next);}
-   }
-   for(const sc of scenes){
-     if(/corrupted nature/i.test(sc.n)&&!zone){zone=true;await corruption(region==='Bright'?1:region==='Wild'?3:5,region);}
+     for(let i=0;i<2;i++){const next=await sceneDraw({min:rows[0].u+1,exclude:r=>/roll twice/i.test(r.n)||seen.has(r.l),context:'Additional compatible scene',beforeShow:suggest});seen.add(next.l);scenes.push(next);}
    }
    return x;
  };
- const misfortune=async(search=null)=>{
+ const misfortune=async(search=null)=>grouped(async()=>{
    const key=regional('Misfortunes'),triggers=new Map();
    const autoCard=async(x,r,prior=null,detail='')=>{
      if(x.n==='Lair of Evil'){
        triggers.set(x.l,await triggerSummary(key,x,r,'Misfortune · '+reg+' Davokar'+detail,prior));return {defer:true};
      }
-     return x.n==='From Bad to Worse'?{cardHtml:plainRolls(x.html),html:'<p><b>Explicit follow-up rolled automatically; see the following cards.</b></p>'}:null;
+     return x.n==='From Bad to Worse'?{cardHtml:plainRolls(x.html),html:'<p><b>Explicit follow-up rolled automatically; see the results below.</b></p>'}:null;
    };
    const first=await draw(key,{search,beforeShow:(x,r)=>autoCard(x,r,search)});
    const results=[first];
@@ -877,7 +925,7 @@ async function run(root,act,pool){
      const previousZone=zone;zone=false;await habitat(false,'Lair of Evil — additional raw habitat check',triggers.get(x.l));zone=previousZone;
    }
    return first;
- };
+ });
  const requireStationaryTarget=()=>{const best=Object.hasOwn(root,'stationarySnapshot')?root.stationarySnapshot:selectedDiscreet(root),target=best?.v;if(!Number.isInteger(target)||target<1||target>20)throw Error('No valid Discreet target. Set a searching PC’s Discreet or enter a manual override.');return best;};
  const stationary=async(tester=null)=>{const manual=tester===null,heading=manual?'MANUAL STATIONARY DISCREET':'STATIONARY DISCREET';if(!site)throw Error('Generate a ruin first.');const location=await siteContext(),best=tester??requireStationaryTarget(),target=best.v;const r=await roll('1d20'),pass=r.total<=target;const detail=esc(`${best?.name?best.name+' — ':''}${r.total} vs ${target}`);const banner=pass?`<div style="background:#285b3b;color:white;padding:8px;border-radius:4px;font-weight:bold"><div>${heading} — SUCCESS</div><div style="margin-top:4px;font-weight:normal">${detail}</div></div>`:`<div style="background:#704522;color:#fff;border:1px solid #a77943;border-left:5px solid #d6a65e;padding:8px;border-radius:4px;margin-bottom:6px"><div style="font-weight:bold;letter-spacing:.5px">⚠ ${heading} — FAILURE</div><div style="margin-top:4px">${detail}</div><div style="font-size:11px;margin-top:4px">Habitat encounter check triggered</div></div>`;if(pass)await chat(banner,r);else await habitat(false,manual?'Manual Stationary Discreet Test':'Automatic Stationary Discreet Test',{html:banner,roll:r},location);return !pass;};
  const startSearchDay=async({participants=null,manualSuccesses=null}={})=>{
@@ -965,7 +1013,12 @@ async function run(root,act,pool){
      pending=o;await savePending();
    }
    const key=o?.key??'Master Daily Events';
+   const dailyResult=async()=>{
    const x=await draw(regional(key),{beforeShow:async x=>({cardHtml:plainRolls(x.html),html:/^No events$/i.test(x.n)?'':'<p><b>Applicable follow-ups resolved automatically below.</b></p>'})});
+   if(/terrain/i.test(x.n)&&!/ruins|encounter|enemies|all four/i.test(x.n))await terrain();
+   return x;
+   };
+   const x=await grouped(dailyResult);
    // Consume the saved orientation after a successful daily-event draw, before resolving follow-ups.
    // This prevents duplicating the same result if a later follow-up reports an error.
    pending=null;await savePending();
@@ -973,7 +1026,7 @@ async function run(root,act,pool){
    const encounter=all||/encounter/i.test(x.n),enemies=all||/enemies/i.test(x.n);
    const events=[];let ruinSkipped=false,ruinFound=false,terrainFound=false;
    if(all||/ruins/i.test(x.n)){ruinFound=!!await ruin('',null,false);ruinSkipped=!ruinFound;}
-   if(all||/terrain/i.test(x.n)){await terrain();terrainFound=true;}
+   if(all||/terrain/i.test(x.n)){if(all||/ruins|encounter|enemies/i.test(x.n))await terrain();terrainFound=true;}
    if(encounter||enemies)await habitat(true,all?'Encounter + Enemies':x.n);
    // Count completed daily-event categories, not individual follow-up cards.
    // Encounter and Enemies remain distinct flags even when sharing a scene.
@@ -1013,7 +1066,7 @@ async function run(root,act,pool){
 // Recovery stores the original inputs, dice, confirmations and chat delivery markers.
 // Re-execution uses the recorded tape, not newly rolled outcomes. Existing state
 // is not overwritten while replaying the completed prefix.
-const recoveryVersion='1.1.25';
+const recoveryVersion='1.1.26';
 const compatibleRecoveryVersions=new Set([recoveryVersion]);
 function snapshotRoot(root){
  const fields={};for(const el of root.querySelectorAll('input[id],select[id]'))fields[el.id]={value:el.value,checked:el.checked,dataset:{...el.dataset}};
@@ -1668,7 +1721,7 @@ const adventureDialog=new Dialog({
      const field=$('newCap');field.value=s?.total??s?.remaining??'';field.min=s?.recovered??0;field.disabled=!s;
      $('sparse').checked=!!s?.sparse;$('sparse').disabled=!s;
      for(const el of root.querySelectorAll('[data-method],#success,#partyRows input,#partyRows select,#stationPC,#dis,#autoStationary,[data-act="refreshParty"]'))el.disabled=!s;
-     const search=root.querySelector('[data-act="searchDay"]');search.textContent=!s?'No Ruin Tracked':exhausted?'Finds Exhausted':`Resolve Search Day ${(s.day??0)+1}`;
+     const search=root.querySelector('[data-act="searchDay"]');search.textContent=!s?'No Ruin Tracked':exhausted?'Finds Exhausted':`Resolve Expedition Day ${currentDay()} · Ruin Search Day ${(s.day??0)+1}`;
    };
    const updateTools=()=>{
      const mode=$('scaleMode').value;
