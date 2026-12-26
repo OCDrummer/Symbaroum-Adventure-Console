@@ -27,14 +27,13 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Inspect danger definitions
+      - name: Prepare manual and browser captures
         run: |
-          python3 - <<'PY'
-          import json,re
-          d=json.load(open("data/catalog.json"))
-          for r in d["pools"]["Corrupted Nature dangers"]:
-              print(r["l"],r["n"],r.get("family"),re.sub("<[^>]+>"," ",d["cards"][r["cardId"]]["html"])[:500])
-          PY
+          python3 -m pip install markdown playwright
+          python3 -m playwright install --with-deps chromium
+          python3 tools/prepare-v43.py
+          python3 tools/capture-guide-v43.py
+          python3 tools/capture-wiki-v43.py
       - name: Validate source and run mock Foundry tests
         run: |
           set -euo pipefail
@@ -119,7 +118,6 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -d v43-upload ]; then git rm -r v43-upload; fi
           git add module.json README.md scripts tests tools wiki data assets docs
           git diff --cached --quiet || git commit -m "Build verified Adventure Console v1.1.26 / Package v43"
           git push origin HEAD:main
@@ -139,7 +137,7 @@ jobs:
           gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt dist/Symbaroum_Adventure_Console_Wiki_v43.zip "docs/Symbaroum Corruption Catalog.xlsx" \
             --target "$(git rev-parse HEAD)" \
             --title "Symbaroum — Adventure Console $RELEASE_TAG" \
-            --notes "Foundry VTT v13 • Package v43. Standalone Actor Link Audit with world-specific confirmed UUID mappings, unified Discovered Ruins, participant validation and stationary portrait fix, global region/habitat, consistent expedition time terminology, explicit GM abomination correction, scene-end protection, compact action ordering and updated GM handbook with practical examples and browser-rendered screenshots. Existing 44 tables, 608 Items and 118 corruption entries retained. Mock Foundry validation; verify in a backup live world before campaign use." \
+            --notes "Foundry v13 • Package v43. Guided Actor Link Audit under GM Tools → Options, persistent exact matches, compact roster, expedition and site day labels, grouped terrain, misfortune and corrupted-zone results with rerolls. See the updated User Manual and Wiki for worked examples. Tested in mock Foundry and browser fixtures. Back up your world before updating." \
             --latest
 
 

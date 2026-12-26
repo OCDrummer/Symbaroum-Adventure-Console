@@ -1,55 +1,41 @@
 # Actor Link Audit
 
-[GM Tools](GM-Tools) · [Adventure](Adventure) · [Chat Examples](Chat-Examples)
+[GM Tools](GM-Tools) · [Understanding Chat Cards](Chat-Examples)
 
-## Overview
+## From a scan to a token
 
-The Actor Link Audit is a standalone GM maintenance window. Use it after installing or renaming creatures, or if an enemy printed in an encounter card is not a clickable, draggable Actor link. It compares the world Actor directory with the named references in the module's Enemy / Exp. / Vet. composition tables, including managed encounter journal pages. It does not search arbitrary prose or import Actors from compendia.
+1. Open **GM Tools → Options → Actor Link Audit → Open Actor Link Audit** as GM. Click **Scan Actor Links** after installing creatures or changing your Actor directory. A scan examines enemy composition tables in module cards and their managed journal pages. Import any needed compendium Actors into the world first.
+2. Read the counts. **Linked** and **Auto-Linked** are ready. You can close the window here. The results of the last scan stay in memory for this session. Saved choices belong to the world.
+3. Generate a fresh encounter. Hover over the portrait to see **Open Character Sheet: [Name]**. Click to inspect its sheet. Drag the linked enemy to the canvas once for each token you want. If the card calls for four cultists, make four drops. An old chat message keeps its original links.
 
-The console automatically links unique exact matches (and its explicit built-in spelling aliases). The audit suggests additional matches but never silently chooses a fuzzy match. A confirmed mapping is stored in the current Foundry world. It changes subsequent card link generation, not the printed names, existing messages, journals, Actor sheets or token prototypes.
+![Audit inside Options](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Actor_Audit_Launcher.png)
 
-![Launch the separate maintenance window under Party Roster.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/V42_Actor_Audit_Launcher.png)
+## Which rows need attention?
 
-## 1. Scan and review
-
-1. Open **GM Tools → Actor Link Audit → Open Actor Link Audit**. Keep the Adventure Console open if useful.
-2. Click **Scan Actor Links**. It scans on demand, not each time the day is resolved. The section header reflects the last scan in this session.
-3. Use the search field and status filter. Select an unresolved reference to see its proposed Actor and the number of encounter references; expand **View References** and click a journal title to inspect its underlying page.
-
-| Status | Meaning | GM action |
+| Status | Worked example | What to do |
 |---|---|---|
-| Linked | Unique exact/built-in alias match or confirmed valid UUID | No action needed |
-| Possible Match | Similar spelling, punctuation or singular/plural name | Verify before linking |
-| Ambiguous | Duplicate exact names or multiple plausible candidates | Select the specific Actor using name and UUID |
-| Missing | No suitable Actor found | Import/create the correct Actor separately, rescan, then link |
-| Broken | Previously confirmed Actor UUID no longer exists | Choose a replacement or remove the mapping |
-| Ignored | GM marked an unresolved reference as intentionally unlinked | Remove Link / Ignore to revisit |
+| Linked | One Baiagorn matches, or you previously chose a specific Actor. | Use the link. A saved UUID continues to identify that Actor after a rename. |
+| Auto-Linked | Three Actors are named Necromage. The first UUID in sorted order wins. | Check the sheet. Choose the campaign version from the list and confirm if needed. Adding a fourth copy leaves the saved selection intact. |
+| Possible Match | Skullbiter Hatchlings has a near match called Skullbiter, Hatchling. | Inspect the suggested sheet before linking. A similar spelling alone cannot authorize a link. |
+| Ambiguous | Two similar names are available without an exact match. | Compare the sheets and UUIDs. Choose one or skip it. |
+| Missing | Death Lord is absent from the world. | Import it and scan again, or choose an existing Actor with a different name. |
+| Broken | You deleted the linked Actor and imported another with the same name. | The old UUID is invalid. Choose the replacement and save it explicitly. |
+| Ignored | You use a narrative encounter without tokens. | Ignore keeps the reference as plain text on future cards. Clear the decision to restore matching. |
 
-![Audit examples from the actual window renderer in a test world.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/V42_Actor_Audit_Window.png)
+![A suggested match and its source references](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Actor_Audit_Window.png)
 
-## 2. Example: Skullbiter Hatchlings
+## Review at your own pace
 
-The composition table reads **Skullbiter Hatchlings**, but the world Actor is named **Skullbiter, Hatchling**.
+**Begin Guided Review** steps through unresolved entries and auto-linked duplicates. **Previous** goes back. **Skip / Next** leaves the current choice intact. Use **View References** to open a source journal page. **Open Actor** previews the selection. Choosing a different Actor in the list and pressing **Confirm Link** saves immediately and advances. **Finish Review** returns to the full list. Starting again rebuilds the queue from remaining decisions.
 
-1. Search for Skullbiter in the audit.
-2. Select the reference; review the suggested Actor (its UUID distinguishes it from another actor with the same name).
-3. Choose **Open Actor** to verify the creature and prototype token if needed.
-4. Click **Link Actor**. This saves the world-level association. The status changes to Linked and the unresolved count falls.
-5. Return to Adventure and generate an encounter using that reference. The printed name remains Skullbiter Hatchlings, now linked to your chosen Actor. Click to open its sheet or drag the link onto the scene canvas; standard Foundry permissions and token configuration still apply.
+For a single correction, choose **All references** or a status filter and search for the encounter name or an Actor name. Select a row, choose an Actor and press **Link Actor**. Searching or selecting a row exits guided navigation. **Confirm All Auto-Linked Actors** accepts every valid automatic duplicate selection across the world, including hidden rows. Review the count in the confirmation dialog first.
 
-![Confirming the mapping links the original printed spelling to the chosen Actor.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.25/assets/guide/V42_Actor_Audit_Linked.png)
+![A saved choice](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Actor_Audit_Linked.png)
 
-## 3. Maintain your mappings
+## Fix a wrong link
 
-- **Ignore**: hide an intentionally unresolved entry from the unresolved filter; it does not create an Actor.
-- **Remove Link / Ignore**: return to ordinary exact and built-in alias resolution. If there is no match, the text remains unchanged.
-- **Export Report**: download a JSON report of the scanned references, statuses, candidates, UUIDs and reference locations. It is not an import or backup of Actor documents.
-- If a confirmed Actor is renamed, the UUID link remains valid. If deleted, the next scan reports Broken; it is not silently replaced with a different Actor.
-- Mappings persist when the console closes, the world reloads and the GM returns to the same world. Different worlds have independent mappings.
-- Already-posted chat messages retain their original content. Regenerate a card to obtain new links. The scan itself does not roll dice, advance expedition time or change the expedition history.
+**Remove Link / Ignore** clears either decision. A unique exact match or supported built-in alias may immediately link again. A duplicate can be selected automatically on the next scan. Choose **Ignore** to suppress matching. Existing decisions survive rescans, including broken links.
 
-## Troubleshooting
+A UUID is a document identifier such as `Actor.Example123`. The dropdown shows it next to each name so you can distinguish identical names. **Export Report** downloads JSON with the world, export time, references, status, selected UUIDs and candidates. Compare reports after an import to find changed references. The report is for diagnosis and cannot restore mappings.
 
-If a link is still absent, check that the exact reference appears in a composition table rather than only in prose. Verify the Actor exists in the world rather than only in a compendium. Rescan after importing or deleting Actors. If two copies have the same name, confirm the correct UUID. If clicking works but canvas dropping does not, verify your Foundry scene permissions and Actor prototype token.
-
-Return to [GM Tools](GM-Tools) to manage roster and options or [Adventure](Adventure) to generate encounter cards.
+If a name is still plain text, check the filter, ignored entries and world Actor directory, then generate a fresh card. Descriptive prose and compendium-only creatures are outside the composition scan. A profile named in a danger can link directly to a unique matching world Actor.
