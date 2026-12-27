@@ -69,10 +69,14 @@ Open **GM Tools → Item Identification / The Forgotten Relics**. Choose the Tar
 
 1. The GM's private discovery card shows the ordinary name, the true name, the type and estimated value. Click the journal icon for the reference and guidance. Open Artwork to inspect the object.
 2. Click **Reveal Item**. The party sees only the ordinary ring, its appearance and the available quantity.
+![Unidentified recovery card](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.31/assets/guide/identity/recovered.png)
+
 3. Assign it to a PC using Add to Character, or allow a player to drag from the public Recovery card in accordance with Item Distribution. The world master remains unchanged.
 4. Later, when a character consults an expert, open that PC's character sheet. Use **Manage Item Identification** beside the inventory entry, or go to **GM Tools → Item Identification** and select that character's copy.
 5. Check **True name** and **Classification** to disclose those two facts. Keep **Powers**, **Activation**, **Corruption costs**, **Appraised value** and **Identified artwork** unchecked until the party learns them. Click **Reveal Selected**. The embedded Item changes in place. Its owner receives a private notification.
 6. After further study, disclose more properties, or use **Reveal All**. The image of the identified ring is the same physical object, with its detail restored; it does not change shape.
+![Recovery card after all relevant fields are disclosed](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.31/assets/guide/identity/identified.png)
+
 7. An appraisal is independent of identification. Disclose the appraised value at any point without revealing powers or identity. Nothing requires the original chat message to remain present.
 
 ### Walkthrough — multiple copies

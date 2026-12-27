@@ -209,10 +209,10 @@ function refreshGuideHTML(before,c) {
   if(typeof before!=="string")return before;
   let clean=stripGuideArchives(before);
   // v37 reorganizes the managed guide blocks by tab. Preserve sibling GM notes.
-  if(c.html.includes("v1.1.30 / PACKAGE v47")||c.html.includes("v1.1.29 / PACKAGE v46")||c.html.includes("v1.1.28 / PACKAGE v45")||c.html.includes("v1.1.26 / PACKAGE v43")||c.html.includes("v1.1.25 / PACKAGE v42")||c.html.includes("v1.1.24 / PACKAGE v41")||c.html.includes("v1.1.23 / PACKAGE v40")||c.html.includes("v1.1.22 / PACKAGE v39")||c.html.includes("v1.1.21 / PACKAGE v38")||c.html.includes("v1.1.20 / PACKAGE v37")){
+  if(c.html.includes("v1.1.31 · GM USER GUIDE")||c.html.includes("v1.1.30 / PACKAGE v47")||c.html.includes("v1.1.29 / PACKAGE v46")||c.html.includes("v1.1.28 / PACKAGE v45")||c.html.includes("v1.1.26 / PACKAGE v43")||c.html.includes("v1.1.25 / PACKAGE v42")||c.html.includes("v1.1.24 / PACKAGE v41")||c.html.includes("v1.1.23 / PACKAGE v40")||c.html.includes("v1.1.22 / PACKAGE v39")||c.html.includes("v1.1.21 / PACKAGE v38")||c.html.includes("v1.1.20 / PACKAGE v37")){
     if(clean.startsWith(c.html))return clean;
     const first=/^\s*<div\b[^>]*>/i.exec(clean);
-    if(first && /v1\.1\.\d+ \/ PACKAGE v\d+/.test(clean)){
+    if(first && /v1\.1\.\d+ (?:\/ PACKAGE v\d+|· GM USER GUIDE)/.test(clean)){
       const end=matchedElementEnd(clean,"div",first[0].length);
       if(end>=0){let suffix=clean.slice(end);if(c.html.endsWith("\n")&&suffix.startsWith("\n"))suffix=suffix.slice(1);return c.html+suffix;}
     }
@@ -372,7 +372,7 @@ async function refreshManagedPages(entry,cards) {
       const before=page.text?.content,after=refreshGuideHTML(before,c);
       const update={_id:page.id};
       if(typeof after==="string" && before!==after)update["text.content"]=after;
-      if(c.html.includes("v1.1.30 / PACKAGE v47")||c.html.includes("v1.1.29 / PACKAGE v46")||c.html.includes("v1.1.28 / PACKAGE v45")||c.html.includes("v1.1.26 / PACKAGE v43")||c.html.includes("v1.1.25 / PACKAGE v42")||c.html.includes("v1.1.24 / PACKAGE v41")||c.html.includes("v1.1.23 / PACKAGE v40")||c.html.includes("v1.1.22 / PACKAGE v39")||c.html.includes("v1.1.21 / PACKAGE v38")||c.html.includes("v1.1.20 / PACKAGE v37")){if(page.name!==c.title)update.name=c.title;if(page.sort!==c.guidePage*100000)update.sort=c.guidePage*100000;}else if(c.guidePage===4 && page.name==="04 — Individual Travel Actions")update.name=c.title;
+      if(c.html.includes("v1.1.31 · GM USER GUIDE")||c.html.includes("v1.1.30 / PACKAGE v47")||c.html.includes("v1.1.29 / PACKAGE v46")||c.html.includes("v1.1.28 / PACKAGE v45")||c.html.includes("v1.1.26 / PACKAGE v43")||c.html.includes("v1.1.25 / PACKAGE v42")||c.html.includes("v1.1.24 / PACKAGE v41")||c.html.includes("v1.1.23 / PACKAGE v40")||c.html.includes("v1.1.22 / PACKAGE v39")||c.html.includes("v1.1.21 / PACKAGE v38")||c.html.includes("v1.1.20 / PACKAGE v37")){if(page.name!==c.title)update.name=c.title;if(page.sort!==c.guidePage*100000)update.sort=c.guidePage*100000;}else if(c.guidePage===4 && page.name==="04 — Individual Travel Actions")update.name=c.title;
       if(Object.keys(update).length>1)updates.push(update);
       continue;
     }

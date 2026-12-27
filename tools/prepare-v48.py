@@ -13,6 +13,7 @@ for k,v in guides.items():
   old='<div><p><b>v1.1.31 · GM USER GUIDE</b></p>'+html+'</div>'
  v['html']=old;c['cards'][k].update(title=v['title'],html=old,guidePage=v['sort'])
 c['artwork']['moduleFiles']=sorted(set(c['artwork']['moduleFiles']+[str(x) for x in Path('assets/symbaroum/hidden-identity').glob('*.webp')]))
+c['artwork']['guideFiles']=sorted(set(c['artwork']['guideFiles']+['assets/symbaroum/hidden-identity/ring-unidentified.webp','assets/symbaroum/hidden-identity/ring-identified.webp']+[str(x) for x in Path('assets/guide/identity').glob('*.png')]))
 # Strip redundant editorial prefixes from the visible text; retain actual references.
 for card in c['cards'].values():
  if card.get('guidePage'):continue
