@@ -29,3 +29,5 @@
 - [Orientation and Daily Events](Probability-Orientation-and-Daily-Events)
 - [Habitats and Hazards](Probability-Habitats-and-Hazards)
 - [Exploration and Treasure](Probability-Excavation-and-Treasure)
+
+- [Item Recovery and Distribution](Item-Recovery-and-Distribution)

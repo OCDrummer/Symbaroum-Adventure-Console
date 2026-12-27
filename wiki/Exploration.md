@@ -29,7 +29,7 @@ Use Exploration when the party investigates a discovered ruin. Manage a persiste
 2. Check **Ruin Details**. A maximum of 8 and 6 remaining means 2 finds were already recovered. Adjust maximum only if the GM deliberately changes the site's capacity.
 3. Choose **Roll PC Tests** if the console rolls; set individuals to automatic, manual pass/fail, or Not Searching. Choose **Enter Successes** if your players already rolled. Check **Sparse with Treasure** only when appropriate.
 4. Confirm your stationary tester. Day 1 has no automatic stationary test; Day 2+ runs it if enabled. Then press **Resolve Expedition Day**.
-5. Read the chat cards. A successful test may recover a find. Each actual find (including debris) consumes a slot; a sparse no-find does not. Open a journal by its image/title and drag the native Item link to a character sheet.
+5. Read the chat cards. A successful test may recover a find. Each actual find (including debris) consumes a slot; a sparse no-find does not. Open a journal by its image/title and use Reveal Item and assign it to a character sheet.
 6. Complete the day if required and check remaining finds. Keep the exhausted site, adjust maximum, or return to travel. Do not reset the global day merely to change ruins.
 
 ![Current v43 search-day example, with numbered expedition and site days, a test result and closing summary.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/wiki-v43/Search_Day_Chat.png)
@@ -51,3 +51,5 @@ The active ruin is highlighted at the top of **Discovered Ruins**. The collapsed
 ![Unified Exploration layout](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Exploration_Layout.png)
 
 Read [Understanding Time and Day Counters](Understanding-Time-and-Day-Counters) for the difference between Ruin Search Day and Expedition Day.
+
+> **Package v46:** For the current reward-card workflow, see [Item Recovery and Distribution](Item-Recovery-and-Distribution). Older screenshot examples may show the legacy GM-only native Item link. Use Reveal Item on new console find cards instead.

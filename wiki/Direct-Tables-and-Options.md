@@ -17,7 +17,7 @@ Manage the party and preferences before play, and use treasure or table draws fo
 ## 2. Treasure Generation
 ![Treasure generation options](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_GM_Treasure.png)
 
-Choose Random Finds or a category, then enter a fixed quantity or dice (e.g. 1d6). Quantity rolls once and results are numbered. Click the result's journal artwork/link for reference; drag its native Item link to an Actor sheet. See [Treasure Generation and Items](Treasure-Generation-and-Items).
+Choose Random Finds or a category, then enter a fixed quantity or dice (e.g. 1d6). Quantity rolls once and results are numbered. Click the result's journal artwork/link for reference; click Reveal Item and assign from the recovery card. See [Treasure Generation and Items](Treasure-Generation-and-Items).
 
 ### Worked example: generate two books
 
@@ -69,3 +69,5 @@ Disposition and party-size/custom scaling are optional GM house-rule aids. They 
 ## Optional Encounter Console
 
 See [Encounter Console Integration](Encounter-Console-Integration) for how saved expedition day, region, habitat and party propagate to the extended encounter manager. Day-counter corrections do not rewind elapsed time. Neither window has to remain open.
+
+> **Package v46:** For the current reward-card workflow, see [Item Recovery and Distribution](Item-Recovery-and-Distribution). Older screenshot examples may show the legacy GM-only native Item link. Use Reveal Item on new console find cards instead.

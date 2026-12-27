@@ -347,3 +347,5 @@ Version 1.1.23 / Package v40: compact responsive health dashboard, legend, thres
 Version 1.1.24 / Package v41: fixed-width dice icon under hostile theme, screenshot renderer status icon glyphs, compact determinate progress for daily conditions and safe zero-Resolute adjudication; rest of v40 checklist retained.
 
 Version 1.1.25 / Package v42: shared location and fixed tab section order; unified ruin list; search eligibility and portrait; clarified day clocks, pending completion and downtime cards; active stigma validation; persistent abomination status independent of threshold color, scoped undo and scene clearing; standalone Actor Link Audit with world-specific confirmed UUID mappings; updated Wiki and installed GM guide. Browser screenshots use the actual renderer with mock Foundry documents, not a licensed live Foundry world.
+
+Package v46: Protected Item Recovery, shared distribution settings and separate ledgers; dedicated mock tests cover permissions, quantities, duplicate requests and basic undo. Live Foundry player-account acceptance remains outstanding. Browser-rendered screenshots are generated during CI.

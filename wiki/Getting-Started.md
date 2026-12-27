@@ -38,7 +38,7 @@ One completed travel day, search day or downtime day advances the expedition onc
 
 *Example current travel-day result with start and end cards.*
 
-GM whisper cards give you the roll, result, narration and linked references. Open a portrait for a PC sheet, a relevant thumbnail/title for the Journal, or drag an Item link onto a sheet to award it. Reopen previous results in [Expedition History](Expedition). See [Chat Examples](Chat-Examples) for output patterns.
+GM whisper cards give you the roll, result, narration and linked references. Open a portrait for a PC sheet, a relevant thumbnail/title for the Journal, or click Reveal Item to create a recovery card, then assign the item. Reopen previous results in [Expedition History](Expedition). See [Chat Examples](Chat-Examples) for output patterns.
 
 ## Navigate the handbook
 
@@ -48,3 +48,5 @@ Begin at the tab overview. Each section guide explains the purpose, when to use 
 ## Optional Encounter Console
 
 See [Encounter Console Integration](Encounter-Console-Integration) for how saved expedition day, region, habitat and party propagate to the extended encounter manager. Day-counter corrections do not rewind elapsed time. Neither window has to remain open.
+
+> **Package v46:** For the current reward-card workflow, see [Item Recovery and Distribution](Item-Recovery-and-Distribution). Older screenshot examples may show the legacy GM-only native Item link. Use Reveal Item on new console find cards instead.

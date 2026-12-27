@@ -39,7 +39,7 @@ Open [Encounter Console Integration](Encounter-Console-Integration) for a step-b
 
 ## During and after play
 
-1. Draw a wanted item under **Treasure Generation**, or a specific encounter/table result under **Direct Tables**. These are standalone operations. Open the result's reference or drag an actual Item link to the recipient.
+1. Draw a wanted item under **Treasure Generation**, or a specific encounter/table result under **Direct Tables**. These are standalone operations. Open the result's reference or use Reveal Item to award to the recipient.
 2. Open **Expedition History** to filter what happened, including the source and any known PC. Click portrait, result art or Chat for details.
 3. Export your record if needed. Archive retention and clear/reset actions do not undo Actor updates or awarded Items.
 
@@ -62,3 +62,5 @@ Open **Actor Link Audit**, inside Options. Scan, inspect possible matches, and c
 ![Audit launcher](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Actor_Audit_Launcher.png)
 
 For counter definitions and a ten-day worked expedition, see [Understanding Time and Day Counters](Understanding-Time-and-Day-Counters).
+
+> **Package v46:** For the current reward-card workflow, see [Item Recovery and Distribution](Item-Recovery-and-Distribution). Older screenshot examples may show the legacy GM-only native Item link. Use Reveal Item on new console find cards instead.

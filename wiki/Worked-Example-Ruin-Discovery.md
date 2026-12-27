@@ -37,8 +37,10 @@ In Exploration, leave the searching PCs on automatic resolution. For this worked
 
 ## 3. Expand a discovery card
 
-Click the colored card header to reveal the illustration, appearance, GM-only read-aloud text, value and guidance. Click its title to open the linked journal page. Drag the separate Item link onto a PC character sheet to award the corresponding player-facing Item; the GM may adjudicate its value or quantity first.
+Click the colored card header to reveal the illustration, appearance, GM-only read-aloud text, value and guidance. Click its title to open the linked journal page. Click Reveal Item, then assign from the recovery card.
 
 ![Expanded Ancient Cook’s Skillet curiosity with artwork, appearance, narration, value and draggable Item](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_03_Expanded_Curiosity.png)
 
 **Chat 3.** The player Item shares the card’s appearance and image, but omits the GM-only read-aloud, source section and source-journal link.
+
+> **Package v46:** For the current reward-card workflow, see [Item Recovery and Distribution](Item-Recovery-and-Distribution). Older screenshot examples may show the legacy GM-only native Item link. Use Reveal Item on new console find cards instead.

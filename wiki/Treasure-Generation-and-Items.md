@@ -31,7 +31,7 @@ flowchart TD
  K --> L{"More requested finds?"}
  L -->|Yes| G
  L -->|No| M["Stop; tracked ruin unchanged"]
- M --> N["Drag Item to PC sheet when appropriate"]
+ M --> N["Reveal Item; assign from recovery card"]
 ```
 
 ## Standalone Finds
@@ -42,7 +42,7 @@ Random Finds uses the current region’s 1d20 distribution. Category-specific dr
 
 ## Award an Item
 
-Open the compact find card to review appearance and GM-only information. The journal title opens the GM card. Drag the separate native Item link from the header onto a character sheet. Item descriptions are player-facing, omitting source and GM narration; artifacts have native power entries.
+Open the compact find card to review appearance and GM-only information. The journal title opens the GM card. Click **Reveal Item** in the header; then assign or drag from the player-facing recovery card. Item descriptions are player-facing, omitting source and GM narration; artifacts have native power entries.
 
 Search rewards appear in GM Tools → Expedition History; standalone treasure does not reduce any saved ruin’s capacity. Resume an interrupted search rather than starting another search day.
 
@@ -62,7 +62,7 @@ In Treasure Generation choose Books; enter 2 for quantity, click Generate Treasu
 
 ## Award and review a find
 
-An expanded result reveals GM-only narration, powers, appearance and value. Click the Journal image/title and use the separate **Drag Item to Character Sheet** link for an actual award. Do not drag the GM Journal as the player Item.
+An expanded result reveals GM-only narration, powers, appearance and value. Click the Journal image/title and click **Reveal Item**, then distribute from its recovery card. Do not drag the GM Journal as the player Item.
 
 ![Example expanded curiosity card (earlier capture): illustration, read-aloud, appearance, value and native Item link.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_03_Expanded_Curiosity.png)
 
@@ -73,3 +73,5 @@ An expanded result reveals GM-only narration, powers, appearance and value. Clic
 *Example expanded artifact card (earlier capture): reference guidance and separate player Item link.*
 
 
+
+> **Package v46:** For the current reward-card workflow, see [Item Recovery and Distribution](Item-Recovery-and-Distribution). Older screenshot examples may show the legacy GM-only native Item link. Use Reveal Item on new console find cards instead.

@@ -1,6 +1,6 @@
 # Symbaroum Adventure Console: GM Handbook
 
-**For Version 1.1.28 (Package v45) · Foundry VTT 13**
+**For Version 1.1.29 (Package v46) · Foundry VTT 13**
 
 This guide is organized the way you run an expedition, not by technical implementation. Use it during play: choose a tab, follow the steps, and compare your output with the example GM chat cards. The module's reference journals provide additional encounter narration and rules guidance.
 
@@ -19,8 +19,12 @@ This guide is organized the way you run an expedition, not by technical implemen
 1. Install/enable the module using [Getting Started](Getting-Started).
 2. Open GM Tools and establish the roster; verify the characters' tracking mode in Conditions.
 3. Begin a travel day using Adventure, a search day using Exploration, or a recovery day using Conditions. **Complete one type of day once**.
-4. Review the output in GM chat; open Journal artwork for narration and drag actual Item links onto PC sheets when awarding treasure.
+4. Review the output in GM chat; open Journal artwork for narration and click Reveal Item and distribute from the recovery card when awarding treasure.
 5. Use GM Tools → Expedition History to see the persistent record of rolls, findings and effects.
+
+## New in 1.1.29
+
+[Item Recovery and Distribution](Item-Recovery-and-Distribution) covers recovery cards, spoiler protection, player claims, quantity tracking and partial assignments.
 
 ## New in 1.1.28
 
@@ -30,7 +34,7 @@ This guide is organized the way you run an expedition, not by technical implemen
 
 [Adventure](Adventure) · [Exploration](Exploration) · [Conditions](Conditions) · [GM Tools](GM-Tools) · [Chat-card reference](Chat-Examples) · [Probability references](Probability-Orientation-and-Daily-Events)
 
-[Published release and corruption workbook](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.28)
+[Published release and corruption workbook](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.29)
 
 Screenshots show the actual console renderer with example Actors, controlled dice and sample Foundry documents, not a live campaign. Earlier capture sequences are identified as such when their presentation differs from v40. Verify your world's sheet integration before linking character health.
 

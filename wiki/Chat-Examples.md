@@ -76,7 +76,7 @@ In Direct Tables select Books and enter 1d6 as the draw quantity. The quantity d
 
 ![Two Book cards numbered 1 of 2 and 2 of 2 with quantity and table dice](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_08_Quantity_Draw.png)
 
-**Chat 8.** One slate-blue DIRECT TABLE DRAW banner precedes both numbered cards. Each result has a separate clickable title and draggable Item link. The GM can open it or drag it onto a character sheet directly.
+**Chat 8.** One slate-blue DIRECT TABLE DRAW banner precedes both numbered cards. Each result has a clickable title and Reveal Item action. Reveal only recovered finds, then distribute them from the recovery card.
 
 ## Generate Multiple Books or Finds
 
@@ -84,7 +84,7 @@ In Treasure Generation, select Books and enter 1d6. In this example the quantity
 
 ![Generating Books slate-blue banner with two numbered book results](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_13_Treasure_Batch.png)
 
-**Treasure Generation.** The quantity die is attached once to the batch banner. Each book has its own table roll, journal title link and Item drag link.
+**Treasure Generation.** The quantity die is attached once to the batch banner. Each book has its own table roll, journal title link and Reveal Item action.
 
 The new Expedition history retains result references. Use GM Tools → Expedition History to open the original recorded card or its journal via the result thumbnail; archived ruin cards and awarded Items are not deleted when the active ruin is cleared.
 
@@ -122,3 +122,5 @@ Optional direct or rolled damage appears alongside any attribute result. In this
 ![Combined attribute and Toughness resolution — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Condition_Chat.png)
 
 Travel and search opening/closing banners now identify the expedition day being played, with a separate Travel Day or Ruin Search Day label. Automatic completion shows Next Expedition Day; manual completion shows Awaiting Day Completion. Downtime has a dedicated card. See [Understanding Time and Day Counters](Understanding-Time-and-Day-Counters). For unmatched enemy names, see [Actor Link Audit](Actor-Link-Audit).
+
+> **Package v46:** For the current reward-card workflow, see [Item Recovery and Distribution](Item-Recovery-and-Distribution). Older screenshot examples may show the legacy GM-only native Item link. Use Reveal Item on new console find cards instead.

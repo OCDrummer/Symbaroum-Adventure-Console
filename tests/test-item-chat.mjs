@@ -33,20 +33,20 @@ const catalog=JSON.parse(await fs.readFile(new URL('../data/catalog.json',import
 const card=catalog.cards["Artifacts:2"];
 await renderer("Artifacts",{n:card.title,cardId:"Artifacts:2",html:card.html},{total:2},null);
 assert.ok(output.includes('data-uuid="JournalEntry.J1.JournalEntryPage.P1"'));
-assert.ok(output.includes('data-uuid="Item.ABC123"'));
-assert.ok(output.indexOf('data-uuid="Item.ABC123"')<output.indexOf('<img'));
+assert.ok(output.includes('data-ac-reveal="Artifacts:2"'));
+assert.ok(output.indexOf('data-ac-reveal="Artifacts:2"')<output.indexOf('<img'));
 assert.ok(output.indexOf('background:#603f2d')<output.indexOf('data-uuid="JournalEntry.J1.JournalEntryPage.P1"'));
-assert.ok(output.indexOf('data-uuid="JournalEntry.J1.JournalEntryPage.P1"')<output.indexOf('data-uuid="Item.ABC123"'));
+assert.ok(output.indexOf('data-uuid="JournalEntry.J1.JournalEntryPage.P1"')<output.indexOf('data-ac-reveal="Artifacts:2"'));
 assert.equal(output.split('data-uuid="JournalEntry.J1.JournalEntryPage.P1"').length,2);
 const debris=catalog.cards["Debris:salvage"];
 game.modules.get(NS).api.getItemLinkForCard=id=>id==="Debris:salvage"?markup:"";
 await renderer("Debris",{n:debris.title,cardId:"Debris:salvage",html:debris.html.replace('[[/roll 1d10]]','7')},{total:2},null);
 assert.ok(output.includes('Appraised value: 7 thaler'));
-assert.ok(output.indexOf('Appraised value: 7 thaler')<output.indexOf('data-uuid="Item.ABC123"'));
-assert.ok(output.indexOf('data-uuid="Item.ABC123"')<output.indexOf('<img'));
+assert.ok(output.indexOf('Appraised value: 7 thaler')<output.indexOf('data-ac-reveal="Debris:salvage"'));
+assert.ok(output.indexOf('data-ac-reveal="Debris:salvage"')<output.indexOf('<img'));
 await renderer("Books",{n:"Book",cardId:"Books:2",html:original},{total:2},null);
 assert.ok(!output.includes("Drag Item to Character Sheet"));
-console.log("PASS: independent source journal and Item links, both links inside colored header, Debris appraisal preserved, native Item drag payload, replacement, deduplication, no non-find link.");
+console.log("PASS: independent source journal and reveal action, both controls inside colored header, Debris appraisal preserved, native Item drag payload, replacement, deduplication, no non-find link.");
 
 // Exact, annotated, plural, compound and ambiguous actor names. Preserve
 // quantities and parenthetical notes; never link unrelated tables or prose.

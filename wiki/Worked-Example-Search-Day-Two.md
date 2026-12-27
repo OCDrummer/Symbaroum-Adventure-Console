@@ -41,7 +41,7 @@ Ari passes and discovers the Blackened Lock Key. Boru passes his Vigilant test, 
 
 ## 6. Award the artifact and finish excavation
 
-Expand Eira’s Feud Crystal card to review the GM description, powers and binding details. Drag its Item link to Eira’s sheet. The Item has its own native Artifact checkbox and Power tab; the GM card retains source references and GM guidance.
+Expand Eira’s Feud Crystal card to review the GM description, powers and binding details. Click Reveal Item and assign it to Eira from the recovery card. The Item has its own native Artifact checkbox and Power tab; the GM card retains source references and GM guidance.
 
 ![Expanded Feud Crystal artifact card with illustration, mechanics, and Item link](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_06_Expanded_Artifact.png)
 
@@ -74,3 +74,5 @@ To perform a separate stationary check, select the participating PC or GM target
 ![Independent manual Stationary Discreet test successfully rolled against target 12](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_10_Manual_Stationary_Test.png)
 
 **Chat 10.** MANUAL STATIONARY DISCREET — SUCCESS appears on the green header; Boru passes with a roll of 7 against Discreet 12. A failed manual test triggers an Encounter Check with the Manual Stationary Discreet Test context, regardless of the current search day. If an encounter occurs, its card includes an optional Suggested Scenario.
+
+> **Package v46:** For the current reward-card workflow, see [Item Recovery and Distribution](Item-Recovery-and-Distribution). Older screenshot examples may show the legacy GM-only native Item link. Use Reveal Item on new console find cards instead.
