@@ -70,4 +70,3 @@ Disposition and party-size/custom scaling are optional GM house-rule aids. They 
 
 See [Encounter Console Integration](Encounter-Console-Integration) for how saved expedition day, region, habitat and party propagate to the extended encounter manager. Day-counter corrections do not rewind elapsed time. Neither window has to remain open.
 
-> **Package v46:** For the current reward-card workflow, see [Item Recovery and Distribution](Item-Recovery-and-Distribution). Older screenshot examples may show the legacy GM-only native Item link. Use Reveal Item on new console find cards instead.

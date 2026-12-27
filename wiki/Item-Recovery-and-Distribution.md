@@ -23,7 +23,7 @@ The consoles keep separate item pools. Adventure Console finds come from its tra
 
 The reveal creates a **player-facing Item Recovery card**. It contains the revealed name, artwork when available, context and count, but never the hidden source Item link or its GM notes. The GM's original narration and guide remain private.
 
-![Recovery card before assignment](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.29/assets/guide/recovery/available.png)
+![Recovery card before assignment](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.30/assets/guide/recovery/available.png)
 
 *Browser capture of actual card code with example data; not a screenshot from a licensed live Foundry world.*
 
@@ -32,7 +32,7 @@ The reveal creates a **player-facing Item Recovery card**. It contains the revea
 3. The GM client creates an embedded copy of the Item on Elindra's character sheet. The same recovery card shows the recipient and one remaining; it does not post a second reward card. The hidden source is unchanged.
 4. Repeat for another recipient, or leave the remainder for later.
 
-![The same card after a partial assignment](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.29/assets/guide/recovery/assigned.png)
+![The same card after a partial assignment](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.30/assets/guide/recovery/assigned.png)
 
 For drag-and-drop, drag the item name on the **revealed recovery card** to the intended character sheet. Do not drag the GM's source Item or journal link. This uses the same quantity checks and distribution rules as the buttons. Normal Foundry dragging for unrelated documents is unchanged.
 
@@ -42,7 +42,7 @@ For drag-and-drop, drag the item name on the **revealed recovery card** to the i
 2. The player clicks Claim Item or drags the available recovery card onto a character sheet they own. An active primary GM is required.
 3. The GM receives a private Item Claim Request. Click the check mark to approve or X to deny.
 
-![GM approval request](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.29/assets/guide/recovery/approval.png)
+![GM approval request](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.30/assets/guide/recovery/approval.png)
 
 Approval rechecks ownership, the party roster and remaining quantity. Denial does not consume inventory. In the free-claim mode the same checks occur without the extra approval. If two players try to claim the last copy at once, the first valid transfer wins. If the card already has no remaining quantity, the second request is rejected.
 
@@ -57,4 +57,3 @@ Approval rechecks ownership, the party roster and remaining quantity. Denial doe
 
 ## Test in a backup world
 
-Sign in with a real non-GM account before campaign use. Verify that the Items directory hides the unrevealed sources, reveal one item, try GM-only rejection, approve one claim, deny another, test free claims and attempt two claims for the final copy. Refresh both browser clients, inspect actor inventory and the original card, and check the recovery history. The local automated tests use mock Foundry documents; the live player-account/sheet-drop test remains a GM acceptance step.

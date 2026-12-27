@@ -74,4 +74,3 @@ An expanded result reveals GM-only narration, powers, appearance and value. Clic
 
 
 
-> **Package v46:** For the current reward-card workflow, see [Item Recovery and Distribution](Item-Recovery-and-Distribution). Older screenshot examples may show the legacy GM-only native Item link. Use Reveal Item on new console find cards instead.

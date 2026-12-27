@@ -1,3 +1,4 @@
+import {registerCards} from "./cards.mjs";
 import {registerRecovery,recovery} from "./recovery.mjs";
 import {openActorAudit,actorAuditStatus} from "./actor-audit.mjs";
 import {decorateEncounterScaling,scalingConfig,activateScaledQuantityRolls} from "./encounter-scaling.mjs";
@@ -10,7 +11,7 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = "1.1.29";
+const VERSION = "1.1.30";
 let catalogPromise, artworkCatalogPromise, consolePoolCatalog, consolePools, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false,sessionReady=false,findIndex;
 
 function flags(values) { return {[ID]: values}; }
@@ -206,7 +207,7 @@ function refreshGuideHTML(before,c) {
   if(typeof before!=="string")return before;
   let clean=stripGuideArchives(before);
   // v37 reorganizes the managed guide blocks by tab. Preserve sibling GM notes.
-  if(c.html.includes("v1.1.29 / PACKAGE v46")||c.html.includes("v1.1.28 / PACKAGE v45")||c.html.includes("v1.1.26 / PACKAGE v43")||c.html.includes("v1.1.25 / PACKAGE v42")||c.html.includes("v1.1.24 / PACKAGE v41")||c.html.includes("v1.1.23 / PACKAGE v40")||c.html.includes("v1.1.22 / PACKAGE v39")||c.html.includes("v1.1.21 / PACKAGE v38")||c.html.includes("v1.1.20 / PACKAGE v37")){
+  if(c.html.includes("v1.1.30 / PACKAGE v47")||c.html.includes("v1.1.29 / PACKAGE v46")||c.html.includes("v1.1.28 / PACKAGE v45")||c.html.includes("v1.1.26 / PACKAGE v43")||c.html.includes("v1.1.25 / PACKAGE v42")||c.html.includes("v1.1.24 / PACKAGE v41")||c.html.includes("v1.1.23 / PACKAGE v40")||c.html.includes("v1.1.22 / PACKAGE v39")||c.html.includes("v1.1.21 / PACKAGE v38")||c.html.includes("v1.1.20 / PACKAGE v37")){
     if(clean.startsWith(c.html))return clean;
     const first=/^\s*<div\b[^>]*>/i.exec(clean);
     if(first && /v1\.1\.\d+ \/ PACKAGE v\d+/.test(clean)){
@@ -369,7 +370,7 @@ async function refreshManagedPages(entry,cards) {
       const before=page.text?.content,after=refreshGuideHTML(before,c);
       const update={_id:page.id};
       if(typeof after==="string" && before!==after)update["text.content"]=after;
-      if(c.html.includes("v1.1.29 / PACKAGE v46")||c.html.includes("v1.1.28 / PACKAGE v45")||c.html.includes("v1.1.26 / PACKAGE v43")||c.html.includes("v1.1.25 / PACKAGE v42")||c.html.includes("v1.1.24 / PACKAGE v41")||c.html.includes("v1.1.23 / PACKAGE v40")||c.html.includes("v1.1.22 / PACKAGE v39")||c.html.includes("v1.1.21 / PACKAGE v38")||c.html.includes("v1.1.20 / PACKAGE v37")){if(page.name!==c.title)update.name=c.title;if(page.sort!==c.guidePage*100000)update.sort=c.guidePage*100000;}else if(c.guidePage===4 && page.name==="04 — Individual Travel Actions")update.name=c.title;
+      if(c.html.includes("v1.1.30 / PACKAGE v47")||c.html.includes("v1.1.29 / PACKAGE v46")||c.html.includes("v1.1.28 / PACKAGE v45")||c.html.includes("v1.1.26 / PACKAGE v43")||c.html.includes("v1.1.25 / PACKAGE v42")||c.html.includes("v1.1.24 / PACKAGE v41")||c.html.includes("v1.1.23 / PACKAGE v40")||c.html.includes("v1.1.22 / PACKAGE v39")||c.html.includes("v1.1.21 / PACKAGE v38")||c.html.includes("v1.1.20 / PACKAGE v37")){if(page.name!==c.title)update.name=c.title;if(page.sort!==c.guidePage*100000)update.sort=c.guidePage*100000;}else if(c.guidePage===4 && page.name==="04 — Individual Travel Actions")update.name=c.title;
       if(Object.keys(update).length>1)updates.push(update);
       continue;
     }
@@ -615,6 +616,7 @@ async function launch() {
   }
   return run();
 }
+registerCards();
 registerRecovery(ID,{roster:()=>{let e=game.user.getFlag(ID,"symbaroumAdventureExpeditionV1")||{};if(typeof e==="string")try{e=JSON.parse(e)}catch{e={}};return Array.from(game.actors).filter(a=>Array.isArray(e.roster)?e.roster.includes(a.uuid):a.hasPlayerOwner||Array.from(game.users).some(u=>!u.isGM&&u.character?.id===a.id));}});
 Hooks.once("init",()=>{
   game.settings.register(ID,"actorLinkMappings",{name:"Actor link mappings",scope:"world",config:false,type:Object,default:{},onChange:invalidateEncounterActors});

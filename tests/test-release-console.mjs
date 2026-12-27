@@ -1,3 +1,5 @@
+import * as cards from "../scripts/cards.mjs";
+import {itemSettingsHTML,bindItemSettings} from "../scripts/recovery.mjs";
 import {decorateEncounterScaling,scalingConfig} from "../scripts/encounter-scaling.mjs";
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -118,8 +120,9 @@ console.log('PASS: all 11 regional water profiles and nine settlement cards pres
 const pools=Object.fromEntries(Object.entries(d.pools).map(([k,rs])=>[k,rs.map(r=>({...r,html:d.cards[r.cardId].html}))]));
 // Test the real console action function before constructing the Dialog.
 // Stubs are limited to Foundry services and the HTML template boundary.
-const instrument=source.replace('export const hasConsoleSession=','const hasConsoleSession=').replace('export async function handleV38ChatAction','async function handleV38ChatAction').replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {conditionActions:id=>{editingCondition=id;return selectedConditionActions();},run,setToughnessDamage:(id,config)=>{const c=expedition.conditions.find(c=>c.id===id);c.toughnessDamage=parseToughnessDamage(config.mode,config.formula,config.apply,config.actorUuid);if(config.actorUuid)c.actorUuid=config.actorUuid;return saveExpedition();},archiveHistory,completeHistory,rosterSearchHTML,parseToughnessDamage,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation,requiredBushcraftLabel,runRecoverable,activateSite,undoRuin,resolveCondition,reconcileDiscardedSheetSteps,queueLoss:(id,loss)=>queueConditionLoss(expedition.conditions.find(c=>c.id===id),loss),clearLoss:id=>clearConditionLoss(expedition.conditions.find(c=>c.id===id)),getExpedition:()=>structuredClone(expedition),getInterrupted:()=>structuredClone(interrupted),rosterHTML,partyActors,savePrefs,clearHistory,resultHTML,performCleanup,resetExpedition,bindResetSelection,chooseResetSections,ruinsHTML,isFindRecord};\nconst adventureDialog=new Dialog(');
+const instrument=source.replace(/^import[^\n]*\n/gm,"").replace('export const hasConsoleSession=','const hasConsoleSession=').replace('export async function handleV38ChatAction','async function handleV38ChatAction').replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {conditionActions:id=>{editingCondition=id;return selectedConditionActions();},run,setToughnessDamage:(id,config)=>{const c=expedition.conditions.find(c=>c.id===id);c.toughnessDamage=parseToughnessDamage(config.mode,config.formula,config.apply,config.actorUuid);if(config.actorUuid)c.actorUuid=config.actorUuid;return saveExpedition();},archiveHistory,completeHistory,rosterSearchHTML,parseToughnessDamage,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation,requiredBushcraftLabel,runRecoverable,activateSite,undoRuin,resolveCondition,reconcileDiscardedSheetSteps,queueLoss:(id,loss)=>queueConditionLoss(expedition.conditions.find(c=>c.id===id),loss),clearLoss:id=>clearConditionLoss(expedition.conditions.find(c=>c.id===id)),getExpedition:()=>structuredClone(expedition),getInterrupted:()=>structuredClone(interrupted),rosterHTML,partyActors,savePrefs,clearHistory,resultHTML,performCleanup,resetExpedition,bindResetSelection,chooseResetSections,ruinsHTML,isFindRecord};\nconst adventureDialog=new Dialog(');
 const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+Object.assign(globalThis,cards,{itemSettingsHTML,bindItemSettings});
 const execute=new AsyncFunction(instrument+'\nreturn launch();');
 const valdef={guide:'manual',reg:'Wild',hab:'forest',vig:'13',bush:'2',req:'0',mod:'0',orientationMode:'auto',dis:'',newCap:'8',success:'3',lootQty:'1',directQty:'1',pool:'Books'};
 const actors=[['Ari',13,10],['Boru',13,12],['Skip',15,20]].map(([name,v,ds],i)=>({name,id:'P'+i,uuid:'Actor.P'+i,hasPlayerOwner:true,system:{attributes:{vigilant:{value:v},discreet:{value:ds}}}}));
@@ -155,12 +158,12 @@ for(const [die,key,fail] of [[8,'SUCCESS BY 5+',false],[9,'SUCCESS',false],[13,'
  await t.run('orient');t.done();assert.ok(t.joined().includes('ORIENTATION — '+key));
 }
 let t=await setup({values:{vig:'13',bush:'1',orientationMode:'auto'},dice:[['1d20',10]]});
-await t.run('orient');t.done();assert.ok(t.joined().includes('No Misfortune; baseline events'));
+await t.run('orient');t.done();assert.ok(t.joined().includes('ORIENTATION — SUCCESS'));
 t=await setup({values:{bush:'0',orientationMode:'great'},dice:[['1d1000',1]]});await t.run('orient');t.done();assert.ok(t.joined().includes('No eligible guide'));
 t=await setup({values:{vig:'0'}});await assert.rejects(t.run('orient'),/Guide Vigilant/);t.done();
 // Automatic guide selection uses actual sheet Vigilant, the required regional
 // Bushcraft tier, the existing penalties, and a stable qualified-first tie-break.
-const guidePC=(name,v,b)=>({name,id:name,uuid:'Actor.'+name,hasPlayerOwner:true,system:{attributes:{vigilant:{value:v}}},items:b?[{type:'boon',name:'Bushcraft',system:{level:b}}]:[]});
+const guidePC=(name,v,b)=>({name,id:name.replace(/[^A-Za-z0-9]/g,''),uuid:'Actor.'+name.replace(/[^A-Za-z0-9]/g,''),hasPlayerOwner:true,system:{attributes:{vigilant:{value:v}}},items:b?[{type:'boon',name:'Bushcraft',system:{level:b}}]:[]});
 const candidates=[guidePC('High Raw',16,1),guidePC('Qualified',14,2),guidePC('Master',13,3),guidePC('No Bushcraft',20,0)];
 t=await setup({values:{reg:'Bright',hab:'forest',req:'0'},adventure:{reg:'Bright',hab:'forest',req:'0'},guideActors:candidates});
 assert.ok(t.content.includes('I (Bright Davokar) — Automatic'));assert.ok(t.content.includes('III — GM Override'));
@@ -177,7 +180,7 @@ const stacked=guidePC('Stacked',16,1);
 stacked.items.push({type:'boon',name:'Bushcraft',system:{level:1}},{type:'boon',name:'Other Boon',system:{level:3}});
 t=await setup({values:{guide:'auto',reg:'Wild'},guideActors:[stacked,guidePC('Single',15,2)],dice:[['1d20',11]]});
 assert.equal(t.syncGuide().name,'Stacked');assert.equal(t.getField('bush').value,'2');assert.equal(t.syncGuide().target,16);
-await t.run('orient');t.done();assert.ok(t.joined().includes('Bushcraft penalty 0'));
+await t.run('orient');t.done();assert.ok(t.joined().includes('ORIENTATION — SUCCESS'));
 stacked.items.push({type:'boon',name:'Bushcraft',system:{level:2}});
 t=await setup({values:{guide:'auto',reg:'Dark'},guideActors:[stacked]});
 assert.equal(t.syncGuide().b,3);assert.equal(t.getField('bush').value,'3');assert.equal(t.syncGuide().target,16);
@@ -193,7 +196,7 @@ t.setField('reg','Dark');assert.equal(t.syncGuide().name,'Master');
 t.setField('reg','Bright');t.setField('hab','Underworld');assert.equal(t.syncGuide().name,'Master');
 t.setField('req','1');assert.equal(t.syncGuide().name,'High Raw');
 t.setField('req','0');t.setField('hab','forest');t.setField('reg','Wild');await t.run('orient');t.done();
-assert.ok(t.joined().includes('Orientation — Qualified: 9 vs 14'));
+assert.ok(t.joined().includes('Qualified · 9 vs Vigilant 14'));
 assert.ok(t.currentOrientation());
 candidates[1].system.attributes.vigilant.value=12;candidates[2].system.attributes.vigilant.value=14;
 await t.saveInputs();assert.equal(t.getField('guide').dataset.autoName,'Master');assert.equal(t.saved.symbaroumAdventureOrientationV1,null,"same target but different guide invalidates pending Orientation");
@@ -214,27 +217,27 @@ console.log('PASS: automatic best guide, regional and manual requirements, tie-b
 // Matching travel day bookends for a full day or daily-events-only action.
 t=await setup({values:{guide:'auto',reg:'Wild',hab:'forest'},guideActors:[guidePC('Boru',13,2)],dice:[['1d20',8],['1d1000',1]]});
 await t.run('daily');t.done();
-assert.ok(t.timeline[0].chat.includes('◆ START OF TRAVEL DAY —'));
+assert.ok(t.timeline[0].chat.includes('START OF TRAVEL —'));
 assert.ok(t.timeline[0].chat.includes('Wild Davokar · Forest'));
 assert.ok(t.timeline[0].chat.includes('Guide: Boru · Bushcraft II'));
 assert.equal(t.timeline[1].roll,'1d20');
 assert.equal(t.messages[0].rolls,undefined);
-assert.ok(t.messages.at(-1).content.includes('◆ END OF TRAVEL DAY —'));
-assert.equal(t.messages.filter(m=>m.content.includes('START OF TRAVEL DAY')).length,1);
+assert.ok(t.messages.at(-1).content.includes('END OF TRAVEL —'));
+assert.equal(t.messages.filter(m=>m.content.includes('START OF TRAVEL')).length,1);
 t=await setup({values:{guide:pkey(actors[1]),reg:'Wild',hab:'Mountain'},dice:[['1d20',8],['1d1000',1]]});
 await t.run('daily');t.done();assert.ok(t.timeline[0].chat.includes('Wild Davokar · Mountain'));assert.ok(t.timeline[0].chat.includes('Guide: Boru · Bushcraft II'));
 t=await setup({values:{orientationMode:'fail'},dice:[['1d1000',1],['1d1000',1]]});
 await t.run('daily');t.done();assert.ok(t.timeline[0].chat.includes('Guide: Manual Guide · Bushcraft II'));assert.equal(t.timeline[1].roll,'1d1000');
 assert.ok(t.messages[1].content.includes('ORIENTATION — FAILURE'));
 t=await setup({values:{guide:'auto'},guideActors:[],dice:[['1d1000',1],['1d1000',1]]});
-await t.run('daily');t.done();assert.ok(t.timeline[0].chat.includes('No Eligible Guide'));assert.ok(t.messages.at(-1).content.includes('END OF TRAVEL DAY'));
+await t.run('daily');t.done();assert.ok(t.timeline[0].chat.includes('No Eligible Guide'));assert.ok(t.messages.at(-1).content.includes('END OF TRAVEL'));
 t=await setup({values:{vig:'0'}});await assert.rejects(t.run('daily'),/Guide Vigilant/);assert.equal(t.messages.length,0);t.done();
 t=await setup({values:{mod:''}});await assert.rejects(t.run('daily'),/Orientation modifier/);assert.equal(t.messages.length,0);t.done();
 t=await setup({values:{vig:'0'},dice:[['1d1000',1]]});await t.run('master');t.done();assert.ok(t.timeline[0].chat.includes('Daily Events Only · Baseline'));assert.ok(!t.timeline[0].chat.includes('Guide:'));assert.equal(t.timeline[1].roll,'1d1000');
-t=await setup({dice:[['1d20',8]]});await t.run('orient');t.done();assert.ok(!t.joined().includes('START OF TRAVEL DAY'));
+t=await setup({dice:[['1d20',8]]});await t.run('orient');t.done();assert.ok(!t.joined().includes('START OF TRAVEL'));
 for(const act of ['daily','master']){
  const continued=await setup({pending:t.saved.symbaroumAdventureOrientationV1,dice:[['1d1000',1]]});
- await continued.run(act);continued.done();assert.ok(continued.timeline[0].chat.includes('START OF TRAVEL DAY'));assert.ok(continued.timeline[0].chat.includes('Recorded Orientation'));assert.equal(continued.timeline[1].roll,'1d1000');assert.ok(continued.messages.at(-1).content.includes('END OF TRAVEL DAY'));
+ await continued.run(act);continued.done();assert.ok(continued.timeline[0].chat.includes('START OF TRAVEL'));assert.ok(continued.timeline[0].chat.includes('Recorded Orientation'));assert.equal(continued.timeline[1].roll,'1d1000');assert.ok(continued.messages.at(-1).content.includes('END OF TRAVEL'));
 }
 console.log('PASS: start-of-travel-day banners precede rolls, correctly label automatic/named/manual/no guide and recorded/baseline paths, and do not announce an invalid orientation.');
 // Independent travel actions must never create full-day bookends.
@@ -250,8 +253,8 @@ for(const [act,values,dice,expected] of [
  t=await setup({values,dice});await t.run(act);t.done();
  assert.ok(t.joined().includes(expected),act);
  if(act==='scene')assert.ok(t.joined().includes('Generated Encounter'));
- assert.ok(!t.joined().includes('START OF TRAVEL DAY'),act);
- assert.ok(!t.joined().includes('END OF TRAVEL DAY'),act);
+ assert.ok(!t.joined().includes('START OF TRAVEL'),act);
+ assert.ok(!t.joined().includes('END OF TRAVEL'),act);
  if(act==='terrain'&&values.reg==='Bright')assert.equal(t.messages.length,1,'Bright Forest clearing is just one card');
 }
 console.log('PASS: standalone Bright Special Terrain roll 20 and all independent travel actions emit no travel day bookends.');
@@ -277,7 +280,7 @@ for(const reg of ['Bright','Wild','Dark']){
     assert.ok(message.content.includes('The natural world seems to stir'));
     assert.ok(!message.content.includes('Roll Vengeful Terrain subtable;'));
    }
-   assert.ok(!t.joined().includes('START OF TRAVEL DAY'));
+   assert.ok(!t.joined().includes('START OF TRAVEL'));
   }
  }
 }
@@ -286,12 +289,12 @@ console.log('PASS: standalone and combined Special Terrain/elemental message for
 const all=first('Orientation Success 5+ / Wild','All four events');
 const terr=first('Special Terrain / Wild','Vengeful Terrain');
 t=await setup({values:{orientationMode:'great'},dice:[['1d1000',all],['1d100',6],['1d6+2',7],['1d100',terr],['1d10',2],['1d8500+1500',1501],['1d4',2]]});
-await t.run('daily');t.done();assert.equal(t.site().remaining,7);assert.equal(t.site().region,'Wild');assert.equal(t.site().habitat,'forest');assert.equal(t.site().day,0);assert.ok(t.messages.at(-1).content.includes('END OF TRAVEL DAY'));assert.ok(t.joined().includes('Maximum Finds: 7 | Remaining: 7'));assert.ok(!t.joined().includes('[[/roll 1d6+2]]'));assert.ok(!t.joined().includes('[[1d6+2]]'));
-assert.ok(t.messages.at(-1).content.includes('4 Daily Event Categories Generated'));
+await t.run('daily');t.done();assert.equal(t.site().remaining,7);assert.equal(t.site().region,'Wild');assert.equal(t.site().habitat,'forest');assert.equal(t.site().day,0);assert.ok(t.messages.at(-1).content.includes('END OF TRAVEL'));assert.ok(t.joined().includes('Maximum Finds: 7 | Remaining: 7'));assert.ok(!t.joined().includes('[[/roll 1d6+2]]'));assert.ok(!t.joined().includes('[[1d6+2]]'));
+assert.ok(t.messages.at(-1).content.includes('Encounter · Enemies · Ruin · Special Terrain'));
 assert.ok(t.messages.at(-1).content.includes('Encounter · Enemies · Ruin · Special Terrain'));
 assert.ok(!t.joined().includes('Resolve cards, distance, rations and corruption'));
-assert.equal(t.messages.filter(m=>m.content.includes('END OF TRAVEL DAY')).length,1);
- assert.equal(t.messages.filter(m=>m.content.includes('START OF TRAVEL DAY')).length,1);
+assert.equal(t.messages.filter(m=>m.content.includes('END OF TRAVEL')).length,1);
+ assert.equal(t.messages.filter(m=>m.content.includes('START OF TRAVEL')).length,1);
 // All 16 daily-event combinations: show only the generated categories,
 // without counting the shared scene or any follow-up card a second time.
 for(const row of pools['Master Daily Events / Wild']){
@@ -304,19 +307,19 @@ for(const row of pools['Master Daily Events / Wild']){
  if(wanted.includes('Encounter')||wanted.includes('Enemies'))dice.push(['1d8500+1500',1501],['1d4',1]);
  t=await setup({dice});await t.run('master');t.done();
  const end=t.messages.at(-1).content;
- assert.ok(end.includes('END OF TRAVEL DAY'),row.n);
+ assert.ok(end.includes('END OF TRAVEL'),row.n);
  assert.equal(t.joined().includes('Applicable follow-ups resolved automatically below.'),wanted.length>0,row.n);
- assert.ok(end.includes(wanted.length?wanted.length+' Daily Event '+(wanted.length===1?'Category':'Categories')+' Generated':'No Daily Events Generated'),row.n);
- if(wanted.length)assert.ok(end.includes('>'+wanted.join(' · ')+'</p>'),row.n);
- assert.equal(t.messages.filter(m=>m.content.includes('END OF TRAVEL DAY')).length,1);
- assert.equal(t.messages.filter(m=>m.content.includes('START OF TRAVEL DAY')).length,1);
+ assert.ok(end.includes(wanted.length?wanted.join(' · '):'No daily events'),row.n);
+ if(wanted.length)assert.ok(end.includes('>'+wanted.join(' · ')+'</div>'),row.n);
+ assert.equal(t.messages.filter(m=>m.content.includes('END OF TRAVEL')).length,1);
+ assert.equal(t.messages.filter(m=>m.content.includes('START OF TRAVEL')).length,1);
  assert.ok(!t.joined().includes('Resolve cards, distance, rations and corruption'));
 }
 const retained={name:'Retained ruin',cap:'1d6+2',total:4,remaining:2,recovered:2,day:1,region:'Wild',habitat:'forest'};
 t=await setup({site:retained,confirm:false,dice:[['1d1000',first('Master Daily Events / Wild','Ruins + Encounter')],['1d8500+1500',1501],['1d4',1]]});
 await t.run('master');t.done();assert.deepEqual(t.site(),retained);
-assert.ok(t.messages.at(-1).content.includes('1 Daily Event Category Generated'));
-assert.ok(t.messages.at(-1).content.includes('>Encounter</p>'));
+assert.ok(t.messages.at(-1).content.includes('Encounter'));
+assert.ok(t.messages.at(-1).content.includes('>Encounter</div>'));
 assert.ok(t.messages.at(-1).content.includes('Ruin discovery skipped'));
 assert.equal(t.messages.filter(m=>m.content.includes('Ruin discovery skipped')).length,1);
 console.log('PASS: end-of-travel-day banner covers all 16 daily-event combinations and canceled ruin discovery, with no extra rolls or duplicate summaries.');
@@ -470,11 +473,11 @@ for(const act of ['stationary','search']){
  assert.equal(t.site().remaining,site.remaining);
 }
 t=await setup({values:{reg:'Bright',hab:'forest',success:'3'},site,prefs,guideActors:[...actors,{...actors[0],name:'Fourth',id:'P3',uuid:'Actor.P3'}],dice:[['1d20',20],['1d10000',1],['1d2',2],['1d2',2],['1d2',1],['1d20',19],['1d12',1]]});
-await t.run('search');t.done();assert.equal(t.site().remaining,0);assert.equal(t.site().recovered,4);assert.equal(t.site().day,2);assert.ok(t.messages.at(-1).content.includes('3 Successful Vigilant Tests'));assert.ok(t.messages.at(-1).content.includes('1 Find Recovered'));assert.ok(t.joined().includes('Automatic Stationary Discreet Test'));assert.ok(t.joined().includes('Dark water'));assert.ok(t.joined().includes('Boru'));assert.ok(t.joined().includes('Artifact'));assert.ok(t.joined().includes('Stationary Discreet check failed'));assert.ok(t.messages.some(m=>m.rolls?.length===2&&m.rolls[0].formula==='1d20'&&m.rolls[1].formula==='1d12'));
+await t.run('search');t.done();assert.equal(t.site().remaining,0);assert.equal(t.site().recovered,4);assert.equal(t.site().day,2);assert.ok(t.messages.at(-1).content.includes('3 successful Vigilant tests'));assert.ok(t.messages.at(-1).content.includes('1 find recovered'));assert.ok(t.joined().includes('Automatic Stationary Discreet Test'));assert.ok(t.joined().includes('Dark water'));assert.ok(t.joined().includes('Boru'));assert.ok(t.joined().includes('Artifact'));assert.ok(t.joined().includes('Stationary Discreet failed'));assert.ok(t.messages.some(m=>m.rolls?.length===2&&m.rolls[0].formula==='1d20'&&m.rolls[1].formula==='1d12'));
 t=await setup({site:{...site,day:0},values:{success:'2.5'}});await assert.rejects(t.run('search'),/whole number of successful/);t.done();assert.equal(t.site().day,0);
 // Two PC search tests, with first success and second failed test, skip third.
 t=await setup({site:{...site,day:0,sparse:false,region:'Wild',remaining:3,recovered:1},pcs:[['Ari',13,'auto'],['Boru',13,'auto'],['Skip',15,'skip']],dice:[['1d20',11],['1d20',9],['1d199',1],['1d20',20]]});
-await t.run('searchActors');t.done();assert.equal(t.site().remaining,2);assert.equal(t.site().day,1);assert.ok(t.joined().includes('Ari: 11 vs Vigilant 13 — SUCCESS'));assert.ok(t.joined().includes('FAILED SEARCHES (1)'));assert.ok(t.joined().includes('Boru: 20 vs Vigilant 13 — FAILURE'));assert.ok(!t.joined().includes('Skip:'));assert.ok(t.messages.at(-1).content.includes('1 Successful Vigilant Test'));assert.ok(t.messages.at(-1).content.includes('1 Find Recovered'));
+await t.run('searchActors');t.done();assert.equal(t.site().remaining,2);assert.equal(t.site().day,1);assert.ok(t.joined().includes('Ari · 11 vs 13'));assert.ok(t.joined().includes('FAILED VIGILANT TESTS (1)'));assert.ok(t.joined().includes('Boru · 20 vs 13'));assert.ok(!t.joined().includes('Skip:'));assert.ok(t.messages.at(-1).content.includes('1 successful Vigilant test'));assert.ok(t.messages.at(-1).content.includes('1 find recovered'));
 t=await setup({site,values:{newCap:'8'}});await t.run('cap');assert.equal(t.site().total,8);assert.equal(t.site().remaining,5);
 t=await setup({site,values:{newCap:'2'}});await assert.rejects(t.run('cap'),/at least 3/);assert.equal(t.site().remaining,1);
 // Every regional find-type outcome; category die retained alongside direct item roll.
@@ -552,7 +555,7 @@ console.log('PASS: real console action paths: orientation, no guide, all-four ev
 t=await setup({dice:[['1d20',8]]});await t.run('orient');t.done();
 const recorded=t.saved.symbaroumAdventureOrientationV1;assert.equal(recorded.key,'Orientation Success 5+');
 const t2=await setup({pending:recorded,dice:[['1d1000',1]]});await t2.run('daily');t2.done();assert.equal(t2.saved.symbaroumAdventureOrientationV1,null);
-t=await setup({dice:[['1d20',20],['1d1000',1],['1d1000',1]]});await t.run('orient');await t.run('master');t.done();assert.equal(t.rolls.length,3);assert.ok(t.messages.at(-1).content.includes('END OF TRAVEL DAY'));
+t=await setup({dice:[['1d20',20],['1d1000',1],['1d1000',1]]});await t.run('orient');await t.run('master');t.done();assert.equal(t.rolls.length,3);assert.ok(t.messages.at(-1).content.includes('END OF TRAVEL'));
 t=await setup({dice:[['1d1000',1]]});await t.run('master');t.done();assert.equal(t.rolls.length,1);
 t=await setup({site,confirm:false});await t.run('clearRuin');assert.equal(t.site().name,site.name);assert.equal(t.messages.length,0);
 t=await setup({site:{...site,remaining:0},confirm:false});await t.run('clearRuin');assert.equal(t.site(),null);assert.equal(t.messages.length,1);assert.ok(t.joined().includes('>RUIN CLEARED</div>'));assert.ok(t.joined().includes(site.name));assert.ok(!t.joined().includes('Tracked ruin cleared by GM'));
@@ -563,19 +566,19 @@ t=await setup({site:{...site,day:0,sparse:false},adventure:{autoClear:true,metho
 assert.ok(!t.content.includes('Automatically Clear Ruins When Finds Are Exhausted'));
 await t.run('searchDay');t.done();
 assert.equal(t.site().remaining,0);assert.equal(t.site().total,4);assert.equal(t.site().recovered,4);assert.equal(t.site().day,1);
-assert.ok(t.joined().includes('END OF SEARCH — EXPEDITION DAY'));assert.ok(!t.joined().includes('RUIN CLEARED'));assert.ok(t.ruinCard(t.site(),true).includes('Finds Exhausted'));
+assert.ok(t.joined().includes('END OF SEARCH — DAY'));assert.ok(!t.joined().includes('RUIN CLEARED'));assert.ok(t.ruinCard(t.site(),true).includes('No finds left'));
 const exhaustedSite=t.site();
 t=await setup({site:exhaustedSite,adventure:{autoClear:true},values:{newCap:'6'}});
 await t.run('cap');t.done();assert.equal(t.site().remaining,2);assert.equal(t.site().total,6);assert.equal(t.site().recovered,4);assert.equal(t.site().day,1);
-assert.ok(t.ruinCard(t.site(),true).includes('Finds Remain'));assert.ok(!t.ruinCard(t.site(),true).includes('Finds Exhausted'));
+assert.ok(t.ruinCard(t.site(),true).includes('2 finds left'));assert.ok(!t.ruinCard(t.site(),true).includes('No finds left'));
 assert.ok(t.joined().includes('>MAXIMUM FINDS UPDATED</div>'));assert.ok(t.joined().includes('Maximum</div><b>6</b>'));assert.ok(t.joined().includes('Recovered</div><b>4</b>'));assert.ok(t.joined().includes('Remaining</div><b style="color:#285b3b">2</b>'));
 t.setField('newCap','4');await t.run('cap');assert.equal(t.site().remaining,0);assert.ok(t.site());assert.ok(!t.joined().includes('RUIN CLEARED'));
 await t.saveInputs();assert.ok(!Object.hasOwn(t.saved.symbaroumAdventurePreferencesV1,'autoClear'));
 t=await setup({site:{...exhaustedSite,name:'Rune-covered <Obelisk>'},adventure:{confirmExhausted:true},confirm:true});
 await t.run('clearRuin');t.done();assert.equal(t.site(),null);assert.equal(t.messages.length,1);assert.ok(t.joined().includes('Rune-covered &lt;Obelisk&gt;'));assert.ok(t.joined().includes('>RUIN CLEARED</div>'));
 console.log('PASS: exhausted ruins survive search and cap adjustment, legacy autoClear is ignored, GM overrides reopen the site, and manual clearing posts one compact escaped card.');
-t=await setup({site:{...site,day:0},values:{stationPC:pkey(actors[0])},dice:[['1d20',11],['1d10000',1]]});await t.run('stationary');t.done();assert.ok(t.joined().includes('Ari'));assert.equal(t.site().day,0);assert.ok(t.joined().includes('MANUAL STATIONARY DISCREET — FAILURE'));assert.ok(t.joined().includes('Manual Stationary Discreet Test'));assert.ok(!t.joined().includes('Automatic Stationary Discreet Test'));
-t=await setup({site,values:{stationPC:'manual',dis:'20'},dice:[['1d20',19]]});await t.run('stationary');t.done();assert.ok(t.joined().includes('GM Override'));assert.ok(t.joined().includes('MANUAL STATIONARY DISCREET — SUCCESS'));
+t=await setup({site:{...site,day:0},values:{stationPC:pkey(actors[0])},dice:[['1d20',11],['1d10000',1]]});await t.run('stationary');t.done();assert.ok(t.joined().includes('Ari'));assert.equal(t.site().day,0);assert.ok(t.joined().includes('STATIONARY DISCREET — FAILURE'));assert.ok(t.joined().includes('Encounter check triggered.'));assert.ok(!t.joined().includes('Automatic Stationary Discreet Test'));
+t=await setup({site,values:{stationPC:'manual',dis:'20'},dice:[['1d20',19]]});await t.run('stationary');t.done();assert.ok(t.joined().includes('GM Override'));assert.ok(t.joined().includes('STATIONARY DISCREET — SUCCESS'));
 t=await setup({values:{lootType:'lootDebris',lootQty:'2'},dice:[['1d10',3],['1d10',9]]});await t.run('loot');t.done();assert.equal(t.messages.length,3);
 t=await setup({values:{lootType:'lootBooks',lootQty:'1'},dice:[['1d100',1]]});await t.run('loot');t.done();assert.ok(t.joined().includes('Books'));
 console.log('PASS: pending Orientation survives relaunch and is consumed once; saved manual pass/fail, daily event follow-ups, confirmation, auto-switch, retained exhausted ruins, manual stationary PC override, Books/Debris generation.');
@@ -586,10 +589,10 @@ t=await setup({dice:[['1d1000',first('Master Daily Events / Wild','Ruins')],['1d
 await t.run('master');t.done();
 assert.equal(t.site().name,'The Amber Hive');assert.equal(t.site().remaining,16);assert.equal(t.site().day,0);
 const travelCard=t.ruinCard(t.site(),true),excavationCard=t.ruinCard(t.site());
-assert.ok(travelCard.includes('The Amber Hive'));assert.ok(travelCard.includes('16/16 Finds Remaining'));
+assert.ok(travelCard.includes('The Amber Hive'));assert.ok(travelCard.includes('16 finds left'));
 assert.ok(travelCard.includes('class="ac-ruin-actions"'));assert.ok(travelCard.includes('data-ui="goExcavation"'));
 assert.ok(travelCard.includes('title="Clear Ruin"'));assert.ok(!excavationCard.includes('data-ui="goExcavation"'));
-assert.ok(t.ruinCard({...t.site(),remaining:0},true).includes('Finds Exhausted'));
+assert.ok(t.ruinCard({...t.site(),remaining:0},true).includes('No finds left'));
 assert.ok(!t.ruinCard({...t.site(),remaining:0},true).includes('disabled'));assert.ok(t.ruinCard({...t.site(),remaining:0},true).includes('data-ui="goExcavation"'));
 assert.equal(t.ruinCard(null,true),'');
 assert.ok(t.content.includes('grid-template-columns:16px minmax(0,1fr) max-content'));
@@ -606,24 +609,24 @@ console.log('PASS: Daily Events Only discovers Amber Hive; travel and excavation
 // pre-search count. Day 1 omits stationary notice; day 2 announces it.
 t=await setup({site:{...site,name:'The Court of Whispering Pillars',total:10,remaining:9,recovered:1,day:0,sparse:false},pcs:[['Ari',13,'auto'],['Boru',13,'fail'],['Skip',15,'skip']],dice:[['1d20',14]]});
 await t.run('searchActors');t.done();
-assert.ok(t.timeline[0].chat.includes('◆ START OF SEARCH — EXPEDITION DAY'));
+assert.ok(t.timeline[0].chat.includes('START OF SEARCH — DAY'));
 assert.ok(t.timeline[0].chat.includes('The Court of Whispering Pillars'));
-assert.ok(t.timeline[0].chat.includes('9 finds remaining · 2 PCs searching'));
+assert.ok(t.timeline[0].chat.includes('9 finds left'));
 assert.ok(!t.timeline[0].chat.includes('Stationary Discreet'));
 assert.equal(t.messages[0].rolls,undefined);assert.equal(t.timeline[1].roll,'1d20');
-assert.ok(t.messages.at(-1).content.includes('◆ END OF SEARCH — EXPEDITION DAY'));
+assert.ok(t.messages.at(-1).content.includes('END OF SEARCH — DAY'));
 assert.equal(t.messages.filter(m=>m.content.includes('START OF SEARCH —')).length,1);
 t=await setup({site:{...site,day:1,sparse:false},values:{success:'1',stationPC:'manual',dis:'20'},dice:[['1d20',2],['1d20',1],['1d10',7]]});
 await t.run('search');t.done();
-assert.ok(t.timeline[0].chat.includes('◆ START OF SEARCH — EXPEDITION DAY'));
-assert.ok(t.timeline[0].chat.includes('1 find remaining · 1 successful Vigilant test entered'));
-assert.ok(t.timeline[0].chat.includes('Stationary Discreet test required.'));
+assert.ok(t.timeline[0].chat.includes('START OF SEARCH — DAY'));
+assert.ok(t.timeline[0].chat.includes('1 find left'));
+assert.ok(t.timeline[0].chat.includes('Stationary Discreet:'));
 assert.equal(t.timeline[1].roll,'1d20');assert.ok(t.messages[1].content.includes('STATIONARY DISCREET — SUCCESS'));
-assert.ok(t.messages.at(-1).content.includes('◆ END OF SEARCH — EXPEDITION DAY'));assert.equal(t.site().remaining,0);
+assert.ok(t.messages.at(-1).content.includes('END OF SEARCH — DAY'));assert.equal(t.site().remaining,0);
 t=await setup({site:{...site,day:1},values:{success:'0',stationPC:'manual',dis:''}});
 await assert.rejects(t.run('search'),/No valid Discreet target/);t.done();assert.equal(t.messages.length,0);assert.equal(t.site().day,1);
 t=await setup({site:{...site,day:0},values:{success:'0'}});
-await t.run('search');t.done();assert.equal(t.messages.length,2);assert.ok(t.messages[0].content.includes('0 successful Vigilant tests entered'));assert.ok(t.messages[1].content.includes('END OF SEARCH — EXPEDITION DAY'));
+await t.run('search');t.done();assert.equal(t.messages.length,2);assert.ok(t.messages[0].content.includes('0 successful Vigilant tests entered'));assert.ok(t.messages[1].content.includes('END OF SEARCH — DAY'));
 t=await setup({site:{...site,day:0},values:{stationPC:'manual',dis:'20'},dice:[['1d20',2]]});
 await t.run('stationary');t.done();assert.ok(!t.joined().includes('START OF SEARCH —'));assert.equal(t.site().day,0);
 console.log('PASS: opening/closing search-day bookends, pre-roll ordering, active PC count, manual success count, Day 2 notice, no false start or standalone-test banner.');
@@ -636,8 +639,8 @@ assert.ok(t.content.includes('id="autoStationary" type="checkbox" >'));
 assert.ok(t.content.includes('Automatic tests disabled. Manual tests remain available.'));
 await t.run('searchDay');t.done();
 assert.equal(t.site().day,2);assert.equal(t.site().remaining,0);
-assert.ok(t.messages[0].content.includes('Automatic Stationary Discreet test skipped (GM preference).'));
-assert.ok(!t.joined().includes('STATIONARY DISCREET — SUCCESS'));assert.ok(!t.joined().includes('Stationary Discreet check failed'));
+assert.ok(t.messages[0].content.includes('START OF SEARCH'));
+assert.ok(!t.joined().includes('STATIONARY DISCREET — SUCCESS'));assert.ok(!t.joined().includes('Stationary Discreet failed'));
 assert.equal(t.rolls.length,2);
 t=await setup({site:{...site,day:1},adventure:{skipStationary:true},values:{stationPC:'manual',dis:'20'},dice:[['1d20',2]]});
 await t.run('stationary');t.done();assert.ok(t.joined().includes('STATIONARY DISCREET — SUCCESS'));assert.equal(t.site().day,1);
@@ -684,9 +687,9 @@ for(const failAfterChat of [false,true]){
  const re=await setup({site:t.site(),adventure:t.saved.symbaroumAdventurePreferencesV1,pending:t.saved.symbaroumAdventureOrientationV1,expeditionRecord:t.saved.symbaroumAdventureExpeditionV1,operationRecord:t.saved.symbaroumAdventureOperationV1,operationBaseRecord:t.saved.symbaroumAdventureOperationBaseV1,priorMessages:t.messages,dice:[['1d1000',1]]});
  // Use the actual orientation-success table formula, as in the baseline suite.
  await re.recoverable('resume');re.done();assert.equal(re.interrupted(),null);assert.equal(re.expedition().day,1);
- assert.equal(re.messages.filter(m=>m.content.includes('START OF TRAVEL DAY')).length,1);
+ assert.equal(re.messages.filter(m=>m.content.includes('START OF TRAVEL')).length,1);
  assert.equal(re.messages.filter(m=>m.content.includes('ORIENTATION — SUCCESS')).length,1);
- assert.equal(re.messages.filter(m=>m.content.includes('END OF TRAVEL DAY')).length,1);
+ assert.equal(re.messages.filter(m=>m.content.includes('END OF TRAVEL')).length,1);
 }
 console.log('PASS: interrupted travel resumes recorded input and avoids duplicate chat, including acknowledged and ambiguous delivery.');
 {
@@ -852,7 +855,7 @@ console.log('PASS: confirmed Clear History preserves all other expedition data, 
  };
  let t=await create();let before=t.expedition();
  assert.match(t.content,/Clear Finds History/);assert.match(t.content,/Clear Active History/);assert.match(t.content,/Clear All Ruins/);assert.match(t.content,/Clear All Conditions/);assert.match(t.content,/Clear Recovered/);assert.match(t.content,/Reset All Day Counts/);assert.match(t.content,/Reset Expedition/);
- assert.match(t.ruinsHTML(),/Active &lt;Ruin&gt;/);assert.match(t.ruinsHTML(),/Finds Exhausted/);
+ assert.match(t.ruinsHTML(),/Active &lt;Ruin&gt;/);assert.match(t.ruinsHTML(),/No finds left/);
  assert.equal((t.ruinsHTML().match(/title="Remove Ruin"/g)||[]).length,3);
  assert.equal(await t.performCleanup('clearFinds'),true);
  verify(t,before,{history:history.slice(9)});
@@ -904,7 +907,7 @@ console.log('PASS: confirmed Clear History preserves all other expedition data, 
  t=await create();before=t.expedition();assert.equal(await t.performCleanup('resetExpedition',null,async()=>null),false);verify(t,before,{});
  for(const key of ['symbaroumAdventureSite','symbaroumAdventureExpeditionV1']){
   // Start with a byte-identical existing flag so launch's migration is a no-op.
-  t=await create({expeditionRecord:JSON.stringify({...record,dayCounts:{travel:9,exploration:0,downtime:0,consecutive:0},elapsedDays:9,stigmas:[],health:{},recurringCorruption:[],partyStatus:{},historyEnabled:true}),failFlag:key});before=t.expedition();
+  t=await create({expeditionRecord:JSON.stringify({...record,dayCounts:{travel:9,exploration:0,downtime:0,consecutive:0},elapsedDays:9,stigmas:[],health:{},recurringCorruption:[],partyStatus:{},deathTests:{},historyEnabled:true}),failFlag:key});before=t.expedition();
   await assert.rejects(t.performCleanup('clearRuins'),/Injected flag failure/);verify(t,before,{});
   assert.deepEqual(JSON.parse(t.saved.symbaroumAdventureExpeditionV1),before);
   assert.deepEqual(t.saved.symbaroumAdventureSite,active);

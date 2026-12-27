@@ -1,6 +1,6 @@
 # Symbaroum Adventure Console: GM Handbook
 
-**For Version 1.1.29 (Package v46) · Foundry VTT 13**
+**For Version 1.1.29 (Package v47) · Foundry VTT 13**
 
 This guide is organized the way you run an expedition, not by technical implementation. Use it during play: choose a tab, follow the steps, and compare your output with the example GM chat cards. The module's reference journals provide additional encounter narration and rules guidance.
 
@@ -34,7 +34,7 @@ This guide is organized the way you run an expedition, not by technical implemen
 
 [Adventure](Adventure) · [Exploration](Exploration) · [Conditions](Conditions) · [GM Tools](GM-Tools) · [Chat-card reference](Chat-Examples) · [Probability references](Probability-Orientation-and-Daily-Events)
 
-[Published release and corruption workbook](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.29)
+[Published release and corruption workbook](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.30)
 
 Screenshots show the actual console renderer with example Actors, controlled dice and sample Foundry documents, not a live campaign. Earlier capture sequences are identified as such when their presentation differs from v40. Verify your world's sheet integration before linking character health.
 

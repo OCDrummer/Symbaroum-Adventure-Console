@@ -123,4 +123,8 @@ Optional direct or rolled damage appears alongside any attribute result. In this
 
 Travel and search opening/closing banners now identify the expedition day being played, with a separate Travel Day or Ruin Search Day label. Automatic completion shows Next Expedition Day; manual completion shows Awaiting Day Completion. Downtime has a dedicated card. See [Understanding Time and Day Counters](Understanding-Time-and-Day-Counters). For unmatched enemy names, see [Actor Link Audit](Actor-Link-Audit).
 
-> **Package v46:** For the current reward-card workflow, see [Item Recovery and Distribution](Item-Recovery-and-Distribution). Older screenshot examples may show the legacy GM-only native Item link. Use Reveal Item on new console find cards instead.
+## Reading the condensed daily cards
+
+Start of Travel opens the location, guide and Bushcraft details. End of Travel lists orientation and the actual daily events. Start of Search lists the site, remaining finds and stationary check first when applicable. End of Search retains today’s find count and remaining finds in its header. A failed stationary check remains visible even when the body is collapsed. The corruption and dying warnings likewise remain visible. Downtime shows consecutive and total days plus any effects resolved.
+
+Expand Artwork, the main body, encounter descriptions or GM guidance independently. Set defaults and remembered states under **GM Tools → Card Management**.

@@ -2,15 +2,15 @@ name: Validate and publish Foundry module
 
 on:
   push:
-    branches: [main, release-v46]
+    branches: [main, release-v47]
     paths:
       - "scripts/**"
       - "tools/**"
       - "tests/**"
       - "module.json"
       - ".github/workflows/release.yml"
-      - "v46-upload/**"
-      - "release-approval-v46.txt"
+      - "v47-upload/**"
+      - "release-approval-v47.txt"
   workflow_dispatch:
 
 permissions:
@@ -32,7 +32,9 @@ jobs:
           python3 -m pip install markdown playwright
           python3 -m playwright install --with-deps chromium
           python3 tools/capture-recovery.py
-          python3 tools/prepare-v46.py
+          python3 tools/prepare-v47.py
+          python3 tools/capture-v47.py
+          python3 tools/prepare-v47.py
           python3 tests/audit-browser.py
       - name: Validate source and run mock Foundry tests
         run: |
@@ -92,7 +94,7 @@ jobs:
               for image in re.findall(r"https://raw\.githubusercontent\.com/OCDrummer/Symbaroum-Adventure-Console/[^/]+/(assets/guide/[^)\s]+)",p.read_text()):
                   assert Path(image).is_file(), (p,image)
           print("Wiki screenshots and all 27 managed pages verified.")
-          wiki_archive = dist / "Symbaroum_Adventure_Console_Wiki_v46.zip"
+          wiki_archive = dist / "Symbaroum_Adventure_Console_Wiki_v47.zip"
           with zipfile.ZipFile(wiki_archive,"w",zipfile.ZIP_DEFLATED) as w:
               for p in sorted(Path("wiki").glob("*.md")):
                   w.write(p,p.name)
@@ -110,21 +112,21 @@ jobs:
       - name: Upload validated package for review
         uses: actions/upload-artifact@v4
         with:
-          name: package-v46
+          name: package-v47
           path: dist/
 
-      - name: Commit validated v46 source and screenshots
+      - name: Commit validated v47 source and screenshots
         if: github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add module.json README.md scripts tests tools wiki data assets docs
-          git diff --cached --quiet || git commit -m "Build verified Adventure Console v1.1.29 / Package v46"
+          git diff --cached --quiet || git commit -m "Build verified Adventure Console v1.1.30 / Package v47"
           git push origin HEAD:main
 
       - name: Publish versioned release
-        if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-v46]')
+        if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-v47]')
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.build.outputs.tag }}
@@ -135,10 +137,10 @@ jobs:
             echo "Release $RELEASE_TAG already exists. Refusing to overwrite published release files."
             exit 0
           fi
-          gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt dist/Symbaroum_Adventure_Console_Wiki_v46.zip "docs/Symbaroum Corruption Catalog.xlsx" \
+          gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt dist/Symbaroum_Adventure_Console_Wiki_v47.zip "docs/Symbaroum Corruption Catalog.xlsx" \
             --target "$(git rev-parse HEAD)" \
             --title "Symbaroum Adventure Console $RELEASE_TAG" \
-            --notes "Foundry v13 • Package v46. Protected item recovery, separate source pools, shared GM-authorized transfer, player claim modes, quantities, recovery history and illustrated GM walkthrough. Automated mock tests; live player-account acceptance still required." \
+            --notes "Foundry v13 • Package v47. Compact day cards, shared persistent card presentation, linked ruins, additional finds, party health and death tests, reorganized GM tools and illustrated walkthroughs." \
             --latest
           test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$RELEASE_TAG"
           test "$(gh release view "$RELEASE_TAG" --json isDraft,isPrerelease --jq '(.isDraft or .isPrerelease)')" = false
@@ -151,7 +153,7 @@ jobs:
 
 
   wiki:
-    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-v46]')
+    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-v47]')
     needs: release
     runs-on: ubuntu-latest
     steps:
@@ -178,7 +180,7 @@ jobs:
           git -C "$wiki_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C "$wiki_dir" add -- "Home.md" "_Sidebar.md" $(find wiki -maxdepth 1 -name '*.md' ! -name 'Home.md' ! -name '_Sidebar.md' -printf '%f ')
           if ! git -C "$wiki_dir" diff --cached --quiet; then
-            git -C "$wiki_dir" commit -m "Update Adventure Console Wiki for v1.1.29"
+            git -C "$wiki_dir" commit -m "Update Adventure Console Wiki for v1.1.30"
             git -C "$wiki_dir" -c "http.https://github.com/.extraheader=$auth" push origin HEAD
           fi
           echo "Wiki cloned and synchronized: $(git -C "$wiki_dir" rev-parse HEAD)"

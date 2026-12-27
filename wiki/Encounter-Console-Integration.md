@@ -58,4 +58,3 @@ A completed travel or exploration day has the same elapsed-day effect. If manual
 
 Integration does not copy Actors, duplicate loot, run encounters automatically or transfer condition tracking. It reads primary-GM saved state, rather than polling either window. The Adventure Console remains responsible for its party-health and daily condition rules. When connected, use Adventure Console to advance days; do not separately advance the same elapsed day in the companion.
 
-**Verification:** the included screenshots are rendered from the actual Adventure Console interface using mock Foundry Actors and an optional-module fixture. The saved-state contract and day correction are covered by automated tests; a live Foundry world remains the final integration check.

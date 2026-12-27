@@ -1,0 +1,75 @@
+// Shared presentation preferences. No document ownership or game state is changed.
+export const escapeHTML=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="symbaroumCardPresentation";
+const scope=()=>globalThis.game?.modules?.get("symbaroum-adventure-console")?.active?"symbaroum-adventure-console":"symbaroum-encounter-console";
+const storageKey=()=>KEY+":"+game.world?.id+":"+game.user?.id;
+const shared=globalThis[Symbol.for("symbaroum.cards.preferences")]??={cache:null,queue:Promise.resolve()};
+export function cardPreferences(){
+ if(shared.cache)return shared.cache;
+ let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey())||"{}");}catch{}
+ const user=globalThis.game?.user?.getFlag?.(scope(),KEY)||{};
+ return shared.cache={remember:true,expanded:true,states:{},defaults:{},...saved,...user};
+}
+function save(p){shared.cache=p;try{localStorage.setItem(storageKey(),JSON.stringify(p));}catch{}if(globalThis.game?.user?.isGM&&game.user?.setFlag)shared.queue=shared.queue.catch(()=>{}).then(()=>game.user.setFlag(scope(),KEY,p));}
+const k=(type,section)=>type+"|"+section;
+export function openState(type,section){
+ const p=cardPreferences(),key=k(type,section);return (p.remember?p.states[key]:undefined)??p.defaults[key]??p.defaults[k(type,"*")]??p.expanded;
+}
+export function cardSection(type,section,title,body,style=""){
+ if(!body)return "";return '<details data-sym-card="'+escapeHTML(type)+'" data-sym-section="'+escapeHTML(section)+'" open style="margin:2px 0;'+style+'"><summary style="cursor:pointer;font-weight:600;padding:3px 4px;overflow-wrap:anywhere">'+title+'</summary><div style="padding:3px 4px;overflow-wrap:anywhere">'+body+'</div></details>';
+}
+export function compactCard(type,title,body,{color="#594d38",badge="",always="",art="",titleHTML=""}={}){
+ return '<div data-sym-root="'+escapeHTML(type)+'" style="border:1px solid '+color+';border-radius:4px;margin:3px 0;font-size:12px;line-height:1.3">'+cardSection(type,"body",'<span style="display:inline;overflow-wrap:anywhere">'+(titleHTML||escapeHTML(title))+'</span>'+(badge?' <span style="float:right;white-space:nowrap;font-size:11px">'+escapeHTML(badge)+'</span>':""), (art?cardSection(type,"art","Artwork",'<img src="'+escapeHTML(art)+'" alt="" loading="lazy" style="width:100%;max-height:210px;object-fit:cover">'):"")+body,"color:inherit;")+(always?'<div style="padding:3px 5px;border-top:1px solid '+color+'">'+always+'</div>':"")+'</div>';
+}
+export function cardArtwork(type,img){return img?cardSection(type,"art","Artwork",'<img src="'+escapeHTML(img)+'" alt="" loading="lazy" style="width:100%;max-height:220px;object-fit:cover">'):"";}
+const controls='button,input,select,textarea,[data-ac-reveal],[data-recovery-controls]';
+// Upgrade nested sections of generated cards without hiding warnings or action controls.
+export function decorateCardHTML(html,type="Result"){
+ if(typeof document==="undefined"||!document.createElement)return html;
+ const template=document.createElement("template");template.innerHTML=html;
+ if(!template.content?.querySelectorAll)return html;
+ const root=template.content;
+ const critical=/ABOMINATION THRESHOLD|CORRUPTION THRESHOLD|DEATH TEST|IMMEDIATE GM INTERVENTION/i.test(root.textContent||"");
+ for(const [i,d] of [...root.querySelectorAll("details")].entries()){
+  if(d.dataset.symCard)continue;
+  if(d.querySelector(controls)||critical){d.open=true;continue;}
+  d.dataset.symCard=type;d.dataset.symSection=(d.querySelector("summary")?.textContent||"Section "+i).trim().replace(/\s+/g," ").slice(0,70);d.open=true;
+ }
+ if(!critical)for(const h of [...root.querySelectorAll("h3,h4")]){
+  if(h.closest("summary")||h.nextElementSibling?.matches("details[data-sym-card]"))continue;
+  const nodes=[];for(let n=h.nextSibling;n;n=n.nextSibling){if(n.nodeType===1&&(n.matches("h3,h4")||n.matches(controls)||n.querySelector(controls)))break;nodes.push(n);}
+  if(!nodes.length||!nodes.some(n=>n.textContent?.trim()||n.nodeType===1))continue;
+  const d=document.createElement("details"),sum=document.createElement("summary");d.dataset.symCard=type;d.dataset.symSection=h.textContent.trim().slice(0,70);d.open=true;sum.textContent=h.textContent;d.append(sum);h.replaceWith(d);for(const n of nodes)d.append(n);
+ }
+ return template.innerHTML;
+}
+let updating=false;
+function applyStates(root=document){if(!globalThis.game?.user?.isGM)return;updating=true;try{for(const d of root.querySelectorAll?.("details[data-sym-card]")||[]){d.open=openState(d.dataset.symCard,d.dataset.symSection);}}finally{updating=false;}}
+export function bindCards(root){
+ if(!globalThis.game?.user?.isGM||!root?.querySelectorAll)return;
+ applyStates(root);
+ for(const d of root.querySelectorAll("details[data-sym-card]")){
+  if(d.dataset.symBound)continue;d.dataset.symBound="1";
+  d.querySelector("summary")?.addEventListener("click",e=>{
+   if(e.target.closest("a,button,input,select"))return;
+   if(updating||!cardPreferences().remember)return;
+   e.preventDefault();const p=cardPreferences(),key=k(d.dataset.symCard,d.dataset.symSection);save({...p,states:{...p.states,[key]:!d.open}});applyStates();
+  });
+ }
+}
+export function registerCards(){
+ if(globalThis.__symbaroumSharedCards)return;globalThis.__symbaroumSharedCards=true;
+ Hooks.on("renderChatMessageHTML",(_message,html)=>bindCards(html?.[0]??html));
+}
+export const CARD_TYPES=["Travel Start","Travel End","Search Start","Search End","Downtime","Orientation","Stationary Discreet","Failed Searches","Encounter","Ruin","Misfortune","Terrain","Find","Condition","Corruption","Stigma","Transformation","Encounter Started","Encounter Suspended","Encounter Resumed","Encounter Completed","Encounter Abandoned","Encounter Phase","Read Aloud","Item Recovery","Result"];
+export function cardSettingsHTML(types=CARD_TYPES){
+ const p=cardPreferences();return '<div data-sym-settings style="display:grid;gap:4px;font-size:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:4px"><label><input type="checkbox" data-sym-remember '+(p.remember?"checked":"")+'> Remember card states</label><label><input type="checkbox" data-sym-default '+(p.expanded?"checked":"")+'> Expanded by default</label></div><div style="display:flex;gap:4px"><button type="button" data-sym-all="expand" title="Expand every card section">Expand All</button><button type="button" data-sym-all="collapse" title="Collapse every card section">Collapse All</button><button type="button" data-sym-all="reset" title="Restore expanded defaults">Restore Defaults</button></div><div style="display:flex;gap:4px"><select data-sym-type style="flex:1">'+types.map(t=>'<option>'+escapeHTML(t)+'</option>').join("")+'</select><select data-sym-part><option value="*">All sections</option><option value="body">Card body</option><option value="art">Artwork</option></select><select data-sym-value><option value="inherit">Default</option><option value="open">Expanded</option><option value="closed">Collapsed</option></select></div></div>';
+}
+export function bindCardSettings(root){
+ for(const box of root.querySelectorAll?.("[data-sym-settings]")||[]){
+ if(box.dataset.bound)continue;box.dataset.bound="1";
+ const q=s=>box.querySelector(s),sync=()=>{const p=cardPreferences(),val=p.defaults[k(q("[data-sym-type]").value,q("[data-sym-part]").value)];q("[data-sym-value]").value=val===undefined?"inherit":val?"open":"closed";q("[data-sym-remember]").checked=p.remember;q("[data-sym-default]").checked=p.expanded;};
+ box.addEventListener("change",e=>{const p=cardPreferences(),el=e.target;if(el.matches("[data-sym-remember]"))save({...p,remember:el.checked});else if(el.matches("[data-sym-default]"))save({...p,expanded:el.checked});else if(el.matches("[data-sym-value]")){const key=k(q("[data-sym-type]").value,q("[data-sym-part]").value),defaults={...p.defaults},states={...p.states};if(el.value==="inherit")delete defaults[key];else defaults[key]=el.value==="open";for(const x of Object.keys(states))if(x===key||key.endsWith("|*")&&x.startsWith(key.slice(0,-1)))delete states[x];save({...p,defaults,states});}sync();applyStates();});
+ box.addEventListener("click",e=>{const b=e.target.closest("[data-sym-all]");if(!b)return;e.preventDefault();const p=cardPreferences();save({...p,expanded:b.dataset.symAll!=="collapse",defaults:{},states:{}});sync();applyStates();});sync();
+ }
+}

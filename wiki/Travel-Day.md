@@ -87,3 +87,11 @@ Choose Wild Davokar / Forest, then **Daily Events Only** if you deliberately wan
 When Ruins is selected, the card announces the discovered site and its maximum finds. Use **Explore** to move to the Exploration tab; the discovery itself did not search the site. For the full discovery sequence with corresponding cards, follow [Worked Example: Ruin Discovery](Worked-Example-Ruin-Discovery).
 
 When an encounter or misfortune produces an ongoing effect, enter it under [Diseases and Infestations](Diseases-and-Infestations) or [Corruption Management](Corruption-and-Stigmas). These records resolve at subsequent daily completions.
+
+## Run a full travel day
+
+![Adventure tab and full travel controls](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.30/assets/guide/V47_Travel.png)
+
+Choose region and habitat, set the guide and Bushcraft requirement, then resolve the travel day. The opening card identifies the guide, location and relevant scores. Orientation shows success or failure; a triggered misfortune appears with its follow-up. At the end, review generated events and any corruption or dying warnings. The date is in the card header, so there is no separate next-day line.
+
+Use GM Tools → Card Management to remember expanded artwork and individual card sections.

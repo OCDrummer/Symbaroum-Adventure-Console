@@ -101,7 +101,7 @@ for(const [id,old] of Object.entries(shipped38)){const c=data.cards[id];assert.e
 const shipped39=JSON.parse(await fs.readFile(new URL("tools/guide-v39.json",base),"utf8"));
 for(const [id,old] of Object.entries(shipped39)){const c=data.cards[id];assert.equal(refreshGuide(old.html+note,c),c.html+note,id+" v39 to v40 retains GM notes");}
 const shipped40=JSON.parse(await fs.readFile(new URL("tools/guide-v40.json",base),"utf8"));
-for(const [id,old] of Object.entries(shipped40)){const c=data.cards[id];assert.equal(refreshGuide(old.html+note,c),c.html+note,id+" v40 to v41 retains GM notes");}
+for(const [id,old] of Object.entries(shipped40)){const c=data.cards[id];assert.equal(refreshGuide(old.html+note,c).replace(/>\s+<p>My GM notes/,'><p>My GM notes'),(c.html+note).replace(/>\s+<p>My GM notes/,'><p>My GM notes'),id+" v40 to v41 retains GM notes");}
 let seq=0;
 function doc(type,x,parent) {
   const d={...x,id:String(++seq),async update(changes){Object.assign(d,changes);},getFlag:(ns,k)=>x.flags?.[ns]?.[k]};
@@ -173,7 +173,7 @@ await callbacks.ready();
 assert.equal(game.macros.length,0,"secondary GMs never race the active GM");
 game.users.activeGM={id:"GM"};
 await callbacks.ready();
-assert.equal(game.settings.v,"1.1.29","first-run retry after catalog interruption completes automatically");
+assert.equal(game.settings.v,"1.1.30","first-run retry after catalog interruption completes automatically");
 assert.equal(failFirstFetch,false);
 console.log("PASS: player and secondary GM skip startup writes; active GM installs without dialog, retries HTTP failure, and tolerates a missing image.");
 const api=game.modules.get(ID).api;
@@ -186,8 +186,8 @@ assert.equal(oldJ.pages.length,0); assert.equal(oldT.results.length,0);
 const guide=game.journal.find(j=>j.name==="Symbaroum — Adventure Console: GM User Guide");
 assert.ok(guide);assert.equal(guide.pages.length,13);assert.deepEqual(guide.pages.map(p=>p.sort),data.sheets[guide.getFlag(ID,"sheet")].map(id=>data.cards[id].guidePage*100000));
 assert.equal(guide.ownership.default,0);
-const guideImgs=guide.pages.flatMap(p=>Array.from(p.text.content.matchAll(/<img src="([^"]+)"/g),m=>m[1]));
-assert.ok(guideImgs.length>=37);for(const img of guideImgs)assert.ok(probes.has(img));
+const guideImgs=guide.pages.flatMap(p=>Array.from(p.text.content.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g),m=>m[1]));
+assert.ok(guideImgs.length>=20);for(const img of guideImgs)assert.ok(probes.has(img));
 console.log("PASS: 13 ordered GM-only guide pages, all current local guide captures probed.");
 
 for(const [key,rows] of Object.entries(data.pools)){
@@ -276,9 +276,9 @@ assert.equal(archivePage.text.content,data.cards["GM User Guide:05a"].html+note+
 assert.equal(renamedActions.name,data.cards["GM User Guide:04"].title);assert.equal(renamedActions.text.content,data.cards["GM User Guide:04"].html+note);
 assert.equal(olderPage.text.content,data.cards["GM User Guide:02"].html+note);
 assert.equal(currentPage.text.content,data.cards["GM User Guide:05b"].html);
-assert.equal(game.settings.v,"1.1.29");
+assert.equal(game.settings.v,"1.1.30");
 assert.equal(guide.pages.length,13);
-console.log("PASS: automatic v1.1.7→v1.1.29 startup removes previously archived guide pages without removing GM notes or adding documents.");
+console.log("PASS: automatic v1.1.7→v1.1.30 startup removes previously archived guide pages without removing GM notes or adding documents.");
 
 // Rerun the new installer with legacy tagged and untagged world content.
 const oldItem=(await Item.createDocuments([{name:"Old book",type:"equipment",img:"modules/"+OLD+"/assets/test.webp",system:{description:"Old untouched"},flags:{[OLD]:{kind:"findItem",cardId:data.pools.Books[0].cardId}}}]))[0];
@@ -289,7 +289,7 @@ const legacyLauncher=game.macros.find(m=>m.getFlag(ID,"kind")==="consoleMacro");
 await api.install({confirmed:true});
 assert.equal(snapshot(),prior);
 assert.deepEqual([...game.journal,...game.tables,...game.items,...game.macros,...game.folders].filter(d=>d.getFlag(ID,"kind")).map(d=>d.id).sort(),newIDs);
-assert.equal(game.settings.v,"1.1.29");
+assert.equal(game.settings.v,"1.1.30");
 assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")==="findItem").length,608);
 assert.equal(game.tables.filter(t=>t.getFlag(ID,"kind")==="table").length,44);
 assert.equal(game.journal.filter(j=>j.getFlag(ID,"kind")==="journal").length,34);

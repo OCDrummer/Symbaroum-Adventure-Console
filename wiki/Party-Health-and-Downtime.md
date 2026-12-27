@@ -103,3 +103,9 @@ Select **Clear Temp. Corruption** for one PC or **End Scene — Clear Party Temp
 *Party-wide confirmation explicitly names the party scope.*
 
 For an accidental transformation, see [Corruption and Stigmas — GM correction](Corruption-and-Stigmas). A bright red status icon identifies an abomination even if the current total was edited below Resolute; the numeric bar and threshold color reflect actual current values only. Clearing party temporary corruption skips abominations. See [Understanding Time and Day Counters](Understanding-Time-and-Day-Counters).
+
+## Quick actions between scenes
+
+![Compact health controls at a narrow console width](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.30/assets/guide/V47_Narrow_Health.png)
+
+Click the PC portrait to open the sheet. Select a row for Edit Stats or Clear PC's Corruption. Clear Party Corruption clears only temporary corruption for the party. With zero Toughness, use the separate Death Tests section.

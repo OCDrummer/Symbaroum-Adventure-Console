@@ -1,66 +1,44 @@
-# GM Tools
+# GM Tools — Configure the expedition
 
-[Home](Home) · [Getting Started](Getting-Started)
+Configure how your campaign handles day completion, party membership, ruins, encounters, corruption, conditions and shared chat cards. Open only the section you need.
 
-## Overview
+## Time and party
 
-Use GM Tools to establish the party once, manage expedition time and the audit log, roll individual reference tables or treasure on demand, and configure the console. This tab is the administrative hub: the central roster provides the available characters across Adventure, Exploration and Conditions. Routine travel, searching and downtime still belong to their respective tabs.
+![Expedition Time Management](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.30/assets/guide/V47_Time.png)
 
+**Expedition Time Management** — adjust the displayed day counts, confirm downtime and choose whether full travel/search days complete automatically or await your approval. Changing the day count is not a way to reverse condition progress.
 
-Each row shows one character. Hover over the portrait for Open Character Sheet: [Name] and click to open it. Hover over a shortened name to read it in full. Change participation with the status list. Remove takes the character off the roster and leaves its Actor in the world. The search box accepts UUIDs.
+![Party roster and tracking preference](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.30/assets/guide/V47_Party_Roster.png)
 
-## What you can accomplish
+**Party Roster** — add characters by name or from the Actors directory. Set participation status independently of whether a character searches a ruin. Choose Sheet Linked or Console Only as the default health tracking mode. Search Party → Manage Party returns you here.
 
-| Section (screen order) | Use it to |
+## Rolls and campaign preferences
+
+| Section | Use it to |
 |---|---|
-| Expedition Time Management | Check or correct travel, exploration and downtime totals; advance a downtime day manually |
-| Party Roster | Search Actors, add/remove members, manage participation and statuses |
-| Treasure Generation | Produce one or more items or debris, independent of a ruin |
-| Direct Tables | Roll a specific table without running a day or automatic follow-ups |
-| Options → Encounter Console Integration | Check whether the companion is available, open it and access integration guidance |
-| Options → Actor Link Audit | Open the standalone maintenance window to identify and resolve missing or mismatched encounter Actor links |
-| Options | Customize confirmations, day completion, health mode, stigma handling, chat display and reset choices |
-| Expedition History | Find events by source, character or text; revisit chat/journal; export/clear |
+| Treasure Generation | Draw a quantity or dice formula from the selected finds pool. |
+| Direct Tables | Search for a table and make one or more draws. |
+| Ruin Management Settings | Confirm clearing, replacing or switching ruins; choose automatic switch to Exploration. |
+| Encounter Settings | Enable disposition suggestions and optional party scaling. |
+| Corruption & Stigma Settings | Confirm temporary corruption clearing, choose stigma collection and assignment, and choose transformation behavior. |
+| Condition Resolution Settings | Choose how much daily condition resolution appears in GM chat. |
+| Encounter Console Integration | Open the companion console and see whether it is available. |
+| Actor Link Audit | Link encounter references to your world Actors. |
+| Reset and Maintenance | Open the selective Reset Expedition dialog. |
+| Expedition History | Search, export, archive or clear the expedition records. |
 
-![Roster example: search a world Actor by name or UUID rather than scrolling a long list.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_GM_Roster_Search.png)
+## Item recovery and distribution
 
-*Roster example: search a world Actor by name or UUID rather than scrolling a long list.*
+![Choose distribution mode and open recovery history](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.30/assets/guide/V47_Item_Distribution.png)
 
+Choose who may distribute revealed finds. GM assigns benefits a shared party inventory, GM approval lets players request items, and Players claim lets each owner claim available items. The history icon opens your recovered item records. See [Item Recovery and Distribution](Item-Recovery-and-Distribution).
 
-## Before play
+## Card Management
 
-1. Add participating PCs in **Party Roster**. Check identities/portraits and status.
-2. Review **Options**. Decide sheet linkage and daily chat details. Use the same roster everywhere else.
-3. Check **Expedition Time Management**. Number adjustments correct display counters, not elapsed recovery clocks. Do not use reset for ordinary changes of location.
+![Shared card state controls](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.30/assets/guide/V47_Card_Management.png)
 
-## Optional companion
+Leave **Remember card states** selected to keep the states of card types and individual sections across rolls. Travel Start, Travel End, Search Start and Search End are independent. Use the two global controls to expand or collapse cards, or choose a card type and set its body or artwork default. Warning messages and assignment controls remain accessible. Restore Defaults returns to expanded cards. These preferences also apply to Encounter Console when installed.
 
-Open [Encounter Console Integration](Encounter-Console-Integration) for a step-by-step example of synchronized expedition time, region, habitat and party. The connection switch lives only in Encounter Console.
+## Reset Expedition
 
-## During and after play
-
-1. Draw a wanted item under **Treasure Generation**, or a specific encounter/table result under **Direct Tables**. These are standalone operations. Open the result's reference or use Reveal Item to award to the recipient.
-2. Open **Expedition History** to filter what happened, including the source and any known PC. Click portrait, result art or Chat for details.
-3. Export your record if needed. Archive retention and clear/reset actions do not undo Actor updates or awarded Items.
-
-![Current v43 direct-table chat: one batch banner and numbered results with native Item links.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/wiki-v43/Direct_Draw_Chat.png)
-
-*Current v43 direct-table chat: one batch banner and numbered results with native Item links.*
-
-
-## Use the detailed guides
-
-- [Expedition Time Management and History](Expedition) — time counters, history sources and retention, reopening cards.
-- [Roster, Tables and Options](Direct-Tables-and-Options) — practical setup and controls.
-- [Treasure Generation and Items](Treasure-Generation-and-Items) — quantities, draw results and awarding.
-- [Chat Examples](Chat-Examples) — recognize the output of each type of operation.
-
-## Maintain encounter Actor links
-
-Open **Actor Link Audit**, inside Options. Scan, inspect possible matches, and confirm the intended world Actor. The last scan status appears on the collapsed section. See [Actor Link Audit](Actor-Link-Audit) for the complete standalone workflow.
-
-![Audit launcher](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Actor_Audit_Launcher.png)
-
-For counter definitions and a ten-day worked expedition, see [Understanding Time and Day Counters](Understanding-Time-and-Day-Counters).
-
-> **Package v46:** For the current reward-card workflow, see [Item Recovery and Distribution](Item-Recovery-and-Distribution). Older screenshot examples may show the legacy GM-only native Item link. Use Reveal Item on new console find cards instead.
+Click the reset icon by the day count from any tab, or open Reset and Maintenance. Choose only records you mean to reset; Select All chooses every listed category. Continue opens a second confirmation describing what will be removed. Export history before clearing it. Awarded items, character sheets, installed journals, roll tables and unselected records are not reverted.

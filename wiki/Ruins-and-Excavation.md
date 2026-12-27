@@ -138,3 +138,11 @@ Press **Resolve Expedition Day** only when ready to search. Read the opening and
 Choose Activate beside a saved site. Undo Last Clear or Switch restores the preceding active site as available. Saved-site removal/clear-all explicitly discards site progress; it does not undo awarded Items. If the operation generates a confirmation card, it identifies the site. Compare the ruin-management example above. For a clear worked sequence, see [Day 2 and Awarding Finds](Worked-Example-Search-Day-Two).
 
 **Screen order:** Discovered Ruins → Ruin Details → Search Party → Stationary Discreet Test → automatic check option → Resolve Expedition Day. The active ruin is first in the saved list. Search controls are disabled without an active site. The closing card identifies the expedition day played, the site-local Ruin Search Day, and either Next Expedition Day or Awaiting Day Completion. See [time terminology](Understanding-Time-and-Day-Counters).
+
+## Adjust additional finds without losing recovered items
+
+Open **Discovered Ruins** in Exploration. Set the additional number in **Add Finds**, read the preview, then click **+ Apply**. This increases maximum and remaining finds by the same quantity, preserving the recovered count. Use **Correct Maximum Finds** to correct a total instead.
+
+![Preview the new remaining and maximum finds before applying](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.30/assets/guide/V47_Add_Finds.png)
+
+Click a ruin's title to read its journal; use Activate to switch active sites. The summary lists completed search days, recovered finds and remaining finds.
