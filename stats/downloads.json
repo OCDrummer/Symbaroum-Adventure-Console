@@ -1,17 +1,23 @@
 {
   "as_of_utc": "2026-12-27",
-  "total": 54,
-  "latest_version": "v1.1.29",
-  "latest_downloads": 1,
+  "total": 59,
+  "latest_version": "v1.1.30",
+  "latest_downloads": 2,
   "weekly_net_downloads": null,
   "history": {
-    "2026-12-27": 54
+    "2026-12-27": 59
   },
   "versions": [
     {
+      "version": "v1.1.30",
+      "prerelease": false,
+      "downloads": 2,
+      "package_found": true
+    },
+    {
       "version": "v1.1.29",
       "prerelease": false,
-      "downloads": 1,
+      "downloads": 4,
       "package_found": true
     },
     {
