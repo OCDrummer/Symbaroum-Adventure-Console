@@ -173,7 +173,7 @@ await callbacks.ready();
 assert.equal(game.macros.length,0,"secondary GMs never race the active GM");
 game.users.activeGM={id:"GM"};
 await callbacks.ready();
-assert.equal(game.settings.v,"1.1.26","first-run retry after catalog interruption completes automatically");
+assert.equal(game.settings.v,"1.1.27","first-run retry after catalog interruption completes automatically");
 assert.equal(failFirstFetch,false);
 console.log("PASS: player and secondary GM skip startup writes; active GM installs without dialog, retries HTTP failure, and tolerates a missing image.");
 const api=game.modules.get(ID).api;
@@ -276,23 +276,24 @@ assert.equal(archivePage.text.content,data.cards["GM User Guide:05a"].html+note+
 assert.equal(renamedActions.name,data.cards["GM User Guide:04"].title);assert.equal(renamedActions.text.content,data.cards["GM User Guide:04"].html+note);
 assert.equal(olderPage.text.content,data.cards["GM User Guide:02"].html+note);
 assert.equal(currentPage.text.content,data.cards["GM User Guide:05b"].html);
-assert.equal(game.settings.v,"1.1.26");
+assert.equal(game.settings.v,"1.1.27");
 assert.equal(guide.pages.length,13);
-console.log("PASS: automatic v1.1.7→v1.1.26 startup removes previously archived guide pages without removing GM notes or adding documents.");
+console.log("PASS: automatic v1.1.7→v1.1.27 startup removes previously archived guide pages without removing GM notes or adding documents.");
 
 // Rerun the new installer with legacy tagged and untagged world content.
 const oldItem=(await Item.createDocuments([{name:"Old book",type:"equipment",img:"modules/"+OLD+"/assets/test.webp",system:{description:"Old untouched"},flags:{[OLD]:{kind:"findItem",cardId:data.pools.Books[0].cardId}}}]))[0];
 const oldMacro=await Macro.create({name:"Old Travel Console",command:"old",flags:{[OLD]:{kind:"consoleMacro"}}});
 const oldFolder=await Folder.create({name:"Old Travel Console",type:"JournalEntry",flags:{[OLD]:{kind:"folder"}}});
 const snapshot=()=>JSON.stringify([oldJ,oldT,oldItem,oldMacro,oldFolder]);
-const prior=snapshot(), newIDs=[...game.journal,...game.tables,...game.items,...game.macros,...game.folders].filter(d=>d.getFlag(ID,"kind")).map(d=>d.id).sort();
+const legacyLauncher=game.macros.find(m=>m.getFlag(ID,"kind")==="consoleMacro"); legacyLauncher.name="Symbaroum "+String.fromCharCode(8212)+" Adventure Console"; const prior=snapshot(), newIDs=[...game.journal,...game.tables,...game.items,...game.macros,...game.folders].filter(d=>d.getFlag(ID,"kind")).map(d=>d.id).sort();
 await api.install({confirmed:true});
 assert.equal(snapshot(),prior);
 assert.deepEqual([...game.journal,...game.tables,...game.items,...game.macros,...game.folders].filter(d=>d.getFlag(ID,"kind")).map(d=>d.id).sort(),newIDs);
-assert.equal(game.settings.v,"1.1.26");
+assert.equal(game.settings.v,"1.1.27");
 assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")==="findItem").length,608);
 assert.equal(game.tables.filter(t=>t.getFlag(ID,"kind")==="table").length,44);
 assert.equal(game.journal.filter(j=>j.getFlag(ID,"kind")==="journal").length,34);
+assert.equal(legacyLauncher.name,"Symbaroum Adventure Console");
 assert.equal(game.macros.filter(m=>m.getFlag(ID,"kind")==="consoleMacro")[0].command,`await game.modules.get("${ID}").api.launch();`);
 assert.ok(game.tables.filter(t=>t.getFlag(ID,"kind")==="table").every(t=>t.name.startsWith("Symbaroum Adventure • ")));
 assert.equal((await api.tableFor("Bright forest")).name,"Symbaroum Adventure • Bright Forest");
@@ -322,7 +323,7 @@ game.world={id:"mock-world"}; game.user.getFlag=()=>undefined; game.user.setFlag
 globalThis.canvas={tokens:{controlled:[]}};
 globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
 let dialogRendered=false,dialogOpenCount=0,dialogCloseCount=0,lastConsoleDialog=null,holdClose=null;
-globalThis.Dialog=class {constructor(data){this.data=data;lastConsoleDialog=this;assert.ok(!data.content.includes("Forgotten Thaler"));assert.ok(data.content.includes("Orientation"));assert.ok(data.content.includes("Direct Tables"));assert.equal(data.title,"Symbaroum — Adventure Console");const rawOptions=data.content.match(/<select id="pool">([\s\S]*?)<\/select>/)[1];const labels=Array.from(rawOptions.matchAll(/<option value="([^"]+)"[^>]*>([^<]+)<\/option>/g),m=>[m[1],m[2]]);assert.equal(labels.length,44);assert.deepEqual(labels.find(([key])=>key==="Bright forest"),["Bright forest","Bright Forest"]);assert.deepEqual(labels.find(([key])=>key==="Curiosities knick-knacks"),["Curiosities knick-knacks","Curiosities Knick-Knacks"]);assert.ok(labels.some(([key,label])=>key==="Corrupted Nature dangers"&&label==="Corrupted Nature Dangers"));console.log("PASS: all 44 direct table options; immutable keys, correctly capitalized labels.");} render(){dialogRendered=true;dialogOpenCount++;return this;} async close(){dialogCloseCount++;if(holdClose)await holdClose;await this.data.close?.(null);dialogRendered=false;return this;}};
+globalThis.Dialog=class {constructor(data){this.data=data;lastConsoleDialog=this;assert.ok(!data.content.includes("Forgotten Thaler"));assert.ok(data.content.includes("Orientation"));assert.ok(data.content.includes("Direct Tables"));assert.equal(data.title,"Symbaroum Adventure Console");const rawOptions=data.content.match(/<select id="pool">([\s\S]*?)<\/select>/)[1];const labels=Array.from(rawOptions.matchAll(/<option value="([^"]+)"[^>]*>([^<]+)<\/option>/g),m=>[m[1],m[2]]);assert.equal(labels.length,44);assert.deepEqual(labels.find(([key])=>key==="Bright forest"),["Bright forest","Bright Forest"]);assert.deepEqual(labels.find(([key])=>key==="Curiosities knick-knacks"),["Curiosities knick-knacks","Curiosities Knick-Knacks"]);assert.ok(labels.some(([key,label])=>key==="Corrupted Nature dangers"&&label==="Corrupted Nature Dangers"));console.log("PASS: all 44 direct table options; immutable keys, correctly capitalized labels.");} render(){dialogRendered=true;dialogOpenCount++;return this;} async close(){dialogCloseCount++;if(holdClose)await holdClose;await this.data.close?.(null);dialogRendered=false;return this;}};
 await liveAPI.launch();
 assert.equal(dialogRendered,true,"console startup");
 console.log("PASS: console startup reaches Dialog.render with the new catalog.");

@@ -7,8 +7,8 @@
 ```text
 https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest/download/module.json
 ```
-3. Enable **Symbaroum — Adventure Console** in your Symbaroum world. Wait for automatic installation as the active GM. The module installs its reference journals, roll tables, Items and GM guide; do not manually duplicate them.
-4. Run the **Symbaroum — Adventure Console** macro; run it again to close/reopen. Expand sections with their headings and use the question-mark help links where available.
+3. Enable **Symbaroum Adventure Console** in your Symbaroum world. Wait for automatic installation as the active GM. The module installs its reference journals, roll tables, Items and GM guide; do not manually duplicate them.
+4. Run the **Symbaroum Adventure Console** macro; run it again to close/reopen. Expand sections with their headings and use the question-mark help links where available.
 
 ## Establish one party
 

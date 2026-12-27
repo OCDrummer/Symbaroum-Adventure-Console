@@ -1642,7 +1642,7 @@ async function resolveCondition(c,manualLoss=null,group=null,source=inDailyEffec
 }
 await archiveHistory();
 const adventureDialog=new Dialog({
- title:'Symbaroum — Adventure Console',
+ title:'Symbaroum Adventure Console',
  content,
  buttons:{},
  close:html=>{

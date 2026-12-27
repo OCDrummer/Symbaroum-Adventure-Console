@@ -10,7 +10,7 @@ This module has been tested on Foundry V13.
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.26**
+**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.27**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 
@@ -21,6 +21,10 @@ https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest/downloa
 Alternatively, download the ZIP from [Releases](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases) and extract the `symbaroum-adventure-console` folder into your Foundry User Data `Data/modules` directory.
 
 Back up your world, enable **Symbaroum — Adventure Console**, and open the world as GM. World content installs automatically; no installer macro or confirmation is required. Wait for the completion notification. Interrupted installations retry automatically and resume on the next GM load. Run the macro of the same name from the Macro Directory or hotbar. Click the same macro again to close the console, and again to reopen it with its saved preferences. The toggle waits for active operations to complete. The GM User Guide is in the module's journal folder.
+
+## Version 1.1.27 (Package v44)
+
+Renamed the displayed module, console window and managed launcher to Symbaroum Adventure Console. Existing module ID, world data and customized launcher names are preserved.
 
 ## Version 1.1.26 (Package v43)
 

@@ -6,10 +6,10 @@ import {sanitizeExistingFindItems} from "./player-item-text.mjs";
 import {itemIndex, itemLinkMarkup, placeItemLinkInHeader, syncFindItemLinks, activateChatItemDrag} from "./item-links.mjs";
 import {installFindItems, syncFindItemImages} from "./items.mjs";
 const ID = "symbaroum-adventure-console";
-const LABEL = "Symbaroum — Adventure Console";
+const LABEL = "Symbaroum Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = "1.1.26";
+const VERSION = "1.1.27";
 let catalogPromise, artworkCatalogPromise, consolePoolCatalog, consolePools, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false,sessionReady=false,findIndex;
 
 function flags(values) { return {[ID]: values}; }
@@ -408,7 +408,10 @@ async function syncArtwork() {
 }
 async function ensureMacro(f,kind,name,command) {
   const existing=game.macros.find(m=>flag(m,"kind")===kind);
-  if(existing) return existing;
+  if(existing) {
+    if(kind==="consoleMacro" && existing.name==="Symbaroum "+String.fromCharCode(8212)+" Adventure Console") await existing.update({name});
+    return existing;
+  }
   return Macro.create({name,type:"script",command,folder:f.id,ownership:{default:0},
     img:"icons/svg/dice-target.svg",flags:flags({kind})});
 }
@@ -418,7 +421,7 @@ function obsoleteThalerTables() {
 }
 async function ensureLaunchers() {
   const mf=await folder("Macro");
-  await ensureMacro(mf,"consoleMacro","Symbaroum — Adventure Console",`await game.modules.get("${ID}").api.launch();`);
+  await ensureMacro(mf,"consoleMacro","Symbaroum Adventure Console",`await game.modules.get("${ID}").api.launch();`);
   await ensureMacro(mf,"installMacro","Symbaroum — Install Missing Content",`await game.modules.get("${ID}").api.install();`);
   return mf;
 }
@@ -490,7 +493,7 @@ async function performInstall({automatic=false}={}) {
   for(const table of obsoleteThalerTables()) await table.delete();
   indexDocuments();
   if(Object.keys(d.pools).some(key=>!tables.has(key))) throw new Error("Roll table installation is incomplete. Run the installer again.");
-  await ensureMacro(mf,"consoleMacro","Symbaroum — Adventure Console",`await game.modules.get("${ID}").api.launch();`);
+  await ensureMacro(mf,"consoleMacro","Symbaroum Adventure Console",`await game.modules.get("${ID}").api.launch();`);
   if(game.system?.id==="symbaroum"){
     notify("Creating 608 Symbaroum find Items. Existing Items are preserved.");
     await installFindItems({id:ID,d,pageFor});
@@ -502,7 +505,7 @@ async function performInstall({automatic=false}={}) {
   if(missingContent(d))throw new Error("Some managed content is still missing; the installation can resume automatically on reload.");
   await game.settings.set(ID,"installedVersion",VERSION);
   artworkSynced=true;
-  notify(`Symbaroum installed: ${pages.size} journal pages and ${tables.size} roll tables. Open the Symbaroum — Adventure Console macro.`);
+  notify(`Symbaroum installed: ${pages.size} journal pages and ${tables.size} roll tables. Open the Symbaroum Adventure Console macro.`);
   return true;
 }
 async function install({confirmed=false,automatic=false}={}) {
@@ -510,7 +513,7 @@ async function install({confirmed=false,automatic=false}={}) {
   if(installing) return installing;
   if(!confirmed) {
     const agreed=await foundry.applications.api.DialogV2.confirm({
-      window:{title:"Install Symbaroum — Adventure Console"},
+      window:{title:"Install Symbaroum Adventure Console"},
       content:"<p>Install the complete journal collection (including the illustrated GM User Guide), roll tables, Adventure Console, and 608 physical find Items (Curiosities, Mystical Treasures, Artifacts, Books, Monster Trophies, Debris). Existing Adventure Console imports retain their IDs when rerunning this installer. The previous Travel Console namespace is not modified. Managed roll table dice bounds, weights, and replacement settings are restored to their audited defaults; unknown extra results require GM review. The installer refreshes the managed cards and Item descriptions, and removes only the obsolete module-created Forgotten Thaler roll table if present.</p><p>Installation can take a few minutes. Run this again to resume an interrupted installation; existing managed pages, Items and GM notes are preserved. All illustrated cards are checked; missing stock icons are replaced by bundled artwork. Draggable Item links are added to the find cards and table results. GM narration and guidance are removed only from package Item descriptions, including tagged inventory copies; original journals and GM chat cards retain that text. All find journal and chat cards receive the same Appearance as the Item sheet. Existing custom appearance notes are retained separately.</p>",
       rejectClose:false
     });
