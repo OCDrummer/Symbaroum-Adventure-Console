@@ -1,0 +1,53 @@
+# Module download statistics
+
+Last refreshed: **2026-12-27 (UTC)**
+
+| Metric | Count |
+| --- | ---: |
+| Total module ZIP downloads | 54 |
+| Latest regular release (v1.1.29) | 1 |
+| Net downloads in the last 7 days | Not yet available |
+
+## Downloads by version
+
+| Release | Module ZIP downloads |
+| --- | ---: |
+| v1.1.29 | 1 |
+| v1.1.28 | 2 |
+| v1.1.27 | 2 |
+| v1.1.26 | 2 |
+| v1.1.25 | 4 |
+| v1.1.24 | 2 |
+| v1.1.23 | 1 |
+| v1.1.22 | 2 |
+| v1.1.21 | 2 |
+| v1.1.20 | 2 |
+| v1.1.19 | 2 |
+| v1.1.18 | 2 |
+| v1.1.17 | 2 |
+| v1.1.16 | 2 |
+| v1.1.15 | 2 |
+| v1.1.14 | 2 |
+| v1.1.13 | 2 |
+| v1.1.12 | 2 |
+| v1.1.11 | 2 |
+| v1.1.10 | 1 |
+| v1.1.9 | 1 |
+| v1.1.8 | 2 |
+| v1.1.7 | 2 |
+| v1.1.6 | 2 |
+| v1.1.5 | 1 |
+| v1.1.4 | 1 |
+| v1.1.3 | 2 |
+| v1.1.2 | 2 |
+| v1.1.1 | 2 |
+
+## What these numbers mean
+
+- Counts come from GitHub release asset metadata and include published regular releases and prereleases. Drafts are excluded.
+- Only the installable module ZIP is counted. Manifest checks, source archives, documentation, collection ZIPs, individual encounters and checksums are excluded.
+- Downloads are not unique installations; repeat downloads, updates and automated checks may be counted.
+- The seven-day figure compares daily snapshots. It is unavailable until a snapshot from seven days earlier exists; deletions or replacement of release assets can reset counts, so this is net change, not unique new installs.
+- All currently published releases are queried with pagination. If releases are removed, their counts are no longer available from GitHub.
+
+[GitHub Releases](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases) · [Raw GitHub statistics](https://api.github.com/repos/OCDrummer/Symbaroum-Adventure-Console/releases?per_page=100)
