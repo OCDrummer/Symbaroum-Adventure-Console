@@ -45,7 +45,7 @@ jobs:
           module["version"] = "1.1.27"
           module["download"] = "https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/download/v1.1.27/Symbaroum_Adventure_Console_v44.zip"
           mpath.write_text(json.dumps(module, indent=2, ensure_ascii=False) + "\n")
-          for folder in ("scripts", "wiki", "docs", "data"):
+          for folder in ("scripts", "wiki", "docs"):
               for path in Path(folder).rglob("*"):
                   if not path.is_file() or path.suffix.lower() not in (".mjs", ".js", ".md", ".html", ".json", ".txt"):
                       continue
@@ -63,6 +63,16 @@ jobs:
           assert 'const VERSION = "1.1.27";' in src
           setup.write_text(src)
           assert "title:'Symbaroum Adventure Console'" in Path("scripts/console.mjs").read_text()
+          smoke = Path("tests/smoke.mjs")
+          test = smoke.read_text()
+          test = test.replace('assert.equal(game.settings.v,"1.1.26"', 'assert.equal(game.settings.v,"1.1.27"')
+          test = test.replace('assert.equal(data.title,"' + old + '")', 'assert.equal(data.title,"' + new + '")')
+          test = test.replace('v1.1.7→v1.1.26 startup', 'v1.1.7→v1.1.27 startup')
+          # Preserve the legacy guide journal lookup key. Test the launcher name and migration.
+          test = test.replace('const prior=snapshot(), newIDs=', 'const legacyLauncher=game.macros.find(m=>m.getFlag(ID,"kind")==="consoleMacro"); legacyLauncher.name="Symbaroum "+String.fromCharCode(8212)+" Adventure Console"; const prior=snapshot(), newIDs=')
+          test = test.replace('assert.equal(game.macros.filter(m=>m.getFlag(ID,"kind")==="consoleMacro")[0].command,', 'assert.equal(legacyLauncher.name,"Symbaroum Adventure Console");\nassert.equal(game.macros.filter(m=>m.getFlag(ID,"kind")==="consoleMacro")[0].command,')
+          smoke.write_text(test)
+
           readme = Path("README.md")
           doc = readme.read_text().replace("Module version 1.1.26", "Module version 1.1.27")
           if "## Version 1.1.27" not in doc:
