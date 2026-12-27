@@ -75,8 +75,8 @@ export async function syncFindItemLinks({id,d}){
 export function activateChatItemDrag(id,html){
   const root=html?.querySelectorAll?html:html?.[0];
   if(!root?.querySelectorAll)return;
-  for(const a of root.querySelectorAll("."+CLASS+" a[data-uuid]")){
-    const uuid=a.dataset.uuid;
+  for(const a of root.querySelectorAll("."+CLASS+" a[data-uuid], [data-ac-item-handle]")){
+    const uuid=a.dataset.uuid??a.dataset.acItemHandle;
     if(!/^Item\.[A-Za-z0-9]+$/.test(uuid??""))continue;
     a.draggable=true;
     // Override the core link's neutral button background so it fits the

@@ -4,6 +4,10 @@ An unofficial GM module for Symbaroum TTRPG on Foundry Virtual Tabletop. The con
 
 The compact user interface enables the GM to manage Travel, Encounters, Enemies, Special Terrain, Curiosities, Artifacts, and Mystical Items quickly and seamlessly -- automating game mechanics and enabling smooth gameplay in one convenient interface.
 
+## Hidden-identity curiosities
+
+Discover, physically reveal, distribute, appraise and identify items separately. Hidden finds use coordinated worn and identified artwork, a protected GM reference, and a persistent identification record for individual inventory copies. See the [GM walkthrough](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/Item-Recovery-and-Distribution).
+
 ## Download statistics
 
 [![Module ZIP downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FOCDrummer%2FSymbaroum-Adventure-Console%2Fmain%2Fstats%2Fdownloads.json&query=%24.total&label=Module%20ZIP%20downloads&color=blue)](stats/README.md) [![Latest release ZIP downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FOCDrummer%2FSymbaroum-Adventure-Console%2Fmain%2Fstats%2Fdownloads.json&query=%24.latest_downloads&label=Latest%20release%20ZIP%20downloads&color=brightgreen)](stats/README.md) [![GitHub stars](https://img.shields.io/github/stars/OCDrummer/Symbaroum-Adventure-Console?label=GitHub%20stars)](https://github.com/OCDrummer/Symbaroum-Adventure-Console/stargazers)

@@ -25,8 +25,6 @@ The reveal creates a **player-facing Item Recovery card**. It contains the revea
 
 ![Recovery card before assignment](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.30/assets/guide/recovery/available.png)
 
-*Browser capture of actual card code with example data; not a screenshot from a licensed live Foundry world.*
-
 1. Click the person-plus icon (**Add to Character**) on the recovery card. It works without expanding any other card. Select an eligible PC.
 2. If more than one copy remains, enter the quantity. Confirm. In this example Elindra receives two of three Herbal Cures.
 3. The GM client creates an embedded copy of the Item on Elindra's character sheet. The same recovery card shows the recipient and one remaining; it does not post a second reward card. The hidden source is unchanged.
@@ -57,3 +55,32 @@ Approval rechecks ownership, the party roster and remaining quantity. Denial doe
 
 ## Test in a backup world
 
+
+## Discovering an unidentified artifact
+
+A Curiosity can be an ordinary item, a mystical treasure, or an artifact whose nature is unknown. The GM sees the true identity privately. **Reveal Item** means make the physical object available to the party; it does not mean disclose its identity, value, properties or activation costs. The player receives a neutral equipment Item, with the worn artwork and an ordinary physical description. The source Item and GM journal remain private. A Curiosity may remain mundane.
+
+### Walkthrough — The Forgotten Relics
+
+Open **GM Tools → Item Identification / The Forgotten Relics**. Choose the Tarnished Ring and select Discover. Read the public description without mentioning the private identity or estimated value.
+
+![Tarnished ring](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.31/assets/symbaroum/hidden-identity/ring-unidentified.webp)
+![The same ring after identification](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.31/assets/symbaroum/hidden-identity/ring-identified.webp)
+
+1. The GM's private discovery card shows the ordinary name, the true name, the type and estimated value. Click the journal icon for the reference and guidance. Open Artwork to inspect the object.
+2. Click **Reveal Item**. The party sees only the ordinary ring, its appearance and the available quantity.
+3. Assign it to a PC using Add to Character, or allow a player to drag from the public Recovery card in accordance with Item Distribution. The world master remains unchanged.
+4. Later, when a character consults an expert, open that PC's character sheet. Use **Manage Item Identification** beside the inventory entry, or go to **GM Tools → Item Identification** and select that character's copy.
+5. Check **True name** and **Classification** to disclose those two facts. Keep **Powers**, **Activation**, **Corruption costs**, **Appraised value** and **Identified artwork** unchecked until the party learns them. Click **Reveal Selected**. The embedded Item changes in place. Its owner receives a private notification.
+6. After further study, disclose more properties, or use **Reveal All**. The image of the identified ring is the same physical object, with its detail restored; it does not change shape.
+7. An appraisal is independent of identification. Disclose the appraised value at any point without revealing powers or identity. Nothing requires the original chat message to remain present.
+
+### Walkthrough — multiple copies
+
+In The Forgotten Relics choose the pendant and set quantity to 3. Reveal and distribute one each to three PCs. Each copy has its own identification record. In Manage Item Identification, leave the scope at **This item only** to identify just the selected copy. Choose **All matching recovered Items** to disclose selected information for all already distributed copies, or **All matching recovered and future Items** if every subsequent discovery of that type should inherit the selected facts. Unassigned quantities inherit only the future policy or a disclosure explicitly made to the unassigned find. The original master remains protected.
+
+Choose the tome or vial for different kinds of discoveries, or the skillet for an ordinary item without a magical identity. The item is usable as a physical object while unidentified; do not add secret mechanical effects until the relevant information is disclosed. When a player trades a recovered copy, keep that actual embedded Item (including its module flags); use the identification ledger to locate it by its receipt. If a copy has been duplicated or its receipt lost, resolve its location with the GM before revealing new details.
+
+### Finding the identification record
+
+The GM's **Item Identification** list shows recovered hidden-identity Items and their recipients, together with the number of disclosed fields. Search by item or PC; select a record and click Manage. An item can also be managed prior to assignment. Clearing chat or expedition history does not remove the private recovery record. Do not delete or share the private recovery journal.

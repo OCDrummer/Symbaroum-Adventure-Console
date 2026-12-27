@@ -42,3 +42,9 @@ Leave **Remember card states** selected to keep the states of card types and ind
 ## Reset Expedition
 
 Click the reset icon by the day count from any tab, or open Reset and Maintenance. Choose only records you mean to reset; Select All chooses every listed category. Continue opens a second confirmation describing what will be removed. Export history before clearing it. Awarded items, character sheets, installed journals, roll tables and unselected records are not reverted.
+
+## Hidden discoveries and identification
+
+Use **Item Identification** to manage a recovered object's true identity independently of its public Recovery card. Search for the PC or object and open its disclosure controls. Default scope is This item only. **The Forgotten Relics** allows the GM to choose a particular discovery and number of copies; use it to introduce a specific relic into an adventure. The Hidden-identity Curiosity chance controls the optional chance that a normal Curiosity draw instead contains an unidentified relic. The default is zero, preserving existing Curiosity probabilities until the GM opts in.
+
+See [Item Recovery and Distribution](Item-Recovery-and-Distribution) for the complete discovery, assignment, appraisal and identification walkthrough.

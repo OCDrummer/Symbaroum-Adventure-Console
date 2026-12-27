@@ -109,3 +109,7 @@ For an accidental transformation, see [Corruption and Stigmas — GM correction]
 ![Compact health controls at a narrow console width](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.30/assets/guide/V47_Narrow_Health.png)
 
 Click the PC portrait to open the sheet. Select a row for Edit Stats or Clear PC's Corruption. Clear Party Corruption clears only temporary corruption for the party. With zero Toughness, use the separate Death Tests section.
+
+### Death Tests
+
+Death Tests list party members in compact rows with failures next to their name, their status and linkage. Automatic rolls are offered for characters at zero Toughness. For a GM-entered manual result, choose the character, enter a natural d20 result and a signed modifier; if the character is currently above zero Toughness, the dialog explains that the manual test will first set it to zero. Natural 1 restores 1d4 Toughness and clears the failures; natural 20 requires GM death confirmation. Other results use the modified total. For a linked Symbaroum character, the native failed-death-roll count is used and updated. Reset clears the death record and failure counter without restoring Toughness.

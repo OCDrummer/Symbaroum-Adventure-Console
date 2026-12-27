@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import assert from "node:assert/strict";
 const ID="symbaroum-adventure-console", base=new URL("../",import.meta.url);
 const data=JSON.parse(await fs.readFile(new URL("data/catalog.json",base),"utf8"));
+const identityData=JSON.parse(await fs.readFile(new URL("data/hidden-identities.json",base),"utf8"));
 const itemData=JSON.parse(await fs.readFile(new URL("data/item-catalog.json",base),"utf8"));
 // Remove old reference archives, including nested details, without
 // changing notes, unrelated details, or the live guide.
@@ -142,7 +143,7 @@ function applyItemUpdate(it,u){
     if(leaf.startsWith("-="))delete parent[leaf.slice(2)];else parent[leaf]=structuredClone(v);
   }
 }
-globalThis.Item={async createDocuments(items){const created=items.map(x=>doc("Item",x));game.items.push(...created);return created;},async updateDocuments(items){for(const u of items)applyItemUpdate(game.items.find(i=>i.id===u._id),u);return items;}};
+globalThis.Item={async create(item){return (await this.createDocuments([item]))[0];},async createDocuments(items){const created=items.map(x=>doc("Item",x));game.items.push(...created);return created;},async updateDocuments(items){for(const u of items)applyItemUpdate(game.items.find(i=>i.id===u._id),u);return items;}};
 globalThis.ui={notifications:{info:console.log,error:console.error,warn:console.warn}};
 globalThis.foundry={applications:{api:{DialogV2:{confirm:async()=>{throw Error("Automatic startup must not require a confirmation dialog");}}}}};
 const goodStock=new Set([data.artwork.preferredCorePaths[0]]);
@@ -158,7 +159,7 @@ globalThis.Image=class {
 let failFirstFetch=true;
 globalThis.fetch=async(url)=>{
  if(failFirstFetch && url.endsWith("/catalog.json")){failFirstFetch=false;assert.equal(game.macros.length,2,"recovery launchers created before catalog fetch");return {ok:false,status:503};}
- return {ok:true,json:async()=>structuredClone(url.endsWith("item-catalog.json")?itemData:data)};
+ return {ok:true,json:async()=>structuredClone(url.endsWith("hidden-identities.json")?identityData:url.endsWith("item-catalog.json")?itemData:data)};
 };
 const OLD="symbaroum-travel-console";
 const oldJ=await JournalEntry.create({name:"Books",flags:{[OLD]:{kind:"journal",sheet:"Books"},world:{old:true}}});
@@ -173,14 +174,14 @@ await callbacks.ready();
 assert.equal(game.macros.length,0,"secondary GMs never race the active GM");
 game.users.activeGM={id:"GM"};
 await callbacks.ready();
-assert.equal(game.settings.v,"1.1.30","first-run retry after catalog interruption completes automatically");
+assert.equal(game.settings.v,"1.1.31","first-run retry after catalog interruption completes automatically");
 assert.equal(failFirstFetch,false);
 console.log("PASS: player and secondary GM skip startup writes; active GM installs without dialog, retries HTTP failure, and tolerates a missing image.");
 const api=game.modules.get(ID).api;
 const {patchFindItemLink}=await import(new URL("scripts/item-links.mjs",base));
-assert.equal(game.journal.length,35); assert.equal(game.tables.length,45);
-assert.equal(game.macros.length,3); assert.equal(game.folders.length,10);
-assert.equal(game.journal.slice(1).flatMap(j=>j.pages).length,1949);
+assert.equal(game.journal.filter(j=>!j.getFlag(ID,"identityTemplate")).length,35);assert.equal(game.journal.filter(j=>j.getFlag(ID,"identityTemplate")).length,31); assert.equal(game.tables.length,45);
+assert.equal(game.macros.length,3); assert.equal(game.folders.length,13);
+assert.equal(game.journal.slice(1).filter(j=>!j.getFlag(ID,"identityTemplate")).flatMap(j=>j.pages).length,1949);
 assert.equal(game.tables.slice(1).flatMap(t=>t.results).length,2228);
 assert.equal(oldJ.pages.length,0); assert.equal(oldT.results.length,0);
 const guide=game.journal.find(j=>j.name==="Symbaroum — Adventure Console: GM User Guide");
@@ -205,9 +206,9 @@ for(const [key,rows] of Object.entries(data.pools)){
     if(c.img){assert.ok(v.description.includes(chosen));assert.ok(p.text.content.includes(chosen));}
   }
 }
-assert.equal(game.items.length,608);
+assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")==="findItem").length,608);assert.equal(game.items.filter(i=>i.getFlag(ID,"identityTemplate")).length,31);assert.equal(game.items.filter(i=>i.getFlag(ID,"stigmaTemplate")).length,data.corruption.filter(e=>e.kind==="stigma").length);
 let linkedPages=0,linkedResults=0;
-for(const j of game.journal)for(const p of j.pages){
+for(const j of game.journal.filter(j=>!j.getFlag(ID,"identityTemplate")))for(const p of j.pages){
  const cid=p.getFlag(ID,"cardId"),item=game.items.find(x=>x.getFlag(ID,"cardId")===cid);
  const link=api.getItemLinkForCard(cid);
  if(item){assert.ok(link.includes("@UUID["+item.uuid+"]"));assert.ok(p.text.content.includes(link));assert.equal(p.text.content.split(link).length,2);linkedPages++;}
@@ -221,7 +222,7 @@ for(const table of game.tables)for(const result of table.results){
 assert.equal(linkedPages,608);
 console.log("PASS: "+linkedPages+" unique native Item links on journal pages, "+linkedResults+" linked roll results; no links on non-item cards.");
 const typeCounts={};
-for(const item of game.items){
+for(const item of game.items.filter(i=>i.getFlag(ID,"kind")==="findItem")){
  const cid=item.getFlag(ID,"cardId"), spec=itemData.items[cid], page=await api.pageFor(cid);
  assert.ok(spec,cid);assert.equal(item.type,spec.type);
  assert.equal(item.system.isArtifact,Object.keys(spec.system.power).length>0);
@@ -276,9 +277,9 @@ assert.equal(archivePage.text.content,data.cards["GM User Guide:05a"].html+note+
 assert.equal(renamedActions.name,data.cards["GM User Guide:04"].title);assert.equal(renamedActions.text.content,data.cards["GM User Guide:04"].html+note);
 assert.equal(olderPage.text.content,data.cards["GM User Guide:02"].html+note);
 assert.equal(currentPage.text.content,data.cards["GM User Guide:05b"].html);
-assert.equal(game.settings.v,"1.1.30");
+assert.equal(game.settings.v,"1.1.31");
 assert.equal(guide.pages.length,13);
-console.log("PASS: automatic v1.1.7→v1.1.30 startup removes previously archived guide pages without removing GM notes or adding documents.");
+console.log("PASS: automatic v1.1.7→v1.1.31 startup removes previously archived guide pages without removing GM notes or adding documents.");
 
 // Rerun the new installer with legacy tagged and untagged world content.
 const oldItem=(await Item.createDocuments([{name:"Old book",type:"equipment",img:"modules/"+OLD+"/assets/test.webp",system:{description:"Old untouched"},flags:{[OLD]:{kind:"findItem",cardId:data.pools.Books[0].cardId}}}]))[0];
@@ -289,7 +290,7 @@ const legacyLauncher=game.macros.find(m=>m.getFlag(ID,"kind")==="consoleMacro");
 await api.install({confirmed:true});
 assert.equal(snapshot(),prior);
 assert.deepEqual([...game.journal,...game.tables,...game.items,...game.macros,...game.folders].filter(d=>d.getFlag(ID,"kind")).map(d=>d.id).sort(),newIDs);
-assert.equal(game.settings.v,"1.1.30");
+assert.equal(game.settings.v,"1.1.31");
 assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")==="findItem").length,608);
 assert.equal(game.tables.filter(t=>t.getFlag(ID,"kind")==="table").length,44);
 assert.equal(game.journal.filter(j=>j.getFlag(ID,"kind")==="journal").length,34);

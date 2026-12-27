@@ -128,3 +128,7 @@ Travel and search opening/closing banners now identify the expedition day being 
 Start of Travel opens the location, guide and Bushcraft details. End of Travel lists orientation and the actual daily events. Start of Search lists the site, remaining finds and stationary check first when applicable. End of Search retains today’s find count and remaining finds in its header. A failed stationary check remains visible even when the body is collapsed. The corruption and dying warnings likewise remain visible. Downtime shows consecutive and total days plus any effects resolved.
 
 Expand Artwork, the main body, encounter descriptions or GM guidance independently. Set defaults and remembered states under **GM Tools → Card Management**.
+
+## Unidentified find
+
+A hidden-identity discovery first appears as a private GM card with a journal reference, ordinary artwork, true identity and guidance. Reveal Item produces a compact public card with only the physical description, neutral title, artwork and quantity. The public card's drag handle follows Item Distribution. No player-facing source journal link is included. Actual identification is a later GM action; the example in [Item Recovery and Distribution](Item-Recovery-and-Distribution) follows a ring from discovery to partial disclosure.

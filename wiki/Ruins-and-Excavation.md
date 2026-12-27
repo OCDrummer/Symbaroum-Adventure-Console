@@ -146,3 +146,5 @@ Open **Discovered Ruins** in Exploration. Set the additional number in **Add Fin
 ![Preview the new remaining and maximum finds before applying](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.30/assets/guide/V47_Add_Finds.png)
 
 Click a ruin's title to read its journal; use Activate to switch active sites. The summary lists completed search days, recovered finds and remaining finds.
+
+The search-party method selections can be configured before a ruin is selected. Choose who searches and how; the actual search resolution still requires an active site. Travel Day, Search Day and Expedition Day are separate counters. Administrative start and end cards use day markers rather than repeated scene artwork.

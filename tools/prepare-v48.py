@@ -1,0 +1,21 @@
+"""Refresh the GM handbook without changing existing pools or mechanics."""
+from pathlib import Path
+import json,re,markdown
+catalog=Path('data/catalog.json');c=json.loads(catalog.read_text());root='modules/symbaroum-adventure-console/'
+guides=json.loads(Path('tools/guide-v47.json').read_text())
+mapping={'01':['Getting-Started','Adventure'],'02':['Orientation-Test'],'04':['Travel-Day','Standalone-Actions'],'05':['Ruins-and-Excavation','Worked-Example-Ruin-Discovery'],'05b':['Worked-Example-Search-Day-Two'],'06':['GM-Tools','Item-Recovery-and-Distribution','Treasure-Generation-and-Items','Encounter-Console-Integration'],'07':['Conditions','Party-Health-and-Downtime','Corruption-and-Stigmas']}
+for k,v in guides.items():
+ ident=k.split(':')[-1]
+ old=v['html'].replace('v1.1.30 / PACKAGE v47','v1.1.31')
+ if ident in mapping:
+  html=''.join(markdown.markdown(Path('wiki/'+n+'.md').read_text(),extensions=['tables','sane_lists']) for n in mapping[ident])
+  html=re.sub(r'https://raw\.githubusercontent\.com/OCDrummer/Symbaroum-Adventure-Console/[^/]+/',root,html)
+  old='<div><p><b>v1.1.31 · GM USER GUIDE</b></p>'+html+'</div>'
+ v['html']=old;c['cards'][k].update(title=v['title'],html=old,guidePage=v['sort'])
+c['artwork']['moduleFiles']=sorted(set(c['artwork']['moduleFiles']+[str(x) for x in Path('assets/symbaroum/hidden-identity').glob('*.webp')]))
+# Strip redundant editorial prefixes from the visible text; retain actual references.
+for card in c['cards'].values():
+ if card.get('guidePage'):continue
+ card['html']=re.sub(r'(>\s*)(?:Printed|Published|Original|Homebrew):\s*',r'\1',card['html'])
+catalog.write_text(json.dumps(c,ensure_ascii=False,separators=(',',':'))+'\n')
+Path('tools/guide-v48.json').write_text(json.dumps(guides,ensure_ascii=False))

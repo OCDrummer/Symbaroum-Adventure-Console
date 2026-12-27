@@ -1,8 +1,8 @@
 {
   "id": "symbaroum-adventure-console",
   "title": "Symbaroum Adventure Console",
-  "description": "Foundry VTT v13 GM companion for adventure, exploration, party health, conditions, corruption and expedition management; 44 tables, 608 find Items and 118 illustrated corruption entries.",
-  "version": "1.1.30",
+  "description": "Foundry VTT v13 GM companion for adventure, exploration, party health, conditions, corruption and expedition management; 44 tables, 608 find Items, 31 hidden-identity curiosities and 118 illustrated corruption entries.",
+  "version": "1.1.31",
   "compatibility": {
     "minimum": "13",
     "verified": "13",
@@ -18,5 +18,5 @@
   ],
   "url": "https://github.com/OCDrummer/Symbaroum-Adventure-Console",
   "manifest": "https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest/download/module.json",
-  "download": "https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/download/v1.1.30/Symbaroum_Adventure_Console_v47.zip"
+  "download": "https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/download/v1.1.31/Symbaroum_Adventure_Console_v48.zip"
 }

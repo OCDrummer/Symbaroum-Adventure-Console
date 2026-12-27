@@ -122,7 +122,7 @@ const pools=Object.fromEntries(Object.entries(d.pools).map(([k,rs])=>[k,rs.map(r
 // Stubs are limited to Foundry services and the HTML template boundary.
 const instrument=source.replace(/^import[^\n]*\n/gm,"").replace('export const hasConsoleSession=','const hasConsoleSession=').replace('export async function handleV38ChatAction','async function handleV38ChatAction').replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {conditionActions:id=>{editingCondition=id;return selectedConditionActions();},run,setToughnessDamage:(id,config)=>{const c=expedition.conditions.find(c=>c.id===id);c.toughnessDamage=parseToughnessDamage(config.mode,config.formula,config.apply,config.actorUuid);if(config.actorUuid)c.actorUuid=config.actorUuid;return saveExpedition();},archiveHistory,completeHistory,rosterSearchHTML,parseToughnessDamage,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation,requiredBushcraftLabel,runRecoverable,activateSite,undoRuin,resolveCondition,reconcileDiscardedSheetSteps,queueLoss:(id,loss)=>queueConditionLoss(expedition.conditions.find(c=>c.id===id),loss),clearLoss:id=>clearConditionLoss(expedition.conditions.find(c=>c.id===id)),getExpedition:()=>structuredClone(expedition),getInterrupted:()=>structuredClone(interrupted),rosterHTML,partyActors,savePrefs,clearHistory,resultHTML,performCleanup,resetExpedition,bindResetSelection,chooseResetSections,ruinsHTML,isFindRecord};\nconst adventureDialog=new Dialog(');
 const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
-Object.assign(globalThis,cards,{itemSettingsHTML,bindItemSettings});
+Object.assign(globalThis,cards,{itemSettingsHTML,bindItemSettings,identityToolsHTML:()=>"",bindIdentityTools:()=>{},bindStigmaLinks:()=>{},stigmaLink:e=>e.title,embedStigma:async()=>{},deleteStigma:async()=>{},identityCatalog:async()=>({entries:[]}),hiddenDiscovery:async()=>{throw Error("Unexpected hidden discovery")}});
 const execute=new AsyncFunction(instrument+'\nreturn launch();');
 const valdef={guide:'manual',reg:'Wild',hab:'forest',vig:'13',bush:'2',req:'0',mod:'0',orientationMode:'auto',dis:'',newCap:'8',success:'3',lootQty:'1',directQty:'1',pool:'Books'};
 const actors=[['Ari',13,10],['Boru',13,12],['Skip',15,20]].map(([name,v,ds],i)=>({name,id:'P'+i,uuid:'Actor.P'+i,hasPlayerOwner:true,system:{attributes:{vigilant:{value:v},discreet:{value:ds}}}}));
@@ -217,12 +217,12 @@ console.log('PASS: automatic best guide, regional and manual requirements, tie-b
 // Matching travel day bookends for a full day or daily-events-only action.
 t=await setup({values:{guide:'auto',reg:'Wild',hab:'forest'},guideActors:[guidePC('Boru',13,2)],dice:[['1d20',8],['1d1000',1]]});
 await t.run('daily');t.done();
-assert.ok(t.timeline[0].chat.includes('START OF TRAVEL —'));
+assert.ok(t.timeline[0].chat.includes('START OF TRAVEL DAY —'));
 assert.ok(t.timeline[0].chat.includes('Wild Davokar · Forest'));
 assert.ok(t.timeline[0].chat.includes('Guide: Boru · Bushcraft II'));
 assert.equal(t.timeline[1].roll,'1d20');
 assert.equal(t.messages[0].rolls,undefined);
-assert.ok(t.messages.at(-1).content.includes('END OF TRAVEL —'));
+assert.ok(t.messages.at(-1).content.includes('END OF TRAVEL DAY —'));
 assert.equal(t.messages.filter(m=>m.content.includes('START OF TRAVEL')).length,1);
 t=await setup({values:{guide:pkey(actors[1]),reg:'Wild',hab:'Mountain'},dice:[['1d20',8],['1d1000',1]]});
 await t.run('daily');t.done();assert.ok(t.timeline[0].chat.includes('Wild Davokar · Mountain'));assert.ok(t.timeline[0].chat.includes('Guide: Boru · Bushcraft II'));
@@ -308,7 +308,7 @@ for(const row of pools['Master Daily Events / Wild']){
  t=await setup({dice});await t.run('master');t.done();
  const end=t.messages.at(-1).content;
  assert.ok(end.includes('END OF TRAVEL'),row.n);
- assert.equal(t.joined().includes('Applicable follow-ups resolved automatically below.'),wanted.length>0,row.n);
+ assert.equal(t.joined().includes('Follow-ups resolved below.'),wanted.length>0,row.n);
  assert.ok(end.includes(wanted.length?wanted.join(' · '):'No daily events'),row.n);
  if(wanted.length)assert.ok(end.includes('>'+wanted.join(' · ')+'</div>'),row.n);
  assert.equal(t.messages.filter(m=>m.content.includes('END OF TRAVEL')).length,1);
@@ -566,7 +566,7 @@ t=await setup({site:{...site,day:0,sparse:false},adventure:{autoClear:true,metho
 assert.ok(!t.content.includes('Automatically Clear Ruins When Finds Are Exhausted'));
 await t.run('searchDay');t.done();
 assert.equal(t.site().remaining,0);assert.equal(t.site().total,4);assert.equal(t.site().recovered,4);assert.equal(t.site().day,1);
-assert.ok(t.joined().includes('END OF SEARCH — DAY'));assert.ok(!t.joined().includes('RUIN CLEARED'));assert.ok(t.ruinCard(t.site(),true).includes('No finds left'));
+assert.ok(t.joined().includes('END OF SEARCH DAY —'));assert.ok(!t.joined().includes('RUIN CLEARED'));assert.ok(t.ruinCard(t.site(),true).includes('No finds left'));
 const exhaustedSite=t.site();
 t=await setup({site:exhaustedSite,adventure:{autoClear:true},values:{newCap:'6'}});
 await t.run('cap');t.done();assert.equal(t.site().remaining,2);assert.equal(t.site().total,6);assert.equal(t.site().recovered,4);assert.equal(t.site().day,1);
@@ -609,26 +609,26 @@ console.log('PASS: Daily Events Only discovers Amber Hive; travel and excavation
 // pre-search count. Day 1 omits stationary notice; day 2 announces it.
 t=await setup({site:{...site,name:'The Court of Whispering Pillars',total:10,remaining:9,recovered:1,day:0,sparse:false},pcs:[['Ari',13,'auto'],['Boru',13,'fail'],['Skip',15,'skip']],dice:[['1d20',14]]});
 await t.run('searchActors');t.done();
-assert.ok(t.timeline[0].chat.includes('START OF SEARCH — DAY'));
+assert.ok(t.timeline[0].chat.includes('START OF SEARCH DAY —'));
 assert.ok(t.timeline[0].chat.includes('The Court of Whispering Pillars'));
 assert.ok(t.timeline[0].chat.includes('9 finds left'));
 assert.ok(!t.timeline[0].chat.includes('Stationary Discreet'));
 assert.equal(t.messages[0].rolls,undefined);assert.equal(t.timeline[1].roll,'1d20');
-assert.ok(t.messages.at(-1).content.includes('END OF SEARCH — DAY'));
-assert.equal(t.messages.filter(m=>m.content.includes('START OF SEARCH —')).length,1);
+assert.ok(t.messages.at(-1).content.includes('END OF SEARCH DAY —'));
+assert.equal(t.messages.filter(m=>m.content.includes('START OF SEARCH DAY —')).length,1);
 t=await setup({site:{...site,day:1,sparse:false},values:{success:'1',stationPC:'manual',dis:'20'},dice:[['1d20',2],['1d20',1],['1d10',7]]});
 await t.run('search');t.done();
-assert.ok(t.timeline[0].chat.includes('START OF SEARCH — DAY'));
+assert.ok(t.timeline[0].chat.includes('START OF SEARCH DAY —'));
 assert.ok(t.timeline[0].chat.includes('1 find left'));
 assert.ok(t.timeline[0].chat.includes('Stationary Discreet:'));
 assert.equal(t.timeline[1].roll,'1d20');assert.ok(t.messages[1].content.includes('STATIONARY DISCREET — SUCCESS'));
-assert.ok(t.messages.at(-1).content.includes('END OF SEARCH — DAY'));assert.equal(t.site().remaining,0);
+assert.ok(t.messages.at(-1).content.includes('END OF SEARCH DAY —'));assert.equal(t.site().remaining,0);
 t=await setup({site:{...site,day:1},values:{success:'0',stationPC:'manual',dis:''}});
 await assert.rejects(t.run('search'),/No valid Discreet target/);t.done();assert.equal(t.messages.length,0);assert.equal(t.site().day,1);
 t=await setup({site:{...site,day:0},values:{success:'0'}});
-await t.run('search');t.done();assert.equal(t.messages.length,2);assert.ok(t.messages[0].content.includes('0 successful Vigilant tests entered'));assert.ok(t.messages[1].content.includes('END OF SEARCH — DAY'));
+await t.run('search');t.done();assert.equal(t.messages.length,2);assert.ok(t.messages[0].content.includes('0 successful Vigilant tests entered'));assert.ok(t.messages[1].content.includes('END OF SEARCH DAY —'));
 t=await setup({site:{...site,day:0},values:{stationPC:'manual',dis:'20'},dice:[['1d20',2]]});
-await t.run('stationary');t.done();assert.ok(!t.joined().includes('START OF SEARCH —'));assert.equal(t.site().day,0);
+await t.run('stationary');t.done();assert.ok(!t.joined().includes('START OF SEARCH DAY —'));assert.equal(t.site().day,0);
 console.log('PASS: opening/closing search-day bookends, pre-roll ordering, active PC count, manual success count, Day 2 notice, no false start or standalone-test banner.');
 
 
@@ -698,7 +698,7 @@ console.log('PASS: interrupted travel resumes recorded input and avoids duplicat
  await assert.rejects(t.recoverable('searchDay'),/Injected roll failure/);assert.equal(t.site().remaining,2);
  const re=await setup({site:t.site(),adventure:t.saved.symbaroumAdventurePreferencesV1,expeditionRecord:t.saved.symbaroumAdventureExpeditionV1,operationRecord:t.saved.symbaroumAdventureOperationV1,operationBaseRecord:t.saved.symbaroumAdventureOperationBaseV1,priorMessages:t.messages,dice:[['1d20',1],['1d10',4]]});
  await re.recoverable('resume');re.done();assert.equal(re.site().remaining,1);assert.equal(re.site().day,1);assert.equal(re.site().recovered,2);
- assert.equal(re.messages.filter(m=>m.content.includes('START OF SEARCH —')).length,1);assert.equal(re.messages.filter(m=>m.content.includes('END OF SEARCH —')).length,1);
+ assert.equal(re.messages.filter(m=>m.content.includes('START OF SEARCH DAY —')).length,1);assert.equal(re.messages.filter(m=>m.content.includes('END OF SEARCH DAY —')).length,1);
  assert.equal(re.expedition().history.filter(e=>e.pool==='Debris').length,2);
 }
 console.log('PASS: interrupted search replays past finds without rerolling, duplicating cards or double-decrementing site capacity.');

@@ -47,3 +47,33 @@ test("shared recovery: hidden pools, idempotence, quantity, requests, concurrent
  game.user=p;await assert.rejects(recovery.assign(AC,id,a.uuid,1),/primary active GM/);game.user=gm;
  assert.doesNotMatch(recoveryHTML({title:"<secret>",context:"<x>",quantity:1,remaining:1}),/<secret>|<x>/);
 });
+
+test("hidden identities: per-copy grants, selective disclosure, persistence and future policy",async()=>{
+ game.user=gm;mode="gm";
+ nonparty.items=collection([]);
+ const i={template:"hidden:ring",publicItem:{name:"Tarnished Ring",img:"icons/ring.webp",description:"Plain tarnished metal."},trueItem:{name:"Ring of Secret Light",img:"icons/bright-ring.webp",classification:"Greater Artifact",value:500,isArtifact:true,powers:"Hidden power",activation:"Secret activation",corruption:"1D4",nativePowers:{"0":{name:"Secret power",description:"Hidden power",corruption:"1D4"}}}};
+ const master=doc({id:"Ring",uuid:"Item.Ring",documentName:"Item",name:i.trueItem.name,img:i.trueItem.img,ownership:{default:0},system:{number:1},flags:{[AC]:{hiddenIdentity:i}}});
+ const original=fromUuid;globalThis.fromUuid=async uuid=>uuid===master.uuid?master:original(uuid);
+ const m=await recovery.reveal(AC,{key:"ring-one",uuid:master.uuid,quantity:3,context:"Secret Artifact"});
+ assert.match(m.content,/Tarnished Ring/);
+ assert.doesNotMatch(JSON.stringify(m),/Ring of Secret Light|Greater Artifact|Secret Artifact|Hidden power|1D4|500|bright-ring|Item.Ring/);
+ const record=rec(AC,"ring-one");
+ await recovery.assign(AC,record.id,a.uuid,3);
+ const grants=rec(AC,"ring-one").grants;assert.equal(grants.length,3);
+ const copies=grants.map(g=>items.find(x=>x.id===g.itemId));assert.equal(copies.length,3);
+ for(const c of copies){assert.equal(c.name,"Tarnished Ring");assert.equal(c.system.number,1);assert.doesNotMatch(JSON.stringify(c),/Ring of Secret Light|Greater Artifact|Hidden power|500|bright-ring|Item.Ring/);}
+ // Chat history is not authoritative.
+ messages.splice(0,messages.length);
+ await recovery.disclose(AC,record.id,grants[0].id,["value"],"single");
+ assert.equal(copies[0].system.cost,"500");assert.equal(copies[0].name,"Tarnished Ring");assert.equal(copies[1].system.cost,"");
+ await recovery.disclose(AC,record.id,grants[0].id,["name","classification"],"single");
+ assert.equal(copies[0].name,"Ring of Secret Light");assert.equal(copies[0].system.isArtifact,true);
+ assert.equal(copies[1].name,"Tarnished Ring");assert.equal(copies[0].img,"icons/ring.webp");
+ await recovery.disclose(AC,record.id,grants[0].id,["artwork"],"existing");
+ assert.ok(copies.every(c=>c.img==="icons/bright-ring.webp"));
+ assert.equal(copies[1].name,"Tarnished Ring");
+ await recovery.disclose(AC,record.id,grants[0].id,["name"],"future");
+ const next=await recovery.reveal(AC,{key:"ring-next",uuid:master.uuid,quantity:1});
+ assert.match(next.content,/Ring of Secret Light/);assert.doesNotMatch(next.content,/Hidden power|500|bright-ring/);
+ assert.equal(master.name,"Ring of Secret Light");
+});

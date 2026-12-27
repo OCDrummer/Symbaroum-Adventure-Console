@@ -117,3 +117,7 @@ If you entered an incorrect amount, select the PC in Party Health Overview and c
 Leave genuine abominations transformed. Do not treat the correction as normal corruption healing.
 
 ![The GM correction is explicitly recorded in chat.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Abomination_Undo_Chat.png)
+
+### Stigma Items and journals
+
+The Stigmas folder contains native Symbaroum Trait Items with **No Levels** checked. The GM can click an item title to view the Stigma, or drag its handle to a character sheet to assign it. The journal reference is separate and remains GM-only. Use the active stigma controls to select the recipient, duration and recovery rule. The assignment creates a Trait on the character; healing or removing the assigned stigma removes the associated Trait. Existing character Traits that were not assigned through the console are not removed.
