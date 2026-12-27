@@ -53,3 +53,8 @@ Reset All Day Counts preserves elapsed time used by conditions and stigma durati
 
 History filtering, exporting and clearing are administrative operations, not new dice rolls; they don't generate new adventure cards. Existing chat is not erased by clearing history. Use archive inclusion to search past records. With history disabled, the log is erased after confirmation; effects still continue according to their configured rules.
 
+
+
+## Optional Encounter Console
+
+See [Encounter Console Integration](Encounter-Console-Integration) for how saved expedition day, region, habitat and party propagate to the extended encounter manager. Day-counter corrections do not rewind elapsed time. Neither window has to remain open.

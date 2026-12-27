@@ -57,6 +57,27 @@ with sync_playwright() as pw:
  page.locator('#rosterResults button[data-act="rosterAdd"]').click();page.wait_for_timeout(250)
  assert page.locator('#rosterList').inner_text().find('Damaka')>=0
  snap('treasure','GM_Treasure');snap('direct','GM_Direct');snap('options','GM_Options')
+ # New v45 capture: optional companion launcher is not a second integration switch.
+ integration=page.locator('details[data-section="encounterIntegration"]')
+ integration.evaluate('e=>e.open=true');page.wait_for_timeout(150)
+ assert integration.locator('[data-act="encounterConsole"]').is_disabled()
+ assert 'Not Installed' in integration.inner_text()
+ integration.screenshot(path=str(out/'V45_Encounter_Standalone.png'))
+ page.evaluate("game.modules.set('symbaroum-encounter-console',{active:true,api:{open:()=>{window.encounterOpened=true}}})")
+ tab('Conditions');tab('GM Tools');page.wait_for_timeout(150)
+ assert integration.locator('[data-act="encounterConsole"]').is_enabled()
+ assert 'Available' in integration.inner_text()
+ integration.screenshot(path=str(out/'V45_Encounter_Integration.png'))
+ integration.locator('[data-act="encounterConsole"]').click();assert page.evaluate('window.encounterOpened')
+ assert not page.locator('.ac button[data-act]').evaluate_all("els=>els.filter(e=>e.offsetWidth&&e.offsetHeight&&!e.title).map(e=>e.dataset.act)")
+ # Verify the saved explicit roster is what the companion consumes.
+ saved=page.evaluate('JSON.parse(captureFlags.symbaroumAdventureExpeditionV1).roster')
+ assert 'Actor.Damaka' in saved
+ page.locator('[data-act="rosterRemove"][data-id="Actor.Damaka"]').click();page.wait_for_timeout(180)
+ assert 'Actor.Damaka' not in page.evaluate('JSON.parse(captureFlags.symbaroumAdventureExpeditionV1).roster')
+ page.locator('#rosterSearch').fill('Damaka');page.wait_for_timeout(400)
+ page.locator('#rosterResults button[data-act="rosterAdd"]').click();page.wait_for_timeout(250)
+ integration.evaluate('e=>e.open=false');page.wait_for_timeout(150)
  snap('actorAudit','Actor_Audit_Launcher')
  page.locator('[data-act="actorAudit"]').click();page.wait_for_selector('.ac-audit')
  page.locator('[data-aa="scan"]').click();page.wait_for_function("document.querySelector('#aa-note').textContent.includes('Scan complete')",timeout=30000)
@@ -66,7 +87,7 @@ with sync_playwright() as pw:
  assert page.locator('[data-aa-key="skullbiter hatchlings"]').count()==1
  page.locator('[data-aa-key="skullbiter hatchlings"]').click()
  assert page.locator('#aa-actor').input_value()=='Actor.Hatchling'
- page.locator('.window-app').filter(has=page.locator('.ac-audit')).screenshot(path=str(out/'V43_Actor_Audit_Window.png'))
+ page.locator('.window-app').filter(has=page.locator('.ac-audit')).screenshot(path=str(out/'V43_Actor_Audit_Window.png'));page.locator('.window-app').filter(has=page.locator('.ac-audit')).screenshot(path=str(out/'V45_Actor_Audit_Window.png'))
  page.locator('[data-aa="link"]').click();page.wait_for_function("document.querySelector('#aa-note').textContent.includes('World mapping saved')")
  page.locator('#aa-filter').select_option('all');page.locator('[data-aa-key="skullbiter hatchlings"]').click()
  assert 'Linked' in page.locator('[data-aa-key="skullbiter hatchlings"]').inner_text()

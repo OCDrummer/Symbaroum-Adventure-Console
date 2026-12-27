@@ -22,7 +22,7 @@
 | Broken | You deleted the linked Actor and imported another with the same name. | The old UUID is invalid. Choose the replacement and save it explicitly. |
 | Ignored | You use a narrative encounter without tokens. | Ignore keeps the reference as plain text on future cards. Clear the decision to restore matching. |
 
-![A suggested match and its source references](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Actor_Audit_Window.png)
+![A suggested match and its source references](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.28/assets/guide/V45_Actor_Audit_Window.png)
 
 ## Review at your own pace
 
@@ -34,7 +34,7 @@ For a single correction, choose **All references** or a status filter and search
 
 ## Fix a wrong link
 
-**Remove Link / Ignore** clears either decision. A unique exact match or supported built-in alias may immediately link again. A duplicate can be selected automatically on the next scan. Choose **Ignore** to suppress matching. Existing decisions survive rescans, including broken links.
+**Remove Link** clears a saved mapping. **Stop Ignoring** clears an ignored decision; it is shown instead of Remove Link for ignored references. **Confirm All Auto-Linked Actors** asks for confirmation in a native Foundry dialog before saving all duplicate choices. A unique exact match or supported built-in alias may immediately link again. A duplicate can be selected automatically on the next scan. Choose **Ignore** to suppress matching. Existing decisions survive rescans, including broken links.
 
 A UUID is a document identifier such as `Actor.Example123`. The dropdown shows it next to each name so you can distinguish identical names. **Export Report** downloads JSON with the world, export time, references, status, selected UUIDs and candidates. Compare reports after an import to find changed references. The report is for diagnosis and cannot restore mappings.
 

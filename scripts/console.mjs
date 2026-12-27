@@ -427,9 +427,93 @@ const actorBushcraft=a=>{const list=Array.from(a?.items??[]);const matches=list.
 const field=(id,label,control)=>`<label for="${id}">${esc(label)}${control}</label>`;
 const inp=(id,value,attrs='')=>`<input id="${id}" value="${esc(value??'')}" ${attrs}>`;
 const sel=(id,pairs,value)=>`<select id="${id}">${opt(pairs,value)}</select>`;
-const btn=(act,name,tip='',cls='')=>`<button type="button" data-act="${act}" class="${cls}" title="${esc(tip)}">${esc(name)}</button>`;
-const helpPages={actorAudit:'06',dailyConditions:'07',partyHealth:'07',corruption:'07',stigmas:'07',location:'01',orientation:'02',actions:'04',ruin:'05',party:'05',station:'05b',treasure:'06',direct:'06',options:'06',expedition:'06',roster:'06',ruinHistory:'05',conditions:'07',history:'06',recent:'06'};
-const section=(id,label,body,open=true,summary='')=>`<details class="ac-section" data-section="${id}" ${sectionOpen(id,open)}><summary><span>${esc(label)}</span><span class="ac-summary" id="summary-${id}">${summary}</span><button type="button" class="ac-help" data-help="${helpPages[id]??'01'}" title="Open GM User Guide" aria-label="Help: ${esc(label)}">?</button></summary><div class="ac-body">${body}</div></details>`;
+// Advertise the consequence, not just the label; these cover static and dynamic controls.
+const actionTips={
+ actorAudit:'Compare encounter references against world Actors; review and save mappings.',
+ encounterConsole:'Open Encounter Console. Enable synchronization in its GM Tools.',
+ addCondition:'Save the selected condition and its configured effects for the character.',
+ advanceDay:'Complete one downtime day; advance elapsed time and resolve eligible daily effects.',
+ autoRoster:'Use Foundry player-owned, assigned and controlled Actors instead of a saved roster.',
+ cancelConditionEdit:'Cancel editing without changing the saved condition.',
+ cap:'Update the maximum find capacity of the tracked ruin.',
+ clearArchives:'Permanently remove archived history after confirmation.',
+ clearConditions:'Remove tracked conditions after confirmation; review linked effects first.',
+ clearFinds:'Clear recorded finds without deleting awarded Items or changing the ruin capacity.',
+ clearHistory:'Clear active expedition records after confirmation; leave archived records intact.',
+ clearRecovered:'Remove recovered conditions from the tracker.',
+ clearRuins:'Clear saved ruin records after confirmation, without deleting Foundry documents.',
+ completeDay:'Finish the generated day once and resolve daily effects.',
+ corApply:'Apply corruption now or save a recurring effect using the selected test and amount.',
+ corCancel:'Discard unsaved changes to the corruption effect.',
+ corEdit:'Load this scheduled corruption effect for editing.',
+ corNew:'Start a new corruption effect without changing existing records.',
+ daily:'Run or continue the travel-day sequence using the selected guide and location.',
+ direct:'Roll the selected table independently of a full adventure day.',
+ discard:'Discard unresolved operation steps; completed effects remain.',
+ exportHistory:'Export active and archived expedition records to a file.',
+ habitat:'Roll an encounter for the selected habitat independently of the day sequence.',
+ historyArchives:'Show archived history from GM-only journals.',
+ historyNext:'Show the next page of matching expedition records.',
+ historyPrev:'Show the previous page of matching expedition records.',
+ loot:'Generate the chosen find type and quantity without reducing ruin capacity.',
+ master:'Roll the daily event check and resolve its generated events.',
+ mis:'Roll a standalone misfortune in the selected context.',
+ orient:'Resolve the guide’s orientation test without completing a day.',
+ refreshParty:'Refresh the eligible search party and attribute values.',
+ resetDay:'Reset displayed day counts without rewinding elapsed recovery time.',
+ resetExpedition:'Select saved expedition data to reset; installed documents stay intact.',
+ resetOrient:'Clear the pending orientation result so it can be rolled again.',
+ resume:'Continue the interrupted operation with its recorded inputs and rolls.',
+ ruin:'Discover and track a ruin using the selected region and habitat.',
+ scene:'Generate a standalone encounter using the selected context.',
+ sceneEnd:'Confirm and clear eligible temporary corruption without advancing time.',
+ searchDay:'Resolve the tracked ruin’s next search day and count actual completed time.',
+ setDay:'Correct displayed counters without replaying daily effects.',
+ stationary:'Roll an additional stationary Discreet test without advancing time.',
+ stigmaCancel:'Discard unsaved stigma changes.',
+ stigmaSave:'Assign the selected stigma or save changes to its duration and notes.',
+ stigmaNew:'Start a new stigma assignment.',
+ stigmaEdit:'Load the selected active stigma for editing.',
+ stigmaRandom:'Choose a random stigma from the filtered collection.',
+ terrain:'Roll special terrain and any configured follow-up dangers.',
+ undoRuin:'Restore the immediately preceding ruin selection when still eligible.',
+ vengeful:'Roll a vengeful terrain manifestation for the selected region.',
+ clearTemp:'Clear the selected character’s temporary corruption after confirmation.',
+ conditionApplySelected:'Resolve this condition immediately without advancing expedition time.',
+ conditionClearLoss:'Clear the queued fixed attribute loss; use the normal roll next time.',
+ conditionManual:'Queue the selected attribute loss for the next eligible test.',
+ conditionPause:'Pause or resume automatic resolution of this condition.',
+ conditionRecover:'Mark the condition recovered and restore its linked penalties as applicable.',
+ conditionRemove:'Remove this condition and reconcile its tracked effects.',
+ conditionLink:'Link the condition effects to the native character sheet.',
+ conditionUnlink:'Switch the condition to console-only tracking.',
+ corPause:'Pause or resume this scheduled corruption effect.',
+ corRemove:'Remove this recurring effect without reversing earlier corruption.',
+ corRun:'Resolve this scheduled effect now without advancing a day.',
+ healthForm:'Edit attributes, Toughness, corruption and tracking mode for this character.',
+ toughnessForm:'Heal or damage this character using a fixed amount or die formula.',
+ stigmaDelete:'Delete the tracked stigma without changing corruption.',
+ stigmaHeal:'Mark the stigma healed without changing corruption.',
+ undoAbomination:'Correct the recorded transformation; review restoration values first.',
+ clearRuin:'Clear the active ruin selection after checking remaining finds.',
+ removeRuin:'Remove this saved ruin record after confirmation.',
+ rosterAdd:'Add this exact world Actor to the saved party.',
+ rosterRemove:'Remove this Actor from the party; the world Actor is not deleted.',
+ rosterOpen:'Open the selected character sheet.',
+ selectRuin:'Resume tracking this saved ruin without resetting its finds.',
+ showStigmas:'Open Active Stigmas to review the character’s recorded stigmas.',
+ newCondition:'Start a new condition assignment.',
+ editCondition:'Edit this tracked condition.',
+ selectHealth:'Select this character for health and corruption actions.',
+ transformationSelect:'Choose or reroll the recorded abomination transformation.'
+};
+const actionTip=(act,label)=>actionTips[act]||('Open or run '+label+'.');
+const encounterModule=()=>game.modules.get('symbaroum-encounter-console');
+const encounterAvailable=()=>!!encounterModule()?.active&&typeof encounterModule()?.api?.open==='function';
+const encounterStatus=()=>!encounterModule()?'Not Installed':!encounterModule()?.active?'Disabled':encounterAvailable()?'Available':'Starting';
+const btn=(act,name,tip='',cls='')=>`<button type="button" data-act="${act}" class="${cls}" title="${esc(tip||actionTip(act,name))}">${esc(name)}</button>`;
+const helpPages={encounterIntegration:'06',actorAudit:'06',dailyConditions:'07',partyHealth:'07',corruption:'07',stigmas:'07',location:'01',orientation:'02',actions:'04',ruin:'05',party:'05',station:'05b',treasure:'06',direct:'06',options:'06',expedition:'06',roster:'06',ruinHistory:'05',conditions:'07',history:'06',recent:'06'};
+const section=(id,label,body,open=true,summary='')=>`<details class="ac-section" data-section="${id}" ${sectionOpen(id,open)}><summary><span>${esc(label)}</span><span class="ac-summary" id="summary-${id}">${summary}</span><button type="button" class="ac-help" data-help="${helpPages[id]??'01'}" title="Open GM User Guide: ${esc(label)}" aria-label="Help: ${esc(label)}">?</button></summary><div class="ac-body">${body}</div></details>`;
 const partySelect=()=>opt([['auto','Automatic — Best Guide'],['manual','Manual Guide'],...partyActors().filter(a=>eligibleActivity(a.uuid)).map(a=>[pcKey(a),a.name])],prefs.guide);
 const requiredBushcraft=(reg,hab,req)=>Number(req)||(hab==='Underworld'?3:reg==='Bright'?1:reg==='Wild'?2:3);
 const requiredBushcraftLabel=(reg,hab)=>`${['','I','II','III'][requiredBushcraft(reg,hab,0)]} (${hab==='Underworld'?'Underworld':reg+' Davokar'}) — Automatic`;
@@ -690,7 +774,7 @@ ${section('roster','Party Roster',`<div id="rosterMode" class="ac-summary-text">
 ${section('treasure','Treasure Generation',`<div class="ac-grid">${field('lootType','Find Type',sel('lootType',[['lootRandom','Random Finds'],['lootCuriosities','Curiosities'],['lootMystical','Mystical Treasures'],['lootArtifacts','Artifacts'],['lootBooks','Books'],['lootDebris','Debris']],prefs.lootType))}${field('lootQty','Quantity or Dice Formula',inp('lootQty',prefs.lootQty,'type="text"'))}</div>${btn('loot','Generate Treasure','Standalone draws do not alter the tracked ruin.','ac-primary')}`,true)}
 ${section('direct','Direct Tables',`<input id="poolFilter" type="search" value="${esc(prefs.filter)}" placeholder="Search Tables" aria-label="Search Tables"><div class="ac-grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">${field('pool','Roll Table',`<select id="pool">${poolOptions(prefs.filter)}</select>`)}${field('directQty','Quantity',inp('directQty',prefs.directQty,'type="text"'))}</div>${btn('direct','Draw Selected Table','Draw directly, without procedural follow-ups except for tracked ruins.','ac-primary')}`,true)}
 
-${section('options','Options',`${section('actorAudit','Actor Link Audit',btn('actorAudit','Open Actor Link Audit','Open the standalone world Actor reference audit.'),false)}<div class="ac-ops" style="display:grid"><b>Ruin Management</b>
+${section('options','Options',`${section('encounterIntegration','Encounter Console Integration',`<p class="ac-summary-text">When enabled in Encounter Console, it reads the saved expedition day, region, habitat and party from this module. Its own window need not be open.</p>${btn('encounterConsole','Open Encounter Console')}`,false,encounterStatus())}${section('actorAudit','Actor Link Audit',btn('actorAudit','Open Actor Link Audit','Open the standalone world Actor reference audit.'),false)}<div class="ac-ops" style="display:grid"><b>Ruin Management</b>
 ${[['confirmActive','Confirm Clearing a Ruin with Finds Remaining'],['confirmExhausted','Confirm Clearing a Ruin with Finds Exhausted'],['confirmReplacement','Confirm Replacing a Ruin with Finds Remaining'],['autoSwitch','Automatically Switch to Exploration When a Ruin Is Discovered'],['disposition','Suggest Disposition for Suitable Encounters']].map(([k,l])=>`<label><input type="checkbox" id="${k}" ${checked(prefs[k])}>${l}</label>`).join('')}${field('scaleMode','Encounter Scaling (Optional House Rule)',sel('scaleMode',[['off','Disabled'],['party','Scale by Party Size'],['custom','Custom Multiplier']],prefs.scaleMode))}<div id="scalePartyField">${field('scaleSize','Party Size Override (1–30)',inp('scaleSize',prefs.scaleSize,'type="number" min="1" max="30" placeholder="Use Saved Party"'))}</div><div id="scaleCustomField">${field('scaleMultiplier','Custom Multiplier (0.1–10)',inp('scaleMultiplier',prefs.scaleMultiplier,'type="number" min="0.1" max="10" step="any"'))}</div><small id="scalePreview"></small><input type="checkbox" id="compact" hidden><b>Day Completion</b><label><input id="manualDayCompletion" type="checkbox" ${checked(prefs.manualDayCompletion)}>Complete Generated Travel and Search Days Manually</label><b>Character Management</b>${field('defaultHealthMode','Default Tracking Mode for New Party Members',sel('defaultHealthMode',[['sheet','Sheet Linked'],['console','Console Only']],prefs.defaultHealthMode))}<label><input id="confirmTemp" type="checkbox" ${checked(prefs.confirmTemp)}>Confirm Clearing Temporary Corruption</label><b>Corruption and Stigmas</b>${field('stigmaCollection','Default Stigma Collection',sel('stigmaCollection',[['','All'],['Published','Published'],['Homebrew','Original']],prefs.stigmaCollection))}${field('stigmaAssignment','Stigma Assignment',sel('stigmaAssignment',[['suggest','Suggest for GM Approval'],['auto','Assign Random Stigma'],['manual','GM Chooses']],prefs.stigmaAssignment))}${field('transformationMode','Abomination Transformation',sel('transformationMode',[['suggest','Suggest for GM Approval'],['manual','GM Chooses']],prefs.transformationMode))}<b>Day Resolution and Chat</b><label><input id="confirmDowntime" type="checkbox" ${checked(prefs.confirmDowntime)}>Confirm Advancing Downtime Day</label>${field('dailyChat','Daily Condition Chat',sel('dailyChat',[['changes','Changes and Failed Tests Only'],['all','All Resolutions']],prefs.dailyChat))}</div><div class="ac-row ac-inline-buttons ac-history-actions">${btn('resetExpedition','Reset Expedition','Choose which saved expedition records to reset. No installed documents or awards are deleted.','ac-destructive')}</div>`,false)}
 ${section('history','Expedition History',`<label><input type="checkbox" id="historyEnabled" ${checked(expedition.historyEnabled)}>Enable Expedition History</label><div class="ac-grid"><label>Search History<input id="historyQuery" type="search" placeholder="Search..."></label><label>Event Type<select id="historyKind">${opt([['','All Events'],...["travel","search","downtime","result","condition","corruption","stigma","health","ruin"].map(k=>[k,titleCase(k)])],'')}</select></label><label>Character<select id="historyActor"></select></label><label>Source<select id="historySource"></select></label><label><input id="historyIncludeArchives" type="checkbox">Include Archived History</label></div><div class="ac-row ac-inline-buttons ac-history-actions">${btn('exportHistory','Export Expedition Record','Download your saved expedition before clearing history.')}${btn('clearFinds','Clear Finds History','Remove recorded finds only, preserving other activity and excavation progress.','ac-destructive')}${btn('clearHistory','Clear Active History','Clear all recorded history  after confirmation.','ac-destructive')}</div><div id="historyStats"></div><div id="historyList"></div><div class="ac-row">${btn('historyPrev','Previous')}${btn('historyNext','Next')}${btn('historyArchives','View Archives')}${btn('clearArchives','Clear Archives','Permanently remove archived history after confirmation.','ac-destructive')}</div><small>20 entries per page. Older entries are archived automatically in GM-only journals. Export includes active and archived records.</small>`,false)}
 </div><div id="recoveryBox" class="ac-notice warn" hidden><b>Interrupted Operation</b><p id="recoverySummary"></p><div class="ac-row ac-inline-buttons">${btn('resume','Resume Operation')}${btn('discard','Discard Recovery')}</div></div><p id="status" role="status" aria-live="polite"></p></div>`;
@@ -1178,7 +1262,7 @@ const healthName=uuid=>actorByUUID(uuid)?.name??expedition.health[uuid]?.name??u
 function safePortrait(a){return a?.img&&!/^(?!https?:)[a-z][a-z0-9+.-]*:/i.test(a.img)&&!a.img.startsWith('//')&&!/[.](webm|mp4|ogv)(?:[?#]|$)/i.test(a.img)?a.img:'icons/svg/mystery-man.svg';}
 const healthHeader=uuid=>{const a=actorByUUID(uuid);return '<div style="display:flex;gap:7px;align-items:center">'+portraitMarkup(a,true)+'<div><b>'+esc(healthName(uuid))+'</b><br><small>Expedition Day '+currentDay()+'</small></div></div>';};
 const randomLibrary=async list=>{if(!list.length)return null;const r=await roll('1d'+list.length);return list[Math.min(list.length-1,Math.max(0,r.total-1))];};
-const stigmaButton=(label,act,uuid,key,extra='')=>'<button type="button" data-act="'+esc(act)+'" data-id="'+esc(uuid)+'" '+extra+'>'+esc(label)+'</button>';
+const stigmaButton=(label,act,uuid,key,extra='')=>'<button type="button" title="'+esc(actionTip(act,label))+'" data-act="'+esc(act)+'" data-id="'+esc(uuid)+'" '+extra+'>'+esc(label)+'</button>';
 function healthBars(h){
  const t=thresholdOf(h),total=totalOf(h),base=h.res||1;
  const pct=(v,max)=>Math.max(0,Math.min(100,(v??0)/(max||1)*100));
@@ -1737,10 +1821,13 @@ const adventureDialog=new Dialog({
    const updateDisabled=()=>{if($('condApplySheet'))$('condApplySheet').disabled=busy||!!interrupted;for(const el of root.querySelectorAll('input,select'))if(interrupted)el.disabled=true;
      for(const b of root.querySelectorAll('button[data-act],input[data-condition-sheet]')){
        const act=b.dataset.act;
-       b.disabled=(['healthForm','toughnessForm','clearTemp'].includes(act)&&!b.dataset.id)||busy||!!interrupted&&!['resume','discard'].includes(act)||!!expedition.pendingDay&&['daily','master','searchDay','advanceDay','orient','setDay','resetDay'].includes(act)||(['cap','stationary','clearRuin','refreshParty'].includes(act)&&!site)||(act==='stigmaSave'&&(!$('stigmaPC').value||!libraryEntry($('stigmaChoice').value)))||(act==='clearTemp'&&statusOf(b.dataset.id)==='Abomination')||(act==='searchDay'&&(!site||site.remaining===0))||(act==='clearHistory'&&!expedition.history.length)||(act==='clearFinds'&&!expedition.history.some(isFindRecord))||(act==='clearRuins'&&!expedition.ruins.length)||(act==='clearRecovered'&&!expedition.conditions.some(c=>c.status==='Recovered'))||(act==='clearConditions'&&!expedition.conditions.length)||(act==='resetDay'&&!expedition.day)||(act==='completeDay'&&!expedition.pendingDay)||(act==='conditionManual'&&b.closest('.ac-condition-manual')?.querySelector('select')?.value==='auto')||(act==='direct'&&!$('pool').value)||(act==='resetOrient'&&!currentOrientation(root))||(act==='undoRuin'&&(!expedition.undo||expedition.undo.after!==expedition.activeRuin||expedition.undo.snapshot!==JSON.stringify(site)));
+       if(act&&!b.title)b.title=actionTip(act,b.textContent.trim());
+       b.disabled=(act==='encounterConsole'&&!encounterAvailable())||(['healthForm','toughnessForm','clearTemp'].includes(act)&&!b.dataset.id)||busy||!!interrupted&&!['resume','discard'].includes(act)||!!expedition.pendingDay&&['daily','master','searchDay','advanceDay','orient','setDay','resetDay'].includes(act)||(['cap','stationary','clearRuin','refreshParty'].includes(act)&&!site)||(act==='stigmaSave'&&(!$('stigmaPC').value||!libraryEntry($('stigmaChoice').value)))||(act==='clearTemp'&&statusOf(b.dataset.id)==='Abomination')||(act==='searchDay'&&(!site||site.remaining===0))||(act==='clearHistory'&&!expedition.history.length)||(act==='clearFinds'&&!expedition.history.some(isFindRecord))||(act==='clearRuins'&&!expedition.ruins.length)||(act==='clearRecovered'&&!expedition.conditions.some(c=>c.status==='Recovered'))||(act==='clearConditions'&&!expedition.conditions.length)||(act==='resetDay'&&!expedition.day)||(act==='completeDay'&&!expedition.pendingDay)||(act==='conditionManual'&&b.closest('.ac-condition-manual')?.querySelector('select')?.value==='auto')||(act==='direct'&&!$('pool').value)||(act==='resetOrient'&&!currentOrientation(root))||(act==='undoRuin'&&(!expedition.undo||expedition.undo.after!==expedition.activeRuin||expedition.undo.snapshot!==JSON.stringify(site)));
      }
-     if(busy)for(const b of root.querySelectorAll('button[data-tab],button[data-ui],button[data-method]'))b.disabled=true;
-     else for(const b of root.querySelectorAll('button[data-tab],button[data-ui],button[data-method]')){b.disabled=!!b.dataset.method&&!site;}
+     for(const b of root.querySelectorAll('button[data-tab],button[data-ui],button[data-method]')){
+       if(!b.title)b.title=b.dataset.tab?'Open the '+b.textContent.trim()+' tab.':b.dataset.method?'Use '+b.textContent.trim()+' for the next ruin search.':b.dataset.ui==='editParty'?'Show or hide the search party settings.':b.dataset.ui==='goExcavation'?'Open Exploration for the tracked ruin.':'Change the visible console sections.';
+       b.disabled=busy||!!b.dataset.method&&!site;
+     }
    };
    const renderedLists=new Map(),previewCache=new Map();let previewActorStamp=null;
    const refreshList=(id,renderer)=>{
@@ -1775,6 +1862,7 @@ const adventureDialog=new Dialog({
      const sources=[...new Set([...expedition.history,...(historyIncludeArchives?archivedRecords():[])].map(historySourceOf))].sort();$('historySource').innerHTML=opt([['','All Sources'],...sources.map(x=>[x,x])],historySource);
      $('healthShared').innerHTML=healthSharedHTML();$('conditionShared').innerHTML=selectedConditionActions();refreshCorForm();refreshStigmaForm();
      $('summary-actorAudit').textContent=game.modules.get(NS).api.actorAuditStatus?.()??'Not Yet Scanned';
+     $('summary-encounterIntegration').textContent=encounterStatus();
      $('summary-expedition').textContent='Expedition Day '+currentDay();$('summary-roster').textContent=count+' PCs';$('summary-ruinHistory').textContent=site?site.name+' · '+site.remaining+'/'+(site.total??'?')+' Remaining':expedition.ruins.length+' Saved';$('summary-conditions').textContent=expedition.conditions.filter(c=>c.status!=='Recovered').length+' Tracked';
      $('summary-history').textContent=expedition.history.length+' Active · '+archivedCount()+' Archived';$('historyStats').textContent='Active: '+expedition.history.length+' · Archived: '+archivedCount()+' · Total: '+(expedition.history.length+archivedCount())+' · Page '+(historyPage+1)+(archiveWarning?' · '+archiveWarning:'');
      $('recoveryBox').hidden=!interrupted;$('recoverySummary').textContent=interrupted?titleCase(interrupted.act)+' · '+interrupted.events.length+' Recorded Steps. Resume uses original inputs and rolls; discard retains completed progress.':'';
@@ -1925,6 +2013,7 @@ const adventureDialog=new Dialog({
      if(act==='stigmaNew'||act==='stigmaCancel'){resetStigmaForm();refresh();return;}
      if(act==='stigmaEdit'){editStigmaForm(b.dataset.id);refresh();return;}
      if(act==='stigmaRandom'){const choices=stigmaChoices();if(choices.length)$('stigmaChoice').value=choices[Math.floor(Math.random()*choices.length)].id;refreshStigmaForm();return;}
+     if(act==='encounterConsole'){if(encounterAvailable())await encounterModule().api.open();else ui.notifications.warn('Enable Encounter Console and reload the world first.');return;}
      if(act==='actorAudit'){await game.modules.get(NS).api.openActorAudit?.(()=>{$('summary-actorAudit').textContent=game.modules.get(NS).api.actorAuditStatus();});return;}
      if(act==='stigmaSave'){const config=readStigmaForm();await runUiHealth(editingStigma?'stigmaEditSave':'stigmaAssign',{...config,id:editingStigma});resetStigmaForm();refresh();return;}
      if(act==='corNew'||act==='corCancel'){resetCorForm();refresh();return;}

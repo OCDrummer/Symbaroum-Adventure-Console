@@ -67,3 +67,8 @@ Orientation Only, standalone encounter/treasure/table draws (except explicitly g
 In **GM Tools → Expedition Time Management**, edit the four counters and click **Adjust Day Counts**. For example, correct 2 travel days to 3 after discovering you overlooked a day in your notes. This changes display totals, not prior chat/history, conditions or elapsed durations. **Reset All Day Counts** resets display counters and preserves existing records and elapsed duration clocks. It is not a substitute for resolving a day or for switching sites.
 
 See [Expedition Time Management and History](Expedition), [Travel Day](Travel-Day), [Ruins and Excavation](Ruins-and-Excavation) and [Conditions](Conditions).
+
+
+## Optional Encounter Console
+
+See [Encounter Console Integration](Encounter-Console-Integration) for how saved expedition day, region, habitat and party propagate to the extended encounter manager. Day-counter corrections do not rewind elapsed time. Neither window has to remain open.

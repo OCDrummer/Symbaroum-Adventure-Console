@@ -43,3 +43,8 @@ GM whisper cards give you the roll, result, narration and linked references. Ope
 ## Navigate the handbook
 
 Begin at the tab overview. Each section guide explains the purpose, when to use it, the controls, a worked example, and the corresponding chat when the action generates one. Setup-only actions have no chat card; their result appears in the console or history.
+
+
+## Optional Encounter Console
+
+See [Encounter Console Integration](Encounter-Console-Integration) for how saved expedition day, region, habitat and party propagate to the extended encounter manager. Day-counter corrections do not rewind elapsed time. Neither window has to remain open.

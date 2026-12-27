@@ -1379,3 +1379,36 @@ console.log('PASS: v41 zero Resolute requires GM adjudication; no spurious trans
  await t.recoverable('sceneEnd',{uuids:[u]});assert.equal(t.expedition().health[u].temp,0);
 }
 console.log('PASS: v42 eligible search count, abomination protection, explicit undo and subsequent scene end.');
+
+// v45: Adventure Console remains the authoritative persisted source consumed by
+// Encounter Console. The display counter may reset; elapsed time cannot rewind.
+{
+ const roster=actors.slice(0,2).map(a=>a.uuid);
+ const t=await setup({guideActors:actors,expeditionRecord:{roster,dayCounts:{travel:4,exploration:3,downtime:1,consecutive:1},elapsedDays:20}});
+ assert.match(t.content,/Encounter Console Integration/);
+ assert.match(t.content,/Not Installed/);
+ t.setField('reg','Dark');t.setField('hab','water');await t.saveInputs();
+ assert.equal(t.saved.symbaroumAdventurePreferencesV1.reg,'Dark');
+ assert.equal(t.saved.symbaroumAdventurePreferencesV1.hab,'water');
+ await t.recoverable('advanceDay');t.done();
+ const e=JSON.parse(t.saved.symbaroumAdventureExpeditionV1);
+ assert.deepEqual(e.roster,roster);assert.equal(e.day,9);assert.equal(e.elapsedDays,21);
+ assert.equal(await t.performCleanup('resetDay'),true);
+ const corrected=JSON.parse(t.saved.symbaroumAdventureExpeditionV1);
+ assert.equal(corrected.day,0);assert.equal(corrected.elapsedDays,21);
+ assert.deepEqual(corrected.roster,roster);
+}
+{
+ const a=damageActor('Ari','V45Threshold'),u=a.uuid;
+ a.system.health.corruption={temporary:4,permanent:2};
+ const before={mode:'sheet',res:13,temp:4,perm:2,tough:12,max:15};
+ const t=await setup({guideActors:[a],adventure:{stigmaAssignment:'manual',transformationMode:'manual'},expeditionRecord:{roster:[u],health:{[u]:before}}});
+ await t.recoverable('externalCorruption',{actorUuid:u,before,after:{...before,res:12}});
+ assert.match(t.joined(),/CORRUPTION THRESHOLD REACHED/);
+ assert.match(t.joined(),/GM review/);
+ assert.equal(t.expedition().health[u].perm,2);
+ await t.recoverable('externalCorruption',{actorUuid:u,before:{...before,res:12},after:{...before,res:6}});
+ assert.match(t.joined(),/ABOMINATION THRESHOLD REACHED/);
+ assert.equal(t.expedition().partyStatus[u],'Abomination');t.done();
+}
+console.log('PASS: v45 persisted integration day/location/roster contract and external Resolute threshold crossings without duplicate corruption.');

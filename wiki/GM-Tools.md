@@ -17,6 +17,7 @@ Each row shows one character. Hover over the portrait for Open Character Sheet: 
 | Party Roster | Search Actors, add/remove members, manage participation and statuses |
 | Treasure Generation | Produce one or more items or debris, independent of a ruin |
 | Direct Tables | Roll a specific table without running a day or automatic follow-ups |
+| Options → Encounter Console Integration | Check whether the companion is available, open it and access integration guidance |
 | Options → Actor Link Audit | Open the standalone maintenance window to identify and resolve missing or mismatched encounter Actor links |
 | Options | Customize confirmations, day completion, health mode, stigma handling, chat display and reset choices |
 | Expedition History | Find events by source, character or text; revisit chat/journal; export/clear |
@@ -31,6 +32,10 @@ Each row shows one character. Hover over the portrait for Open Character Sheet: 
 1. Add participating PCs in **Party Roster**. Check identities/portraits and status.
 2. Review **Options**. Decide sheet linkage and daily chat details. Use the same roster everywhere else.
 3. Check **Expedition Time Management**. Number adjustments correct display counters, not elapsed recovery clocks. Do not use reset for ordinary changes of location.
+
+## Optional companion
+
+Open [Encounter Console Integration](Encounter-Console-Integration) for a step-by-step example of synchronized expedition time, region, habitat and party. The connection switch lives only in Encounter Console.
 
 ## During and after play
 

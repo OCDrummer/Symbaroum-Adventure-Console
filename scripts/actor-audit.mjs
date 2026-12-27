@@ -8,8 +8,10 @@ export async function openActorAudit(onChange){
  if(!game.user.isGM)throw Error("GM only.");
  callback=onChange;if(dialog){dialog.bringToTop?.();return;}
  let queue=[],pos=-1,selected="",filter="unresolved",query="";
- const actors=()=>Array.from(game.actors?.contents??game.actors??[]).filter(a=>/^Actor\.[A-Za-z0-9]+$/.test(a.uuid)).sort((a,b)=>a.name.localeCompare(b.name));
- const actor=uuid=>uuid?game.actors?.get?.(uuid.slice(6))??Array.from(game.actors?.contents??game.actors??[]).find(a=>a.uuid===uuid):null;
+ let actorIndex=new Map(),actorOptions=[];
+ const refreshActors=()=>{actorOptions=Array.from(game.actors?.contents??game.actors??[]).filter(a=>/^Actor\.[A-Za-z0-9]+$/.test(a.uuid)).sort((a,b)=>a.name.localeCompare(b.name)||a.uuid.localeCompare(b.uuid));actorIndex=new Map(actorOptions.map(a=>[a.uuid,a]));};
+ const actors=()=>actorOptions;
+ const actor=uuid=>uuid?(typeof game.actors?.get==='function'?game.actors.get(uuid.slice(6)):actorIndex.get(uuid)):null;
  const update=()=>{rows=auditActorReferences(sources,game.actors);callback?.();};
  const scan=async()=>{
   const api=game.modules.get(NS).api,pools=await api.getPoolsForConsole();
@@ -38,6 +40,7 @@ export async function openActorAudit(onChange){
   };
   const tips={scan:"Save exact matches and keep existing choices",export:"Download the current audit as JSON",link:"Save this world Actor for future cards",actor:"Open the selected sheet",ignore:"Keep this reference as plain text",remove:"Clear the saved decision. Exact names can match again.",reference:"Inspect the source journal",review:"Review unresolved and automatically selected duplicates",bulk:"Accept every valid duplicate selection in this world",next:"Leave this entry unchanged",prev:"Return to the previous reference",finish:"Keep saved changes and return to the full list"};
   const render=()=>{
+   refreshActors();
    $("aa-guide").innerHTML=!rows?"":(pos<0?[["review","Begin Guided Review"],["bulk","Confirm All Auto-Linked Actors"]]:[["prev","Previous"],["next","Skip / Next"],["finish","Finish Review"]]).map(([k,v])=>'<button type="button" data-aa="'+k+'" '+(k==="prev"&&!pos?"disabled":"")+'>'+v+'</button>').join("")+(pos<0?"":" "+(pos+1)+" / "+queue.length);
    root.querySelectorAll("[data-aa]").forEach(b=>b.title=tips[b.dataset.aa]??"");
 
@@ -48,8 +51,8 @@ export async function openActorAudit(onChange){
    const r=shown.find(r=>r.key===selected);if(!r){selected="";$("aa-detail").innerHTML="Select a reference to inspect or change its mapping.";return;}
    if(pos>=0)$("aa-list").querySelector(".selected")?.scrollIntoView({block:"nearest"});
    const options=actors(),suggested=r.uuid??(r.candidates.length===1?r.candidates[0]:"");
-   $("aa-detail").innerHTML='<b>'+esc(r.name)+'</b><small>'+r.references.length+' encounter reference(s) · '+r.exact.length+' exact matches</small><details><summary>View References</summary><div class="aa-refs">'+r.references.map((x,i)=>'<div><button type="button" data-aa="reference" data-index="'+i+'">'+esc(x.title)+'</button></div>').join("")+'</div></details><label>Choose Actor<select id="aa-actor"><option value="">Choose world Actor…</option>'+options.map(a=>'<option value="'+esc(a.uuid)+'" '+(a.uuid===suggested?'selected':'')+'>'+esc(a.name)+' — '+esc(a.uuid)+'</option>').join("")+'</select></label><div class="aa-row"><button type="button" data-aa="actor">Open Actor</button><button type="button" class="aa-primary" data-aa="link">'+(pos>=0?"Confirm Link":"Link Actor")+'</button><button type="button" data-aa="ignore">Ignore</button><button type="button" data-aa="remove">Remove Link / Ignore</button></div>';
-   $("aa-detail").querySelectorAll("[data-aa]").forEach(b=>b.title=tips[b.dataset.aa]);
+   $("aa-detail").innerHTML='<b>'+esc(r.name)+'</b><small>'+r.references.length+' encounter reference(s) · '+r.exact.length+' exact matches</small><details><summary>View References</summary><div class="aa-refs">'+r.references.map((x,i)=>'<div><button type="button" data-aa="reference" data-index="'+i+'">'+esc(x.title)+'</button></div>').join("")+'</div></details><label>Choose Actor<select id="aa-actor"><option value="">Choose world Actor…</option>'+options.map(a=>'<option value="'+esc(a.uuid)+'" '+(a.uuid===suggested?'selected':'')+'>'+esc(a.name)+' — '+esc(a.uuid)+'</option>').join("")+'</select></label><div class="aa-row"><button type="button" data-aa="actor">Open Actor</button><button type="button" class="aa-primary" data-aa="link">'+(pos>=0?"Confirm Link":"Link Actor")+'</button><button type="button" data-aa="ignore" '+(r.status==="Ignored"?"disabled":"")+'>Ignore</button><button type="button" data-aa="remove" '+(!getActorMappings()[r.key]?"disabled":"")+'>'+ (r.status==="Ignored"?"Stop Ignoring":"Remove Link")+'</button></div>';
+   $("aa-detail").querySelectorAll("[data-aa]").forEach(b=>b.title=b.dataset.aa==="remove"?(r.status==="Ignored"?"Clear the ignored decision and allow matching again.":"Clear the saved mapping; exact matching can link again."):b.dataset.aa==="reference"?"Open this source journal page.":tips[b.dataset.aa]??b.textContent);
    const preview=()=>{const a=actor($("aa-actor").value),b=root.querySelector('[data-aa="actor"]');b.replaceChildren("Open Actor");if(a){const img=document.createElement("img");img.src=a.img||"icons/svg/mystery-man.svg";img.style.cssText="width:24px;height:24px;vertical-align:middle";img.title="Open Character Sheet: "+a.name;b.prepend(img);}};
    $("aa-actor").onchange=preview;preview();
   };
@@ -67,7 +70,7 @@ export async function openActorAudit(onChange){
     else if(act==="bulk"){
       const m={...getActorMappings()};let n=0;
       for(const x of rows)if(x.status==="Auto-Linked"&&m[x.key]?.auto&&actor(m[x.key].uuid)){m[x.key]={uuid:m[x.key].uuid};n++;}
-      if(n&&window.confirm("Confirm all "+n+" duplicate selections, including filtered rows?")){await game.settings.set(NS,"actorLinkMappings",m);invalidateEncounterActors();update();move(-1);$("aa-note").textContent=n+" links confirmed.";}
+      if(n&&await foundry.applications.api.DialogV2.confirm({window:{title:"Confirm All Auto-Linked Actors"},content:"<p>Confirm all "+n+" duplicate selections, including filtered rows?</p>",rejectClose:false,default:"no"})){await game.settings.set(NS,"actorLinkMappings",m);invalidateEncounterActors();update();move(-1);$("aa-note").textContent=n+" links confirmed.";}
     }
     else if(act==="export"){if(!rows)throw Error("Scan first.");const blob=new Blob([JSON.stringify({world:game.world?.id,scannedAt:new Date().toISOString(),references:rows},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="actor-link-audit.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
     else if(r&&act==="reference"){const ref=r.references[Number(b.dataset.index)],p=await game.modules.get(NS).api.pageFor(ref.cardId);p?.parent?.sheet?.render(true,{pageId:p.id});}
@@ -79,5 +82,5 @@ export async function openActorAudit(onChange){
     render();
    }catch(error){$("aa-note").textContent=error.message;ui.notifications.error(error.message);}finally{scanning=false;b.disabled=false;}
   });
- },close(){dialog=null;callback?.();}},{width:750,height:"auto",resizable:true});dialog.render(true);
+ },close(){dialog=null;callback?.();}},{width:Math.min(750,globalThis.innerWidth||750),height:Math.min(660,globalThis.innerHeight||660),resizable:true});dialog.render(true);
 }

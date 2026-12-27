@@ -2,15 +2,15 @@ name: Validate and publish Foundry module
 
 on:
   push:
-    branches: [main, release-v43]
+    branches: [main, release-v45]
     paths:
       - "scripts/**"
       - "tools/**"
       - "tests/**"
       - "module.json"
       - ".github/workflows/release.yml"
-      - "v43-upload/**"
-      - "release-approval-v44.txt"
+      - "v45-upload/**"
+      - "release-approval-v45.txt"
   workflow_dispatch:
 
 permissions:
@@ -31,58 +31,7 @@ jobs:
         run: |
           python3 -m pip install markdown playwright
           python3 -m playwright install --with-deps chromium
-          python3 tools/prepare-v43.py
-          python3 - <<'PY'
-          from pathlib import Path
-          import json
-          old = "Symbaroum " + chr(8212) + " Adventure Console"
-          new = "Symbaroum Adventure Console"
-          mpath = Path("module.json")
-          module = json.loads(mpath.read_text())
-          assert module["id"] == "symbaroum-adventure-console"
-          assert module["version"] in ("1.1.26", "1.1.27"), module["version"]
-          module["title"] = new
-          module["version"] = "1.1.27"
-          module["download"] = "https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/download/v1.1.27/Symbaroum_Adventure_Console_v44.zip"
-          mpath.write_text(json.dumps(module, indent=2, ensure_ascii=False) + "\n")
-          for folder in ("scripts", "wiki", "docs"):
-              for path in Path(folder).rglob("*"):
-                  if not path.is_file() or path.suffix.lower() not in (".mjs", ".js", ".md", ".html", ".json", ".txt"):
-                      continue
-                  original = path.read_text(encoding="utf-8")
-                  updated = original.replace(old, new).replace("Symbaroum " + chr(92) + "u2014 Adventure Console", new).replace("Symbaroum &mdash; Adventure Console", new)
-                  if updated != original:
-                      path.write_text(updated, encoding="utf-8")
-          setup = Path("scripts/setup.mjs")
-          src = setup.read_text().replace('const VERSION = "1.1.26";', 'const VERSION = "1.1.27";')
-          before = '  if(existing) return existing;\n  return Macro.create({name,type:"script",command,folder:f.id,ownership:{default:0},'
-          after = '  if(existing) {\n    if(kind==="consoleMacro" && existing.name==="Symbaroum "+String.fromCharCode(8212)+" Adventure Console") await existing.update({name});\n    return existing;\n  }\n  return Macro.create({name,type:"script",command,folder:f.id,ownership:{default:0},'
-          if before in src:
-              src = src.replace(before, after, 1)
-          assert 'existing.update({name})' in src
-          assert 'const VERSION = "1.1.27";' in src
-          setup.write_text(src)
-          assert "title:'Symbaroum Adventure Console'" in Path("scripts/console.mjs").read_text()
-          smoke = Path("tests/smoke.mjs")
-          test = smoke.read_text()
-          test = test.replace('assert.equal(game.settings.v,"1.1.26"', 'assert.equal(game.settings.v,"1.1.27"')
-          test = test.replace('assert.equal(data.title,"' + old + '")', 'assert.equal(data.title,"' + new + '")')
-          test = test.replace('v1.1.7→v1.1.26 startup', 'v1.1.7→v1.1.27 startup')
-          # Preserve the legacy guide journal lookup key. Test the launcher name and migration.
-          test = test.replace('const prior=snapshot(), newIDs=', 'const legacyLauncher=game.macros.find(m=>m.getFlag(ID,"kind")==="consoleMacro"); legacyLauncher.name="Symbaroum "+String.fromCharCode(8212)+" Adventure Console"; const prior=snapshot(), newIDs=')
-          test = test.replace('assert.equal(game.macros.filter(m=>m.getFlag(ID,"kind")==="consoleMacro")[0].command,', 'assert.equal(legacyLauncher.name,"Symbaroum Adventure Console");\nassert.equal(game.macros.filter(m=>m.getFlag(ID,"kind")==="consoleMacro")[0].command,')
-          smoke.write_text(test)
-
-          readme = Path("README.md")
-          doc = readme.read_text().replace("Module version 1.1.26", "Module version 1.1.27")
-          if "## Version 1.1.27" not in doc:
-              doc = doc.replace("## Version 1.1.26 (Package v43)", "## Version 1.1.27 (Package v44)\n\nRenamed the displayed module, console window and managed launcher to Symbaroum Adventure Console. Existing module ID, world data and customized launcher names are preserved.\n\n## Version 1.1.26 (Package v43)")
-          readme.write_text(doc)
-          home = Path("wiki/Home.md")
-          doc = home.read_text().replace("For Version 1.1.26 (Package v43)", "For Version 1.1.27 (Package v44)").replace("/releases/tag/v1.1.26)", "/releases/tag/v1.1.27)")
-          home.write_text(doc)
-          print("Verified renamed module and window title, unchanged ID, and managed launcher migration.")
-          PY
+          python3 tools/prepare-v45.py
           python3 tests/audit-browser.py
           python3 tools/capture-guide-v43.py
           python3 tools/capture-wiki-v43.py
@@ -138,12 +87,12 @@ jobs:
                   assert module["id"] + "/" + path in z.namelist(), path
           assert len(cat["artwork"]["guideFiles"]) >= 40
           assert all(p.is_file() for p in Path("wiki").glob("*.md"))
-          assert len(list(Path("wiki").glob("*.md"))) == 25
+          assert len(list(Path("wiki").glob("*.md"))) == 26
           for p in Path("wiki").glob("*.md"):
               for image in re.findall(r"https://raw\.githubusercontent\.com/OCDrummer/Symbaroum-Adventure-Console/[^/]+/(assets/guide/[^)\s]+)",p.read_text()):
                   assert Path(image).is_file(), (p,image)
-          print("Wiki screenshots and all 25 managed pages verified.")
-          wiki_archive = dist / "Symbaroum_Adventure_Console_Wiki_v44.zip"
+          print("Wiki screenshots and all 26 managed pages verified.")
+          wiki_archive = dist / "Symbaroum_Adventure_Console_Wiki_v45.zip"
           with zipfile.ZipFile(wiki_archive,"w",zipfile.ZIP_DEFLATED) as w:
               for p in sorted(Path("wiki").glob("*.md")):
                   w.write(p,p.name)
@@ -161,21 +110,21 @@ jobs:
       - name: Upload validated package for review
         uses: actions/upload-artifact@v4
         with:
-          name: package-v44
+          name: package-v45
           path: dist/
 
-      - name: Commit validated v44 source and screenshots
+      - name: Commit validated v45 source and screenshots
         if: github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add module.json README.md scripts tests tools wiki data assets docs
-          git diff --cached --quiet || git commit -m "Build verified Adventure Console v1.1.27 / Package v44"
+          git diff --cached --quiet || git commit -m "Build verified Adventure Console v1.1.28 / Package v45"
           git push origin HEAD:main
 
       - name: Publish versioned release
-        if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-v44]')
+        if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-v45]')
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.build.outputs.tag }}
@@ -186,17 +135,23 @@ jobs:
             echo "Release $RELEASE_TAG already exists. Refusing to overwrite published release files."
             exit 0
           fi
-          gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt dist/Symbaroum_Adventure_Console_Wiki_v44.zip "docs/Symbaroum Corruption Catalog.xlsx" \
+          gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt dist/Symbaroum_Adventure_Console_Wiki_v45.zip "docs/Symbaroum Corruption Catalog.xlsx" \
             --target "$(git rev-parse HEAD)" \
             --title "Symbaroum Adventure Console $RELEASE_TAG" \
-            --notes "Foundry v13 • Package v44. Renamed the module, console window and managed launch macro to Symbaroum Adventure Console. Existing module ID and world content preserved." \
+            --notes "Foundry v13 • Package v45. Optional Encounter Console integration launcher and cross-module walkthroughs; native Actor Link Audit confirmation, clear Remove Link / Stop Ignoring controls, improved tooltips, compatibility and Resolute regression tests, updated handbook and illustrated wiki." \
             --latest
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$RELEASE_TAG"
+          test "$(gh release view "$RELEASE_TAG" --json isDraft,isPrerelease --jq '(.isDraft or .isPrerelease)')" = false
+          verification="$(mktemp -d)"
+          gh release download "$RELEASE_TAG" --pattern module.json --dir "$verification"
+          cmp "$verification/module.json" dist/module.json
+          test "$(gh release view "$RELEASE_TAG" --json assets --jq '.assets | length')" = 5
 
 
 
 
   wiki:
-    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-v44]')
+    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-v45]')
     needs: release
     runs-on: ubuntu-latest
     steps:
@@ -223,7 +178,7 @@ jobs:
           git -C "$wiki_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C "$wiki_dir" add -- "Home.md" "_Sidebar.md" $(find wiki -maxdepth 1 -name '*.md' ! -name 'Home.md' ! -name '_Sidebar.md' -printf '%f ')
           if ! git -C "$wiki_dir" diff --cached --quiet; then
-            git -C "$wiki_dir" commit -m "Update Adventure Console Wiki for v1.1.27"
+            git -C "$wiki_dir" commit -m "Update Adventure Console Wiki for v1.1.28"
             git -C "$wiki_dir" -c "http.https://github.com/.extraheader=$auth" push origin HEAD
           fi
           echo "Wiki cloned and synchronized: $(git -C "$wiki_dir" rev-parse HEAD)"

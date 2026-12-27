@@ -10,7 +10,7 @@ This module has been tested on Foundry V13.
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.27**
+**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.28**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 
@@ -21,6 +21,10 @@ https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest/downloa
 Alternatively, download the ZIP from [Releases](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases) and extract the `symbaroum-adventure-console` folder into your Foundry User Data `Data/modules` directory.
 
 Back up your world, enable **Symbaroum — Adventure Console**, and open the world as GM. World content installs automatically; no installer macro or confirmation is required. Wait for the completion notification. Interrupted installations retry automatically and resume on the next GM load. Run the macro of the same name from the Macro Directory or hotbar. Click the same macro again to close the console, and again to reopen it with its saved preferences. The toggle waits for active operations to complete. The GM User Guide is in the module's journal folder.
+
+## Version 1.1.28 (Package v45)
+
+Optional Encounter Console launcher and [step-by-step integration guide](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/Encounter-Console-Integration). One connection switch in Encounter Console; existing saved expedition flags remain compatible. Contextual button guidance, native duplicate-link confirmation, explicit Remove Link / Stop Ignoring and viewport-bounded audit. Added regression checks for elapsed-day persistence and Resolute threshold crossings. Updated GM User Guide, wiki and browser-rendered examples.
 
 ## Version 1.1.27 (Package v44)
 

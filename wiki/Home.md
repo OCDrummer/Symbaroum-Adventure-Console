@@ -1,6 +1,6 @@
 # Symbaroum Adventure Console: GM Handbook
 
-**For Version 1.1.27 (Package v44) · Foundry VTT 13**
+**For Version 1.1.28 (Package v45) · Foundry VTT 13**
 
 This guide is organized the way you run an expedition, not by technical implementation. Use it during play: choose a tab, follow the steps, and compare your output with the example GM chat cards. The module's reference journals provide additional encounter narration and rules guidance.
 
@@ -22,11 +22,15 @@ This guide is organized the way you run an expedition, not by technical implemen
 4. Review the output in GM chat; open Journal artwork for narration and drag actual Item links onto PC sheets when awarding treasure.
 5. Use GM Tools → Expedition History to see the persistent record of rolls, findings and effects.
 
+## New in 1.1.28
+
+[Encounter Console Integration](Encounter-Console-Integration) explains setup, synchronized time, location and party, standalone use and a suspended-encounter walkthrough. The optional companion launcher is in GM Tools → Options. Actor Link Audit uses Foundry-native confirmation and context-sensitive Remove Link / Stop Ignoring actions.
+
 ## Quick links
 
 [Adventure](Adventure) · [Exploration](Exploration) · [Conditions](Conditions) · [GM Tools](GM-Tools) · [Chat-card reference](Chat-Examples) · [Probability references](Probability-Orientation-and-Daily-Events)
 
-[Published release and corruption workbook](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.27)
+[Published release and corruption workbook](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.28)
 
 Screenshots show the actual console renderer with example Actors, controlled dice and sample Foundry documents, not a live campaign. Earlier capture sequences are identified as such when their presentation differs from v40. Verify your world's sheet integration before linking character health.
 

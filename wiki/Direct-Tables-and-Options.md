@@ -64,3 +64,8 @@ For example, review the [corruption threshold card](Corruption-and-Stigmas#3-und
 ### Optional encounter suggestions
 
 Disposition and party-size/custom scaling are optional GM house-rule aids. They do not replace the encounter's source composition or choose tactics automatically. A suggested scenario is an aid, not a mandate; all scenarios remain available. See [Standalone Actions](Standalone-Actions) for the example composition and regional recommendation cards.
+
+
+## Optional Encounter Console
+
+See [Encounter Console Integration](Encounter-Console-Integration) for how saved expedition day, region, habitat and party propagate to the extended encounter manager. Day-counter corrections do not rewind elapsed time. Neither window has to remain open.

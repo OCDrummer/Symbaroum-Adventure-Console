@@ -20,6 +20,7 @@
 - [Tab Overview & Workflow](GM-Tools)
 - [Expedition Time Management and History](Expedition)
 - [Understanding Time and Day Counters](Understanding-Time-and-Day-Counters)
+- [Encounter Console Integration](Encounter-Console-Integration)
 - [Actor Link Audit](Actor-Link-Audit)
 - [Roster, Tables and Options](Direct-Tables-and-Options)
 - [Treasure and Items](Treasure-Generation-and-Items)
