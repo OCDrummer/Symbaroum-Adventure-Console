@@ -1,3 +1,4 @@
+import {ensureItemRoot,ensureItemParent} from "./item-hierarchy.mjs";
 import {sanitizeExistingFindItems,loadFindItemCatalog} from "./player-item-text.mjs";
 /* World Items from the existing journal catalog. No separate artifact Item type:
  * Symbaroum 6.1.x uses armor, weapon and equipment with the native isArtifact flag.
@@ -14,6 +15,7 @@ function findFlags(id,item){return item.flags?.[id] ?? {};}
 async function itemFolder(id,name,parent,category){
   let f=game.folders.find(f=>f.type==="Item"&&f.getFlag(id,"kind")==="findItemFolder"&&f.getFlag(id,"category")===category);
   if(!f)f=await Folder.create({name,type:"Item",...(parent?{folder:parent.id}:{}),flags:{[id]:{kind:"findItemFolder",category}}});
+  if(parent)await ensureItemParent(f,parent);
   return f;
 }
 function ownedImage(item,card,flag){
@@ -47,7 +49,7 @@ export async function installFindItems({id,d,pageFor}){
     if(!img)throw Error("Find card has no illustration: "+card.title);
     byId.set(cid,{card,page,img});
   }
-  const root=await itemFolder(id,"Symbaroum Adventure Finds",null,"root");
+  const root=await itemFolder(id,"Symbaroum Adventure Finds",await ensureItemRoot(id),"root");
   const folders={};
   for(const category of categories)folders[category]=await itemFolder(id,category,root,category);
   const existing=Array.from(game.items).filter(i=>i.getFlag(id,"kind")==="findItem");
