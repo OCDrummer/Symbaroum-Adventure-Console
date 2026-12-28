@@ -29,7 +29,7 @@ jobs:
           python tools/audit-identification-browser.py
           python tools/capture-compact.py
           python tools/capture-card-catalog.py
-          python tools/prepare-v49.py
+          python tools/prepare-v50.py
       - name: Verify module
         run: |
           set -e
@@ -42,7 +42,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/catalog.json tools/guide-v49.json assets/guide wiki assets/symbaroum/hidden-identity
+          git add data/catalog.json tools/guide-v50.json assets/guide wiki assets/symbaroum/hidden-identity
           git diff --cached --quiet || git commit -m "Refresh illustrated stable GM handbook and catalog"
           git push origin HEAD:refs/heads/stable-rebuild-work
           git push origin HEAD:refs/heads/main
@@ -54,7 +54,7 @@ jobs:
           version=$(node -p 'require("./module.json").version')
           tag="v$version"
           title="Symbaroum Adventure Console $version"
-          notes="Stable release: compact and consistent cards, shared presentation preferences, protected Item recovery and identification, updated GM workflows and illustrated handbook."
+          notes="Stable upgrade for release-candidate installations. Retains the complete compact-card, recovery, identification, GM workflow and illustrated handbook release."
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" dist/* --draft --target "$(git rev-parse HEAD)" --title "$title" --notes "$notes"
           elif [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true ]; then
@@ -73,8 +73,11 @@ jobs:
           cmp dist/module.json "$verification/module.json"
           cmp "dist/$archive" "$verification/$archive"
           echo "Verified $tag as latest regular release; manifest and module archive match." >> "$GITHUB_STEP_SUMMARY"
-          if gh release view "$tag-rc.1" >/dev/null 2>&1; then
-            gh release upload "$tag-rc.1" dist/module.json --clobber
+          legacy="v1.1.32-rc.1"
+          if gh release view "$legacy" >/dev/null 2>&1; then
+            gh release upload "$legacy" dist/module.json --clobber
+            gh release download "$legacy" --pattern module.json --dir "$verification" --clobber
+            cmp dist/module.json "$verification/module.json"
           fi
       - name: Publish illustrated GitHub Wiki
         env:

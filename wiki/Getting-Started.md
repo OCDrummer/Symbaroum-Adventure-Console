@@ -49,3 +49,8 @@ Begin at the tab overview. Each section guide explains the purpose, when to use 
 
 See [Encounter Console Integration](Encounter-Console-Integration) for how saved expedition day, region, habitat and party propagate to the extended encounter manager. Day-counter corrections do not rewind elapsed time. Neither window has to remain open.
 
+
+
+### Updating from an earlier release candidate
+
+If Foundry lists 1.1.32-rc.1 as current, update to **1.1.33** from Setup → Add-on Modules → Update. If the old result remains cached, restart Foundry, then open Install Module and paste the current manifest URL shown above. The same module ID is retained, so you do not need to remove your world documents or reset your console data. Back up your world before updating.
