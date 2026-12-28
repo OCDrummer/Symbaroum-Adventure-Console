@@ -10,8 +10,11 @@ export function publicCard(content){
   return {safe:true,content};
  }
  const read=[...root.querySelectorAll("details")].filter(d=>/^read aloud$/i.test(d.querySelector("summary")?.textContent?.trim()??"")).map(d=>d.lastElementChild?.textContent?.trim()??"").filter(Boolean);
+ // Publish just the selected encounter's opening, never the adversary or alternate scenes.
+ const suggested=root.querySelector("[data-ac-suggested-scenario]");
+ if(suggested){const encounter=[...suggested.querySelectorAll("div,strong,b")].find(e=>e.textContent.trim().toUpperCase()==="ENCOUNTER");const opening=encounter?.nextElementSibling?.textContent?.trim();if(opening)read.push(opening);}
  const header=root.querySelector("summary [data-uuid],summary a[data-ac-card], [data-ac-card]");
- const title=header?.textContent?.trim()??"Discovery";
+ const title=header?.textContent?.trim()??root.querySelector('details[data-sym-section="body"] > summary')?.textContent?.trim()??"Discovery";
  // Only explicitly designated read-aloud text and its illustration. Never copy rich markup, hidden flags, table rolls or links.
  const img=root.querySelector('details[data-sym-section="art"] img')?.getAttribute("src");
  const art=img&&/^(modules|worlds|systems|icons)\/[a-zA-Z0-9_./ -]+$/.test(img)&&!img.includes("..")?'<img src="'+esc(img)+'" style="max-width:100%;max-height:210px;object-fit:contain">':"";
@@ -24,7 +27,7 @@ export function registerVisibility(){
   if(!game.user?.isGM||!m.whisper?.length||!Array.isArray(changes.whisper)||changes.whisper.length)return;
   const f=m.flags??{},managed=!!f[AC]||!!f[EC]||/data-ac-|data-sym-card=|data-sym-root=|data-hidden-reveal/.test(m.content??"");
   if(!managed)return;
-  if(f[AC]?.identificationPending||f[EC]?.identificationPending||f[AC]?.recoveryApproval||f[EC]?.recoveryApproval){ui.notifications.warn("This is a private GM approval. Share the Item separately.");return false;}
+  if(f[AC]?.identificationCorruption||f[EC]?.identificationCorruption||f[AC]?.identificationPending||f[EC]?.identificationPending||f[AC]?.recoveryApproval||f[EC]?.recoveryApproval){ui.notifications.warn("This is a private GM approval. Share the Item separately.");return false;}
   const safe=publicCard(changes.content??m.content);
   if(safe.safe){changes.content=safe.content;changes.rolls=[];return;}
   // Preserve the original GM whisper and publish only a new safe copy.

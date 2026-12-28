@@ -1,0 +1,44 @@
+name: Build identification candidate
+on:
+  push:
+    branches: [identification-redesign]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  candidate:
+    if: contains(github.event.head_commit.message, '[publish-candidate]') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble collection and guide
+        run: |
+          python -m pip install markdown playwright openpyxl
+          python tools/import-association-worksheet.py 'docs/Symbaroum Adventure Item Identity Associations.xlsx' --check
+          python tools/materialize-identity-art.py
+          python -m playwright install --with-deps chromium
+          python tools/capture-identification.py
+          python tools/audit-identification-browser.py
+          python tools/prepare-v49.py
+      - name: Verify module
+        run: |
+          set -e
+          for f in scripts/*.mjs; do node --check "$f"; done
+          for f in test-release-console test-actor-audit test-item-chat test-encounter-scaling test-cleanup smoke; do node tests/$f.mjs; done
+          node --test tests/recovery.test.mjs
+          python tools/package-candidate.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adventure-identification-candidate
+          path: dist/
+      - name: Publish opt-in prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          if gh release view v1.1.32-rc.1 >/dev/null 2>&1; then echo 'Existing prerelease retained'; exit 0; fi
+          gh release create v1.1.32-rc.1 dist/* --target "$GITHUB_SHA" --prerelease --latest=false --title 'Adventure Console 1.1.32 — identification candidate' --notes 'Opt-in preview of binary Item identification and new GM walkthroughs. Existing published version remains unchanged. Use a backed-up world for review; several artwork pairs retain their existing illustration.'
+          test "$(gh release view v1.1.32-rc.1 --json isPrerelease --jq .isPrerelease)" = true

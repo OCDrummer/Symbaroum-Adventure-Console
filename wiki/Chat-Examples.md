@@ -132,3 +132,9 @@ Expand Artwork, the main body, encounter descriptions or GM guidance independent
 ## Unidentified find
 
 A magical discovery appears under its mundane name. Share the recovery card to allow authorized players to claim it. The GM can reveal its real identity directly on the card; if already assigned, use the eye button on its character Item sheet. See [Item Recovery and Distribution](Item-Recovery-and-Distribution).
+
+### Day boundaries
+
+Travel, search and downtime start and end cards use contrasting colors and distinct icons, without unrelated artwork. The expedition day and relevant activity count remain visible.
+
+![Start and end of travel, search and downtime](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/identification-redesign/assets/guide/identity/day-boundaries.png)

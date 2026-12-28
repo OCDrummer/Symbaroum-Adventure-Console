@@ -36,7 +36,13 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
  async function save(doc,r){await doc.update({["flags."+r.source+".recoveries."+r.id]:r});}
  async function lookup(source,id){if(!/^[A-Za-z0-9]+$/.test(id))throw Error("Invalid recovery.");const doc=await store(source),r=records(doc,source)[id];if(!r)throw Error("Recovery not found.");return {doc,r:structuredClone(r)};}
  function available(r){return r.quantity-r.grants.filter(g=>g.status!=="undone").reduce((s,g)=>s+g.quantity,0);}
- function render(r){const view=r.identity?projection(r.identity,r.disclosed):null;const b=r.identity?.publicItem?.system?binaryItemData(r.identity,r.disclosed?.length===DISCLOSURES.length):null;return recoveryHTML({title:b?.name??view?.name??r.name,img:b?.img??view?.img??r.img,description:b?(b.system.description+(r.disclosed?.length===DISCLOSURES.length?Object.values(b.system.power??{}).map(p=>"<p><b>"+esc(p.name)+"</b> "+p.description+"</p>").join(""):"")):view?.description??r.description,concealed:!!r.identity&&r.disclosed?.length!==DISCLOSURES.length,context:view?.classification||r.context,discoverer:r.discoverer,quantity:r.quantity,remaining:available(r),assignments:r.grants.filter(g=>g.status==="assigned").map(g=>({name:g.actorName,img:g.actorImg,quantity:g.quantity})),pending:r.grants.some(g=>g.status==="pending")});}
+ function render(r){
+  const view=r.identity?projection(r.identity,r.disclosed):null,revealed=r.disclosed?.length===DISCLOSURES.length;
+  const b=r.identity?.publicItem?.system?binaryItemData(r.identity,revealed):null;
+  const ordinary=!!r.ordinary||!!r.identity&&!revealed,description=b?(revealed?String(b.system.description??"").replace(/<p[^>]*>\s*<(?:b|strong)>Estimated value[^<]*<\/(?:b|strong)>[\s\S]*?<\/p>/gi,"").replace(/<(?:b|strong)>Appearance:\s*<\/(?:b|strong)>\s*/gi,""):r.identity.publicItem.description):view?.description??r.description;
+  const powers=b&&revealed?Object.values(b.system.power??{}).map(p=>"<p><b>"+esc(p.name)+"</b> "+p.description+"</p>").join(""):"";
+  return recoveryHTML({title:b?.name??view?.name??r.name,img:b?.img??view?.img??r.img,description, powers,value:b?.system.cost??r.value,concealed:ordinary,context:ordinary?"Curiosity":view?.classification||r.context,discoverer:r.discoverer,quantity:r.quantity,remaining:available(r),assignments:r.grants.filter(g=>g.status==="assigned").map(g=>({name:g.actorName,img:g.actorImg,quantity:g.quantity})),pending:r.grants.some(g=>g.status==="pending")});
+ }
  async function refresh(doc,r){
    if(r.direct)return null;
    let msg=r.messageId&&game.messages.get(r.messageId);
@@ -55,7 +61,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
    const quantity=Number(spec.quantity??1);if(!validQty(quantity,100))throw Error("Choose a quantity from 1 to 100.");
    const identity=item.getFlag(source,"hiddenIdentity")??item.getFlag(AC,"hiddenIdentity")??item.getFlag(EC,"hiddenIdentity");
    const future=identity&&!identity.publicItem?.system?doc.getFlag(source,"identityFuture")?.[identity.template]??[]:[];
-   const r={id:foundry.utils.randomID(),key:spec.key,source,uuid:item.uuid,name:identity?.publicItem?.name??item.name,img:safeImg(identity?.publicItem?.img??item.img),description:identity?null:(String(item.system?.description??"").match(/<p>\s*<strong>Appearance:\s*<\/strong>\s*([\s\S]*?)<\/p>/i)?.[1]??"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim(),context:identity?"Recovered Item":String(spec.context??""),discoverer:String(spec.discoverer??""),quantity,grants:[],requests:{},messageId:null,privateFind:!!spec.privateFind,shared:!spec.privateFind,...(identity?{identity:structuredClone(identity),disclosed:normalizeDisclosure(future)}:{})};
+   const r={id:foundry.utils.randomID(),key:spec.key,source,uuid:item.uuid,name:identity?.publicItem?.name??item.name,img:safeImg(identity?.publicItem?.img??item.img),description:identity?null:(String(item.system?.description??"").match(/<p>\s*<strong>Appearance:\s*<\/strong>\s*([\s\S]*?)<\/p>/i)?.[1]??"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim(),context:identity?"Curiosity":String(spec.context??""),ordinary:(!identity&&(/^(Curiosities):/.test(item.getFlag(source,"cardId")??"")||item.getFlag(source,"identityRole")==="ordinary")),value:identity?undefined:item.system?.cost,discoverer:String(spec.discoverer??""),quantity,grants:[],requests:{},messageId:null,privateFind:!!spec.privateFind,shared:!spec.privateFind,...(identity?{identity:structuredClone(identity),disclosed:normalizeDisclosure(future)}:{})};
    await save(doc,r);return refresh(doc,r);
  });}
  function findRecord(source,key){
@@ -170,7 +176,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
    return rows;
  }
  async function disclose(source,id,grantId,fields,scope="single"){return serial(async()=>{
-   auth();const {doc,r}=await lookup(source,id);if(!r.identity)throw Error("No hidden identity is recorded.");
+   auth();const {doc,r}=await lookup(source,id);if(!r.identity)throw Error("No hidden identity is recorded.");if(r.identity.publicItem?.system)throw Error("Use the item sheet to identify an individual Item.");
    fields=normalizeDisclosure(fields);if(!fields.length)return;
    if(!["single","existing","future"].includes(scope))throw Error("Invalid identification scope.");
    const targets=scope==="single"?[r]:Object.values(records(doc,source)).filter(v=>v.identity?.template===r.identity.template).map(v=>structuredClone(v));
@@ -216,7 +222,13 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
  async function findPhysical(receipt){
    const {r}=await lookup(receipt.source,receipt.id),g=r.grants.find(g=>g.id===receipt.grant&&g.status==="assigned");if(!g)return null;
    const at=locateGrant(r,g);if(!at)return null;
-   return {...at,identity:r.identity??null,revealed:g.disclosed?.length===DISCLOSURES.length};
+   const sourceItem=await fromUuid(r.uuid);const template=r.identity?.template;
+   const roleItem=role=>list(game.items).find(x=>[AC,EC].some(ns=>x.getFlag(ns,"identityTemplate")===template&&x.getFlag(ns,"identityRole")===role));
+   const ordinary=template?roleItem("concealed"):null,truth=template?(roleItem("revealed")??sourceItem):null;
+   let journalUuid=r.identity?.journalUuid??sourceItem?.getFlag(r.source,"identityJournal");
+   const cid=r.identity?.journalCard??sourceItem?.getFlag(r.source,"cardId");
+   if(!journalUuid&&cid){try{const page=await game.modules.get(AC)?.api?.pageFor(cid);journalUuid=page?.uuid;}catch{}}
+   return {...at,identity:r.identity??null,revealed:g.disclosed?.length===DISCLOSURES.length,ordinaryUuid:ordinary?.uuid,trueUuid:truth?.uuid,journalUuid};
  }
  async function transformPhysical(receipt,revealed){return serial(async()=>{
    const {doc,r}=await lookup(receipt.source,receipt.id),g=r.grants.find(g=>g.id===receipt.grant&&g.status==="assigned"),at=g&&locateGrant(r,g);
@@ -273,7 +285,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
  });}
  async function identifyDiscovery(source,id){const {r}=await lookup(source,id);if(!r.identity||available(r)<1)return;const revealing=r.disclosed?.length!==DISCLOSURES.length,target=binaryItemData(r.identity,revealing),current=binaryItemData(r.identity,!revealing);
   const yes=await foundry.applications.api.DialogV2.confirm({window:{title:revealing?"Reveal Identity":"Conceal Identity"},content:'<div style="display:flex;align-items:center;gap:8px;text-align:center"><b style="flex:1">'+esc(current.name)+'</b><i class="fa-solid fa-arrow-right"></i><b style="flex:1">'+esc(target.name)+'</b></div>',rejectClose:false});if(!yes)return;
-  await serial(async()=>{const {doc,r}=await lookup(source,id);if(available(r)<1)return;
+  await serial(async()=>{const {doc,r}=await lookup(source,id);if(available(r)<1||((r.disclosed?.length===DISCLOSURES.length)===revealing))return;
    if(available(r)>1){r.quantity--;await save(doc,r);await refresh(doc,r);const one={...r,id:foundry.utils.randomID(),key:foundry.utils.randomID(),quantity:1,grants:[],requests:{},messageId:null,disclosed:revealing?[...DISCLOSURES]:[]};await save(doc,one);await refresh(doc,one);return;}
    r.disclosed=revealing?[...DISCLOSURES]:[];await save(doc,r);await refresh(doc,r);
   });
@@ -295,17 +307,17 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
      if(allowed){
        const act=()=>{const actors=game.user.isGM?roster(source):list(game.actors).filter(a=>a.isOwner&&!a.isToken);return choose(game.user.isGM?"Assign Item":"Claim Item",actors,max).then(sel=>sel&&request(source,rec.id,sel.uuid,sel.quantity));};
        const assignButton=button(game.user.isGM?"Assign Item":"Claim Item","fa-user-plus",act);line.append(assignButton);
-       const drag=document.createElement("span");drag.innerHTML='<i class="fa-solid fa-grip-vertical"></i>';drag.title="Drag to Character Sheet";drag.style.cursor="grab";drag.setAttribute("data-recovery-handle","true");line.append(drag);
+       const drag=document.createElement("span");drag.innerHTML='<i class="fa-solid fa-grip-vertical"></i>';drag.title="Click to View Item • Drag to Character Sheet";drag.onclick=e=>{e.preventDefault();e.stopPropagation();withError(open);};drag.style.cursor="grab";drag.setAttribute("data-recovery-handle","true");line.append(drag);
        for(const el of [drag,title,...root.querySelectorAll("[data-recovery-art]")].filter(Boolean)){el.draggable=true;el.addEventListener("dragstart",e=>{e.stopPropagation();e.dataTransfer.setData("text/plain",JSON.stringify({type:"Item",symbaroumRecoveryV2:{source,id:rec.id,max}}));e.dataTransfer.effectAllowed="copy";});if(el!==drag&&el!==title)el.onclick=e=>{e.preventDefault();e.stopPropagation();withError(open);};}
      }
      const hint=root.querySelector("[data-recovery-hint]");if(hint)hint.textContent= max<=0?"No remaining Items available.":game.user.isGM?({gm:"Awaiting GM distribution.",approval:"Players may claim with GM approval.",free:"Players may claim freely."}[modeNow]):({gm:"Awaiting GM distribution.",approval:"Drag to Character Sheet to Request Item.",free:"Drag to Character Sheet to Claim Item."}[modeNow]);
      if(game.user.isGM){
-       line.append(button("Open Item Journal","fa-book-open",async()=>{const {r}=await lookup(source,rec.id),item=await fromUuid(r.uuid),j= item?.getFlag(source,"identityJournal");if(j){const doc=await fromUuid(j);if(privateDoc(doc))doc.sheet?.render(true);return;}if(r.identity?.journalUuid){const doc=await fromUuid(r.identity.journalUuid);if(privateDoc(doc))doc.sheet?.render(true);return;}const cid=item?.getFlag(source,"cardId");const api=game.modules.get(source)?.api;if(cid&&api?.pageFor){const p=await api.pageFor(cid);p.parent?.sheet?.render(true,{pageId:p.id});}}));
+       (root.querySelector("[data-recovery-title-controls]")??line).append(button("Open Item Journal","fa-book-open",async()=>{const {r}=await lookup(source,rec.id),item=await fromUuid(r.uuid),j= item?.getFlag(source,"identityJournal");if(j){const doc=await fromUuid(j);if(privateDoc(doc))doc.sheet?.render(true);return;}if(r.identity?.journalUuid){const doc=await fromUuid(r.identity.journalUuid);if(privateDoc(doc))doc.sheet?.render(true);return;}const cid=item?.getFlag(source,"cardId");const api=game.modules.get(source)?.api;if(cid&&api?.pageFor){const p=await api.pageFor(cid);p.parent?.sheet?.render(true,{pageId:p.id});}}));
        const privateRecord=findRecord(source,((list(game.journal).find(j=>j.getFlag(source,KEY)===true)?.getFlag(source,"recoveries")??{})[rec.id])?.key);
        if(privateRecord?.identity){
          const revealed=privateRecord.disclosed?.length===DISCLOSURES.length;
          const privateNote=document.createElement("div");privateNote.style.cssText="padding:3px 5px;font-size:11px;font-weight:bold";privateNote.textContent=revealed?"Identified":"True identity: "+privateRecord.identity.trueItem.name+" · "+privateRecord.identity.trueItem.classification;line.before(privateNote);
-         if(max>0)line.append(button(revealed?"Conceal Identity":"Reveal Identity",revealed?"fa-eye-slash":"fa-eye",()=>identifyDiscovery(source,rec.id)));
+         if(max>0)(root.querySelector("[data-recovery-title-controls]")??line).append(button(revealed?"Conceal Identity":"Reveal Identity",revealed?"fa-eye-slash":"fa-eye",()=>identifyDiscovery(source,rec.id)));
        }
        if(privateRecord?.privateFind&&message.whisper?.length)line.append(button("Share discovery with players","fa-share",()=>share(source,rec.id)));
      }
@@ -324,7 +336,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
    }
  }
 
- const source=data?.symbaroumSourceReward;if(source&&adapters.has(source.source)){withError(async()=>{auth();const spec=await adapter(source.source).sourceReward?.(source.uuid);if(!spec)throw Error("That reward is not available in the current encounter phase.");recipient(source.source,actor.uuid,game.user);let r=findRecord(source.source,spec.key);if(!r){const ok=await foundry.applications.api.DialogV2.confirm({window:{title:"Reveal and assign reward?"},content:"<p>Reveal this reward to players and assign one copy to "+esc(actor.name)+"?</p>",rejectClose:false});if(!ok)return;await reveal(source.source,spec);r=findRecord(source.source,spec.key);}if(!r)throw Error("Recovery unavailable.");const max=available(r);if(!max)throw Error("Reward already distributed.");const sel=await choose("Assign Reward",[actor],max,actor.uuid);if(sel)await assign(source.source,r.id,actor.uuid,sel.quantity);});return false;}
+ const source=data?.symbaroumSourceReward;if(source&&adapters.has(source.source)){withError(async()=>{auth();const spec=await adapter(source.source).sourceReward?.(source.uuid);if(!spec)throw Error("That reward is not available in the current encounter phase.");recipient(source.source,actor.uuid,game.user);let r=findRecord(source.source,spec.key);if(!r){const ok=await foundry.applications.api.DialogV2.confirm({window:{title:"Reveal and assign reward?"},content:"<p>Recover this reward and assign one copy to "+esc(actor.name)+"?</p>",rejectClose:false});if(!ok)return;await reveal(source.source,spec);r=findRecord(source.source,spec.key);}if(!r)throw Error("Recovery unavailable.");const max=available(r);if(!max)throw Error("Reward already distributed.");const sel=await choose("Assign Reward",[actor],max,actor.uuid);if(sel)await assign(source.source,r.id,actor.uuid,sel.quantity);});return false;}
  const r=data?.symbaroumRecoveryV2??data?.symbaroumRecovery;if(!r||!adapters.has(r.source))return;withError(async()=>{if(!game.user.isGM&&mode()==="gm")throw Error("Only the GM can distribute items.");if(!game.user.isGM&&!actor.isOwner)throw Error("You must own that character.");const sel=await choose("Distribute Item",[actor],Math.max(1,Math.min(100,Number(r.max)||1)),actor.uuid);if(sel)await request(r.source,r.id,sel.uuid,sel.quantity);});return false;}
  function register(source,a){
    adapters.set(source,a);
@@ -335,9 +347,9 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
 export function recoveryHTML(r){
  const row=(r.assignments??[]).map(a=>'<div style="display:flex;gap:4px;align-items:center">'+(a.img?'<img src="'+esc(a.img)+'" style="width:20px;height:20px;object-fit:cover;border:0">':"")+'<span>Assigned to '+esc(a.name)+' × '+a.quantity+'</span></div>').join("");
  const color=r.concealed?'#705239':'#665078';
- const title='<a data-recovery-title style="text-decoration:underline;cursor:pointer">'+esc(r.title)+'</a>';
- const body=cardSection("Item Recovery","art","Artwork",r.img?'<img data-recovery-art src="'+esc(r.img)+'" alt="" style="width:100%;max-height:160px;object-fit:contain">':"")+(r.description?'<div data-recovery-description style="padding:3px">'+(r.description.startsWith("<p>")?r.description:esc(r.description))+'</div>':"")+cardSection("Item Recovery","Assignments","Assignments",row);
- return '<div style="border:1px solid '+color+';border-radius:4px;overflow:hidden"><details open data-sym-card="Item Recovery" data-sym-section="body"><summary style="background:'+color+';color:white;padding:4px;cursor:pointer"><b>Item Recovery</b><span style="float:right">'+r.remaining+' of '+r.quantity+' available</span><div>'+title+'</div><div style="font-size:11px">'+esc(r.context)+'</div>'+(r.discoverer?'<div style="font-size:11px">Discovered by '+esc(r.discoverer)+'</div>':"")+'</summary>'+body+'</details><div data-recovery-controls data-remaining="'+(r.pending?0:r.remaining)+'" style="display:flex;gap:3px;align-items:center;padding:3px"></div><small data-recovery-hint></small>'+(r.pending?'<div>Transfer pending — GM retry required</div>':"")+'</div>';
+ const title='<a data-recovery-title style="text-decoration:underline;cursor:pointer;font-weight:700;flex:1;min-width:0">'+esc(r.title)+'</a><span data-recovery-title-controls style="display:flex;gap:3px;flex:none"></span>';
+ const body=cardSection("Item Recovery","art","Artwork",r.img?'<img data-recovery-art src="'+esc(r.img)+'" alt="" style="width:100%;max-height:160px;object-fit:contain">':"")+(r.description?'<div data-recovery-description style="padding:3px">'+(r.description.startsWith("<p>")?r.description:esc(r.description))+'</div>':"")+cardSection("Item Recovery","Powers","Powers",r.powers??"")+cardSection("Item Recovery","Assignments","Assignments",row);
+ return '<div style="border:1px solid '+color+';border-radius:4px;overflow:hidden"><details open data-sym-card="Item Recovery" data-sym-section="body"><summary style="background:'+color+';color:white;padding:4px;cursor:pointer"><b>Item Recovery</b><span style="float:right">'+r.remaining+' of '+r.quantity+' available</span><div style="display:flex;align-items:center;gap:4px;clear:both">'+title+'</div><div style="font-size:11px">'+esc(r.context)+(r.value!==undefined&&r.value!==null&&String(r.value)!==""?' · '+(r.concealed?'Apparent value: ':'Estimated value: ')+esc(r.value)+' thaler':'')+'</div>'+(r.discoverer?'<div style="font-size:11px">Discovered by '+esc(r.discoverer)+'</div>':"")+'</summary>'+body+'</details><div data-recovery-controls data-remaining="'+(r.pending?0:r.remaining)+'" style="display:flex;gap:3px;align-items:center;padding:3px"></div><small data-recovery-hint></small>'+(r.pending?'<div>Transfer pending — GM retry required</div>':"")+'</div>';
 
 }
 export const recovery=registry;

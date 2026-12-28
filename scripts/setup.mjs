@@ -13,7 +13,7 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = "1.1.32";
+const VERSION = globalThis.game?.modules?.get(ID)?.version || "1.1.32";
 let catalogPromise, artworkCatalogPromise, consolePoolCatalog, consolePools, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false,sessionReady=false,findIndex;
 
 function flags(values) { return {[ID]: values}; }
@@ -209,7 +209,7 @@ function refreshGuideHTML(before,c) {
   if(typeof before!=="string")return before;
   let clean=stripGuideArchives(before);
   // v37 reorganizes the managed guide blocks by tab. Preserve sibling GM notes.
-  if(c.html.includes("v1.1.32 · GM USER GUIDE")||c.html.includes("v1.1.30 / PACKAGE v47")||c.html.includes("v1.1.29 / PACKAGE v46")||c.html.includes("v1.1.28 / PACKAGE v45")||c.html.includes("v1.1.26 / PACKAGE v43")||c.html.includes("v1.1.25 / PACKAGE v42")||c.html.includes("v1.1.24 / PACKAGE v41")||c.html.includes("v1.1.23 / PACKAGE v40")||c.html.includes("v1.1.22 / PACKAGE v39")||c.html.includes("v1.1.21 / PACKAGE v38")||c.html.includes("v1.1.20 / PACKAGE v37")){
+  if(/v1\.1\.(?:2[0-9]|[3-9][0-9]) (?:\/ PACKAGE v\d+|· GM USER GUIDE)/.test(c.html)){
     if(clean.startsWith(c.html))return clean;
     const first=/^\s*<div\b[^>]*>/i.exec(clean);
     if(first && /v1\.1\.\d+ (?:\/ PACKAGE v\d+|· GM USER GUIDE)/.test(clean)){
@@ -372,7 +372,7 @@ async function refreshManagedPages(entry,cards) {
       const before=page.text?.content,after=refreshGuideHTML(before,c);
       const update={_id:page.id};
       if(typeof after==="string" && before!==after)update["text.content"]=after;
-      if(c.html.includes("v1.1.32 · GM USER GUIDE")||c.html.includes("v1.1.30 / PACKAGE v47")||c.html.includes("v1.1.29 / PACKAGE v46")||c.html.includes("v1.1.28 / PACKAGE v45")||c.html.includes("v1.1.26 / PACKAGE v43")||c.html.includes("v1.1.25 / PACKAGE v42")||c.html.includes("v1.1.24 / PACKAGE v41")||c.html.includes("v1.1.23 / PACKAGE v40")||c.html.includes("v1.1.22 / PACKAGE v39")||c.html.includes("v1.1.21 / PACKAGE v38")||c.html.includes("v1.1.20 / PACKAGE v37")){if(page.name!==c.title)update.name=c.title;if(page.sort!==c.guidePage*100000)update.sort=c.guidePage*100000;}else if(c.guidePage===4 && page.name==="04 — Individual Travel Actions")update.name=c.title;
+      if(/v1\.1\.(?:2[0-9]|[3-9][0-9]) (?:\/ PACKAGE v\d+|· GM USER GUIDE)/.test(c.html)){if(page.name!==c.title)update.name=c.title;if(page.sort!==c.guidePage*100000)update.sort=c.guidePage*100000;}else if(c.guidePage===4 && page.name==="04 — Individual Travel Actions")update.name=c.title;
       if(Object.keys(update).length>1)updates.push(update);
       continue;
     }
@@ -654,6 +654,6 @@ Hooks.on("updateActor",(_actor,changes)=>{if(changes&&"name" in changes)invalida
 Hooks.once("ready",async()=>{
   invalidateEncounterActors();
   sessionReady=false;findIndex=undefined;
-  game.modules.get(ID).api={install,importItems,launch,pageFor,tableFor,getPoolsForConsole,getCorruptionCatalog,getCardForConsole,getItemLinkForCard,placeItemLinkInHeader,linkEncounterActors,countEncounterActorMatches,getEncounterActorRevision,decorateEncounterScaling,scalingConfig,openActorAudit,actorAuditStatus};
+  game.modules.get(ID).api={install,importItems,launch,pageFor,tableFor,getPoolsForConsole,getCorruptionCatalog,getCardForConsole,getItemLinkForCard,syncIdentificationCorruption:async(effect,open)=>(await import("./console.mjs")).syncIdentificationCorruption(effect,open),placeItemLinkInHeader,linkEncounterActors,countEncounterActorMatches,getEncounterActorRevision,decorateEncounterScaling,scalingConfig,openActorAudit,actorAuditStatus};
   await automaticInstall();
 });

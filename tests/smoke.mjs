@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import assert from "node:assert/strict";
 const ID="symbaroum-adventure-console", base=new URL("../",import.meta.url);
 const data=JSON.parse(await fs.readFile(new URL("data/catalog.json",base),"utf8"));
+const associationData=JSON.parse(await fs.readFile(new URL("data/identity-associations.json",base),"utf8"));
 const identityData=JSON.parse(await fs.readFile(new URL("data/hidden-identities.json",base),"utf8"));
 const itemData=JSON.parse(await fs.readFile(new URL("data/item-catalog.json",base),"utf8"));
 // Remove old reference archives, including nested details, without
@@ -105,7 +106,7 @@ const shipped40=JSON.parse(await fs.readFile(new URL("tools/guide-v40.json",base
 for(const [id,old] of Object.entries(shipped40)){const c=data.cards[id];assert.equal(refreshGuide(old.html+note,c).replace(/>\s+<p>My GM notes/,'><p>My GM notes'),(c.html+note).replace(/>\s+<p>My GM notes/,'><p>My GM notes'),id+" v40 to v41 retains GM notes");}
 let seq=0;
 function doc(type,x,parent) {
-  const d={...x,id:String(++seq),async update(changes){Object.assign(d,changes);},getFlag:(ns,k)=>x.flags?.[ns]?.[k]};
+  const d={...x,id:String(++seq),async update(changes){for(const [k,v] of Object.entries(changes)){if(k.includes(".")){let a=d;const path=k.split(".");const end=path.pop();for(const q of path)a=a[q]??={};if(end.startsWith("-="))delete a[end.slice(2)];else a[end]=structuredClone(v);}else d[k]=structuredClone(v);} },getFlag:(ns,k)=>d.flags?.[ns]?.[k]};
   d.uuid=parent?parent.uuid+"."+type+"."+d.id:type+"."+d.id;
   if(type==="JournalEntry") d.pages=[];
   if(type==="RollTable") d.results=[];
@@ -130,7 +131,7 @@ function doc(type,x,parent) {
 }
 const callbacks={};
 globalThis.Hooks={once:(k,fn)=>callbacks[k]=fn,on:(k,fn)=>callbacks[k]=fn};
-globalThis.game={user:{isGM:true,id:"GM"},users:{activeGM:{id:"GM"}},release:{generation:13},system:{id:"symbaroum",version:"6.1.6"},items:[],modules:new Map([[ID,{}]]),journal:[],tables:[],folders:[],macros:[],settings:{v:"",register(){},get(){return this.v},async set(a,b,v){this.v=v;}}};
+globalThis.game={user:{isGM:true,id:"GM"},users:Object.assign([{id:"GM",isGM:true,active:true}],{activeGM:{id:"GM"},get(id){return this.find(u=>u.id===id)}}),release:{generation:13},system:{id:"symbaroum",version:"6.1.6"},items:[],modules:new Map([[ID,{}]]),journal:[],actors:[],tables:[],folders:[],macros:[],settings:{v:"",register(){},get(){return this.v},async set(a,b,v){this.v=v;}}};
 globalThis.CONST={TABLE_RESULT_TYPES:{TEXT:"text"},JOURNAL_ENTRY_PAGE_FORMATS:{HTML:1}};
 for(const [name,collection] of [["Folder","folders"],["JournalEntry","journal"],["RollTable","tables"],["Macro","macros"]]) globalThis[name]={async create(x){const v=doc(name,x);game[collection].push(v);return v;}};
 function applyItemUpdate(it,u){
@@ -159,7 +160,7 @@ globalThis.Image=class {
 let failFirstFetch=true;
 globalThis.fetch=async(url)=>{
  if(failFirstFetch && url.endsWith("/catalog.json")){failFirstFetch=false;assert.equal(game.macros.length,2,"recovery launchers created before catalog fetch");return {ok:false,status:503};}
- return {ok:true,json:async()=>structuredClone(url.endsWith("hidden-identities.json")?identityData:url.endsWith("item-catalog.json")?itemData:data)};
+ return {ok:true,json:async()=>structuredClone(url.endsWith("identity-associations.json")?associationData:url.endsWith("hidden-identities.json")?identityData:url.endsWith("item-catalog.json")?itemData:data)};
 };
 const OLD="symbaroum-travel-console";
 const oldJ=await JournalEntry.create({name:"Books",flags:{[OLD]:{kind:"journal",sheet:"Books"},world:{old:true}}});
@@ -174,13 +175,13 @@ await callbacks.ready();
 assert.equal(game.macros.length,0,"secondary GMs never race the active GM");
 game.users.activeGM={id:"GM"};
 await callbacks.ready();
-assert.equal(game.settings.v,"1.1.31","first-run retry after catalog interruption completes automatically");
+assert.equal(game.settings.v,"1.1.32","first-run retry after catalog interruption completes automatically");
 assert.equal(failFirstFetch,false);
 console.log("PASS: player and secondary GM skip startup writes; active GM installs without dialog, retries HTTP failure, and tolerates a missing image.");
 const api=game.modules.get(ID).api;
 const {patchFindItemLink}=await import(new URL("scripts/item-links.mjs",base));
 assert.equal(game.journal.filter(j=>!j.getFlag(ID,"identityTemplate")).length,35);assert.equal(game.journal.filter(j=>j.getFlag(ID,"identityTemplate")).length,31); assert.equal(game.tables.length,45);
-assert.equal(game.macros.length,3); assert.equal(game.folders.length,13);
+assert.equal(game.macros.length,3); assert.equal(game.folders.length,16);
 assert.equal(game.journal.slice(1).filter(j=>!j.getFlag(ID,"identityTemplate")).flatMap(j=>j.pages).length,1949);
 assert.equal(game.tables.slice(1).flatMap(t=>t.results).length,2228);
 assert.equal(oldJ.pages.length,0); assert.equal(oldT.results.length,0);
@@ -206,7 +207,7 @@ for(const [key,rows] of Object.entries(data.pools)){
     if(c.img){assert.ok(v.description.includes(chosen));assert.ok(p.text.content.includes(chosen));}
   }
 }
-assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")==="findItem").length,608);assert.equal(game.items.filter(i=>i.getFlag(ID,"identityTemplate")).length,31);assert.equal(game.items.filter(i=>i.getFlag(ID,"stigmaTemplate")).length,data.corruption.filter(e=>e.kind==="stigma").length);
+assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")==="findItem").length,608);assert.equal(game.items.filter(i=>i.getFlag(ID,"identityTemplate")).length,associationData.entries.length*3+1);assert.equal(game.items.filter(i=>i.getFlag(ID,"stigmaTemplate")).length,data.corruption.filter(e=>e.kind==="stigma").length);
 let linkedPages=0,linkedResults=0;
 for(const j of game.journal.filter(j=>!j.getFlag(ID,"identityTemplate")))for(const p of j.pages){
  const cid=p.getFlag(ID,"cardId"),item=game.items.find(x=>x.getFlag(ID,"cardId")===cid);
@@ -277,7 +278,7 @@ assert.equal(archivePage.text.content,data.cards["GM User Guide:05a"].html+note+
 assert.equal(renamedActions.name,data.cards["GM User Guide:04"].title);assert.equal(renamedActions.text.content,data.cards["GM User Guide:04"].html+note);
 assert.equal(olderPage.text.content,data.cards["GM User Guide:02"].html+note);
 assert.equal(currentPage.text.content,data.cards["GM User Guide:05b"].html);
-assert.equal(game.settings.v,"1.1.31");
+assert.equal(game.settings.v,"1.1.32");
 assert.equal(guide.pages.length,13);
 console.log("PASS: automatic v1.1.7→v1.1.31 startup removes previously archived guide pages without removing GM notes or adding documents.");
 
@@ -290,7 +291,7 @@ const legacyLauncher=game.macros.find(m=>m.getFlag(ID,"kind")==="consoleMacro");
 await api.install({confirmed:true});
 assert.equal(snapshot(),prior);
 assert.deepEqual([...game.journal,...game.tables,...game.items,...game.macros,...game.folders].filter(d=>d.getFlag(ID,"kind")).map(d=>d.id).sort(),newIDs);
-assert.equal(game.settings.v,"1.1.31");
+assert.equal(game.settings.v,"1.1.32");
 assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")==="findItem").length,608);
 assert.equal(game.tables.filter(t=>t.getFlag(ID,"kind")==="table").length,44);
 assert.equal(game.journal.filter(j=>j.getFlag(ID,"kind")==="journal").length,34);

@@ -95,3 +95,10 @@ When an encounter or misfortune produces an ongoing effect, enter it under [Dise
 Choose region and habitat, set the guide and Bushcraft requirement, then resolve the travel day. The opening card identifies the guide, location and relevant scores. Orientation shows success or failure; a triggered misfortune appears with its follow-up. At the end, review generated events and any corruption or dying warnings. The date is in the card header, so there is no separate next-day line.
 
 Use GM Tools → Card Management to remember expanded artwork and individual card sections.
+
+
+### Day boundaries
+
+Travel, search and downtime start and end cards use contrasting colors and distinct icons, without unrelated artwork. The expedition day and relevant activity count remain visible.
+
+![Start and end of travel, search and downtime](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/identification-redesign/assets/guide/identity/day-boundaries.png)

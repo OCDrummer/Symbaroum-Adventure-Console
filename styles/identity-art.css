@@ -1,0 +1,2 @@
+/* Mundane inventory and card art is intentionally quieter than the revealed source. */
+img[src*="/assets/symbaroum/mundane/"] { filter: saturate(.65) contrast(.92) brightness(.95); }

@@ -105,3 +105,12 @@ test("highest possessed identification ability and default costs",async()=>{
  assert.deepEqual(methods(a),[{name:"Witchsight",level:"master",attribute:"vigilant",cost:"1d6"},{name:"Loremaster",level:"adept",attribute:"cunning",cost:"0"},{name:"Ask GM",level:"",attribute:"",cost:"0"}]);
  assert.deepEqual(methods({items:[]}).map(m=>m.name),["Ask GM"]);
 });
+
+
+test("Witchsight consumes temporary corruption and calculates the normal threshold consequence",async()=>{
+ const {corruptionConsequences}=await import("../scripts/identification.mjs");
+ assert.deepEqual(corruptionConsequences({temp:0,perm:0,res:10},1,4),{after:{temp:1,perm:0,res:10},consequence:0,threshold:5});
+ assert.deepEqual(corruptionConsequences({temp:2,perm:1,res:9},2,3),{after:{temp:4,perm:4,res:9},consequence:3,threshold:5});
+ assert.deepEqual(corruptionConsequences({temp:4,perm:2,res:10},1,2),{after:{temp:5,perm:4,res:10},consequence:2,threshold:5});
+ assert.throws(()=>corruptionConsequences({temp:0,perm:0,res:0},1),/valid corruption/);
+});

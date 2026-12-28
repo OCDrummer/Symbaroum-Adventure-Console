@@ -6,6 +6,12 @@ let activeDialog;
 let launching=false,closing=false,closePending=null;
 let operationInProgress=false;
 let activeChatAction=null,actorUpdateHook=null;
+export async function syncIdentificationCorruption(effect,open=false){
+ if(!game.user.isGM)return false;
+ if(!activeChatAction&&open&&!activeDialog)await launch();
+ if(!activeChatAction)return false;
+ return activeChatAction({identificationCorruption:effect});
+}
 export async function handleV38ChatAction(data){if(!activeDialog){await launch();}if(!activeChatAction)throw Error("Open the Adventure Console as GM.");return activeChatAction(data);}
 // The existing hotbar launcher doubles as a toggle. Installation work is
 // unnecessary while a console is open, opening, closing or saving.
@@ -1276,9 +1282,10 @@ async function finishGeneratedDay(kind){
  await incrementDay(kind);
 }
 async function completeExpeditionDay(kind){
+ if(kind==='downtime')await chat(compactCard("Downtime Start","START OF DOWNTIME — EXPEDITION DAY "+currentDay(),'<div>Downtime Day '+(expedition.dayCounts.consecutive+1)+' · Daily condition resolution</div>'),null,true);
  const start=expedition.history.length;await advanceDailyEffects();
  const changes=expedition.history.slice(start).filter(e=>['condition','corruption','stigma','health'].includes(e.kind));
- if(kind==='downtime'){record({kind:'downtime',title:'Downtime — Conditions Resolved'});await chat(compactCard("Downtime","DOWNTIME — EXPEDITION DAY "+currentDay(),'<div>Consecutive: '+(expedition.dayCounts.consecutive+1)+' · Total: '+(expedition.dayCounts.downtime+1)+'</div>'+cardSection("Downtime","Changes",changes.length?changes.length+' changes':'No condition or corruption changes',changes.map(e=>'<div>'+esc(e.actorName??'')+' · '+esc(e.detail?.summary??e.title)+'</div>').join(''))+(!changes.length?'<div>No condition or corruption changes.</div>':''),{color:"#66845a",always:riskWarnings()}),null,true);}
+ if(kind==='downtime'){record({kind:'downtime',title:'Downtime — Conditions Resolved'});await chat(compactCard("Downtime","END OF DOWNTIME — EXPEDITION DAY "+currentDay(),'<div>Consecutive: '+(expedition.dayCounts.consecutive+1)+' · Total: '+(expedition.dayCounts.downtime+1)+'</div>'+cardSection("Downtime","Changes",changes.length?changes.length+' changes':'No condition or corruption changes',changes.map(e=>'<div>'+esc(e.actorName??'')+' · '+esc(e.detail?.summary??e.title)+'</div>').join(''))+(!changes.length?'<div>No condition or corruption changes.</div>':''),{color:"#66845a",always:riskWarnings()}),null,true);}
  if(expedition.pendingDay)await chat(compactCard(kind==='travel'?"Travel End":"Search End","DAY "+currentDay()+" COMPLETE",esc(titleCase(kind))+' · '+changes.length+' daily changes',{always:riskWarnings()}));
  await incrementDay(kind);
 }
@@ -1520,7 +1527,11 @@ async function runHealthAction(act,config){
  }
  if(act==='externalCorruption'){
    const uuid=config.actorUuid,before=config.before,after=config.after;expedition.health[uuid]={...healthState(uuid),...after,mode:'sheet',observed:{temp:after.temp,perm:after.perm,res:after.res}};
-   const warned=await thresholdCard(uuid,before,after,[],0,'External sheet change',true);if(!warned)record({kind:'corruption',title:healthName(uuid)+' — External sheet change',detail:{actorUuid:uuid,summary:changeText(before,after),before,after}});
+   const effect=config.identification;const reason=effect?'Witchsight identification':'External sheet change';
+   const warned=await thresholdCard(uuid,before,after,[],effect?.consequence??0,reason,!effect,effect?'Identification':undefined);if(!warned)record({kind:'corruption',title:healthName(uuid)+' — '+reason,detail:{actorUuid:uuid,summary:changeText(before,after),before,after}});
+   if(effect)(expedition.identificationCorruptionReceipts??={})[effect.id]=true;
+   // Preserve the current sheet values if the GM reviews a historic cost later.
+   if(effect){const current=sheetHealth(actorByUUID(uuid));expedition.health[uuid]={...expedition.health[uuid],...current,observed:{temp:current.temp,perm:current.perm,res:current.res}};}
    await expireStigmas(expedition.elapsedDays,uuid,before);await saveExpedition(true);return;
  }
  if(act==='healthChange'){
@@ -2040,6 +2051,15 @@ progress=(text,fraction=null)=>{status.classList.remove('ac-error');status.textC
    // Chat controls remain actionable after console close/reopen; suggestions are
    // persisted and can only be accepted once.
    activeChatAction=async data=>{
+      if(data.identificationCorruption){
+        const effect=data.identificationCorruption,uuid=effect.actorUuid;
+        if(busy||interrupted||!partyActors().some(a=>a.uuid===uuid))return false;
+        if(expedition.identificationCorruptionReceipts?.[effect.id])return true;
+        const actor=actorByUUID(uuid),h=healthState(uuid),v=sheetHealth(actor);
+        if(h.mode!=='sheet'||v.temp===null||v.perm===null||v.res===null){ui.notifications.warn('Corruption was applied to the character sheet. Link this character and adopt sheet values before reviewing.');return false;}
+        await runUiHealth('externalCorruption',{actorUuid:uuid,before:{...h,...effect.before},after:{...v,...effect.after},identification:effect});
+        return !!expedition.identificationCorruptionReceipts?.[effect.id];
+      }
       if(data.card)return openGuidePage(data.card);
       if(data.stigmaDrop){const config=await chooseStigma(data.stigmaDrop.actorUuid,null,data.stigmaDrop.catalogId);if(config)await runUiHealth('stigmaAssign',config);return;}
       if(data.transform){const uuid=data.transform,h=expedition.health[uuid];if(!h?.transformed||!h.transformation)return;const chosen=await promptDialog('Choose Transformation — '+healthName(uuid),'<label>Transformation<select id="vTransform">'+opt([['random','Reroll Random Transformation'],...transformationLibrary.map(e=>[e.id,e.title])],h.transformation.catalogId??'random')+'</select></label>',r=>r.querySelector('#vTransform').value);if(chosen)await runUiHealth('transformationSelect',{actorUuid:uuid,choice:chosen});return;}

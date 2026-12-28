@@ -120,7 +120,7 @@ console.log('PASS: all 11 regional water profiles and nine settlement cards pres
 const pools=Object.fromEntries(Object.entries(d.pools).map(([k,rs])=>[k,rs.map(r=>({...r,html:d.cards[r.cardId].html}))]));
 // Test the real console action function before constructing the Dialog.
 // Stubs are limited to Foundry services and the HTML template boundary.
-const instrument=source.replace(/^import[^\n]*\n/gm,"").replace('export const hasConsoleSession=','const hasConsoleSession=').replace('export async function handleV38ChatAction','async function handleV38ChatAction').replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {conditionActions:id=>{editingCondition=id;return selectedConditionActions();},run,setToughnessDamage:(id,config)=>{const c=expedition.conditions.find(c=>c.id===id);c.toughnessDamage=parseToughnessDamage(config.mode,config.formula,config.apply,config.actorUuid);if(config.actorUuid)c.actorUuid=config.actorUuid;return saveExpedition();},archiveHistory,completeHistory,rosterSearchHTML,parseToughnessDamage,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation,requiredBushcraftLabel,runRecoverable,activateSite,undoRuin,resolveCondition,reconcileDiscardedSheetSteps,queueLoss:(id,loss)=>queueConditionLoss(expedition.conditions.find(c=>c.id===id),loss),clearLoss:id=>clearConditionLoss(expedition.conditions.find(c=>c.id===id)),getExpedition:()=>structuredClone(expedition),getInterrupted:()=>structuredClone(interrupted),rosterHTML,partyActors,savePrefs,clearHistory,resultHTML,performCleanup,resetExpedition,bindResetSelection,chooseResetSections,ruinsHTML,isFindRecord};\nconst adventureDialog=new Dialog(');
+const instrument=source.replace(/^import[^\n]*\n/gm,"").replace('export const hasConsoleSession=','const hasConsoleSession=').replace('export async function syncIdentificationCorruption','async function syncIdentificationCorruption').replace('export async function handleV38ChatAction','async function handleV38ChatAction').replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {conditionActions:id=>{editingCondition=id;return selectedConditionActions();},run,setToughnessDamage:(id,config)=>{const c=expedition.conditions.find(c=>c.id===id);c.toughnessDamage=parseToughnessDamage(config.mode,config.formula,config.apply,config.actorUuid);if(config.actorUuid)c.actorUuid=config.actorUuid;return saveExpedition();},archiveHistory,completeHistory,rosterSearchHTML,parseToughnessDamage,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation,requiredBushcraftLabel,runRecoverable,activateSite,undoRuin,resolveCondition,reconcileDiscardedSheetSteps,queueLoss:(id,loss)=>queueConditionLoss(expedition.conditions.find(c=>c.id===id),loss),clearLoss:id=>clearConditionLoss(expedition.conditions.find(c=>c.id===id)),getExpedition:()=>structuredClone(expedition),getInterrupted:()=>structuredClone(interrupted),rosterHTML,partyActors,savePrefs,clearHistory,resultHTML,performCleanup,resetExpedition,bindResetSelection,chooseResetSections,ruinsHTML,isFindRecord};\nconst adventureDialog=new Dialog(');
 const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
 Object.assign(globalThis,cards,{itemSettingsHTML,bindItemSettings,identityToolsHTML:()=>"",bindIdentityTools:()=>{},bindStigmaLinks:()=>{},stigmaLink:e=>e.title,embedStigma:async()=>{},deleteStigma:async()=>{},identityCatalog:async()=>({entries:[]}),hiddenDiscovery:async()=>{throw Error("Unexpected hidden discovery")}});
 const execute=new AsyncFunction(instrument+'\nreturn launch();');
@@ -1083,7 +1083,7 @@ console.log('PASS: condition sheet opt-in, persistent new-condition default, unr
 
 {
  const a=sheetActor(),c=disease('A','Weak Disease',12,{sheetLink:linkFor(a),pendingLoss:1});
- const t=await setup({guideActors:[a],expeditionRecord:{conditions:[c]},failChatAt:0});
+ const t=await setup({guideActors:[a],expeditionRecord:{conditions:[c]},failChatAt:1});
  await assert.rejects(t.recoverable('advanceDay'),/Injected/);
  assert.equal(a.system.attributes.strong.total,11);
  assert.equal(t.expedition().conditions[0].day,0);
@@ -1132,12 +1132,12 @@ console.log('PASS: interrupted condition effect reconciles to saved progress on 
  const unique=sheetActor('Boru','BoruA');unique.img='worlds/test/boru.webp';
  const t=await setup({guideActors:[a,b,unique],expeditionRecord:{conditions:records}});
  await t.recoverable('advanceDay');t.done();
- assert.match(t.messages[0].content,/@UUID\[Actor\.BoruA\]\{Boru\}/);
- assert.match(t.messages[0].content,/src="icons\/svg\/mystery-man\.svg"/);
+ assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).content,/@UUID\[Actor\.BoruA\]\{Boru\}/);
+ assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).content,/src="icons\/svg\/mystery-man\.svg"/);
  
  
  
- assert.match(t.messages[0].content,/@UUID\[Actor\.SheetB\]\{Ari\}/);
+ assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).content,/@UUID\[Actor\.SheetB\]\{Ari\}/);
  assert.deepEqual(t.expedition().conditions.map(c=>c.actorUuid),[unique.uuid,undefined,'Actor.Deleted',b.uuid]);
  assert.equal(a.writes.length+b.writes.length+unique.writes.length,0);
 }
@@ -1182,14 +1182,14 @@ console.log('PASS: full Actor UUID labels and guidance; portrait and native link
  const conditions=[disease('strong','Strong Disease',10),disease('spite','Spite Sickness',11),disease('recover','Weak Disease',10,{score:9,status:'Recovering'}),disease('critical','Strong Disease',10,{score:1})];
  const t=await setup({expeditionRecord:{conditions},dice:[['1d20',10],['1d20',11],['1d20',12],['1d20',20]]});
  await t.recoverable('advanceDay');t.done();
- assert.match(t.messages[0].content,/Unavoidable Loss: 1/);
- assert.match(t.messages[0].content,/Roll 1: 10[\s\S]*?✓ Success/);
- assert.match(t.messages[0].content,/Cunning Test · Target 11/);
- assert.match(t.messages[0].content,/Restore 1 attribute point/);
- assert.match(t.messages[0].content,/Recovered/);
+ assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).content,/Unavoidable Loss: 1/);
+ assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).content,/Roll 1: 10[\s\S]*?✓ Success/);
+ assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).content,/Cunning Test · Target 11/);
+ assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).content,/Restore 1 attribute point/);
+ assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).content,/Recovered/);
  
- assert.match(t.messages[0].content,/Calculated loss: 2 \(limited by remaining attribute\)/);
- assert.match(t.messages[0].content,/GM Adjudication/);
+ assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).content,/Calculated loss: 2 \(limited by remaining attribute\)/);
+ assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).content,/GM Adjudication/);
 }
 console.log('PASS: actual automatic dice and targets, manual zero override and reset, Strong Disease unavoidable loss, Spite Sickness Cunning tests, recovery and bounded loss at zero.');
 
@@ -1249,7 +1249,7 @@ function damageActor(name='Ari',uuid='WoundA',current=12,max=15){
 for(const failAt of ['actor','chat']){
  const a=damageActor('Ari','WoundD'),c=disease('wound','Other',null,{score:null,initial:null,toughnessDamage:{mode:'roll',formula:'1d4',apply:true,actorUuid:a.uuid},actorUuid:a.uuid});
  if(failAt==='actor')a.failAfterWound=true;
- const t=await setup({guideActors:[a],expeditionRecord:{conditions:[c]},dice:[['1d4',3]],failChatAt:failAt==='chat'?0:null,failAfterChat:true});
+ const t=await setup({guideActors:[a],expeditionRecord:{conditions:[c]},dice:[['1d4',3]],failChatAt:failAt==='chat'?1:null,failAfterChat:true});
  await assert.rejects(t.recoverable('advanceDay'),/Injected/);assert.equal(a.system.health.toughness.value,9);
  const re=await setup({guideActors:[a],expeditionRecord:t.saved.symbaroumAdventureExpeditionV1,operationRecord:t.saved.symbaroumAdventureOperationV1,operationBaseRecord:t.saved.symbaroumAdventureOperationBaseV1,priorMessages:t.messages});
  await re.recoverable('resume');re.done();assert.equal(a.system.health.toughness.value,9);assert.equal(a.woundWrites,1);assert.equal(re.messages.filter(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).length,1);assert.equal(re.expedition().conditions[0].day,1);
