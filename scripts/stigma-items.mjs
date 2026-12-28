@@ -1,17 +1,21 @@
+import {ensureItemRoot,ensureItemParent} from "./item-hierarchy.mjs";
 const ID="symbaroum-adventure-console";
 const collection=c=>Array.from(c?.contents??c??[]);
 const flag=(d,k)=>d?.getFlag?.(ID,k);
 export function stigmaMaster(id){return collection(globalThis.game?.items).find(x=>flag(x,"stigmaTemplate")===id);}
 export async function installStigmaItems(catalog){
  if(!game.user.isGM||game.system?.id!=="symbaroum")return;
+ const root=await ensureItemRoot(ID);
  let folder=collection(game.folders).find(f=>f.type==="Item"&&flag(f,"stigmaFolder"));
- if(!folder)folder=await Folder.create({name:"Stigmas",type:"Item",flags:{[ID]:{stigmaFolder:true}}});
+ if(!folder)folder=await Folder.create({name:"Stigmas",type:"Item",folder:root.id,flags:{[ID]:{stigmaFolder:true}}});
+ await ensureItemParent(folder,root);
  const updates=collection(game.items).filter(i=>flag(i,"stigmaTemplate")&&!i.name.startsWith("Stigma: ")).map(i=>({_id:i.id,name:"Stigma: "+i.name}));if(updates.length&&Item.updateDocuments)await Item.updateDocuments(updates);
  const data=catalog.filter(e=>e.kind==="stigma").filter(e=>!stigmaMaster(e.id)).map(e=>({name:"Stigma: "+e.title,img:e.img,type:"trait",folder:folder.id,ownership:{default:0},system:{marker:true,description:e.description,reference:"Stigma"},flags:{[ID]:{stigmaTemplate:e.id}}}));
  for(let i=0;i<data.length;i+=20)await Item.createDocuments(data.slice(i,i+20));
  const types=["Weak Disease","Moderate Disease","Strong Disease","Spite Sickness","Glint Infestation","Spite Infestation","Other"];
  let cf=collection(game.folders).find(f=>f.type==="Item"&&flag(f,"conditionFolder"));
- if(!cf)cf=await Folder.create({name:"Conditions",type:"Item",flags:{[ID]:{conditionFolder:true}}});
+ if(!cf)cf=await Folder.create({name:"Conditions",type:"Item",folder:root.id,flags:{[ID]:{conditionFolder:true}}});
+ await ensureItemParent(cf,root);
  const existing=new Set(collection(game.items).map(i=>flag(i,"conditionTemplate")));
  const missing=types.filter(type=>!existing.has(type)).map(type=>({name:"Condition: "+(type==="Other"?"GM Tracked":type),type:"trait",img:"icons/svg/poison.svg",folder:cf.id,ownership:{default:0},system:{marker:true,description:"Drag this GM reference onto a party member's sheet to open the Diseases and Infestations editor. Choose the infection, daily resolution and reveal settings before assigning.",reference:"Condition"},flags:{[ID]:{conditionTemplate:type}}}));
  if(missing.length)await Item.createDocuments(missing);
