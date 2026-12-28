@@ -9,7 +9,7 @@ export function cardPreferences(){
  if(shared.cache&&shared.key===storageKey())return shared.cache;shared.key=storageKey();
  let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey())||"{}");}catch{}
  const user=globalThis.game?.user?.getFlag?.(scope(),KEY)||{};
- return shared.cache={remember:true,expanded:true,hidePrivateRolls:true,rollDetailsExpanded:false,states:{},instances:{},defaults:{},...user,...saved};
+ return shared.cache={remember:true,expanded:true,hidePrivateRolls:true,rollDetailsExpanded:false,states:{},instances:{},defaults:{},...user,...saved,remember:true,hidePrivateRolls:true};
 }
 function save(p){shared.cache=p;try{localStorage.setItem(storageKey(),JSON.stringify(p));}catch{}if(globalThis.game?.user?.setFlag){const u=game.user,ns=scope();shared.queue=shared.queue.catch(()=>{}).then(()=>u.setFlag(ns,KEY,p)).catch(()=>{});}}
 const k=(type,section)=>type+"|"+section;
@@ -32,7 +32,7 @@ export function secondaryResult(label,passed,tooltip,consequence=""){
 export function consolePrivateRolls(content,rolls){
  const list=(Array.isArray(rolls)?rolls:[rolls]).flat().filter(Boolean);
  if(!list.length)return {content};
- if(!cardPreferences().hidePrivateRolls)return {content,rolls:list};
+ // Always suppress GM-only hidden-dice placeholders.
  const detail=list.map(r=>escapeHTML(r.formula??'Roll')+' = '+escapeHTML(r.total??'—')).join(' · ');
  return {content:content+cardSection("Result","Roll details","Roll Details",detail)};
 }
@@ -89,7 +89,7 @@ export function bindCards(root,messageId=null){
    if(e.target.closest("a,button,input,select"))return;
    if(updating||!cardPreferences().remember||!d.dataset.symInstance)return;
    e.preventDefault();const p=cardPreferences(),instances={...p.instances,[d.dataset.symInstance]:{open:!d.open,type:d.dataset.symCard,section:d.dataset.symSection}};
-   save({...p,instances});d.open=!d.open;
+   save({...p,states:{...p.states,[k(d.dataset.symCard,d.dataset.symSection)]:!d.open},instances});d.open=!d.open;
   });
  }
  applyStates(root);

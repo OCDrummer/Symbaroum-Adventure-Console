@@ -17,7 +17,7 @@ export function publicCard(content){
   const title=root.querySelector("[data-recovery-title]")?.textContent??"Recovered Item";
   return {safe:true,content};
  }
- const read=[...root.querySelectorAll("details")].filter(d=>/^read aloud$/i.test(d.querySelector("summary")?.textContent?.trim()??"")).map(d=>d.lastElementChild?.textContent?.trim()??"").filter(Boolean);
+ const read=[...root.querySelectorAll("details")].filter(d=>/^(?:opening\s*[—–-]\s*)?read aloud$/i.test(d.querySelector("summary")?.textContent?.trim()??"")).map(d=>d.lastElementChild?.textContent?.trim()??"").filter(Boolean);
  // Publish just the selected encounter's opening, never the adversary or alternate scenes.
  const suggested=root.querySelector("[data-ac-suggested-scenario]");
  if(suggested){const encounter=[...suggested.querySelectorAll("div,strong,b")].find(e=>e.textContent.trim().toUpperCase()==="ENCOUNTER");const opening=encounter?.nextElementSibling?.textContent?.trim();if(opening)read.push(opening);}
@@ -25,7 +25,7 @@ export function publicCard(content){
  const title=header?.textContent?.trim()??root.querySelector('details[data-sym-section="body"] > summary')?.textContent?.trim()??"Discovery";
  // Only explicitly designated read-aloud text and its illustration. Never copy rich markup, hidden flags, table rolls or links.
  const img=root.querySelector('details[data-sym-section="art"] img')?.getAttribute("src");
- return {safe:false,content:revealedCardHTML(title,read,img)};
+ return {safe:false,content:revealedCardHTML(read.length?"Scene Description":title,read,img)};
 }
 export function registerVisibility(){
  if(globalThis[Symbol.for("symbaroum.visibility.v2")])return;

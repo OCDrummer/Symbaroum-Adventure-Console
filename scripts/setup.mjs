@@ -1,3 +1,6 @@
+import {ensureLauncher,organizeJournals} from "./console-organization.mjs";
+import {registerValuation} from "./value-rolls.mjs";
+import {migrateItemHierarchy} from "./item-hierarchy.mjs";
 import {initializeCurrency} from "./currency.mjs";
 import {migratePrivateRecords} from "./private-records.mjs";
 import {registerNativeDeathSync} from "./death-sync.mjs";
@@ -16,7 +19,7 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = globalThis.game?.modules?.get(ID)?.version || "1.1.34";
+const VERSION = globalThis.game?.modules?.get(ID)?.version || "1.1.35";
 let catalogPromise, artworkCatalogPromise, consolePoolCatalog, consolePools, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false,sessionReady=false,findIndex;
 
 function flags(values) { return {[ID]: values}; }
@@ -414,6 +417,7 @@ async function syncArtwork() {
   return artworkAudit;
 }
 async function ensureMacro(f,kind,name,command) {
+  if(kind==="consoleMacro")return ensureLauncher(ID);
   const existing=game.macros.find(m=>flag(m,"kind")===kind);
   if(existing) {
     if(kind==="consoleMacro" && existing.name==="Symbaroum "+String.fromCharCode(8212)+" Adventure Console") await existing.update({name});
@@ -601,6 +605,8 @@ function automaticInstall() {
         if(installing)await installing;
         // Create the launchers even if catalog loading is interrupted.
         await ensureLaunchers();
+        await organizeJournals(ID);
+        await migrateItemHierarchy(ID);
         const d=await catalog();
         if(old!==VERSION){await migrateHabitatTables(d);await migratePrivateRecords();}
         if(!old || missingContent(d)){
@@ -642,6 +648,7 @@ async function launch() {
   return run();
 }
 registerCards();
+registerValuation();
 registerIdentityContent();
 registerNativeDeathSync(async()=>(await import("./console.mjs")).hasConsoleSession());
 registerStigmaItems(async data=>(await import("./console.mjs")).handleV38ChatAction(data));
@@ -671,7 +678,6 @@ Hooks.on("renderChatMessageHTML",(_message,html)=>{if(game.user.isGM)activateCha
 for(const kind of ["JournalEntry","JournalEntryPage","RollTable","TableResult","Macro","Item"]){
   Hooks.on("delete"+kind,doc=>{if(!(kind==="Item"&&doc?.parent)&&(doc?.getFlag?.(ID,"kind")||doc?.getFlag?.(ID,"cardId"))){sessionReady=false;pages=tables=findIndex=undefined;}});
 }
-for(const hook of ["renderItemSheet","renderItemSheetV2"])Hooks.on(hook,(app,html)=>{const item=app.item??app.document??app.object;if(!item?.getFlag?.(ID,"symbaroumRecoveryV1")?.appraised)return;const root=html?.querySelector?html:html?.[0],field=root?.querySelector("[name=\"system.cost\"]");if(field&&!field.parentElement.querySelector("[data-cost-each]")){const span=document.createElement("span");span.dataset.costEach="1";span.textContent="each";span.style.marginLeft="4px";field.after(span);}});
 for(const event of ["createItem","updateItem"])Hooks.on(event,doc=>{if(!doc?.parent&&doc?.getFlag?.(ID,"kind")==="findItem")findIndex=undefined;});
 Hooks.on("createActor",a=>initializeCurrency(a));
 for(const event of ["createActor","deleteActor"])Hooks.on(event,invalidateEncounterActors);
@@ -679,7 +685,8 @@ Hooks.on("updateActor",(_actor,changes)=>{if(changes&&"name" in changes)invalida
 Hooks.once("ready",async()=>{
   invalidateEncounterActors();
   sessionReady=false;findIndex=undefined;
-  game.modules.get(ID).api={install,importItems,launch,pageFor,tableFor,getPoolsForConsole,getCorruptionCatalog,getCardForConsole,getItemLinkForCard,syncIdentificationCorruption:async(effect,open)=>(await import("./console.mjs")).syncIdentificationCorruption(effect,open),placeItemLinkInHeader,linkEncounterActors,countEncounterActorMatches,getEncounterActorRevision,decorateEncounterScaling,scalingConfig,openActorAudit,actorAuditStatus};
-  await automaticInstall();await initializeCurrency();
+  game.modules.get(ID).api={install,importItems,launch,openPartyRoster:async()=>{if(!sessionReady&&primaryGM())await automaticInstall();return (await import("./console.mjs")).openPartyRoster();},pageFor,tableFor,getPoolsForConsole,getCorruptionCatalog,getCardForConsole,getItemLinkForCard,syncIdentificationCorruption:async(effect,open)=>(await import("./console.mjs")).syncIdentificationCorruption(effect,open),placeItemLinkInHeader,linkEncounterActors,countEncounterActorMatches,getEncounterActorRevision,decorateEncounterScaling,scalingConfig,openActorAudit,actorAuditStatus};
+  await automaticInstall();
+  await initializeCurrency();
 });
 

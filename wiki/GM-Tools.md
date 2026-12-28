@@ -32,11 +32,9 @@ Configure how your campaign handles day completion, party membership, ruins, enc
 
 Choose who may distribute revealed finds. GM assigns benefits a shared party inventory, GM approval lets players request items, and Players claim lets each owner claim available items. The history icon opens your recovered item records. See [Item Recovery and Distribution](Item-Recovery-and-Distribution).
 
-## Card Management
+## Chat card presentation
 
-![Shared card state controls](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.30/assets/guide/V47_Card_Management.png)
-
-Leave **Remember card states** selected to keep the states of card types and individual sections across rolls. Travel Start, Travel End, Search Start and Search End are independent. Use the two global controls to expand or collapse cards, or choose a card type and set its body or artwork default. Warning messages and assignment controls remain accessible. Restore Defaults returns to expanded cards. These preferences also apply to Encounter Console when installed.
+Expand or collapse any card or its individual sections directly in chat. Each existing card retains its own state; the latest choice also becomes the default for new cards of the same type. Artwork, narration, guidance and Roll Details are independent. No separate Card Management settings are needed. Private GM roll placeholders are always suppressed from player chat.
 
 ## Reset Expedition
 
@@ -49,17 +47,14 @@ Under **Item Recovery & Distribution**, choose **Player rolls** or **Auto-roll**
 
 **Identification rolls** controls who initiates the attribute roll. Witchsight corruption is applied to the actual character sheet. When the console is closed, open **Review Corruption** on the GM-only chat card to review thresholds and stigma consequences.
 
-## Keep the console and chat compact
+## Keep the console compact
 
-In Card Management, **Remember card states** keeps your expanded or collapsed choices across same-type cards. Expand All and Collapse All change the presentation, not the underlying results. Enable **Suppress private roll placeholders** to keep console-generated secret dice out of player chat while retaining the actual totals for GM review in Roll details. Deliberately shared narration and normal player rolls are unaffected.
+Under Corruption & Stigma Settings, the three aligned fields govern collection, assignment and Abomination handling. Confirmation and automatic reveal are separate checkboxes. Condition Resolution Settings controls daily reporting and reveal behavior.
 
-Under Corruption & Stigma Settings, choose the Stigma Collection, Stigma Assignment method and Abomination handling from the three aligned fields. The two checkboxes govern confirming temporary corruption clearing and automatically revealing stigmas. Under Condition Resolution Settings, set the daily condition chat detail and the default reveal behavior.
+![Revised party roster](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.35/assets/guide/Compact_Party_Roster.png)
 
+![Recovery and identification controls](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.35/assets/guide/Compact_Item_Recovery.png)
 
-![Set card expansion defaults and control the visibility of private roll placeholders.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.32/assets/guide/Compact_Card_Management.png)
+## Item folder organization
 
-*Set card expansion defaults and control the visibility of private roll placeholders.*
-
-### Card expansion
-
-Use the arrow in a card header to collapse or expand that card. Opening one find does not open every find of that category. In Card Management, choose the default expansion behavior and whether to remember individual cards. Expand All and Collapse All change the section defaults and existing saved choices. Keep important outcomes visible while minimizing detail; disable private dice placeholders to keep player chat clear during GM-only rolls.
+Managed Item folders are grouped beneath **Symbaroum Adventure Console**: Symbaroum Adventure Finds (with its category subfolders), Ordinary Curiosities, Unidentified Mystical Treasures, Unidentified Artifacts, Revealed Relics, Stigmas and Conditions. The updated content installers reparent existing managed folders in place, preserving folder IDs, Item UUIDs and permissions. Personal folders and actor inventory are not moved. Back up the world before upgrading; verify the hierarchy in the Items directory after a full content install or repair.

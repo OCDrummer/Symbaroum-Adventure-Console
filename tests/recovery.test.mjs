@@ -18,6 +18,7 @@ const shared=doc({id:"Shared",uuid:"Item.Shared",documentName:"Item",ownership:{
 globalThis.game={user:gm,users:collection([gm,p,other]),actors:collection(actors),journal:collection(journals),messages:collection(messages),modules:new Map([[AC,{active:true}],[EC,{active:true}]]),settings:{get:()=>mode}};
 globalThis.Hooks={on(){},once(){}};globalThis.foundry={utils:{randomID:()=>"R"+(++count)}};
 globalThis.fromUuid=async uuid=>[a,nonparty,hidden,shared].find(x=>x.uuid===uuid);
+const folders=[];game.folders=collection(folders);globalThis.Folder={create:async data=>{const f=doc(data);folders.push(f);return f;}};
 globalThis.JournalEntry={create:async data=>{const d=doc(data);journals.push(d);return d;}};
 globalThis.ChatMessage={create:async data=>{const d=doc(data);d.author=game.user;messages.push(d);return d;}};
 globalThis.ui={notifications:{warn(){},info(){}}};
@@ -131,4 +132,13 @@ test("reassignment and undo recover after a lost actor deletion response",async(
  const del=dst.deleteEmbeddedDocuments;dst.deleteEmbeddedDocuments=async(t,ids)=>{await del(t,ids);throw Error("Lost undo response");};
  await assert.rejects(recovery.undo(AC,r.id,g.id),/Lost undo response/);assert.equal(destItems.length,0);
  dst.deleteEmbeddedDocuments=del;await recovery.retry(AC,r.id);assert.equal(rec(AC,"durable-move").grants[0].status,"undone");
+});
+
+test("variable price is realized exactly once per acquisition and source remains unchanged",async()=>{
+ game.user=gm;mode="gm";let count=0;globalThis.Roll=class{constructor(formula){assert.equal(formula,"1d20")}async evaluate(){this.total=++count===1?17:9;return this}};
+ const item=doc({id:"Variable",uuid:"Item.Variable",documentName:"Item",name:"Skillet",system:{number:1,cost:"",description:"<p><b>Estimated Value (thaler):</b> [[/roll 1d20]] [[1d20]]</p>"}});const original=fromUuid;globalThis.fromUuid=async uuid=>uuid===item.uuid?item:original(uuid);
+ const before=JSON.stringify(item.system);await recovery.reveal(AC,{key:"variable1",uuid:item.uuid,quantity:2});const record=rec(AC,"variable1");await recovery.assign(AC,record.id,a.uuid,1);await recovery.assign(AC,record.id,a.uuid,1);
+ const copies=rec(AC,"variable1").grants.map(g=>items.find(i=>i.id===g.itemId));
+ assert.deepEqual(copies.map(x=>x.system.cost),["17 each","9 each"]);assert.match(copies[0].system.description,/\[\[\/roll 1d20\]\] 17/);assert.equal(count,2);assert.equal(JSON.stringify(item.system),before);
+ globalThis.fromUuid=original;
 });

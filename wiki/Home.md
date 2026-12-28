@@ -1,6 +1,6 @@
 # Symbaroum Adventure Console: GM Handbook
 
-**For Version 1.1.34 · Foundry VTT 13**
+**For Version 1.1.35 · Foundry VTT 13**
 
 This guide is organized the way you run an expedition, not by technical implementation. Use it during play: choose a tab, follow the steps, and compare your output with the example GM chat cards. The module's reference journals provide additional encounter narration and rules guidance.
 
@@ -51,11 +51,3 @@ Start at [Conditions](Conditions) for the revised compact dashboard, [Party Heal
 
 Start with [GM Tools → Options → Actor Link Audit](Actor-Link-Audit). See [Understanding Chat Cards](Chat-Examples) for rerolls, multiple dangers and expedition day examples.
 
-
-
-### Version 1.1.34 workflows
-
-- [Encounter occurrence and selection](Probability-Habitats-and-Hazards)
-- [Claims, retrieval, identification, currency and appraisals](Item-Recovery-and-Distribution)
-- [Ruins and the last search count](Ruins-and-Excavation)
-- [Card state and roll details](Chat-Examples)

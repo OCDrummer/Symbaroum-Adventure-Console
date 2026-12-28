@@ -1,4 +1,6 @@
-import {pairedValueRolls} from "./value-rolls.mjs";
+import {ensureConsoleFolder} from "./console-organization.mjs";
+import {variableTemplate,pairedValueRolls} from "./value-rolls.mjs";
+import {ensureItemRoot,ensureItemParent} from "./item-hierarchy.mjs";
 import {recovery,itemSettingsHTML,bindItemSettings} from "./recovery.mjs";
 import {escIdentity as esc} from "./identity-model.mjs";
 const ID="symbaroum-adventure-console";
@@ -17,7 +19,7 @@ function nativePlain(type,src,cost,desc){
  const sys={state:"other",number:1,isArtifact:false,power:{},cost:String(cost),description:desc};
  if(type==="weapon")Object.assign(sys,{reference:src.reference??"short",baseDamage:({"short":"1d6","1handed":"1d8","long":"1d8","heavy":"1d10","thrown":"1d6","shield":"1d4","ranged":"1d8","unarmed":"1d4"})[src.reference]??"1d6",bonusDamage:"",attribute:"accurate",qualities:{}});
  if(type==="armor")Object.assign(sys,{reference:src.reference??"light",baseProtection:src.baseProtection==="0"?"0":src.baseProtection==="1d8"||src.baseProtection==="1d10"?"1d8":src.baseProtection==="1d6"?"1d6":"1d4",bonusProtection:"",impeding:src.impeding??0,qualities:{}});
- return sys;
+ return variableTemplate(sys);
 }
 export async function installIdentityContent(){
  const data=await identityCatalog();
@@ -26,7 +28,9 @@ export async function installIdentityContent(){
  const all=list(game.items),byCard=new Map(all.filter(x=>flag(x,"kind")==="findItem").map(x=>[flag(x,"cardId"),x])),byRole=new Map(all.filter(x=>flag(x,"identityRole")).map(x=>[flag(x,"identityTemplate")+":"+flag(x,"identityRole"),x]));
  const legacy=new Map(data.legacy.map(x=>["hidden:"+x.id,x]));
  const additions=[];
- const journalFolder=list(game.folders).find(f=>f.type==="JournalEntry"&&flag(f,"identityFolder"))??await Folder.create({name:"Hidden-Identity Curiosities",type:"JournalEntry",flags:{[ID]:{identityFolder:true}}});
+ const journalRoot=await ensureConsoleFolder(ID,"JournalEntry");
+ const journalFolder=list(game.folders).find(f=>f.type==="JournalEntry"&&flag(f,"identityFolder"))??await Folder.create({name:"Hidden-Identity Curiosities",type:"JournalEntry",folder:journalRoot.id,flags:{[ID]:{identityFolder:true}}});
+ if((journalFolder.folder?.id??journalFolder.folder)!==journalRoot.id)await journalFolder.update({folder:journalRoot.id});
  // Keep the original GM references, including the genuinely mundane skillet.
  for(const e of data.legacy){
   const key="hidden:"+e.id, existing=list(game.journal).find(j=>flag(j,"identityTemplate")===key);
@@ -36,14 +40,15 @@ export async function installIdentityContent(){
  }
  for(const e of data.legacy.filter(e=>e.classification==="Curiosity")){
   const k="hidden:"+e.id,old=all.find(i=>flag(i,"identityTemplate")===k);
-  const item={name:e.publicName,type:"equipment",img:"modules/"+ID+"/assets/symbaroum/hidden-identity/"+e.id+"-unidentified.webp",system:nativePlain("equipment",{},e.value,plain(e.publicName,e.appearance,e.value)),folder:f.ordinary.id,ownership:{default:0},flags:{[ID]:{identityTemplate:k,identityRole:"ordinary"}}};
-  if(old){assertPrivate(old);await old.update({...item,["flags."+ID+".-=hiddenIdentity"]:null});}else additions.push(item);
+  const val=/skillet/i.test(e.publicName)?data.items["Curiosities:7"].system.cost:e.value;
+  const item={name:e.publicName,type:"equipment",img:"modules/"+ID+"/assets/symbaroum/hidden-identity/"+e.id+"-unidentified.webp",system:nativePlain("equipment",{},val,plain(e.publicName,e.appearance,val)),folder:f.ordinary.id,ownership:{default:0},flags:{[ID]:{identityTemplate:k,identityRole:"ordinary"}}};
+  if(old){assertPrivate(old);const patch={folder:f.ordinary.id,["flags."+ID+".identityRole"]:"ordinary",["flags."+ID+".-=hiddenIdentity"]:null};if(/skillet/i.test(e.publicName)&&String(old.system.cost).trim()==="24")patch.system=item.system;await old.update(patch);}else additions.push(item);
  }
  for(const row of data.entries){
   const k=row.association_id, old=legacy.get(k), spec=data.items[row.card_id], master=row.card_id?byCard.get(row.card_id):all.find(i=>flag(i,"identityTemplate")===k&&!flag(i,"identityRole"))??byRole.get(k+":revealed");
   const trueSystem=spec?.system??{state:"other",number:1,cost:String(old.value),isArtifact:/artifact/i.test(old.classification),description:'<p>'+esc(old.appearance)+'</p>',power:old.powers?{"0":{name:old.trueName,action:/^Active/i.test(old.activation)?"A":"P",corruption:old.corruption,description:"<p>"+esc(old.powers)+"</p><p>"+esc(old.activation)+"</p>"}}:{}};
   const pubSystem=nativePlain(row.native_type,trueSystem,row.apparent_value,plain(row.ordinary_name,row.ordinary_description,row.apparent_value));
-  const identity={template:k,type:row.native_type,publicItem:{name:row.ordinary_name,img:row.mundane_art,description:row.ordinary_description,value:row.apparent_value,system:pubSystem},trueItem:{name:row.true_name,img:row.revealed_art,classification:old?.classification??row.category.replace(/s$/,""),value:row.true_value,isArtifact:!!trueSystem.isArtifact,system:trueSystem,nativePowers:trueSystem.power??{},powers:old?.powers,activation:old?.activation,corruption:old?.corruption},journalCard:row.card_id||null,journalUuid:old?list(game.journal).find(j=>flag(j,"identityTemplate")===k)?.uuid:null};
+  const identity={template:k,type:row.native_type,publicItem:{name:row.ordinary_name,img:row.mundane_art,description:row.ordinary_description,value:row.apparent_value,system:pubSystem},trueItem:{name:row.true_name,img:row.revealed_art,classification:old?.classification??row.category.replace(/s$/,""),value:row.true_value,isArtifact:!!trueSystem.isArtifact,system:variableTemplate(trueSystem),nativePowers:trueSystem.power??{},powers:old?.powers,activation:old?.activation,corruption:old?.corruption},journalCard:row.card_id||null,journalUuid:old?list(game.journal).find(j=>flag(j,"identityTemplate")===k)?.uuid:null};
   if(master){assertPrivate(master);if(JSON.stringify(flag(master,"hiddenIdentity"))!==JSON.stringify(identity))await master.update({["flags."+ID+".hiddenIdentity"]:identity,["flags."+ID+".identityRole"]:"revealed",["flags."+ID+".identityTemplate"]:k});}
   else if(!row.card_id)additions.push({name:row.true_name,img:row.revealed_art,type:row.native_type,system:trueSystem,folder:f.revealed.id,ownership:{default:0},flags:{[ID]:{identityTemplate:k,identityRole:"revealed",hiddenIdentity:identity}}});
   else throw Error("Find Item missing; import the find Items first: "+row.card_id);

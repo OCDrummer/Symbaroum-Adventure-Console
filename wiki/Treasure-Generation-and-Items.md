@@ -79,3 +79,4 @@ An expanded result reveals GM-only narration, powers, appearance and value. Clic
 
 A roll of Mystical Treasure or Artifact yields its associated ordinary-looking counterpart. Ordinary curiosity rolls remain ordinary. Concealed replicas are not additional roll-table entries. The source weights and regional find-type probabilities stay unchanged. The GM may share, assign or identify the find from its recovery card, or give the concealed template directly from the Items directory. [Identification walkthrough](Item-Recovery-and-Distribution).
 
+For variable prices, the Items-directory template retains both inline rolls and a blank Cost; only the owned copy receives a realized unit cost. See the [worked example](Item-Recovery-and-Distribution.md#variable-value--source-versus-acquired-copy).

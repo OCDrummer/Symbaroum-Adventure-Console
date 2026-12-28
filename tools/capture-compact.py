@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 data=json.loads((root/'data/catalog.json').read_text()) if (root/'data/catalog.json').exists() else {'pools':{},'cards':{},'corruption':json.loads((root/'data/corruption.json').read_text())}
 pools={k:[{**r,'html':data['cards'][r['cardId']]['html'],'img':data['cards'][r['cardId']].get('img')} for r in v] for k,v in data['pools'].items()}
-js=re.sub(r'^import[^\n]*\n','',(root/'scripts/console.mjs').read_text(),flags=re.M).replace('export async function syncIdentificationCorruption','async function syncIdentificationCorruption').replace('export async function handleV38ChatAction','async function handleV38ChatAction').replace('export const hasConsoleSession','const hasConsoleSession').replace('export async function launch','async function launch')
+js=re.sub(r'^import[^\n]*\n','',(root/'scripts/console.mjs').read_text(),flags=re.M).replace('export async function syncIdentificationCorruption','async function syncIdentificationCorruption').replace('export async function handleV38ChatAction','async function handleV38ChatAction').replace('export const hasConsoleSession','const hasConsoleSession').replace('export async function openPartyRoster','async function openPartyRoster').replace('export async function launch','async function launch')
 with sync_playwright() as pw:
  browser=pw.chromium.launch(args=['--no-sandbox'],executable_path=__import__('os').environ.get('CHROMIUM_PATH'))
  page=browser.new_page(viewport={'width':850,'height':1500},device_scale_factor=1)
@@ -36,7 +36,9 @@ with sync_playwright() as pw:
  page.evaluate("""()=>{let mappings={};game.settings={get:()=>mappings,set:async(_n,_k,v)=>{mappings=structuredClone(v)}};game.actors.push({name:'Skullbiter, Hatchling',uuid:'Actor.Hatchling',id:'Hatchling',sheet:{render(){window.openedActor='Hatchling'}}},{name:'Goblin',uuid:'Actor.Goblin',id:'Goblin'});Object.assign(game.modules.get('symbaroum-adventure-console').api,window.auditAPI);}""")
  cards=re.sub(r'^import[^\n]*\n','',(root/'scripts/cards.mjs').read_text(),flags=re.M).replace('export ','')
  page.add_script_tag(content='(()=>{'+cards+';Object.assign(window,{compactCard,cardSection,cardArtwork,decorateCardHTML,cardSettingsHTML,bindCardSettings,bindCards,secondaryResult,consolePrivateRolls,cardPreferences});})()')
- page.evaluate("""()=>{Object.assign(window,{identityToolsHTML:()=>"",bindIdentityTools:()=>{},itemSettingsHTML:()=>'<label>Distribution Mode <select><option>GM approval</option></select></label>',bindItemSettings:()=>{}})}""")
+ settings=next(l for l in (root/'scripts/recovery.mjs').read_text().splitlines() if l.startswith('export function itemSettingsHTML')).replace('export ','')
+ page.add_script_tag(content='(()=>{const AC="symbaroum-adventure-console",EC="symbaroum-encounter-console",recovery={mode:()=>"approval"};'+settings+';Object.assign(window,{itemSettingsHTML,identityToolsHTML:()=>"",bindIdentityTools:()=>{},bindItemSettings:()=>{}});})()')
+
  entries=data['corruption']
  entries=entries if isinstance(entries,list) else next((v for v in entries.values() if isinstance(v,list) and v and 'id' in v[0]),[])
  page.evaluate("""entries=>{game.items=entries.filter(e=>e.kind==='stigma').map(e=>({uuid:'Item.'+e.id,name:'Stigma: '+e.title,getFlag:(n,k)=>k==='stigmaTemplate'?e.id:null}))}""",entries)
@@ -62,10 +64,12 @@ with sync_playwright() as pw:
  page.locator('.window-app').first.evaluate("e=>e.style.width='600px'")
  snap('orientation','Orientation')
  tab('Exploration');snap('ruin','Ruins');snap('party','Search_Party');snap('station','Stationary')
- tab('GM Tools');snap('corruptionSettings','Corruption_Settings');snap('cardManagement','Card_Management')
+ tab('GM Tools');snap('corruptionSettings','Corruption_Settings');snap('roster','Party_Roster');snap('itemsAdmin','Item_Recovery')
  tab('Conditions');snap('partyHealth','Party_Health');snap('deathTests','Death_Tests');snap('conditions','Conditions');snap('stigmas','Stigmas')
  page.locator('.window-app').first.evaluate("e=>e.style.width='500px'");snap('deathTests','Narrow_Death_Tests')
  assert not page.evaluate('window.captureError'),page.evaluate('window.captureError')
  assert not errors,errors
  browser.close()
 
+
+__import__('subprocess').run([__import__('sys').executable,str(root/'tools/capture-value.py')],check=True)

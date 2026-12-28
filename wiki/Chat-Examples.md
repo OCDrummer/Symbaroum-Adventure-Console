@@ -10,7 +10,7 @@ Read the heading first. Click a card header to expand it. On combined cards, exp
 | Special Terrain | A terrain-only daily result leads to its terrain and, when required, the Vengeful Terrain manifestation. Use the highlighted region. Other events on a mixed day have separate results. |
 | Encounter | Read the scenario suggestion and primary and secondary enemy rows. A fixed one needs no roll. Roll a variable quantity once. Drag the linked Actors to the scene. |
 | Ruin discovery | A site with seven maximum finds starts at seven remaining. Finding two leaves five. Opening the ruin later keeps its progress. |
-| Stationary failure | Check the failed Discreet roll and the habitat result together. A failed test guarantees an encounter; adjudicate the scene, then continue the search. |
+| Stationary failure | Check the failed Discreet roll and the habitat result together. No Encounter ends the check. Continue the search. |
 | Search and conditions | Compare successful tests with the actual finds recovered. Each physical award keeps its own Item link. Read the grouped daily losses by character before applying any manual change. |
 | Direct draws | Drawing a terrain trigger manually shows the raw entry. Use the procedural action if you want automatic follow-ups. |
 
@@ -127,7 +127,7 @@ Travel and search opening/closing banners now identify the expedition day being 
 
 Start of Travel opens the location, guide and Bushcraft details. End of Travel lists orientation and the actual daily events. Start of Search lists the site, remaining finds and stationary check first when applicable. End of Search retains today’s find count and remaining finds in its header. A failed stationary check remains visible even when the body is collapsed. The corruption and dying warnings likewise remain visible. Downtime shows consecutive and total days plus any effects resolved.
 
-Expand Artwork, the main body, encounter descriptions or GM guidance independently. Set defaults and remembered states under **GM Tools → Card Management**.
+Expand Artwork, the main body, encounter descriptions or GM guidance independently. The state of each card is retained and the latest choice becomes the default for that card type.
 
 ## Unidentified find
 
@@ -139,13 +139,3 @@ Travel, search and downtime start and end cards use contrasting colors and disti
 
 ![Start and end of travel, search and downtime](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.32/assets/guide/identity/day-boundaries.png)
 
-
-
-## Encounter occurrence and stationary failure
-![Occurrence check and guaranteed stationary encounter](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.34/assets/guide/Compact_Encounter_Occurrence.png)
-
-A normal standalone check can end clear without selecting a scene. A stationary failure instead shows “Encounter triggered” and an encounter result. Expand Roll Details at the bottom to check the dice.
-
-## Card display preferences
-
-In GM Tools → Chat Card Management, enable Remember card states. Collapse the artwork of an older item card, expand its assignments, and open Roll Details. When another card is posted or the original card updates, those individual sections retain their settings. Players and GMs have independent saved states. New Roll Details start collapsed. Expand All and Collapse All override saved section states; Restore Defaults restores the normal expanded body and collapsed roll footer. Critical warnings remain visible.

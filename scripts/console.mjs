@@ -18,6 +18,12 @@ export async function handleV38ChatAction(data){if(!activeDialog){await launch()
 // The existing hotbar launcher doubles as a toggle. Installation work is
 // unnecessary while a console is open, opening, closing or saving.
 export const hasConsoleSession=()=>!!(activeDialog||launching||closing||closePending||operationInProgress);
+export async function openPartyRoster(){
+ if(!activeDialog)await launch();
+ const root=activeDialog?.element?.[0]??activeDialog?.element;
+ root?.querySelector?.('[data-act="manageParty"]')?.click();
+ activeDialog?.bringToTop?.();
+}
 export async function launch(){
 if(launching||closing||closePending)return;
 if(operationInProgress){activeDialog?.bringToTop?.();ui.notifications.warn('Adventure Console: wait for the current operation to finish before closing.');return;}
@@ -246,7 +252,7 @@ function decorateSuggestedScenario(content,n,journalMarkup,waterRegion=null){
  let highlighted=false;
  let html=content.replace(scene,(whole,open,style,rest,label)=>{
    highlighted=true;
-   return open+style.replace(/;?$/,';')+'background-color:#f5eac9;border:2px solid #99762f;'+rest.replace(/>\s*$/, ' data-ac-suggested-scenario="'+n+'">')+label.replace(/<\/(?:div|strong)>$/i,m=>badge+m);
+   return open+style.replace(/;?$/,';')+'background-color:#f5eac9;border:2px solid #99762f;'+rest.replace(/>\s*$/, ' data-ac-suggested-scenario="'+n+'">')+label.replace(/(>)[^<>]*(<\/(?:div|strong)>)$/i,(_m,a,b)=>a+"Scenario "+n+" — Suggested"+b);
  });
  const guide='<div style="font-size:11px;margin-bottom:5px;">Read the opening if provided. Use the suggested scenario or choose another as appropriate. Pair its encounter and threat if indicated or provoked; combat is not automatic. Choose Experienced or Veteran quantities if opposition engages.</div>';
  // Preserve all four scenes. Replace only standard procedural boilerplate,
@@ -833,7 +839,7 @@ ${[['confirmActive','Confirm Clearing a Ruin with Finds Remaining'],['confirmExh
 ${section('encounterSettings','Encounter Settings',`<label><input type="checkbox" id="disposition" ${checked(prefs.disposition)}>Suggest Disposition</label>${field('scaleMode','Encounter Scaling (Optional House Rule)',sel('scaleMode',[['off','Disabled'],['party','Scale by Party Size'],['custom','Custom Multiplier']],prefs.scaleMode))}<div id="scalePartyField">${field('scaleSize','Party Size Override (1–30)',inp('scaleSize',prefs.scaleSize,'type="number" min="1" max="30" placeholder="Use Saved Party"'))}</div><div id="scaleCustomField">${field('scaleMultiplier','Custom Multiplier (0.1–10)',inp('scaleMultiplier',prefs.scaleMultiplier,'type="number" min="0.1" max="10" step="any"'))}</div><small id="scalePreview"></small>`,false)}
 ${section('corruptionSettings','Corruption & Stigma Settings',`<div class="ac-settings-grid">${field('stigmaCollection','Stigma Collection',sel('stigmaCollection',[['','All'],['Published','Published'],['Homebrew','Original']],prefs.stigmaCollection))}${field('stigmaAssignment','Stigma Assignment',sel('stigmaAssignment',[['suggest','Approval'],['auto','Random'],['manual','Manual']],prefs.stigmaAssignment))}${field('transformationMode','Abomination',sel('transformationMode',[['suggest','Approval'],['manual','Manual']],prefs.transformationMode))}</div><div class="ac-row ac-wrap"><label><input id="confirmTemp" type="checkbox" ${checked(prefs.confirmTemp)}>Confirm Clearing Temporary Corruption</label><label><input id="autoRevealStigmas" type="checkbox" ${checked(prefs.autoRevealStigmas)}>Auto-reveal Stigmas</label></div>`,false)}
 ${section('conditionSettings','Condition Resolution Settings',`${field('dailyChat','Daily Condition Chat',sel('dailyChat',[['changes','Changes & Failures'],['all','All Resolutions']],prefs.dailyChat))}<label><input id="autoRevealConditions" type="checkbox" ${checked(prefs.autoRevealConditions)}>Auto-reveal Conditions</label>`,false)}
-${section('cardManagement','Card Management',cardSettingsHTML(),false)}
+
 ${section('maintenance','Reset and Maintenance',btn('resetExpedition','Reset Expedition','Choose records to reset; sheets, awards and installed content stay unchanged.','ac-destructive'),false)}<input type="checkbox" id="compact" hidden>
 ${section('history','Expedition History',`<label><input type="checkbox" id="historyEnabled" ${checked(expedition.historyEnabled)}>Enable Expedition History</label><div class="ac-grid"><label>Search History<input id="historyQuery" type="search" placeholder="Search..."></label><label>Event Type<select id="historyKind">${opt([['','All Events'],...["travel","search","downtime","result","condition","corruption","stigma","health","ruin"].map(k=>[k,titleCase(k)])],'')}</select></label><label>Character<select id="historyActor"></select></label><label>Source<select id="historySource"></select></label><label><input id="historyIncludeArchives" type="checkbox">Include Archived History</label></div><div class="ac-row ac-inline-buttons ac-history-actions">${btn('exportHistory','Export Expedition Record','Download your saved expedition before clearing history.')}${btn('clearFinds','Clear Finds History','Remove recorded finds only, preserving other activity and excavation progress.','ac-destructive')}${btn('clearHistory','Clear Active History','Clear all recorded history  after confirmation.','ac-destructive')}</div><div id="historyStats"></div><div id="historyList"></div><div class="ac-row">${btn('historyPrev','Previous')}${btn('historyNext','Next')}${btn('historyArchives','View Archives')}${btn('clearArchives','Clear Archives','Permanently remove archived history after confirmation.','ac-destructive')}</div><small>20 entries per page. Older entries are archived automatically in GM-only journals. Export includes active and archived records.</small>`,false)}
 </div></div>`;

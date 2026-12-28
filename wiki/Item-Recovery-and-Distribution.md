@@ -6,7 +6,7 @@ A concealed magical find enters play as an ordinary object. Its real powers, val
 
 1. Generate an artifact, mystical treasure or curiosity in **Treasure Generation**, **Direct Tables**, or an excavation search.
 2. Read the GM's discovery card. An unidentified artifact shows its mundane name and illustration, with the true identity visible only to the GM.
-3. Use the share control to make a safe recovery card available to the players. The GM clicks the title to preview the protected Item and the adjacent book icon to open its journal. Player artwork and title do not open a redundant popup. Drag the title or artwork onto a character sheet when distribution is enabled. Players see only the safe object details; the original source Item and its journal remain GM-only.
+3. Use the share control to make a safe recovery card available to the players. Click the title or artwork to view the Item. Drag the title or artwork onto a character sheet when distribution is enabled. Players see only the safe object details; the original source Item and its journal remain GM-only.
 4. In **GM Tools → Item Recovery & Distribution**, choose the distribution setting.
 
 | Distribution Mode | What happens |
@@ -58,7 +58,7 @@ For direct GM identification, open the Item on the PC sheet and click the eye ic
 1. The GM locates **Worn Steel Ring** in **Items → Unidentified Mystical Treasures** and drops it onto Boru's character sheet. A second ordinary Worn Steel Ring in **Ordinary Curiosities** looks the same.
 2. Boru opens the ring, which is ordinary equipment with an apparent value and no artifact Power tab. He clicks Attempt Identification.
 3. With Witchsight (Novice), Vigilant 12 and a −2 modifier, he needs 10 or less on 1d20. For example, a roll of 8 succeeds. One temporary corruption is incurred.
-4. The GM approves the transformation. Squire’s Ring replaces his Worn Steel Ring, including the revealed value, native Item type and power.
+4. The GM approves the transformation. Squire’s Ring replaces his Worn Steel Ring, including the revealed identity, native Item type and power; the independently realized acquisition cost is retained.
 5. Idogai's separate ring, if any, is unaffected. The GM may conceal Boru's ring again from its Item sheet, but cannot erase information the player already saw.
 
 ![Player-visible Item before and after identification](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.32/assets/guide/identity/recovery-states.png)
@@ -94,26 +94,25 @@ All find categories use the same layout. The GM has the private journal and dist
 ![GM and player recovery card examples for all find categories](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.32/assets/guide/Compact_Recovery_Cards.png)
 
 
-## Manage claims and transfers
+## Variable value — source versus acquired copy
 
-Choose **GM approval**, reveal a Copper Hand Brooch, and have Brackish drag the card to their sheet or choose Claim Item. The request begins with a single amber Pending card. The GM uses the check or cross; the same card becomes Approved or Denied. The original recovery card separately updates the available quantity. A fully claimed card still has the GM gear; player cards never expose the gear or hidden identity preview.
+A variable-value source Item in the Items directory has an empty Cost field. Its description contains a clickable roll followed by an automatic inline roll, for example `[[/roll 1d20]] [[1d20]]`. The first roll is a reference/manual roll; the second is evaluated once on acquisition. The exact same result is copied to the owned Item's Cost field with the suffix “each.” It is not rolled a second time to calculate the cost.
 
-![Claim and identification progression](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.34/assets/guide/Compact_Claim_Identification.png)
+![Source and acquired item, illustrative browser-rendered example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.35/assets/guide/Variable_Value_Example.png)
 
-### Example: five copies, three recipients
+| Field | Items directory source | Brackish's acquired Item |
+|---|---|---|
+| Cost | Empty | 17 each |
+| Number | 1 | 1 |
+| Estimated Value (thaler) | `[[/roll 1d20]] [[1d20]]` | `[[/roll 1d20]] 17` |
 
-For a five-copy recovery, assign Brackish 2, Boru 1 and Arastor 2. The card shows 0/5 available. Open Manage Distribution, select the recorded recipient/stack and Retrieve Item, enter 1 for Brackish, then 1 for Boru. The same card shows 2/5 available. Retrieve Arastor's 2 and Brackish's remaining 1 to reach 5/5. Reassignment moves a complete physical copy, or retrieves and reassigns part of an ordinary stack; a modified, consumed, missing, duplicated, or otherwise unsafe copy requires manual GM correction. A revealed copy remains revealed on retrieval; if the public identities differ, the GM sees a separate recovery record for that copy. Inventory transfers do not undo binding, corruption, or other gameplay effects.
+1. Open the protected source Item. Verify its description contains both inline expressions.
+2. As GM, drag the source title onto Brackish's character sheet; confirm recovery and assignment if prompted. When the item is assigned through a recovery card, the same rule applies.
+3. If the roll returns 17, open the owned item and verify its Cost is 17 each and the description shows the same 17. The source remains unchanged.
+4. Assign a second copy to another character. It receives a separate roll (for example 9 each); moving, retrying or identifying an existing acquired copy does not reroll its realized cost.
 
-![Distribution progression](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.34/assets/guide/Compact_Distribution_Progression.png)
+The `1d20` example demonstrates the format. The Adventure Console's actual Ancient Cook's Skillet uses its catalog formula `1d10+10`; upgrade repair targets the affected installed source, not unrelated fixed-price world items. Fixed-price items retain their stated cost. Quantity does not multiply the unit cost written into the Cost field.
 
-### Currency and appraised values
+## Currency and managing assigned finds
 
-Use GM Tools → Item Recovery & Distribution → **Award Currency**, select the denomination and amount, then reveal and assign or let the player claim the award according to the distribution mode. Every PC has native Equipment entries Currency - Orteg, Currency - Shilling, Currency - Thaler, with missing entries initialized at zero from the existing world Items. Existing balances and manually adjusted amounts are preserved. An award of 12 Shillings for a PC with 8 increases the Shillings entry to 20. Retrieving 5 reduces it to 15; if the funds are insufficient, the GM must resolve it manually. The console never automatically exchanges currencies.
-
-Item appraisals are not money awards. For a find with value formula 1d10+10, an initial assignment rolling 7 records a cost of 17 thaler each. The description retains the original clickable and evaluated inline notation: `[[/roll 1d10+10]] [[1d10+10]]`. Existing fixed costs are not overwritten; identical copies from the same recovery use the stored value. Retrieval and reassignment do not reroll that value.
-
-### Identification outcomes and privacy
-
-The player's original identification request changes from **Attempting Identification — Pending** to **Item Identified — Success** or **Identification Attempt — Unsuccessful**. The success card compares the known name with the identified name and links the replacement inventory Item. On a failed, denied, or mundane attempt the same wording appears: **Identification revealed nothing further.** The GM can review the actual reason privately. A successful player attempt does not expose the true identity to the other players; a GM's deliberate revelation can update the shared recovery card. The GM-only true-identity link previews the protected Item without revealing it.
-
-Private Records in the Adventure Console's Journal folder contains the authoritative recovery, identification and history records. Keep the permissions GM-only. Do not delete these journals to clear chat.
+The GM can award a quantity of Currency – Orteg, Currency – Shilling or Currency – Thaler. Each denomination is tracked separately in the native Equipment entries named `Currency - Orteg`, `Currency - Shilling` and `Currency - Thaler`. Existing balances are preserved; an absent entry starts at zero. An item’s appraised price is never a currency award. In GM Approval mode the player requests a quantity, and the shared claim card updates when the GM approves or denies. Use the GM **Manage Distribution** gear after assignment to review, retrieve or reassign an intact item. No gameplay effects are reversed automatically; inspect warnings and the actual inventory before confirming.

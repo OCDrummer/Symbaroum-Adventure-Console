@@ -1,4 +1,4 @@
-import {pairedValueRolls} from "./value-rolls.mjs";
+import {pairedValueRolls,variableTemplate,diceValue} from "./value-rolls.mjs";
 /* Player-facing Item schema 2. Only package-tagged world and Actor inventory
  * Items are migrated; journal pages, chat and tables are not edited here.
  * Fresh data, stable card IDs, and old power names are bundled together.
@@ -61,7 +61,7 @@ function taggedCard(item,id,allowed){
   const flags=item.flags?.[id]??item._source?.flags?.[id];
   return flags?.kind==="findItem"&&allowed.has(flags.cardId)?flags:null;
 }
-function updatesFor(collection,id,allowed,data){
+function updatesFor(collection,id,allowed,data,world=false){
   const updates=[];
   for(const item of collection??[]){
     const flags=taggedCard(item,id,allowed);
@@ -70,6 +70,14 @@ function updatesFor(collection,id,allowed,data){
     const update={_id:item.id};
     const before=item.system?.description,after=pairedValueRolls(migrateDescription(before,cid,spec.description,version));
     if(after!==before)update["system.description"]=after;
+    if(world&&diceValue.test(String(spec.cost??"").trim())){
+      const cost=String(item.system?.cost??"").trim();
+      if(!cost||cost===String(spec.cost)||cid==="Curiosities:7"&&cost==="24"){
+        const normalized=variableTemplate({...item.system,description:after},spec.cost);
+        if(normalized.cost!==cost)update["system.cost"]=normalized.cost;
+        if(normalized.description!==before)update["system.description"]=normalized.description;
+      }
+    }
     if(version<SCHEMA){
       const current=item.system?.power??{};
       const normalizedName=p=>String(p?.name??"").trim().toLowerCase();
@@ -97,7 +105,7 @@ export async function sanitizeExistingFindItems({id,d}){
   if(game.system?.id!=="symbaroum"||!game.user?.isGM)return {world:0,owned:0,errors:[]};
   const data=await loadFindItemCatalog(id);
   const allowed=new Set(["Curiosities","Mystical Treasures","Artifacts","Books","Monster Trophies","Debris"].flatMap(s=>d.sheets[s]??[]));
-  const world=updatesFor(game.items,id,allowed,data);
+  const world=updatesFor(game.items,id,allowed,data,true);
   for(let i=0;i<world.length;i+=30)await Item.updateDocuments(world.slice(i,i+30));
   // Search only package-tagged Items. Keep quantity, cost, state, bonus,
   // artwork, name and other fields on both world and owned copies.

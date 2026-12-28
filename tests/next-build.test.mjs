@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import {pairedValueRolls,resolveValue} from "../scripts/value-rolls.mjs";
+import {pairedValueRolls} from "../scripts/value-rolls.mjs";
 import {identificationCard} from "../scripts/identification.mjs";
 import {claimHTML} from "../scripts/recovery.mjs";
 test("all eight encounter occurrence gates have exact conditional ranges and no empty result",()=>{

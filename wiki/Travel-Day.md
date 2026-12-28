@@ -94,7 +94,7 @@ When an encounter or misfortune produces an ongoing effect, enter it under [Dise
 
 Choose region and habitat, set the guide and Bushcraft requirement, then resolve the travel day. The opening card identifies the guide, location and relevant scores. Orientation shows success or failure; a triggered misfortune appears with its follow-up. At the end, review generated events and any corruption or dying warnings. The date is in the card header, so there is no separate next-day line.
 
-Use GM Tools → Card Management to remember expanded artwork and individual card sections.
+Expand or collapse artwork and other sections directly in chat; the console remembers the choice.
 
 
 ### Day boundaries
