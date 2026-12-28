@@ -1,3 +1,4 @@
+import {ensureItemRoot,ensureItemParent} from "./item-hierarchy.mjs";
 import {recovery,itemSettingsHTML,bindItemSettings} from "./recovery.mjs";
 import {escIdentity as esc} from "./identity-model.mjs";
 const ID="symbaroum-adventure-console";
@@ -20,7 +21,8 @@ function nativePlain(type,src,cost,desc){
 }
 export async function installIdentityContent(){
  const data=await identityCatalog();
- const folder=async(name,role)=>list(game.folders).find(f=>f.type==="Item"&&flag(f,"identityRole")===role)??Folder.create({name,type:"Item",flags:{[ID]:{identityRole:role}}});
+ const root=await ensureItemRoot(ID);
+ const folder=async(name,role)=>ensureItemParent(list(game.folders).find(f=>f.type==="Item"&&flag(f,"identityRole")===role)??await Folder.create({name,type:"Item",folder:root.id,flags:{[ID]:{identityRole:role}}}),root);
  const f={ordinary:await folder("Ordinary Curiosities","ordinary"),treasure:await folder("Unidentified Mystical Treasures","treasure"),artifact:await folder("Unidentified Artifacts","artifact"),revealed:await folder("Revealed Relics","revealed")};
  const all=list(game.items),byCard=new Map(all.filter(x=>flag(x,"kind")==="findItem").map(x=>[flag(x,"cardId"),x])),byRole=new Map(all.filter(x=>flag(x,"identityRole")).map(x=>[flag(x,"identityTemplate")+":"+flag(x,"identityRole"),x]));
  const legacy=new Map(data.legacy.map(x=>["hidden:"+x.id,x]));
