@@ -120,7 +120,7 @@ console.log('PASS: all 11 regional water profiles and nine settlement cards pres
 const pools=Object.fromEntries(Object.entries(d.pools).map(([k,rs])=>[k,rs.map(r=>({...r,html:d.cards[r.cardId].html}))]));
 // Test the real console action function before constructing the Dialog.
 // Stubs are limited to Foundry services and the HTML template boundary.
-const instrument=source.replace(/^import[^\n]*\n/gm,"").replace('export const hasConsoleSession=','const hasConsoleSession=').replace('export async function syncIdentificationCorruption','async function syncIdentificationCorruption').replace('export async function handleV38ChatAction','async function handleV38ChatAction').replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {conditionActions:id=>{editingCondition=id;return selectedConditionActions();},run,setToughnessDamage:(id,config)=>{const c=expedition.conditions.find(c=>c.id===id);c.toughnessDamage=parseToughnessDamage(config.mode,config.formula,config.apply,config.actorUuid);if(config.actorUuid)c.actorUuid=config.actorUuid;return saveExpedition();},archiveHistory,completeHistory,rosterSearchHTML,parseToughnessDamage,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation,requiredBushcraftLabel,runRecoverable,activateSite,undoRuin,resolveCondition,reconcileDiscardedSheetSteps,queueLoss:(id,loss)=>queueConditionLoss(expedition.conditions.find(c=>c.id===id),loss),clearLoss:id=>clearConditionLoss(expedition.conditions.find(c=>c.id===id)),getExpedition:()=>structuredClone(expedition),getInterrupted:()=>structuredClone(interrupted),rosterHTML,partyActors,savePrefs,clearHistory,resultHTML,performCleanup,resetExpedition,bindResetSelection,chooseResetSections,ruinsHTML,isFindRecord};\nconst adventureDialog=new Dialog(');
+const instrument=source.replace(/^import[^\n]*\n/gm,"").replace('export const hasConsoleSession=','const hasConsoleSession=').replace('export async function syncIdentificationCorruption','async function syncIdentificationCorruption').replace('export async function handleV38ChatAction','async function handleV38ChatAction').replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {conditionsHTML,conditionActions:id=>{editingCondition=id;return selectedConditionActions();},run,setToughnessDamage:(id,config)=>{const c=expedition.conditions.find(c=>c.id===id);c.toughnessDamage=parseToughnessDamage(config.mode,config.formula,config.apply,config.actorUuid);if(config.actorUuid)c.actorUuid=config.actorUuid;return saveExpedition();},archiveHistory,completeHistory,rosterSearchHTML,parseToughnessDamage,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation,requiredBushcraftLabel,runRecoverable,activateSite,undoRuin,resolveCondition,reconcileDiscardedSheetSteps,queueLoss:(id,loss)=>queueConditionLoss(expedition.conditions.find(c=>c.id===id),loss),clearLoss:id=>clearConditionLoss(expedition.conditions.find(c=>c.id===id)),getExpedition:()=>structuredClone(expedition),getInterrupted:()=>structuredClone(interrupted),rosterHTML,partyActors,savePrefs,clearHistory,resultHTML,performCleanup,resetExpedition,bindResetSelection,chooseResetSections,ruinsHTML,isFindRecord};\nconst adventureDialog=new Dialog(');
 const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
 Object.assign(globalThis,cards,{itemSettingsHTML,bindItemSettings,identityToolsHTML:()=>"",bindIdentityTools:()=>{},bindStigmaLinks:()=>{},stigmaLink:e=>e.title,embedStigma:async()=>{},deleteStigma:async()=>{},identityCatalog:async()=>({entries:[]}),hiddenDiscovery:async()=>{throw Error("Unexpected hidden discovery")}});
 const execute=new AsyncFunction(instrument+'\nreturn launch();');
@@ -141,7 +141,7 @@ async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},p
  const rows=pcs.map(([name,v,mode])=>({cells:[{textContent:name}],querySelector(k){return {value:k==='.search-mode'?mode:String(v)}}}));
  const fields=new Map();const root={querySelector(k){if(!fields.has(k))fields.set(k,{id:k.slice(1),value:String(vals[k.slice(1)]??''),dataset:{}});return fields.get(k)},querySelectorAll(k){if(k==='input[id],select[id]')return Object.keys(vals).map(id=>this.querySelector('#'+id));assert.equal(k,'[data-search-actor]');return rows;}};
  const done=()=>assert.equal(queue.length,0,'All expected dice were used');
- return {conditionActions:test.conditionActions,archiveHistory:test.archiveHistory,completeHistory:test.completeHistory,rosterSearchHTML:test.rosterSearchHTML,run:async(act,pool)=>{if(root.querySelector('#guide').value==='auto')test.syncAutomaticGuide(root);return test.run(root,act,pool);},
+ return {conditionsHTML:test.conditionsHTML,conditionActions:test.conditionActions,archiveHistory:test.archiveHistory,completeHistory:test.completeHistory,rosterSearchHTML:test.rosterSearchHTML,run:async(act,pool)=>{if(root.querySelector('#guide').value==='auto')test.syncAutomaticGuide(root);return test.run(root,act,pool);},
  recoverable:async(act,pool)=>test.runRecoverable(root,act,pool),setToughnessDamage:test.setToughnessDamage,parseToughnessDamage:test.parseToughnessDamage,queueLoss:test.queueLoss,clearLoss:test.clearLoss,reconcileDiscard:test.reconcileDiscardedSheetSteps,expedition:test.getExpedition,interrupted:test.getInterrupted,activate:test.activateSite,undo:test.undoRuin,resolveCondition:test.resolveCondition,clearHistory:test.clearHistory,resultHTML:test.resultHTML,performCleanup:test.performCleanup,resetExpedition:test.resetExpedition,bindResetSelection:test.bindResetSelection,chooseResetSections:test.chooseResetSections,ruinsHTML:test.ruinsHTML,isFindRecord:test.isFindRecord,
  syncGuide:()=>test.syncAutomaticGuide(root),
  requirementLabel:()=>test.requiredBushcraftLabel(root.querySelector("#reg").value,root.querySelector("#hab").value),
@@ -473,7 +473,7 @@ for(const act of ['stationary','search']){
  assert.equal(t.site().remaining,site.remaining);
 }
 t=await setup({values:{reg:'Bright',hab:'forest',success:'3'},site,prefs,guideActors:[...actors,{...actors[0],name:'Fourth',id:'P3',uuid:'Actor.P3'}],dice:[['1d20',20],['1d10000',1],['1d2',2],['1d2',2],['1d2',1],['1d20',19],['1d12',1]]});
-await t.run('search');t.done();assert.equal(t.site().remaining,0);assert.equal(t.site().recovered,4);assert.equal(t.site().day,2);assert.ok(t.messages.at(-1).content.includes('3 successful Vigilant tests'));assert.ok(t.messages.at(-1).content.includes('1 find recovered'));assert.ok(t.joined().includes('Automatic Stationary Discreet Test'));assert.ok(t.joined().includes('Dark water'));assert.ok(t.joined().includes('Boru'));assert.ok(t.joined().includes('Artifact'));assert.ok(t.joined().includes('Stationary Discreet failed'));assert.ok(t.messages.some(m=>m.rolls?.length===2&&m.rolls[0].formula==='1d20'&&m.rolls[1].formula==='1d12'));
+await t.run('search');t.done();assert.equal(t.site().remaining,0);assert.equal(t.site().recovered,4);assert.equal(t.site().day,2);assert.ok(t.messages.at(-1).content.includes('3 successful Vigilant tests'));assert.ok(t.messages.at(-1).content.includes('1 find recovered'));assert.ok(t.joined().includes('Automatic Stationary Discreet Test'));assert.ok(t.joined().includes('Dark water'));assert.ok(t.joined().includes('Boru'));assert.ok(t.joined().includes('Artifact'));assert.ok(t.joined().includes('Stationary Discreet failed'));assert.ok(t.messages.some(m=>m.rolls?.length===3&&m.rolls.map(r=>r.formula).join(',')==='1d2,1d20,1d12'));
 t=await setup({site:{...site,day:0},values:{success:'2.5'}});await assert.rejects(t.run('search'),/whole number of successful/);t.done();assert.equal(t.site().day,0);
 // Two PC search tests, with first success and second failed test, skip third.
 t=await setup({site:{...site,day:0,sparse:false,region:'Wild',remaining:3,recovered:1},pcs:[['Ari',13,'auto'],['Boru',13,'auto'],['Skip',15,'skip']],dice:[['1d20',11],['1d20',9],['1d199',1],['1d20',20]]});
@@ -636,7 +636,7 @@ console.log('PASS: opening/closing search-day bookends, pre-roll ordering, activ
 // proceeds without a valid target, while an explicit manual test still rolls.
 t=await setup({site:{...site,day:1,sparse:false},adventure:{skipStationary:true,method:'manual'},values:{success:'1',stationPC:'manual',dis:''},dice:[['1d20',1],['1d10',7]]});
 assert.ok(t.content.includes('id="autoStationary" type="checkbox" >'));
-assert.ok(t.content.includes('Automatic tests disabled. Manual tests remain available.'));
+assert.ok(t.content.includes('Automatically Roll from Day 2'));
 await t.run('searchDay');t.done();
 assert.equal(t.site().day,2);assert.equal(t.site().remaining,0);
 assert.ok(t.messages[0].content.includes('START OF SEARCH'));
@@ -648,16 +648,16 @@ t=await setup({site:{...site,day:1}});assert.ok(t.content.includes('id="autoStat
 console.log('PASS: saved skip-automatic-stationary preference defaults off, avoids rolls and target validation when enabled, and permits manual stationary tests.');
 
 
-// The positive checkbox belongs to the day-resolution action, not the
-// collapsible manual test section. Preserve the saved inverse flag.
+// The positive checkbox belongs inside the Stationary Discreet Test section.
+// Preserve the saved inverse flag.
 const stationSection=t.content.match(/<details class="ac-section" data-section="station"[\s\S]*?<\/details>/)?.[0];
-assert.ok(stationSection);assert.ok(!stationSection.includes('type="checkbox"'));
+assert.ok(stationSection);assert.ok(stationSection.includes('id="autoStationary" type="checkbox" checked'));
 assert.ok(stationSection.includes('Manual Stationary Discreet Test'));
 const stationEnd=t.content.indexOf(stationSection)+stationSection.length;
 const dayButton=t.content.indexOf('data-act="searchDay"',stationEnd);
 const dayOptions=t.content.slice(stationEnd,dayButton);
-assert.ok(dayOptions.includes('id="autoStationary" type="checkbox" checked'));
-assert.ok(dayOptions.includes('Automatically Roll Stationary Discreet Tests'));
+assert.ok(!dayOptions.includes('id="autoStationary"'));
+assert.ok(stationSection.includes('Automatically Roll from Day 2'));
 assert.ok(!t.content.includes('id="skipStationary"'));
 await t.setAutomatic(false);assert.equal(t.saved.symbaroumAdventurePreferencesV1.skipStationary,true);
 const reopened=await setup({site:{...site,day:1},adventure:t.saved.symbaroumAdventurePreferencesV1});
@@ -743,7 +743,7 @@ console.log('PASS: optional advisory scaling/disposition, moderate nonconsecutiv
  ];
  const t=await setup({adventure:{tab:'Expedition'},expeditionRecord:{conditions}});
  const html=t.content;
- const list=html.slice(html.indexOf('<div id="conditionList">'),html.indexOf('id="condName"'));
+ const list=t.conditionsHTML();
  assert.equal((list.match(/data-select-act="editCondition"/g)||[]).length,conditions.length);
  assert.ok(!list.includes('data-condition-loss='));
  for(const c of conditions)assert.ok(list.includes('data-select-id="'+c.id+'"'));
@@ -971,7 +971,7 @@ assert.match(source,/Orientation Completed — \$\{p\.fail\?'Failure · Misfortu
  assert.equal(t.messages.length,0);assert.equal(t.rolls.length,0);
  await assert.rejects(t.queueLoss('weak',2),/valid manual/);
  const re=await setup({expeditionRecord:t.saved.symbaroumAdventureExpeditionV1});
- assert.ok(re.content.includes('Next Day: Loss 0'));
+ assert.ok(re.conditionsHTML().includes('Next Day: Loss 0'));
  await re.recoverable('advanceDay');
  assert.equal(re.expedition().day,5);
  assert.equal(re.expedition().conditions[0].day,3);
@@ -992,7 +992,7 @@ assert.match(source,/Orientation Completed — \$\{p\.fail\?'Failure · Misfortu
   assert.ok(a.messages.at(-2).content.includes('Glint Infestation'));assert.ok(a.messages.at(-1).content.includes('END OF'));
  }
  const manual=await setup({expeditionRecord:structuredClone(record),adventure:{autoConditions:false}});
- assert.ok(manual.content.includes('data-select-id="weak"'));
+ assert.ok(manual.conditionsHTML().includes('data-select-id="weak"'));
  await manual.queueLoss('weak',0);
  await manual.recoverable('advanceDay');assert.equal(manual.expedition().conditions[0].day,2);
  await manual.recoverable('conditionDay','weak');
@@ -1166,7 +1166,7 @@ console.log('PASS: full Actor UUID labels and guidance; portrait and native link
  await t.queueLoss('display',0);
  const q=await setup({guideActors:[a],expeditionRecord:t.expedition(),adventure:{autoConditions:false}});
  assert.match(q.conditionActions("display"),/<option value="0" selected>Manual Loss: 0/);
- assert.match(q.content,/Next Day: Loss 0/);
+ assert.match(q.conditionsHTML(),/Next Day: Loss 0/);
  assert.match(q.conditionActions("display"),/Restore Automatic Roll/);
  await q.recoverable('conditionDay','display');q.done();
  assert.match(q.joined(),/Manual Outcome/);
@@ -1300,7 +1300,7 @@ console.log('PASS: v37 archive failure and retry, 501-record migration, export d
  assert.equal(t.expedition().health[u].perm,4);assert.equal(t.expedition().health[u].temp,5);
  assert.equal(t.messages.length,1);assert.match(t.joined(),/CORRUPTION THRESHOLD REACHED/);
  const sug=Object.values(t.expedition().stigmaSuggestions)[0];assert.ok(sug);
- await t.recoverable('stigmaAssign',{...sug,days:1});assert.equal(t.expedition().stigmas.length,1);assert.equal(t.messages.length,1);
+ await t.recoverable('stigmaAssign',{...sug,days:1});assert.equal(t.expedition().stigmas.length,1);assert.equal(t.messages.length,2);assert.match(t.joined(),/Stigma Acquired|Stigma Assigned/i);
  await t.recoverable('advanceDay');assert.equal(t.expedition().dayCounts.downtime,1);assert.equal(t.expedition().dayCounts.consecutive,1);assert.equal(t.expedition().stigmas[0].healed,true);
  const b=await setup({guideActors:[a],expeditionRecord:{roster:[u],health:{[u]:{mode:'console',res:13,temp:5,perm:6,tough:9,max:14}}},dice:[['1d4',2],['1d50',1]]});
  await b.recoverable('corruptionApply',{actorUuid:u,type:'permanent',direction:'add',formula:'1',test:'none',mod:0,mode:'console'});b.done();
@@ -1335,7 +1335,7 @@ console.log('PASS: v39 recurring rule edit is in-place; on-assignment/daily hist
 {
  const a=damageActor('Ari','V40'),u=a.uuid;
  const t=await setup({guideActors:[a],expeditionRecord:{roster:[u],health:{[u]:{mode:'console',res:13,temp:4,perm:2,tough:9,max:14}},stigmas:[]},dice:[['1d4',1],['1d68',1],['1d4',1]]});
- assert.match(t.content,/id="healthLegend"/);assert.match(t.content,/Random Stigma/);assert.doesNotMatch(t.content,/data-act="(?:newCondition|corNew|stigmaNew)"/);
+ assert.match(t.content,/id="healthLegend"/);assert.match(t.content,/Random Stigma/);assert.match(t.content,/data-act="newCondition"/);assert.doesNotMatch(t.content,/data-act="(?:corNew|stigmaNew)"/);
  await t.recoverable('corruptionApply',{actorUuid:u,type:'temporary',direction:'add',formula:'1',test:'none',mod:0,mode:'console'});const mark=Object.values(t.expedition().stigmaSuggestions)[0];assert.equal(mark.permanent,false);
  await t.recoverable('stigmaAssign',{...mark,days:1});
  await t.recoverable('corruptionApply',{actorUuid:u,type:'temporary',direction:'add',formula:'1',test:'none',mod:0,mode:'console'});assert.equal(t.expedition().health[u].perm,4,'further gain adds official 1d4 permanent');

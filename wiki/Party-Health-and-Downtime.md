@@ -122,3 +122,8 @@ Death Tests show dying characters at zero Toughness and any eligible character t
 4. If using the optional PC selector, choosing a standing character does not change Toughness. Initiating a test asks the GM to confirm that Toughness will be set to zero. Cancel leaves the character unchanged.
 5. A linked character’s native failed-death-roll count is used to synchronize the skulls on their sheet. Clear the count with the reset icon (hover for the tooltip) when correcting a mistake. **Reset does not heal**: a PC at zero Toughness remains incapacitated. Heal normally or roll a natural 1 to recover.
 6. **Confirm Death** marks the character Dead without deleting the character sheet, items or history. The default notification goes privately to the affected player. A confirmed death is corrected with **Reverse Death**, not an ordinary reset. Reverse Death clears the death count but does not restore Toughness.
+
+
+![A dying PC: failure count immediately after the name, linked-sheet icon, modifier and roll controls.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/stable-rebuild-work/assets/guide/Compact_Death_Tests.png)
+
+*A dying PC: failure count immediately after the name, linked-sheet icon, modifier and roll controls.*

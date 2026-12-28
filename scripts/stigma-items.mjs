@@ -36,9 +36,10 @@ export function bindStigmaLinks(root){
 export function registerStigmaItems(handle){
  Hooks.on("renderChatMessageHTML",(_m,html)=>bindStigmaLinks(html?.[0]??html));
  Hooks.on("dropActorSheetData",(actor,_sheet,data)=>{
-  if(!game.user.isGM||!data.symbaroumStigma)return;
+  if(!game.user.isGM||data?.type!=="Item")return;
   const master=collection(game.items).find(x=>x.uuid===data.uuid),id=flag(master,"stigmaTemplate");
-  if(id)Promise.resolve(handle({stigmaDrop:{actorUuid:actor.uuid,catalogId:id}})).catch(e=>ui.notifications.warn(e.message));
+  if(!id)return;
+  Promise.resolve(handle({stigmaDrop:{actorUuid:actor.uuid,catalogId:id}})).catch(e=>ui.notifications.warn(e.message));
   return false;
  });
 }

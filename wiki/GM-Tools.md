@@ -54,3 +54,8 @@ Under **Item Recovery & Distribution**, choose **Player rolls** or **Auto-roll**
 In Card Management, **Remember card states** keeps your expanded or collapsed choices across same-type cards. Expand All and Collapse All change the presentation, not the underlying results. Enable **Suppress private roll placeholders** to keep console-generated secret dice out of player chat while retaining the actual totals for GM review in Roll details. Deliberately shared narration and normal player rolls are unaffected.
 
 Under Corruption & Stigma Settings, choose the Stigma Collection, Stigma Assignment method and Abomination handling from the three aligned fields. The two checkboxes govern confirming temporary corruption clearing and automatically revealing stigmas. Under Condition Resolution Settings, set the daily condition chat detail and the default reveal behavior.
+
+
+![Set card expansion defaults and control the visibility of private roll placeholders.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/stable-rebuild-work/assets/guide/Compact_Card_Management.png)
+
+*Set card expansion defaults and control the visibility of private roll placeholders.*

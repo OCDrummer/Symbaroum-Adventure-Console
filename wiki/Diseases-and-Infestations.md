@@ -97,3 +97,8 @@ For an original condition, choose the test attribute and its modifier, then enab
 Choose **Reveal to Player** to notify the affected player privately and show their condition updates. Leave it unchecked to track the effects without naming the condition. In **GM Tools → Condition Resolution Settings**, Auto-reveal Conditions controls the default for new assignments.
 
 Clearing **Automatically Resolve Daily Conditions** is not a cure and does not make conditions permanent. It only pauses automatic progression. Existing effects remain active. Select the condition and use **Apply Now** when you want to advance it manually, or use **Mark Recovered** when the condition actually ends.
+
+
+![Grouped conditions for a PC and the shared condition editor.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/stable-rebuild-work/assets/guide/Compact_Conditions.png)
+
+*Grouped conditions for a PC and the shared condition editor.*

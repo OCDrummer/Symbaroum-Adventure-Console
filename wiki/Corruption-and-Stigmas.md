@@ -131,3 +131,13 @@ The Stigmas folder contains native Symbaroum Trait Items with **No Levels** chec
 5. Click Assign Stigma. A hidden stigma stays in the GM’s console until revealed; the player receives a generic acquired notice. Choosing Reveal to Player adds the native **Stigma: [Name]** item to the linked character where applicable. The separate journal icon opens the detailed reference.
 6. The active list groups stigmas by character. Select a row to edit the existing record; Heal records recovery and Delete corrects a mistaken assignment. When a mark ends, the player is notified privately as well as the GM. The native assigned stigma is removed without affecting unrelated items.
 7. In Corruption Management, subtracting more than the tracked temporary or permanent amount stops at zero; nothing spills into the other corruption type. For example subtracting 1d4 with a result of 4 from 2 temporary corruption leaves temporary corruption 0 and permanent corruption unchanged. A recurring subtraction remains scheduled.
+
+
+![Grouped active stigmas, searchable selection and duration controls.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/stable-rebuild-work/assets/guide/Compact_Stigmas.png)
+
+*Grouped active stigmas, searchable selection and duration controls.*
+
+
+![GM settings for stigma collection, assignment and transformation.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/stable-rebuild-work/assets/guide/Compact_Corruption_Settings.png)
+
+*GM settings for stigma collection, assignment and transformation.*

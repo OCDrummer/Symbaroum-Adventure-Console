@@ -61,7 +61,7 @@ The GM can keep the exhausted Ancient watchtower tracked. In Ruin Details, enter
 
 ## Optional: Disable Automatic Stationary Tests
 
-For a separate site, The Court of Whispering Pillars, the GM chooses Enter Successes and enters one successful Vigilant test. Before resolving Search Day 2, uncheck **Automatically Roll Stationary Discreet Tests** just above Resolve Expedition Day. The preference persists. This affects only automatic stationary checks, not Vigilant searches, the site cap, or the separate manual test.
+For a separate site, The Court of Whispering Pillars, the GM chooses Enter Successes and enters one successful Vigilant test. Before resolving Search Day 2, uncheck **Automatically Roll from Day 2** in the Stationary Discreet Test section. The preference persists. This affects only automatic stationary checks, not Vigilant searches, the site cap, or the separate manual test.
 
 ![Start and end of Search Day 2 with automatic stationary tests disabled and one debris find](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_09_Automatic_Stationary_Disabled.png)
 
@@ -74,4 +74,5 @@ To perform a separate stationary check, select the participating PC or GM target
 ![Independent manual Stationary Discreet test successfully rolled against target 12](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_10_Manual_Stationary_Test.png)
 
 **Chat 10.** MANUAL STATIONARY DISCREET — SUCCESS appears on the green header; Boru passes with a roll of 7 against Discreet 12. A failed manual test triggers an Encounter Check with the Manual Stationary Discreet Test context, regardless of the current search day. If an encounter occurs, its card includes an optional Suggested Scenario.
+
 
