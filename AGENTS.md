@@ -1,0 +1,3 @@
+# Repository instructions
+
+Before modifying either Symbaroum console, read [Permanent Requirements and Regression Checklist](docs/PERMANENT-REQUIREMENTS.md). Treat it as the agreed behavioral baseline, not as a claim of current test coverage. Do not silently undo an approved workflow. Consult relevant existing documentation and tests; add regression tests for changed behavior where practical. Keep shared requirements synchronized with the companion repository. Preserve README structure, graphics and flow diagrams. Before any release, report applicable checklist test outcomes and release only the module(s) authorized by the user. Follow more specific user instructions when explicitly given; record approved changes to the baseline.
