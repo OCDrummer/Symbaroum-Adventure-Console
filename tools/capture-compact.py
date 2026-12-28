@@ -42,6 +42,8 @@ with sync_playwright() as pw:
  page.evaluate("""entries=>{game.items=entries.filter(e=>e.kind==='stigma').map(e=>({uuid:'Item.'+e.id,name:'Stigma: '+e.title,getFlag:(n,k)=>k==='stigmaTemplate'?e.id:null}))}""",entries)
  stigma=(root/'scripts/stigma-items.mjs').read_text().replace('export ','')
  page.add_script_tag(content='(()=>{'+stigma+';Object.assign(window,{stigmaLink,bindStigmaLinks,embedStigma,deleteStigma});})()')
+ death=(root/'scripts/death-sync.mjs').read_text().replace('export ','')
+ page.add_script_tag(content='(()=>{'+death+';Object.assign(window,{reconcileDeathRecord,flushDeathSync});})()')
  page.add_script_tag(content=js+'\nwindow.launchConsole=launch;')
  page.evaluate('launchConsole()')
  page.wait_for_selector('.ac')

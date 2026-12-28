@@ -56,6 +56,10 @@ In Card Management, **Remember card states** keeps your expanded or collapsed ch
 Under Corruption & Stigma Settings, choose the Stigma Collection, Stigma Assignment method and Abomination handling from the three aligned fields. The two checkboxes govern confirming temporary corruption clearing and automatically revealing stigmas. Under Condition Resolution Settings, set the daily condition chat detail and the default reveal behavior.
 
 
-![Set card expansion defaults and control the visibility of private roll placeholders.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/stable-rebuild-work/assets/guide/Compact_Card_Management.png)
+![Set card expansion defaults and control the visibility of private roll placeholders.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.32/assets/guide/Compact_Card_Management.png)
 
 *Set card expansion defaults and control the visibility of private roll placeholders.*
+
+### Card expansion
+
+Use the arrow in a card header to collapse or expand that card. Opening one find does not open every find of that category. In Card Management, choose the default expansion behavior and whether to remember individual cards. Expand All and Collapse All change the section defaults and existing saved choices. Keep important outcomes visible while minimizing detail; disable private dice placeholders to keep player chat clear during GM-only rolls.

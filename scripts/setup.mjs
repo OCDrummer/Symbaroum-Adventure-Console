@@ -1,3 +1,4 @@
+import {registerNativeDeathSync} from "./death-sync.mjs";
 import {installStigmaItems,registerStigmaItems} from "./stigma-items.mjs";
 import {registerIdentityContent,installIdentityContent} from "./identity-content.mjs";
 import {registerCards} from "./cards.mjs";
@@ -622,6 +623,7 @@ async function launch() {
 }
 registerCards();
 registerIdentityContent();
+registerNativeDeathSync(async()=>(await import("./console.mjs")).hasConsoleSession());
 registerStigmaItems(async data=>(await import("./console.mjs")).handleV38ChatAction(data));
 registerRecovery(ID,{roster:()=>{let e=game.user.getFlag(ID,"symbaroumAdventureExpeditionV1")||{};if(typeof e==="string")try{e=JSON.parse(e)}catch{e={}};return Array.from(game.actors).filter(a=>Array.isArray(e.roster)?e.roster.includes(a.uuid):a.hasPlayerOwner||Array.from(game.users).some(u=>!u.isGM&&u.character?.id===a.id));}});
 Hooks.once("init",()=>{
@@ -657,3 +659,4 @@ Hooks.once("ready",async()=>{
   game.modules.get(ID).api={install,importItems,launch,pageFor,tableFor,getPoolsForConsole,getCorruptionCatalog,getCardForConsole,getItemLinkForCard,syncIdentificationCorruption:async(effect,open)=>(await import("./console.mjs")).syncIdentificationCorruption(effect,open),placeItemLinkInHeader,linkEncounterActors,countEncounterActorMatches,getEncounterActorRevision,decorateEncounterScaling,scalingConfig,openActorAudit,actorAuditStatus};
   await automaticInstall();
 });
+

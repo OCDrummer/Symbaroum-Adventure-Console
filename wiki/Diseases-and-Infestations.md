@@ -99,6 +99,10 @@ Choose **Reveal to Player** to notify the affected player privately and show the
 Clearing **Automatically Resolve Daily Conditions** is not a cure and does not make conditions permanent. It only pauses automatic progression. Existing effects remain active. Select the condition and use **Apply Now** when you want to advance it manually, or use **Mark Recovered** when the condition actually ends.
 
 
-![Grouped conditions for a PC and the shared condition editor.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/stable-rebuild-work/assets/guide/Compact_Conditions.png)
+![Grouped conditions for a PC and the shared condition editor.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.32/assets/guide/Compact_Conditions.png)
 
 *Grouped conditions for a PC and the shared condition editor.*
+
+### Assign from a card or the Items directory
+
+As GM, drag a condition name from a compatible chat card, or a condition reference from the Conditions folder in Items, onto a party member’s sheet. The console opens **Conditions → Diseases and Infestations** with that PC and condition selected. Review the duration, treatment, attribute or Toughness effects, and choose assignment. Cancelling applies nothing. The condition is tracked here rather than adding an extra inventory trait. If a PC has multiple conditions, expand the PC group, then each condition to inspect details; select Edit to populate the shared form.

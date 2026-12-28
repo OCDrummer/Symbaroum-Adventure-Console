@@ -1,3 +1,4 @@
+import {reconcileDeathRecord,flushDeathSync} from "../scripts/death-sync.mjs";
 import * as cards from "../scripts/cards.mjs";
 import {itemSettingsHTML,bindItemSettings} from "../scripts/recovery.mjs";
 import {decorateEncounterScaling,scalingConfig} from "../scripts/encounter-scaling.mjs";
@@ -122,7 +123,7 @@ const pools=Object.fromEntries(Object.entries(d.pools).map(([k,rs])=>[k,rs.map(r
 // Stubs are limited to Foundry services and the HTML template boundary.
 const instrument=source.replace(/^import[^\n]*\n/gm,"").replace('export const hasConsoleSession=','const hasConsoleSession=').replace('export async function syncIdentificationCorruption','async function syncIdentificationCorruption').replace('export async function handleV38ChatAction','async function handleV38ChatAction').replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {conditionsHTML,conditionActions:id=>{editingCondition=id;return selectedConditionActions();},run,setToughnessDamage:(id,config)=>{const c=expedition.conditions.find(c=>c.id===id);c.toughnessDamage=parseToughnessDamage(config.mode,config.formula,config.apply,config.actorUuid);if(config.actorUuid)c.actorUuid=config.actorUuid;return saveExpedition();},archiveHistory,completeHistory,rosterSearchHTML,parseToughnessDamage,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation,requiredBushcraftLabel,runRecoverable,activateSite,undoRuin,resolveCondition,reconcileDiscardedSheetSteps,queueLoss:(id,loss)=>queueConditionLoss(expedition.conditions.find(c=>c.id===id),loss),clearLoss:id=>clearConditionLoss(expedition.conditions.find(c=>c.id===id)),getExpedition:()=>structuredClone(expedition),getInterrupted:()=>structuredClone(interrupted),rosterHTML,partyActors,savePrefs,clearHistory,resultHTML,performCleanup,resetExpedition,bindResetSelection,chooseResetSections,ruinsHTML,isFindRecord};\nconst adventureDialog=new Dialog(');
 const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
-Object.assign(globalThis,cards,{itemSettingsHTML,bindItemSettings,identityToolsHTML:()=>"",bindIdentityTools:()=>{},bindStigmaLinks:()=>{},stigmaLink:e=>e.title,embedStigma:async()=>{},deleteStigma:async()=>{},identityCatalog:async()=>({entries:[]}),hiddenDiscovery:async()=>{throw Error("Unexpected hidden discovery")}});
+Object.assign(globalThis,cards,{reconcileDeathRecord,flushDeathSync,itemSettingsHTML,bindItemSettings,identityToolsHTML:()=>"",bindIdentityTools:()=>{},bindStigmaLinks:()=>{},stigmaLink:e=>e.title,embedStigma:async()=>{},deleteStigma:async()=>{},identityCatalog:async()=>({entries:[]}),hiddenDiscovery:async()=>{throw Error("Unexpected hidden discovery")}});
 const execute=new AsyncFunction(instrument+'\nreturn launch();');
 const valdef={guide:'manual',reg:'Wild',hab:'forest',vig:'13',bush:'2',req:'0',mod:'0',orientationMode:'auto',dis:'',newCap:'8',success:'3',lootQty:'1',directQty:'1',pool:'Books'};
 const actors=[['Ari',13,10],['Boru',13,12],['Skip',15,20]].map(([name,v,ds],i)=>({name,id:'P'+i,uuid:'Actor.P'+i,hasPlayerOwner:true,system:{attributes:{vigilant:{value:v},discreet:{value:ds}}}}));
@@ -1416,3 +1417,15 @@ console.log('PASS: v42 eligible search count, abomination protection, explicit u
 }
 console.log('PASS: v45 persisted integration day/location/roster contract and external Resolute threshold crossings without duplicate corruption.');
 
+
+// Death tests use the natural d20, signed optional modifier and native skull counter.
+{
+ const a=damageActor('Death Test PC','DeathA',4,15);a.system.health.corruption={temporary:0,permanent:0};a.system.attributes.resolute={total:13,value:13};a.system.nbrOfFailedDeathRoll=0;
+ const oldUpdate=a.update;a.update=async changes=>{if(Object.hasOwn(changes,'system.nbrOfFailedDeathRoll')){a.system.nbrOfFailedDeathRoll=changes['system.nbrOfFailedDeathRoll'];return;}return oldUpdate(changes);};
+ const u=a.uuid,t=await setup({guideActors:[a],expeditionRecord:{roster:[u],health:{[u]:{mode:'sheet',res:13,temp:0,perm:0,tough:4,max:15}}},dice:[['1d4',3]]});
+ await t.recoverable('deathTest',{uuid:u,manual:12,mod:-2,initiate:true});assert.equal(a.system.health.toughness.value,0);assert.equal(a.system.nbrOfFailedDeathRoll,0);
+ await t.recoverable('deathTest',{uuid:u,manual:10,mod:1});assert.equal(a.system.nbrOfFailedDeathRoll,1);
+ await t.recoverable('deathTest',{uuid:u,manual:1,mod:20});assert.equal(a.system.health.toughness.value,3);assert.equal(a.system.nbrOfFailedDeathRoll,0);t.done();
+ const b=await setup({guideActors:[a],expeditionRecord:t.expedition()});await b.recoverable('deathTest',{uuid:u,manual:20,mod:-20,initiate:true});assert.equal(a.system.nbrOfFailedDeathRoll,3);assert.equal(b.expedition().deathTests[u].pending,true);b.done();
+}
+console.log('PASS: Death Tests initiate at zero, apply signed modifiers, respect natural 1 and 20, and synchronize native skulls.');

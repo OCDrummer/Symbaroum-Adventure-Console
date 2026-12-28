@@ -115,3 +115,20 @@ test("Witchsight consumes temporary corruption and calculates the normal thresho
  assert.throws(()=>corruptionConsequences({temp:0,perm:0,res:0},1),/valid corruption/);
 });
 
+
+test("reassignment and undo recover after a lost actor deletion response",async()=>{
+ const destItems=[];
+ const dst={id:"C",uuid:"Actor.C",documentName:"Actor",name:"Second PC",isToken:false,items:collection(destItems),createEmbeddedDocuments:async(_t,ds)=>{const out=ds.map(doc);destItems.push(...out);return out;},deleteEmbeddedDocuments:async(_t,ids)=>{for(const id of ids){const at=destItems.findIndex(i=>i.id===id);if(at>=0)destItems.splice(at,1);}}};
+ actors.push(dst);const oldFrom=fromUuid;globalThis.fromUuid=async u=>u===dst.uuid?dst:oldFrom(u);
+ registerRecovery(AC,{roster:()=>[a,dst]});game.user=gm;mode="gm";
+ await recovery.reveal(AC,{key:"durable-move",uuid:hidden.uuid,privateFind:true,category:"Book",description:"Safe book appearance"});
+ const r=rec(AC,"durable-move");await recovery.assign(AC,r.id,a.uuid,1);
+ const g=rec(AC,"durable-move").grants[0],deleteOriginal=a.deleteEmbeddedDocuments;
+ a.deleteEmbeddedDocuments=async (t,ids)=>{await deleteOriginal(t,ids);throw Error("Lost deletion response");};
+ await assert.rejects(recovery.reassign(AC,r.id,g.id,dst.uuid),/Lost deletion response/);
+ a.deleteEmbeddedDocuments=deleteOriginal;assert.equal(destItems.length,1);assert.ok(rec(AC,"durable-move").grants[0].moveIntent);
+ await recovery.retry(AC,r.id);assert.equal(destItems.length,1);assert.equal(rec(AC,"durable-move").grants[0].actorUuid,dst.uuid);
+ const del=dst.deleteEmbeddedDocuments;dst.deleteEmbeddedDocuments=async(t,ids)=>{await del(t,ids);throw Error("Lost undo response");};
+ await assert.rejects(recovery.undo(AC,r.id,g.id),/Lost undo response/);assert.equal(destItems.length,0);
+ dst.deleteEmbeddedDocuments=del;await recovery.retry(AC,r.id);assert.equal(rec(AC,"durable-move").grants[0].status,"undone");
+});

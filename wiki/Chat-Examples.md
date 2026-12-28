@@ -137,4 +137,5 @@ A magical discovery appears under its mundane name. Share the recovery card to a
 
 Travel, search and downtime start and end cards use contrasting colors and distinct icons, without unrelated artwork. The expedition day and relevant activity count remain visible.
 
-![Start and end of travel, search and downtime](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/identification-redesign/assets/guide/identity/day-boundaries.png)
+![Start and end of travel, search and downtime](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.32/assets/guide/identity/day-boundaries.png)
+

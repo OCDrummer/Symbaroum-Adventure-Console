@@ -9,6 +9,12 @@ export async function installStigmaItems(catalog){
  const updates=collection(game.items).filter(i=>flag(i,"stigmaTemplate")&&!i.name.startsWith("Stigma: ")).map(i=>({_id:i.id,name:"Stigma: "+i.name}));if(updates.length&&Item.updateDocuments)await Item.updateDocuments(updates);
  const data=catalog.filter(e=>e.kind==="stigma").filter(e=>!stigmaMaster(e.id)).map(e=>({name:"Stigma: "+e.title,img:e.img,type:"trait",folder:folder.id,ownership:{default:0},system:{marker:true,description:e.description,reference:"Stigma"},flags:{[ID]:{stigmaTemplate:e.id}}}));
  for(let i=0;i<data.length;i+=20)await Item.createDocuments(data.slice(i,i+20));
+ const types=["Weak Disease","Moderate Disease","Strong Disease","Spite Sickness","Glint Infestation","Spite Infestation","Other"];
+ let cf=collection(game.folders).find(f=>f.type==="Item"&&flag(f,"conditionFolder"));
+ if(!cf)cf=await Folder.create({name:"Conditions",type:"Item",flags:{[ID]:{conditionFolder:true}}});
+ const existing=new Set(collection(game.items).map(i=>flag(i,"conditionTemplate")));
+ const missing=types.filter(type=>!existing.has(type)).map(type=>({name:"Condition: "+(type==="Other"?"GM Tracked":type),type:"trait",img:"icons/svg/poison.svg",folder:cf.id,ownership:{default:0},system:{marker:true,description:"Drag this GM reference onto a party member's sheet to open the Diseases and Infestations editor. Choose the infection, daily resolution and reveal settings before assigning.",reference:"Condition"},flags:{[ID]:{conditionTemplate:type}}}));
+ if(missing.length)await Item.createDocuments(missing);
 }
 export async function embedStigma(actor,e,assignment,metadata={}){
  if(!actor?.createEmbeddedDocuments||game.system?.id!=="symbaroum")return;
@@ -34,10 +40,11 @@ export function bindStigmaLinks(root){
  }
 }
 export function registerStigmaItems(handle){
- Hooks.on("renderChatMessageHTML",(_m,html)=>bindStigmaLinks(html?.[0]??html));
+ Hooks.on("renderChatMessageHTML",(_m,html)=>{const root=html?.[0]??html;bindStigmaLinks(root);if(!game.user.isGM)return;for(const el of root.querySelectorAll?.("[data-ac-condition-type]")??[]){el.addEventListener("dragstart",e=>{e.stopPropagation();e.dataTransfer?.setData("text/plain",JSON.stringify({type:"Item",symbaroumCondition:el.dataset.acConditionType}));});}});
  Hooks.on("dropActorSheetData",(actor,_sheet,data)=>{
   if(!game.user.isGM||data?.type!=="Item")return;
-  const master=collection(game.items).find(x=>x.uuid===data.uuid),id=flag(master,"stigmaTemplate");
+  const master=collection(game.items).find(x=>x.uuid===data.uuid),id=flag(master,"stigmaTemplate"),condition=flag(master,"conditionTemplate")??data.symbaroumCondition;
+  if(condition){Promise.resolve(handle({conditionDrop:{actorUuid:actor.uuid,type:condition}})).catch(e=>ui.notifications.warn(e.message));return false;}
   if(!id)return;
   Promise.resolve(handle({stigmaDrop:{actorUuid:actor.uuid,catalogId:id}})).catch(e=>ui.notifications.warn(e.message));
   return false;

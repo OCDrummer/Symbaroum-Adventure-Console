@@ -1,174 +1,87 @@
-name: Validate and publish Foundry module
-
+name: Build and publish stable Adventure Console
 on:
   push:
-    branches: [main, release-v48]
-    paths:
-      - "scripts/**"
-      - "tools/**"
-      - "tests/**"
-      - "module.json"
-      - ".github/workflows/release.yml"
-      - "v48-upload/**"
-      - "release-approval-v48.txt"
+    branches: [stable-rebuild-work]
   workflow_dispatch:
-
 permissions:
   contents: write
-
 concurrency:
-  group: adventure-console-release
+  group: stable-console-publication
   cancel-in-progress: false
-
 jobs:
   release:
+    if: github.ref == 'refs/heads/stable-rebuild-work' && (contains(github.event.head_commit.message, '[publish-stable]') || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
-
-      - name: Prepare manual and browser captures
-        run: |
-          python3 -m pip install markdown playwright
-          python3 -m playwright install --with-deps chromium
-          python3 tools/capture-identity.py
-          python3 tools/prepare-v48.py
-          python3 tests/audit-browser.py
-      - name: Validate source and run mock Foundry tests
-        run: |
-          set -euo pipefail
-          for file in scripts/*.mjs; do node --check "$file"; done
-          node tests/test-release-console.mjs
-          node tests/test-actor-audit.mjs
-          node tests/test-item-chat.mjs
-          node --test tests/recovery.test.mjs
-          node tests/test-encounter-scaling.mjs
-          node tests/test-cleanup.mjs
-          node tests/smoke.mjs
-
-      - name: Build module archive and verify manifest
-        id: build
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import hashlib, json, os, re, zipfile
-          from pathlib import Path
-          module = json.loads(Path("module.json").read_text())
-          assert module["id"] == "symbaroum-adventure-console"
-          assert re.fullmatch(r"\d+\.\d+\.\d+", module["version"])
-          tag = "v" + module["version"]
-          file = module["download"].rsplit("/", 1)[-1]
-          assert re.fullmatch(r"Symbaroum_Adventure_Console_v\d+\.zip", file)
-          repository = os.environ["GITHUB_REPOSITORY"]
-          base = "https://github.com/" + repository
-          assert module["url"] == base
-          assert module["manifest"] == base + "/releases/latest/download/module.json"
-          assert module["download"] == base + "/releases/download/" + tag + "/" + file
-          cat = json.loads(Path("data/catalog.json").read_text())
-          assert len(cat["pools"]) == 44
-          assert sum(map(len, cat["pools"].values())) == 2228
-          assert len(cat["sheets"]) == 34
-          assert sum(map(len, cat["sheets"].values())) == 1949
-          assert len(json.loads(Path("data/item-catalog.json").read_text())["items"]) == 608
-          files = [Path("module.json"), Path("README.md")]
-          for folder in ("scripts", "data", "assets", "docs"):
-              files += [p for p in Path(folder).rglob("*") if p.is_file()]
-          dist = Path("dist")
-          dist.mkdir(exist_ok=True)
-          archive = dist / file
-          with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
-              for p in sorted(files):
-                  z.write(p, module["id"] + "/" + p.as_posix())
-          with zipfile.ZipFile(archive) as z:
-              assert z.testzip() is None
-              assert z.read(module["id"] + "/module.json") == Path("module.json").read_bytes()
-              for path in cat["artwork"]["moduleFiles"] + cat["artwork"]["guideFiles"]:
-                  assert module["id"] + "/" + path in z.namelist(), path
-          assert len(cat["artwork"]["guideFiles"]) >= 40
-          assert all(p.is_file() for p in Path("wiki").glob("*.md"))
-          assert len(list(Path("wiki").glob("*.md"))) == 27
-          for p in Path("wiki").glob("*.md"):
-              for image in re.findall(r"https://raw\.githubusercontent\.com/OCDrummer/Symbaroum-Adventure-Console/[^/]+/(assets/guide/[^)\s]+)",p.read_text()):
-                  assert Path(image).is_file(), (p,image)
-          print("Wiki screenshots and all 27 managed pages verified.")
-          wiki_archive = dist / "Symbaroum_Adventure_Console_Wiki_v48.zip"
-          with zipfile.ZipFile(wiki_archive,"w",zipfile.ZIP_DEFLATED) as w:
-              for p in sorted(Path("wiki").glob("*.md")):
-                  w.write(p,p.name)
-          with zipfile.ZipFile(wiki_archive) as w:
-              assert w.testzip() is None and "Home.md" in w.namelist() and "_Sidebar.md" in w.namelist()
-          (dist / "module.json").write_bytes(Path("module.json").read_bytes())
-          checksum = hashlib.sha256(archive.read_bytes()).hexdigest()
-          (dist / "SHA256SUMS.txt").write_text(checksum + "  " + file + "\n")
-          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write("tag=" + tag + "\n")
-              f.write("archive=" + str(archive) + "\n")
-          print(f"Verified {archive}, {len(files)} files, SHA-256 {checksum}")
-          PY
-
-      - name: Upload validated package for review
-        uses: actions/upload-artifact@v4
+      - uses: actions/checkout@v4
         with:
-          name: package-v48
-          path: dist/
-
-      - name: Commit validated v48 source and screenshots
-        if: github.ref == 'refs/heads/main'
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble collection and guide
+        run: |
+          python -m pip install markdown playwright openpyxl
+          python tools/import-association-worksheet.py 'docs/Symbaroum Adventure Item Identity Associations.xlsx' --check
+          python tools/materialize-identity-art.py
+          python -m playwright install --with-deps chromium
+          python tools/capture-identification.py
+          python tools/audit-identification-browser.py
+          python tools/capture-compact.py
+          python tools/capture-card-catalog.py
+          python tools/prepare-v49.py
+      - name: Verify module
+        run: |
+          set -e
+          for f in scripts/*.mjs; do node --check "$f"; done
+          for f in test-release-console test-actor-audit test-item-chat test-encounter-scaling test-cleanup smoke; do node tests/$f.mjs; done
+          node --test tests/*.test.mjs
+          python tools/package-stable.py
+      - name: Commit generated handbook and fast-forward main
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add module.json README.md scripts tests tools wiki data assets docs
-          git diff --cached --quiet || git commit -m "Build verified Adventure Console v1.1.31 / Package v48"
-          git push origin HEAD:main
-
-      - name: Publish versioned release
-        if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-v48]')
+          git add data/catalog.json tools/guide-v49.json assets/guide wiki assets/symbaroum/hidden-identity
+          git diff --cached --quiet || git commit -m "Refresh illustrated stable GM handbook and catalog"
+          git push origin HEAD:refs/heads/stable-rebuild-work
+          git push origin HEAD:refs/heads/main
+      - name: Publish verified stable release and assets
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ steps.build.outputs.tag }}
-          RELEASE_ZIP: ${{ steps.build.outputs.archive }}
         run: |
           set -euo pipefail
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            echo "Release $RELEASE_TAG already exists. Refusing to overwrite published release files."
-            exit 0
+          version=$(node -p 'require("./module.json").version')
+          tag="v$version"
+          title="Symbaroum Adventure Console $version"
+          notes="Stable release: compact and consistent cards, shared presentation preferences, protected Item recovery and identification, updated GM workflows and illustrated handbook."
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" dist/* --draft --target "$(git rev-parse HEAD)" --title "$title" --notes "$notes"
+          elif [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true ]; then
+            gh release upload "$tag" dist/* --clobber
           fi
-          gh release create "$RELEASE_TAG" "$RELEASE_ZIP" dist/module.json dist/SHA256SUMS.txt dist/Symbaroum_Adventure_Console_Wiki_v48.zip "docs/Symbaroum Corruption Catalog.xlsx" "docs/Symbaroum Hidden-Identity Curiosities.xlsx" \
-            --target "$(git rev-parse HEAD)" \
-            --title "Symbaroum Adventure Console $RELEASE_TAG" \
-            --notes "Foundry v13 • Package v48. Hidden-identity curiosities, persistent selective identification and appraisal, individual Item recovery, native stigma Traits, compact cards and revised GM walkthroughs." \
-            --latest
-          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$RELEASE_TAG"
-          test "$(gh release view "$RELEASE_TAG" --json isDraft,isPrerelease --jq '(.isDraft or .isPrerelease)')" = false
-          verification="$(mktemp -d)"
-          gh release download "$RELEASE_TAG" --pattern module.json --dir "$verification"
-          cmp "$verification/module.json" dist/module.json
-          test "$(gh release view "$RELEASE_TAG" --json assets --jq '.assets | length')" = 6
-
-
-
-
-  wiki:
-    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-v48]')
-    needs: release
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout versioned wiki source
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          ref: main
-      - name: Publish actual GitHub Wiki
+          gh release view "$tag" --json assets --jq '.assets[].name' | sort > /tmp/actual-assets
+          find dist -maxdepth 1 -type f -printf '%f\n' | sort > /tmp/expected-assets
+          diff -u /tmp/expected-assets /tmp/actual-assets
+          gh release edit "$tag" --draft=false --prerelease=false --latest --title "$title" --notes "$notes"
+          test "$(gh release view "$tag" --json isDraft,isPrerelease --jq '(.isDraft or .isPrerelease)')" = false
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$tag"
+          verification=$(mktemp -d)
+          archive=$(node -p 'require("./module.json").download.split("/").pop()')
+          gh release download "$tag" --pattern module.json --pattern "$archive" --dir "$verification"
+          cmp dist/module.json "$verification/module.json"
+          cmp "dist/$archive" "$verification/$archive"
+          echo "Verified $tag as latest regular release; manifest and module archive match." >> "$GITHUB_STEP_SUMMARY"
+          if gh release view "$tag-rc.1" >/dev/null 2>&1; then
+            gh release upload "$tag-rc.1" dist/module.json --clobber
+          fi
+      - name: Publish illustrated GitHub Wiki
         env:
           GH_TOKEN: ${{ github.token }}
-        shell: bash
         run: |
           set -euo pipefail
-          wiki_dir="$RUNNER_TEMP/adventure-wiki"
-          # GitHub Wiki is a separate Git repository. Preserve unrelated pages;
-          # update only the explicitly managed Markdown files.
+          tag="v$(node -p 'require("./module.json").version')"
+          wiki_dir="$RUNNER_TEMP/console-wiki"
           credential="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           echo "::add-mask::$credential"
           auth="AUTHORIZATION: basic $credential"
@@ -176,9 +89,8 @@ jobs:
           cp wiki/*.md "$wiki_dir/"
           git -C "$wiki_dir" config user.name "github-actions[bot]"
           git -C "$wiki_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C "$wiki_dir" add -- "Home.md" "_Sidebar.md" $(find wiki -maxdepth 1 -name '*.md' ! -name 'Home.md' ! -name '_Sidebar.md' -printf '%f ')
-          if ! git -C "$wiki_dir" diff --cached --quiet; then
-            git -C "$wiki_dir" commit -m "Update Adventure Console Wiki for v1.1.31"
-            git -C "$wiki_dir" -c "http.https://github.com/.extraheader=$auth" push origin HEAD
-          fi
-          echo "Wiki cloned and synchronized: $(git -C "$wiki_dir" rev-parse HEAD)"
+          git -C "$wiki_dir" add .
+          git -C "$wiki_dir" diff --cached --quiet || git -C "$wiki_dir" commit -m "Publish stable illustrated GM handbook $tag"
+          git -C "$wiki_dir" -c "http.https://github.com/.extraheader=$auth" push origin HEAD
+          test "$(git -C "$wiki_dir" rev-parse HEAD)" = "$(git -C "$wiki_dir" -c "http.https://github.com/.extraheader=$auth" ls-remote origin "refs/heads/$(git -C "$wiki_dir" branch --show-current)" | cut -f1)"
+          echo "Native Wiki synchronized and verified." >> "$GITHUB_STEP_SUMMARY"

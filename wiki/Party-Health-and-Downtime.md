@@ -124,6 +124,10 @@ Death Tests show dying characters at zero Toughness and any eligible character t
 6. **Confirm Death** marks the character Dead without deleting the character sheet, items or history. The default notification goes privately to the affected player. A confirmed death is corrected with **Reverse Death**, not an ordinary reset. Reverse Death clears the death count but does not restore Toughness.
 
 
-![A dying PC: failure count immediately after the name, linked-sheet icon, modifier and roll controls.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/stable-rebuild-work/assets/guide/Compact_Death_Tests.png)
+![A dying PC: failure count immediately after the name, linked-sheet icon, modifier and roll controls.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.32/assets/guide/Compact_Death_Tests.png)
 
 *A dying PC: failure count immediately after the name, linked-sheet icon, modifier and roll controls.*
+
+### When players roll on their own sheet
+
+A sheet-linked PC also uses the sheet’s native death-failure counter when the Adventure Console is closed. A player rolling on the sheet updates the count; when the GM opens the console the saved row reflects those changes. A console roll writes the same native count to the sheet. When the sheet’s Toughness returns above zero, failed death rolls clear. Review a pending death in Death Tests and confirm it rather than deleting the Actor. A console-only PC must be managed in the console.

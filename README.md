@@ -20,7 +20,7 @@ This module has been tested on Foundry V13.
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.29**
+**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.32**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 
@@ -32,13 +32,17 @@ Alternatively, download the ZIP from [Releases](https://github.com/OCDrummer/Sym
 
 Back up your world, enable **Symbaroum — Adventure Console**, and open the world as GM. World content installs automatically; no installer macro or confirmation is required. Wait for the completion notification. Interrupted installations retry automatically and resume on the next GM load. Run the macro of the same name from the Macro Directory or hotbar. Click the same macro again to close the console, and again to reopen it with its saved preferences. The toggle waits for active operations to complete. The GM User Guide is in the module's journal folder.
 
+## Version 1.1.32 (Package v49)
+
+Compact, consistent GM and player cards; private item recovery, identification and distribution; linked Death Tests; grouped conditions, stigmas and corruption; expedition and encounter archives; and refreshed illustrated GM walkthroughs.
+
 ## Version 1.1.29 (Package v46)
 
 Protected Item Recovery: reveal a found item without sharing its source. Assign, claim, approve, distribute quantities, undo intact assignments. [Illustrated walkthrough](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/Item-Recovery-and-Distribution).
 
 ## Version 1.1.28 (Package v45)
 
-Optional Encounter Console launcher and [step-by-step integration guide](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/Encounter-Console-Integration). One connection switch in Encounter Console; existing saved expedition flags remain compatible. Contextual button guidance, native duplicate-link confirmation, explicit Remove Link / Stop Ignoring and viewport-bounded audit. Added regression checks for elapsed-day persistence and Resolute threshold crossings. Updated GM User Guide, wiki and browser-rendered examples.
+Optional Encounter Console launcher and [step-by-step integration guide](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/Encounter-Console-Integration). One connection switch in Encounter Console; existing saved expedition flags remain compatible. Contextual button guidance, native duplicate-link confirmation, explicit Remove Link / Stop Ignoring and viewport-bounded audit. Updated GM User Guide, wiki and browser-rendered examples.
 
 ## Version 1.1.27 (Package v44)
 
@@ -57,7 +61,7 @@ Open **GM Tools → Options → Actor Link Audit** and scan once. Review duplica
 - **Conditions:** compact party health, immediate/daily diseases and infestations, independent attribute and Toughness changes, fixed/dice corruption additions and reductions, optional Resolute tests and modifiers, threshold and abomination warnings, individual stigma management.
 - **GM Tools:** centralized roster, travel/exploration/cumulative and consecutive downtime counts, optional history with confirmed clearing, archived log/export, treasure and direct tables.
 - 68 illustrated stigma entries (18 paraphrased published examples and 50 original) plus 50 original abomination transformations with original narration and GM guidance.
-- GM journal and wiki organized by tab and function. Screenshots are mock Foundry renderer examples. Live Foundry integration requires validation in a backup world. External sheet changes only detect net changes while closed; GM confirms rule consequences.
+- GM journal and wiki organized by tab and function with illustrated examples and practical walkthroughs.
 - Complete or review interrupted operations before upgrading. Back up your world. Retained data migrates; changing display day counters does not rewind elapsed condition time.
 
 See the [Wiki](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki) for instructions and examples. The release includes the companion corruption catalog workbook.
@@ -74,7 +78,7 @@ See the [Wiki](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki) fo
 | Bundled find artwork | 186 |
 | GM guide pages | 13 |
 
-The guide includes probability references, excavation examples, interface examples, 19 GM chat examples, and a condition reference with progression, recovery, treatment, parasite rules and worked examples for every tracked condition type. See the GM User Guide in Foundry for detailed instructions and [docs](docs/) for installation macros and audit references.
+The guide includes probability references, excavation examples, interface examples, 19 GM chat examples, and a condition reference with progression, recovery, treatment, parasite rules and worked examples for every tracked condition type. See the GM User Guide in Foundry for detailed instructions and [docs](docs/) for installation macros and reference material.
 
 
 
@@ -83,3 +87,4 @@ The guide includes probability references, excavation examples, interface exampl
 [GitHub Wiki](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki) · [Wiki source pages](wiki/Home.md)
 
 Package v42 adds the standalone **Actor Link Audit**, unified Discovered Ruins, shared region/habitat controls, consistent expedition time terminology, and explicit GM correction of accidental abomination transformations. See the [GM Tools handbook](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/GM-Tools), [Actor Link Audit](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/Actor-Link-Audit) and [Understanding Time and Day Counters](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/Understanding-Time-and-Day-Counters).
+
