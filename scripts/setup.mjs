@@ -13,7 +13,7 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = "1.1.31";
+const VERSION = "1.1.32";
 let catalogPromise, artworkCatalogPromise, consolePoolCatalog, consolePools, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false,sessionReady=false,findIndex;
 
 function flags(values) { return {[ID]: values}; }
@@ -209,7 +209,7 @@ function refreshGuideHTML(before,c) {
   if(typeof before!=="string")return before;
   let clean=stripGuideArchives(before);
   // v37 reorganizes the managed guide blocks by tab. Preserve sibling GM notes.
-  if(c.html.includes("v1.1.31 · GM USER GUIDE")||c.html.includes("v1.1.30 / PACKAGE v47")||c.html.includes("v1.1.29 / PACKAGE v46")||c.html.includes("v1.1.28 / PACKAGE v45")||c.html.includes("v1.1.26 / PACKAGE v43")||c.html.includes("v1.1.25 / PACKAGE v42")||c.html.includes("v1.1.24 / PACKAGE v41")||c.html.includes("v1.1.23 / PACKAGE v40")||c.html.includes("v1.1.22 / PACKAGE v39")||c.html.includes("v1.1.21 / PACKAGE v38")||c.html.includes("v1.1.20 / PACKAGE v37")){
+  if(c.html.includes("v1.1.32 · GM USER GUIDE")||c.html.includes("v1.1.30 / PACKAGE v47")||c.html.includes("v1.1.29 / PACKAGE v46")||c.html.includes("v1.1.28 / PACKAGE v45")||c.html.includes("v1.1.26 / PACKAGE v43")||c.html.includes("v1.1.25 / PACKAGE v42")||c.html.includes("v1.1.24 / PACKAGE v41")||c.html.includes("v1.1.23 / PACKAGE v40")||c.html.includes("v1.1.22 / PACKAGE v39")||c.html.includes("v1.1.21 / PACKAGE v38")||c.html.includes("v1.1.20 / PACKAGE v37")){
     if(clean.startsWith(c.html))return clean;
     const first=/^\s*<div\b[^>]*>/i.exec(clean);
     if(first && /v1\.1\.\d+ (?:\/ PACKAGE v\d+|· GM USER GUIDE)/.test(clean)){
@@ -372,7 +372,7 @@ async function refreshManagedPages(entry,cards) {
       const before=page.text?.content,after=refreshGuideHTML(before,c);
       const update={_id:page.id};
       if(typeof after==="string" && before!==after)update["text.content"]=after;
-      if(c.html.includes("v1.1.31 · GM USER GUIDE")||c.html.includes("v1.1.30 / PACKAGE v47")||c.html.includes("v1.1.29 / PACKAGE v46")||c.html.includes("v1.1.28 / PACKAGE v45")||c.html.includes("v1.1.26 / PACKAGE v43")||c.html.includes("v1.1.25 / PACKAGE v42")||c.html.includes("v1.1.24 / PACKAGE v41")||c.html.includes("v1.1.23 / PACKAGE v40")||c.html.includes("v1.1.22 / PACKAGE v39")||c.html.includes("v1.1.21 / PACKAGE v38")||c.html.includes("v1.1.20 / PACKAGE v37")){if(page.name!==c.title)update.name=c.title;if(page.sort!==c.guidePage*100000)update.sort=c.guidePage*100000;}else if(c.guidePage===4 && page.name==="04 — Individual Travel Actions")update.name=c.title;
+      if(c.html.includes("v1.1.32 · GM USER GUIDE")||c.html.includes("v1.1.30 / PACKAGE v47")||c.html.includes("v1.1.29 / PACKAGE v46")||c.html.includes("v1.1.28 / PACKAGE v45")||c.html.includes("v1.1.26 / PACKAGE v43")||c.html.includes("v1.1.25 / PACKAGE v42")||c.html.includes("v1.1.24 / PACKAGE v41")||c.html.includes("v1.1.23 / PACKAGE v40")||c.html.includes("v1.1.22 / PACKAGE v39")||c.html.includes("v1.1.21 / PACKAGE v38")||c.html.includes("v1.1.20 / PACKAGE v37")){if(page.name!==c.title)update.name=c.title;if(page.sort!==c.guidePage*100000)update.sort=c.guidePage*100000;}else if(c.guidePage===4 && page.name==="04 — Individual Travel Actions")update.name=c.title;
       if(Object.keys(update).length>1)updates.push(update);
       continue;
     }
@@ -501,7 +501,7 @@ async function performInstall({automatic=false}={}) {
   if(game.system?.id==="symbaroum"){
     notify("Creating 608 Symbaroum find Items. Existing Items are preserved.");
     await installFindItems({id:ID,d,pageFor});
-    await installIdentityContent();await installStigmaItems((await catalog()).corruption??[]);
+    await installIdentityContent();await recovery.migrateIdentities();await installStigmaItems((await catalog()).corruption??[]);
     const linked=await syncFindItemLinks({id:ID,d});
     notify("Item links added or refreshed on "+linked.pages+" journal cards and "+linked.results+" roll table results.");
     await ensureMacro(mf,"itemMacro","Symbaroum — Import Treasure Items",`await game.modules.get("${ID}").api.importItems();`);
@@ -538,7 +538,7 @@ async function importItems({confirmed=false}={}) {
     if(!ok)return false;
   }
   if(importingItems)return importingItems;
-  importingItems=(async()=>{await syncArtwork();const d=await catalog();const result=await installFindItems({id:ID,d,pageFor});await syncFindItemLinks({id:ID,d});return result;})().catch(e=>{fail(e);throw e;}).finally(()=>{importingItems=undefined;});
+  importingItems=(async()=>{await syncArtwork();const d=await catalog();const result=await installFindItems({id:ID,d,pageFor});await installIdentityContent();await syncFindItemLinks({id:ID,d});return result;})().catch(e=>{fail(e);throw e;}).finally(()=>{importingItems=undefined;});
   return importingItems;
 }
 function primaryGM() {
@@ -587,7 +587,7 @@ function automaticInstall() {
           const installed=await install({confirmed:true,automatic:true});sessionReady=!!installed;return installed;
         }
         if(old!==VERSION)await syncArtwork();
-        if(game.system?.id==="symbaroum"&&old!==VERSION){await installIdentityContent();await installStigmaItems((await catalog()).corruption??[]);}
+        if(game.system?.id==="symbaroum"&&old!==VERSION){await installFindItems({id:ID,d,pageFor});await installIdentityContent();await recovery.migrateIdentities();await installStigmaItems((await catalog()).corruption??[]);}
         if(game.settings.get(ID,"installedVersion")!==VERSION){
           await game.settings.set(ID,"installedVersion",VERSION);
           notify(`${LABEL}: Updated to v${VERSION}. Your existing world content is ready.`);

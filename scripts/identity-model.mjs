@@ -42,3 +42,14 @@ export function identityUpdate(identity,disclosed,owned,previous=[]) {
  }
  return update;
 }
+
+/** Binary projection. The native system data is copied in full, never a partially enabled artifact. */
+export function binaryItemData(identity,revealed=false,existing=null){
+ const part=revealed?identity.trueItem:identity.publicItem;
+ const p=projection(identity,revealed?DISCLOSURES:[]);
+ const system=structuredClone(part.system??{...p.system,cost:String(part.value??p.system.cost??"")});
+ if(!revealed){system.isArtifact=false;system.power={};if(!part.system)system.description='<p>'+escIdentity(part.description)+'</p>';}
+ system.number=1;
+ if(existing?.system?.state!==undefined)system.state=existing.system.state;
+ return {name:part.name,img:part.img,type:identity.type??existing?.type??"equipment",system};
+}

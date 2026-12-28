@@ -75,8 +75,6 @@ An expanded result reveals GM-only narration, powers, appearance and value. Clic
 
 
 
-## Hidden-identity Curiosities
+## Mundane counterparts
 
-The collection contains 30 original concealed identities (15 mystical treasures, 10 lesser artifacts and 5 greater artifacts), plus an ordinary skillet. Each has a public description, matching worn and identified artwork, a GM-only source Item and a GM reference journal. The **Hidden-Identity Curiosities** folder is protected. The companion **Symbaroum Hidden-Identity Curiosities.xlsx** worksheet pairs each mundane name with its true identity and records powers, requirements, value and corruption. Keep the GM worksheet private.
-
-Reveal recovered items to the party without identifying them. A separate disclosure process lets the GM reveal only learned information, including an appraisal. The discovery path and three identification scopes are illustrated in [Item Recovery and Distribution](Item-Recovery-and-Distribution).
+A roll of Mystical Treasure or Artifact yields its associated ordinary-looking counterpart. Ordinary curiosity rolls remain ordinary. Concealed replicas are not additional roll-table entries. The source weights and regional find-type probabilities stay unchanged. The GM may share, assign or identify the find from its recovery card, or give the concealed template directly from the Items directory. [Identification walkthrough](Item-Recovery-and-Distribution).

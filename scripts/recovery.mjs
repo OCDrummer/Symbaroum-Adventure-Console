@@ -1,5 +1,6 @@
 import {cardSection} from "./cards.mjs";
-import {DISCLOSURES,DISCLOSURE_LABELS,normalizeDisclosure,mergeDisclosure,projection,hiddenItemData,identityUpdate} from "./identity-model.mjs";
+import {registerIdentification} from "./identification.mjs";
+import {binaryItemData,DISCLOSURES,DISCLOSURE_LABELS,normalizeDisclosure,mergeDisclosure,projection,hiddenItemData,identityUpdate} from "./identity-model.mjs";
 /** Shared by both consoles. Private records are authoritative; chat never carries a source UUID.
  * Keep this file identical in both modules. No custom unauthenticated socket messages. */
 const AC="symbaroum-adventure-console", EC="symbaroum-encounter-console";
@@ -35,13 +36,14 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
  async function save(doc,r){await doc.update({["flags."+r.source+".recoveries."+r.id]:r});}
  async function lookup(source,id){if(!/^[A-Za-z0-9]+$/.test(id))throw Error("Invalid recovery.");const doc=await store(source),r=records(doc,source)[id];if(!r)throw Error("Recovery not found.");return {doc,r:structuredClone(r)};}
  function available(r){return r.quantity-r.grants.filter(g=>g.status!=="undone").reduce((s,g)=>s+g.quantity,0);}
- function render(r){const view=r.identity?projection(r.identity,r.disclosed):null;return recoveryHTML({title:view?.name??r.name,img:view?.img??r.img,description:view?.description??r.description,context:view?.classification||r.context,discoverer:r.discoverer,quantity:r.quantity,remaining:available(r),assignments:r.grants.filter(g=>g.status==="assigned").map(g=>({name:g.actorName,img:g.actorImg,quantity:g.quantity})),pending:r.grants.some(g=>g.status==="pending")});}
+ function render(r){const view=r.identity?projection(r.identity,r.disclosed):null;const b=r.identity?.publicItem?.system?binaryItemData(r.identity,r.disclosed?.length===DISCLOSURES.length):null;return recoveryHTML({title:b?.name??view?.name??r.name,img:b?.img??view?.img??r.img,description:b?(b.system.description+(r.disclosed?.length===DISCLOSURES.length?Object.values(b.system.power??{}).map(p=>"<p><b>"+esc(p.name)+"</b> "+p.description+"</p>").join(""):"")):view?.description??r.description,concealed:!!r.identity&&r.disclosed?.length!==DISCLOSURES.length,context:view?.classification||r.context,discoverer:r.discoverer,quantity:r.quantity,remaining:available(r),assignments:r.grants.filter(g=>g.status==="assigned").map(g=>({name:g.actorName,img:g.actorImg,quantity:g.quantity})),pending:r.grants.some(g=>g.status==="pending")});}
  async function refresh(doc,r){
+   if(r.direct)return null;
    let msg=r.messageId&&game.messages.get(r.messageId);
    if(!msg)msg=list(game.messages).find(m=>m.getFlag(r.source,KEY)?.id===r.id&&m.author?.isGM);
    const content=render(r);
    if(msg){if(msg.content!==content)await msg.update({content});}
-   else {msg=await ChatMessage.create({content,flags:{[r.source]:{[KEY]:{id:r.id}}}});r.messageId=msg.id;await save(doc,r);}
+   else {msg=await ChatMessage.create({content,...(r.privateFind&&!r.shared?{whisper:gmWhisper()}:{}),...(r.rolls?{rolls:r.rolls}:{}),flags:{[r.source]:{[KEY]:{id:r.id}}}});r.messageId=msg.id;await save(doc,r);}
    return msg;
  }
  async function reveal(source,spec){return serial(async()=>{
@@ -51,9 +53,9 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
    const item=await fromUuid(spec.uuid);
    if(item?.documentName!=="Item"||item.parent||!privateDoc(item))throw Error("Source Item must be a world Item with no player ownership. Check its ownership before revealing.");
    const quantity=Number(spec.quantity??1);if(!validQty(quantity,100))throw Error("Choose a quantity from 1 to 100.");
-   const identity=item.getFlag(source,"hiddenIdentity");
-   const future=identity?doc.getFlag(source,"identityFuture")?.[identity.template]??[]:[];
-   const r={id:foundry.utils.randomID(),key:spec.key,source,uuid:item.uuid,name:identity?.publicItem?.name??item.name,img:safeImg(identity?.publicItem?.img??item.img),description:identity?null:(String(item.system?.description??"").match(/<p>\s*<strong>Appearance:\s*<\/strong>\s*([\s\S]*?)<\/p>/i)?.[1]??"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim(),context:identity?"Recovered Item":String(spec.context??""),discoverer:String(spec.discoverer??""),quantity,grants:[],requests:{},messageId:null,...(identity?{identity:structuredClone(identity),disclosed:normalizeDisclosure(future)}:{})};
+   const identity=item.getFlag(source,"hiddenIdentity")??item.getFlag(AC,"hiddenIdentity")??item.getFlag(EC,"hiddenIdentity");
+   const future=identity&&!identity.publicItem?.system?doc.getFlag(source,"identityFuture")?.[identity.template]??[]:[];
+   const r={id:foundry.utils.randomID(),key:spec.key,source,uuid:item.uuid,name:identity?.publicItem?.name??item.name,img:safeImg(identity?.publicItem?.img??item.img),description:identity?null:(String(item.system?.description??"").match(/<p>\s*<strong>Appearance:\s*<\/strong>\s*([\s\S]*?)<\/p>/i)?.[1]??"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim(),context:identity?"Recovered Item":String(spec.context??""),discoverer:String(spec.discoverer??""),quantity,grants:[],requests:{},messageId:null,privateFind:!!spec.privateFind,shared:!spec.privateFind,...(identity?{identity:structuredClone(identity),disclosed:normalizeDisclosure(future)}:{})};
    await save(doc,r);return refresh(doc,r);
  });}
  function findRecord(source,key){
@@ -87,7 +89,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
    // A persistent intent and receipt avoid duplicate creation on retry after a failed update.
    let copies=list(actor.items).filter(i=>i.getFlag(r.source,KEY)?.grant===g.id);
    if(!copies.length){
-     const data=r.identity?hiddenItemData(r.identity,g.disclosed,g.quantity,{}):item.toObject();
+     const data=r.identity?(r.identity.publicItem?.system?binaryItemData(r.identity,g.disclosed?.length===DISCLOSURES.length):hiddenItemData(r.identity,g.disclosed,g.quantity,{})):item.toObject();
      for(const k of ["_id","folder","ownership","_stats","sort","pack","flags"])delete data[k];
      data.flags={[r.source]:{[KEY]:{recovery:r.id,grant:g.id}}};
      data.system={...data.system,number:g.quantity};
@@ -95,13 +97,14 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
      if(!copies?.length)throw Error("Item not created. Retry the pending transfer.");
    }
    g.itemId=copies[0].id;g.status="assigned";if(g.requestId&&r.requests[g.requestId]&&!r.grants.some(x=>x.requestId===g.requestId&&x.status==="pending"))r.requests[g.requestId].status="approved";
+   if(available(r)===0){for(const [rid,q] of Object.entries(r.requests))if(q.status==="pending"&&rid!==g.requestId){q.status="denied";const card=list(game.messages).find(m=>m.getFlag(r.source,"recoveryApproval")?.request===rid);if(card)await card.update({content:"<p>Item no longer available.</p>",["flags."+r.source+".-=recoveryApproval"]:null});}}
    await save(doc,r);await refresh(doc,r);
  }
  async function assign(source,id,uuid,quantity){return serial(async()=>{auth();const {doc,r}=await lookup(source,id);await grant(doc,r,recipient(source,uuid,game.user),quantity);});}
  async function retry(source,id){return serial(async()=>{const {doc,r}=await lookup(source,id),g=r.grants.find(g=>g.status==="pending");if(!g)return refresh(doc,r);const actor=await fromUuid(g.actorUuid),item=await fromUuid(r.uuid);if(!actor||!item||!privateDoc(item))throw Error("Missing recipient or protected source; resolve manually.");await finish(doc,r,g,actor,item);});}
  async function undo(source,id,grantId){return serial(async()=>{
    const {doc,r}=await lookup(source,id),g=r.grants.find(g=>g.id===grantId&&g.status==="assigned");if(!g)throw Error("Assignment no longer available.");
-   const actor=await fromUuid(g.actorUuid),item=actor?.items.get(g.itemId);
+   const location=locateGrant(r,g),actor=location?.actor??await fromUuid(g.actorUuid),item=location?.item??actor?.items.get(g.itemId);
    if(!item||item.getFlag(r.source,KEY)?.grant!==g.id||Number(item.system?.number)!==g.quantity)throw Error("Item was moved, consumed or changed. Undo unavailable; adjust manually.");
    // Do not reopen availability until the original embedded copy has been deleted.
    await actor.deleteEmbeddedDocuments("Item",[item.id]);g.status="undone";await save(doc,r);await refresh(doc,r);
@@ -120,6 +123,8 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
  }
  async function process(message,userId){
    if(!game.user.isGM||!primary())return;
+   const move=message.getFlag(owner(),"inventoryTransfer");
+   if(move){const u=game.users.get(userId),i=await fromUuid(move.item),a=await fromUuid(move.actor);if(u&&!u.isGM&&message.author?.id===u.id&&i?.parent?.testUserPermission(u,"OWNER")&&a?.testUserPermission(u,"OWNER"))await transferPhysical(i,a);return;}
    const source=[...adapters.keys()].find(s=>message.getFlag(s,"recoveryRequest"));if(!source)return;
    const q=message.getFlag(source,"recoveryRequest"),user=game.users.get(userId);
    // Validate the server-provided creating user against the message author, not a payload field.
@@ -207,17 +212,71 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
    const selected=await foundry.applications.api.DialogV2.wait({window:{title:"Item Identification"},content,buttons:[{action:"manage",label:"Manage",default:true,callback:(_e,b)=>b.form.elements.which.value},{action:"cancel",label:"Cancel",callback:()=>null}],render:(_e,app)=>{const root=app.element;const search=root?.querySelector?.('[name="search"]'),select=root?.querySelector?.('[name="which"]');if(search&&select)search.oninput=()=>{const q=search.value.toLowerCase();for(const option of select.options)option.hidden=!option.textContent.toLowerCase().includes(q);};},rejectClose:false});
    if(selected!==null&&selected!==""&&rows[selected])await identifyDialog(source,rows[selected].r.id,rows[selected].g?.id);
  }
- function bindSheet(app,html){
-   if(!game.user?.isGM)return;const root=html?.querySelector?html:html?.[0];if(!root)return;
-   const actor=app.actor??(app.document?.documentName==="Actor"?app.document:null);
-   const embedded=app.item??(app.document?.documentName==="Item"?app.document:null);
-   const add=(target,item)=>{if(!target||target.querySelector("[data-sym-identify]"))return;
-     for(const source of adapters.keys()){const receipt=item?.getFlag?.(source,KEY);if(!receipt)continue;
-       const found=identifyingRows(source).find(x=>x.r.id===receipt.recovery&&x.g?.id===receipt.grant);if(!found)continue;
-       const b=button("Manage Item Identification","fa-eye",()=>identifyDialog(source,found.r.id,found.g.id));b.dataset.symIdentify="1";target.append(b);break;}
-   };
-   if(actor)for(const row of root.querySelectorAll("[data-item-id]")){const item=actor.items.get(row.dataset.itemId);if(item)add(row.querySelector(".item-controls")??row,item);}
-   if(embedded?.parent){const target=root.querySelector(".window-header")??root.querySelector("form")??root;add(target,embedded);}
+ function bindSheet(){}
+ async function findPhysical(receipt){
+   const {r}=await lookup(receipt.source,receipt.id),g=r.grants.find(g=>g.id===receipt.grant&&g.status==="assigned");if(!g)return null;
+   const at=locateGrant(r,g);if(!at)return null;
+   return {...at,identity:r.identity??null,revealed:g.disclosed?.length===DISCLOSURES.length};
+ }
+ async function transformPhysical(receipt,revealed){return serial(async()=>{
+   const {doc,r}=await lookup(receipt.source,receipt.id),g=r.grants.find(g=>g.id===receipt.grant&&g.status==="assigned"),at=g&&locateGrant(r,g);
+   if(!r.identity||!at)throw Error("Item missing or duplicated.");
+   const {actor,item}=at;if((g.disclosed?.length===DISCLOSURES.length)===revealed)return item;
+   const data=binaryItemData(r.identity,revealed,item);data.flags={[r.source]:{[KEY]:{recovery:r.id,grant:g.id}}};
+   const [created]=await actor.createEmbeddedDocuments("Item",[data],{renderSheet:false});
+   if(!created)throw Error("Replacement not created; original retained.");
+   try{await actor.deleteEmbeddedDocuments("Item",[item.id]);}catch(e){await actor.deleteEmbeddedDocuments("Item",[created.id]);throw e;}
+   g.itemId=created.id;g.actorUuid=actor.uuid;g.actorName=actor.name;g.disclosed=revealed?[...DISCLOSURES]:[];
+   await save(doc,r);return created;
+ });}
+ async function migrateIdentities(){
+  auth();let reset=0,review=0;
+  for(const source of adapters.keys()){
+   const j=list(game.journal).find(j=>j.getFlag(source,KEY));if(!privateDoc(j))continue;
+   for(const old of Object.values(records(j,source))){
+    if(!old.identity||old.identity.publicItem?.system)continue;
+    const r=structuredClone(old),master=await fromUuid(r.uuid),next=master?.getFlag(AC,"hiddenIdentity")??master?.getFlag(EC,"hiddenIdentity");
+    if(!next?.publicItem?.system){review++;continue;}
+    r.identity=next;r.disclosed=r.disclosed?.length===DISCLOSURES.length?[...DISCLOSURES]:[];
+    for(const g of r.grants.filter(x=>x.status==="assigned")){
+      if(g.disclosed?.length===DISCLOSURES.length)continue;
+      const at=locateGrant(r,g);if(!at||Number(at.item.system.number)!==1){review++;continue;}
+      const data=binaryItemData(next,false,at.item);data.flags={[r.source]:{[KEY]:{recovery:r.id,grant:g.id}}};
+      const [copy]=await at.actor.createEmbeddedDocuments("Item",[data],{renderSheet:false});if(!copy){review++;continue;}
+      try{await at.actor.deleteEmbeddedDocuments("Item",[at.item.id]);}catch(e){await at.actor.deleteEmbeddedDocuments("Item",[copy.id]);review++;continue;}
+      g.itemId=copy.id;g.actorUuid=at.actor.uuid;g.disclosed=[];reset++;
+    }
+    await save(j,r);
+   }
+  }
+  if(reset||review)ui.notifications.info("Identification migration: "+reset+" concealed inventory Items updated; "+review+" ambiguous Items require GM review.");
+ }
+ async function directTemplate(item,actor){return serial(async()=>{
+   auth();if(!privateDoc(item))throw Error("Source Item must remain GM-only.");
+   const source=adapters.has(AC)?AC:EC,doc=await store(source,true),identity=item.getFlag(AC,"hiddenIdentity")??item.getFlag(EC,"hiddenIdentity"),role=item.getFlag(AC,"identityRole")??item.getFlag(EC,"identityRole");
+   const r={id:foundry.utils.randomID(),key:foundry.utils.randomID(),source,uuid:item.uuid,name:identity?.publicItem.name??item.name,img:item.img,description:"",context:"Direct GM distribution",discoverer:"",quantity:1,grants:[],requests:{},direct:true,...(identity?{identity:structuredClone(identity),disclosed:role==="revealed"?[...DISCLOSURES]:[]}:{})};
+   await save(doc,r);await grant(doc,r,actor,1,null);
+ });}
+ async function transferPhysical(item,actor){return serial(async()=>{
+   const old=item.parent;if(old.uuid===actor.uuid)return;
+   const receipt=[...adapters.keys()].map(source=>({source,...item.getFlag(source,KEY)})).find(r=>r.grant&&r.recovery);
+   if(!receipt)throw Error("This is not a tracked inventory Item.");
+   const {doc,r}=await lookup(receipt.source,receipt.recovery),g=r.grants.find(g=>g.id===receipt.grant&&g.status==="assigned");
+   if(!g||locateGrant(r,g)?.item.id!==item.id)throw Error("Item missing or duplicated.");
+   const data=item.toObject();for(const k of ["_id","folder","ownership","_stats","sort","pack"])delete data[k];
+   const [copy]=await actor.createEmbeddedDocuments("Item",[data],{renderSheet:false});if(!copy)throw Error("Transfer failed; original retained.");
+   try{await old.deleteEmbeddedDocuments("Item",[item.id]);}catch(e){await actor.deleteEmbeddedDocuments("Item",[copy.id]);throw e;}
+   g.actorUuid=actor.uuid;g.actorName=actor.name;g.actorImg=safeImg(actor.img);g.itemId=copy.id;await save(doc,r);
+ });}
+ async function share(source,id){return serial(async()=>{
+   const {doc,r}=await lookup(source,id);r.shared=true;await save(doc,r);const m=await refresh(doc,r);if(m?.whisper?.length)await m.update({whisper:[],content:render(r),rolls:[]});
+ });}
+ async function identifyDiscovery(source,id){const {r}=await lookup(source,id);if(!r.identity||available(r)<1)return;const revealing=r.disclosed?.length!==DISCLOSURES.length,target=binaryItemData(r.identity,revealing),current=binaryItemData(r.identity,!revealing);
+  const yes=await foundry.applications.api.DialogV2.confirm({window:{title:revealing?"Reveal Identity":"Conceal Identity"},content:'<div style="display:flex;align-items:center;gap:8px;text-align:center"><b style="flex:1">'+esc(current.name)+'</b><i class="fa-solid fa-arrow-right"></i><b style="flex:1">'+esc(target.name)+'</b></div>',rejectClose:false});if(!yes)return;
+  await serial(async()=>{const {doc,r}=await lookup(source,id);if(available(r)<1)return;
+   if(available(r)>1){r.quantity--;await save(doc,r);await refresh(doc,r);const one={...r,id:foundry.utils.randomID(),key:foundry.utils.randomID(),quantity:1,grants:[],requests:{},messageId:null,disclosed:revealing?[...DISCLOSURES]:[]};await save(doc,one);await refresh(doc,one);return;}
+   r.disclosed=revealing?[...DISCLOSURES]:[];await save(doc,r);await refresh(doc,r);
+  });
  }
  function bind(message,html){
    const root=html?.querySelector?html:html?.[0];if(!root)return;
@@ -229,7 +288,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
      const line=root.querySelector("[data-recovery-controls]");if(!line)continue;
      const max=Number(line.dataset.remaining);
      const title=root.querySelector("[data-recovery-title]"),modeNow=mode(),allowed=max>0&&(game.user.isGM||modeNow!=="gm");
-     const open=async()=>{if(game.user.isGM){const {r}=await lookup(source,rec.id);const item=await fromUuid(r.uuid);if(!privateDoc(item))throw Error("Protected Item unavailable.");item.sheet?.render(true);}else{
+     const open=async()=>{if(game.user.isGM){const {r}=await lookup(source,rec.id);let item=await fromUuid(r.uuid);if(r.identity&&r.disclosed?.length!==DISCLOSURES.length){item=list(game.items).find(x=>[AC,EC].some(ns=>x.getFlag(ns,"identityTemplate")===r.identity.template&&x.getFlag(ns,"identityRole")==="concealed"))??item;}if(!privateDoc(item))throw Error("Protected Item unavailable.");item.sheet?.render(true);}else{
        const safe=root.querySelector("[data-recovery-description]")?.textContent??"";
        await foundry.applications.api.DialogV2.wait({window:{title:title?.textContent??"Recovered Item"},content:"<p>"+esc(safe)+"</p>",buttons:[{action:"close",label:"Close"}],rejectClose:false});}};
      if(title){title.onclick=e=>{e.preventDefault();e.stopPropagation();withError(open);};title.title="Click to View Item"+(allowed?" • Drag to Character Sheet":"");}
@@ -241,32 +300,49 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
      }
      const hint=root.querySelector("[data-recovery-hint]");if(hint)hint.textContent= max<=0?"No remaining Items available.":game.user.isGM?({gm:"Awaiting GM distribution.",approval:"Players may claim with GM approval.",free:"Players may claim freely."}[modeNow]):({gm:"Awaiting GM distribution.",approval:"Drag to Character Sheet to Request Item.",free:"Drag to Character Sheet to Claim Item."}[modeNow]);
      if(game.user.isGM){
-       line.append(button("Open Item Journal","fa-book-open",async()=>{const {r}=await lookup(source,rec.id),item=await fromUuid(r.uuid),j= item?.getFlag(source,"identityJournal");if(j){const doc=await fromUuid(j);if(privateDoc(doc))doc.sheet?.render(true);return;}const cid=item?.getFlag(source,"cardId");const api=game.modules.get(source)?.api;if(cid&&api?.pageFor){const p=await api.pageFor(cid);p.parent?.sheet?.render(true,{pageId:p.id});}}));
+       line.append(button("Open Item Journal","fa-book-open",async()=>{const {r}=await lookup(source,rec.id),item=await fromUuid(r.uuid),j= item?.getFlag(source,"identityJournal");if(j){const doc=await fromUuid(j);if(privateDoc(doc))doc.sheet?.render(true);return;}if(r.identity?.journalUuid){const doc=await fromUuid(r.identity.journalUuid);if(privateDoc(doc))doc.sheet?.render(true);return;}const cid=item?.getFlag(source,"cardId");const api=game.modules.get(source)?.api;if(cid&&api?.pageFor){const p=await api.pageFor(cid);p.parent?.sheet?.render(true,{pageId:p.id});}}));
        const privateRecord=findRecord(source,((list(game.journal).find(j=>j.getFlag(source,KEY)===true)?.getFlag(source,"recoveries")??{})[rec.id])?.key);
-       if(privateRecord?.identity)line.append(button("Manage Item Identification","fa-eye",()=>identifyDialog(source,rec.id)));
+       if(privateRecord?.identity){
+         const revealed=privateRecord.disclosed?.length===DISCLOSURES.length;
+         const privateNote=document.createElement("div");privateNote.style.cssText="padding:3px 5px;font-size:11px;font-weight:bold";privateNote.textContent=revealed?"Identified":"True identity: "+privateRecord.identity.trueItem.name+" · "+privateRecord.identity.trueItem.classification;line.before(privateNote);
+         if(max>0)line.append(button(revealed?"Conceal Identity":"Reveal Identity",revealed?"fa-eye-slash":"fa-eye",()=>identifyDiscovery(source,rec.id)));
+       }
+       if(privateRecord?.privateFind&&message.whisper?.length)line.append(button("Share discovery with players","fa-share",()=>share(source,rec.id)));
      }
      if(game.user.isGM){line.append(button("Manage / Undo Assignment","fa-gear",async()=>{const {r}=await lookup(source,rec.id);if(r.grants.some(g=>g.status==="pending"))return retry(source,rec.id);const gs=r.grants.filter(g=>g.status==="assigned");if(!gs.length)throw Error("No assigned items.");const result=await foundry.applications.api.DialogV2.wait({window:{title:"Undo assignment"},content:'<form><select name="grant">'+gs.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.actorName)+' × '+g.quantity+'</option>').join("")+'</select></form>',buttons:[{action:"undo",label:"Remove from inventory",callback:(_e,b)=>b.form.elements.grant.value},{action:"cancel",label:"Cancel",callback:()=>null}],rejectClose:false});if(result)await undo(source,rec.id,result); }));}
    }
  }
  function drop(actor,_sheet,data){
+ const native=data?.type==="Item"&&data.uuid&&globalThis.fromUuidSync?.(data.uuid);
+ if(native?.documentName==="Item"){
+   const identityRole=native.getFlag(AC,"identityRole")??native.getFlag(EC,"identityRole");
+   if(!native.parent&&identityRole){withError(()=>directTemplate(native,actor));return false;}
+   if(native.parent&&native.parent.uuid!==actor.uuid&&[...adapters.keys()].some(source=>native.getFlag(source,KEY)?.grant)){
+     if(game.user.isGM){withError(()=>transferPhysical(native,actor));}
+     else withError(async()=>{if(!native.parent.isOwner||!actor.isOwner)throw Error("Ask the GM to transfer this Item.");await ChatMessage.create({whisper:gmWhisper(),content:"<p>Item transfer request.</p>",flags:{[owner()]:{inventoryTransfer:{item:native.uuid,actor:actor.uuid}}}});});
+     return false;
+   }
+ }
+
  const source=data?.symbaroumSourceReward;if(source&&adapters.has(source.source)){withError(async()=>{auth();const spec=await adapter(source.source).sourceReward?.(source.uuid);if(!spec)throw Error("That reward is not available in the current encounter phase.");recipient(source.source,actor.uuid,game.user);let r=findRecord(source.source,spec.key);if(!r){const ok=await foundry.applications.api.DialogV2.confirm({window:{title:"Reveal and assign reward?"},content:"<p>Reveal this reward to players and assign one copy to "+esc(actor.name)+"?</p>",rejectClose:false});if(!ok)return;await reveal(source.source,spec);r=findRecord(source.source,spec.key);}if(!r)throw Error("Recovery unavailable.");const max=available(r);if(!max)throw Error("Reward already distributed.");const sel=await choose("Assign Reward",[actor],max,actor.uuid);if(sel)await assign(source.source,r.id,actor.uuid,sel.quantity);});return false;}
  const r=data?.symbaroumRecoveryV2??data?.symbaroumRecovery;if(!r||!adapters.has(r.source))return;withError(async()=>{if(!game.user.isGM&&mode()==="gm")throw Error("Only the GM can distribute items.");if(!game.user.isGM&&!actor.isOwner)throw Error("You must own that character.");const sel=await choose("Distribute Item",[actor],Math.max(1,Math.min(100,Number(r.max)||1)),actor.uuid);if(sel)await request(r.source,r.id,sel.uuid,sel.quantity);});return false;}
  function register(source,a){
    adapters.set(source,a);
-   Hooks.once("init",()=>game.settings.register(source,MODE,{scope:"world",config:source===AC||!game.modules.get(AC)?.active,name:"Item Distribution",hint:"Shared when Adventure Console is installed; change there. Hidden source Items are never shared.",type:String,choices:{gm:"GM assigns",approval:"Players claim with GM approval",free:"Players claim freely"},default:"gm"}));
+   Hooks.once("init",()=>{game.settings.register(source,"identificationRollMode",{scope:"world",config:false,name:"Identification rolls",type:String,choices:{player:"Player rolls",auto:"Auto-roll"},default:"player"});game.settings.register(source,MODE,{scope:"world",config:source===AC||!game.modules.get(AC)?.active,name:"Item Distribution",hint:"Shared when Adventure Console is installed; change there. Hidden source Items are never shared.",type:String,choices:{gm:"GM assigns",approval:"Players claim with GM approval",free:"Players claim freely"},default:"gm"});});
  }
- return {register,reveal,assign,request,undo,retry,bind,drop,process,mode,findRecord,openLedger,review,chooseMode,openIdentification,identifyDialog,disclose,bindSheet,setMode:async v=>{auth();if(modes.includes(v))await game.settings.set(owner(),MODE,v);}};
+ return {register,reveal,assign,request,undo,retry,bind,drop,process,mode,findRecord,openLedger,review,chooseMode,openIdentification,identifyDialog,disclose,bindSheet,findPhysical,transformPhysical,directTemplate,share,migrateIdentities,setMode:async v=>{auth();if(modes.includes(v))await game.settings.set(owner(),MODE,v);}};
 })();
 export function recoveryHTML(r){
  const row=(r.assignments??[]).map(a=>'<div style="display:flex;gap:4px;align-items:center">'+(a.img?'<img src="'+esc(a.img)+'" style="width:20px;height:20px;object-fit:cover;border:0">':"")+'<span>Assigned to '+esc(a.name)+' × '+a.quantity+'</span></div>').join("");
+ const color=r.concealed?'#705239':'#665078';
  const title='<a data-recovery-title style="text-decoration:underline;cursor:pointer">'+esc(r.title)+'</a>';
  const body=cardSection("Item Recovery","art","Artwork",r.img?'<img data-recovery-art src="'+esc(r.img)+'" alt="" style="width:100%;max-height:160px;object-fit:contain">':"")+(r.description?'<div data-recovery-description style="padding:3px">'+(r.description.startsWith("<p>")?r.description:esc(r.description))+'</div>':"")+cardSection("Item Recovery","Assignments","Assignments",row);
- return '<div style="border:1px solid #665078;border-radius:4px;overflow:hidden"><details open data-sym-card="Item Recovery" data-sym-section="body"><summary style="background:#665078;color:white;padding:4px;cursor:pointer"><b>Item Recovery</b><span style="float:right">'+r.remaining+' of '+r.quantity+' available</span><div>'+title+'</div><div style="font-size:11px">'+esc(r.context)+'</div>'+(r.discoverer?'<div style="font-size:11px">Discovered by '+esc(r.discoverer)+'</div>':"")+'</summary>'+body+'</details><div data-recovery-controls data-remaining="'+(r.pending?0:r.remaining)+'" style="display:flex;gap:3px;align-items:center;padding:3px"></div><small data-recovery-hint></small>'+(r.pending?'<div>Transfer pending — GM retry required</div>':"")+'</div>';
+ return '<div style="border:1px solid '+color+';border-radius:4px;overflow:hidden"><details open data-sym-card="Item Recovery" data-sym-section="body"><summary style="background:'+color+';color:white;padding:4px;cursor:pointer"><b>Item Recovery</b><span style="float:right">'+r.remaining+' of '+r.quantity+' available</span><div>'+title+'</div><div style="font-size:11px">'+esc(r.context)+'</div>'+(r.discoverer?'<div style="font-size:11px">Discovered by '+esc(r.discoverer)+'</div>':"")+'</summary>'+body+'</details><div data-recovery-controls data-remaining="'+(r.pending?0:r.remaining)+'" style="display:flex;gap:3px;align-items:center;padding:3px"></div><small data-recovery-hint></small>'+(r.pending?'<div>Transfer pending — GM retry required</div>':"")+'</div>';
 
 }
 export const recovery=registry;
-export function registerRecovery(source,adapter){registry.register(source,adapter);if(!globalThis[Symbol.for("symbaroum.recovery.hooks.v2")]){globalThis[Symbol.for("symbaroum.recovery.hooks.v2")]=true;Hooks.on("renderChatMessageHTML",(m,h)=>registry.bind(m,h));for(const hook of ["renderActorSheet","renderActorSheetV2","renderItemSheet","renderItemSheetV2","renderApplicationV2"])Hooks.on(hook,(app,html)=>registry.bindSheet(app,html));Hooks.on("dropActorSheetData",(a,s,d)=>registry.drop(a,s,d));Hooks.on("createChatMessage",(m,_o,u)=>registry.process(m,u).catch(e=>console.warn("Recovery request rejected",e)));}}
+export function registerRecovery(source,adapter){registry.register(source,adapter);registerIdentification(registry);if(!globalThis[Symbol.for("symbaroum.recovery.hooks.v2")]){globalThis[Symbol.for("symbaroum.recovery.hooks.v2")]=true;Hooks.on("renderChatMessageHTML",(m,h)=>registry.bind(m,h));for(const hook of ["renderActorSheet","renderActorSheetV2","renderItemSheet","renderItemSheetV2","renderApplicationV2"])Hooks.on(hook,(app,html)=>registry.bindSheet(app,html));Hooks.on("dropActorSheetData",(a,s,d)=>registry.drop(a,s,d));Hooks.on("createChatMessage",(m,_o,u)=>registry.process(m,u).catch(e=>console.warn("Recovery request rejected",e)));}}
 export {validQty,privateDoc};
 
-export function itemSettingsHTML(){let value="gm";try{value=recovery.mode();}catch{}return '<div data-sym-items style="display:flex;align-items:center;gap:4px"><label style="flex:1;display:flex;align-items:center;gap:4px">Distribution Mode <select data-sym-distribution style="flex:1">'+[["gm","GM assigns"],["approval","GM approval"],["free","Players claim"]].map(([v,l])=>'<option value="'+v+'" '+(value===v?'selected':'')+'>'+l+'</option>').join("")+'</select></label><button type="button" data-sym-recovery-history title="Open Item Recovery History" aria-label="Open Item Recovery History" style="width:28px;flex:none"><i class="fa-solid fa-clock-rotate-left"></i></button></div>';}
-export function bindItemSettings(root,source){for(const box of root.querySelectorAll?.("[data-sym-items]")||[]){if(box.dataset.bound)continue;box.dataset.bound="1";box.querySelector("[data-sym-distribution]").addEventListener("change",async e=>{try{await recovery.setMode(e.target.value);}catch(err){ui.notifications.warn(err.message);e.target.value=recovery.mode();}});box.querySelector("[data-sym-recovery-history]").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();recovery.openLedger(source).catch(err=>ui.notifications.warn(err.message));});}}
+export function itemSettingsHTML(){let value="gm",roll="player";try{value=recovery.mode();roll=game.settings.get(game.modules.get(AC)?.active?AC:EC,"identificationRollMode");}catch{}return '<div data-sym-items style="display:grid;gap:4px"><label style="display:flex;align-items:center;gap:4px">Distribution Mode <select data-sym-distribution style="flex:1">'+[["gm","GM assigns"],["approval","GM approval"],["free","Players claim"]].map(([v,l])=>'<option value="'+v+'" '+(value===v?'selected':'')+'>'+l+'</option>').join("")+'</select></label><label style="display:flex;align-items:center;gap:4px" title="Choose whether the player rolls the identification attribute test or it rolls automatically. Witchsight corruption is applied automatically.">Identification rolls <select data-sym-identification-roll style="flex:1"><option value="player" '+(roll==="player"?"selected":"")+'>Player rolls</option><option value="auto" '+(roll==="auto"?"selected":"")+'>Auto-roll</option></select></label></div>';}
+export function bindItemSettings(root,source){for(const box of root.querySelectorAll?.("[data-sym-items]")||[]){if(box.dataset.bound)continue;box.dataset.bound="1";box.querySelector("[data-sym-distribution]").addEventListener("change",async e=>{try{await recovery.setMode(e.target.value);}catch(err){ui.notifications.warn(err.message);e.target.value=recovery.mode();}});box.querySelector("[data-sym-identification-roll]").addEventListener("change",e=>game.settings.set(game.modules.get(AC)?.active?AC:EC,"identificationRollMode",e.target.value));}}

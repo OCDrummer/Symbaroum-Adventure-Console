@@ -131,4 +131,4 @@ Expand Artwork, the main body, encounter descriptions or GM guidance independent
 
 ## Unidentified find
 
-A hidden-identity discovery first appears as a private GM card with a journal reference, ordinary artwork, true identity and guidance. Reveal Item produces a compact public card with only the physical description, neutral title, artwork and quantity. The public card's drag handle follows Item Distribution. No player-facing source journal link is included. Actual identification is a later GM action; the example in [Item Recovery and Distribution](Item-Recovery-and-Distribution) follows a ring from discovery to partial disclosure.
+A magical discovery appears under its mundane name. Share the recovery card to allow authorized players to claim it. The GM can reveal its real identity directly on the card; if already assigned, use the eye button on its character Item sheet. See [Item Recovery and Distribution](Item-Recovery-and-Distribution).

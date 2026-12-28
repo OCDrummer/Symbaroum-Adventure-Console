@@ -4,9 +4,9 @@ An unofficial GM module for Symbaroum TTRPG on Foundry Virtual Tabletop. The con
 
 The compact user interface enables the GM to manage Travel, Encounters, Enemies, Special Terrain, Curiosities, Artifacts, and Mystical Items quickly and seamlessly -- automating game mechanics and enabling smooth gameplay in one convenient interface.
 
-## Hidden-identity curiosities
+## Unidentified finds
 
-Discover, physically reveal, distribute, appraise and identify items separately. Hidden finds use coordinated worn and identified artwork, a protected GM reference, and a persistent identification record for individual inventory copies. See the [GM walkthrough](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/Item-Recovery-and-Distribution).
+Discover, share, distribute and identify every associated mystical treasure or artifact using its ordinary counterpart. Identification is independent per physical Item, with a private GM approval and native Symbaroum Item replacement. See the [illustrated identification walkthrough](wiki/Item-Recovery-and-Distribution.md).
 
 ## Download statistics
 
@@ -34,7 +34,7 @@ Back up your world, enable **Symbaroum — Adventure Console**, and open the wor
 
 ## Version 1.1.29 (Package v46)
 
-Protected Item Recovery: reveal a found item without sharing its source. Assign, claim, approve, distribute quantities, review recovery history and undo intact assignments. [Illustrated walkthrough](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/Item-Recovery-and-Distribution).
+Protected Item Recovery: reveal a found item without sharing its source. Assign, claim, approve, distribute quantities, undo intact assignments. [Illustrated walkthrough](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/Item-Recovery-and-Distribution).
 
 ## Version 1.1.28 (Package v45)
 

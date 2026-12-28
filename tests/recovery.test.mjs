@@ -77,3 +77,31 @@ test("hidden identities: per-copy grants, selective disclosure, persistence and 
  assert.match(next.content,/Ring of Secret Light/);assert.doesNotMatch(next.content,/Hidden power|500|bright-ring/);
  assert.equal(master.name,"Ring of Secret Light");
 });
+
+test("binary identification never reveals another physical copy and restores ordinary native data",async()=>{
+ game.user=gm;mode="gm";
+ const id={template:"binary:sword",type:"weapon",publicItem:{name:"Weathered Iron Sword",img:"icons/ordinary.webp",description:"An iron sword.",value:"5",system:{number:1,state:"other",isArtifact:false,cost:"5",description:"An iron sword.",power:{},reference:"1handed",baseDamage:"1d8",bonusDamage:"",qualities:{}}},trueItem:{name:"Secret King Sword",img:"icons/true.webp",classification:"Artifact",value:"400",isArtifact:true,system:{number:1,state:"other",isArtifact:true,cost:"400",description:"Secret sword.",power:{"0":{name:"True Power"}},reference:"1handed",baseDamage:"1d10",bonusDamage:"1d4",qualities:{precise:true}}}};
+ const master=doc({id:"BinarySword",uuid:"Item.BinarySword",documentName:"Item",name:id.trueItem.name,img:id.trueItem.img,system:id.trueItem.system,flags:{[AC]:{hiddenIdentity:id}}});
+ const original=fromUuid;globalThis.fromUuid=async uuid=>uuid===master.uuid?master:original(uuid);
+ const m=await recovery.reveal(AC,{key:"binary-sword",uuid:master.uuid,quantity:2,privateFind:true});
+ assert.doesNotMatch(JSON.stringify(m),/Secret King Sword|True Power|1d10|400|BinarySword/);
+ const record=rec(AC,"binary-sword");
+ await recovery.assign(AC,record.id,a.uuid,2);
+ const [one,two]=rec(AC,"binary-sword").grants;
+ const x={source:AC,id:record.id,grant:one.id},y={source:AC,id:record.id,grant:two.id};
+ const before=(await recovery.findPhysical(x)).item;
+ assert.equal(before.type,"weapon");assert.equal(before.system.isArtifact,false);assert.equal(before.system.baseDamage,"1d8");assert.deepEqual(before.system.power,{});assert.equal(before.system.cost,"5");
+ before.system.state="active";
+ const revealed=await recovery.transformPhysical(x,true);
+ assert.equal(revealed.name,"Secret King Sword");assert.equal(revealed.system.cost,"400");assert.equal(revealed.system.power["0"].name,"True Power");assert.equal(revealed.system.state,"active");assert.equal(items.some(i=>i.id===before.id),false);
+ assert.equal((await recovery.findPhysical(y)).item.name,"Weathered Iron Sword");
+ const concealed=await recovery.transformPhysical(x,false);
+ assert.equal(concealed.name,"Weathered Iron Sword");assert.equal(concealed.system.cost,"5");assert.deepEqual(concealed.system.power,{});assert.equal(concealed.system.isArtifact,false);assert.equal(concealed.system.baseDamage,"1d8");
+});
+
+test("highest possessed identification ability and default costs",async()=>{
+ const {methods}=await import("../scripts/identification.mjs");
+ const a={items:[{type:"ability",name:"Witchsight",system:{novice:{isActive:true},master:{isActive:true}}},{type:"ability",name:"Loremaster",system:{novice:{isActive:true},adept:{isActive:true}}}]};
+ assert.deepEqual(methods(a),[{name:"Witchsight",level:"master",attribute:"vigilant",cost:"1d6"},{name:"Loremaster",level:"adept",attribute:"cunning",cost:"0"},{name:"Ask GM",level:"",attribute:"",cost:"0"}]);
+ assert.deepEqual(methods({items:[]}).map(m=>m.name),["Ask GM"]);
+});

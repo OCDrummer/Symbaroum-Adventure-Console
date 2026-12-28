@@ -29,7 +29,6 @@ Configure how your campaign handles day completion, party membership, ruins, enc
 
 ## Item recovery and distribution
 
-![Choose distribution mode and open recovery history](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.30/assets/guide/V47_Item_Distribution.png)
 
 Choose who may distribute revealed finds. GM assigns benefits a shared party inventory, GM approval lets players request items, and Players claim lets each owner claim available items. The history icon opens your recovered item records. See [Item Recovery and Distribution](Item-Recovery-and-Distribution).
 
@@ -43,8 +42,6 @@ Leave **Remember card states** selected to keep the states of card types and ind
 
 Click the reset icon by the day count from any tab, or open Reset and Maintenance. Choose only records you mean to reset; Select All chooses every listed category. Continue opens a second confirmation describing what will be removed. Export history before clearing it. Awarded items, character sheets, installed journals, roll tables and unselected records are not reverted.
 
-## Hidden discoveries and identification
+## Identification rolls
 
-Use **Item Identification** to manage a recovered object's true identity independently of its public Recovery card. Search for the PC or object and open its disclosure controls. Default scope is This item only. **The Forgotten Relics** allows the GM to choose a particular discovery and number of copies; use it to introduce a specific relic into an adventure. The Hidden-identity Curiosity chance controls the optional chance that a normal Curiosity draw instead contains an unidentified relic. The default is zero, preserving existing Curiosity probabilities until the GM opts in.
-
-See [Item Recovery and Distribution](Item-Recovery-and-Distribution) for the complete discovery, assignment, appraisal and identification walkthrough.
+Under **Item Recovery & Distribution**, choose **Player rolls** or **Auto-roll**. Witchsight corruption is automatic. Identification is performed from an Item sheet, not a separate identification manager. See [Item Recovery and Distribution](Item-Recovery-and-Distribution).

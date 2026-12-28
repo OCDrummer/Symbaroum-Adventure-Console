@@ -24,7 +24,7 @@ This guide is organized the way you run an expedition, not by technical implemen
 
 ## New in 1.1.29
 
-[Item Recovery and Distribution](Item-Recovery-and-Distribution) covers recovery cards, spoiler protection, player claims, quantity tracking and partial assignments.
+[Item Recovery and Distribution](Item-Recovery-and-Distribution) covers recovery cards, spoiler protection, player claims, quantity tracking and individual identification.
 
 ## New in 1.1.28
 

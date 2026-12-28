@@ -1,5 +1,5 @@
 import {embedStigma,deleteStigma,stigmaLink,bindStigmaLinks} from "./stigma-items.mjs";
-import {identityCatalog,hiddenDiscovery,identityToolsHTML,bindIdentityTools} from "./identity-content.mjs";
+import {identityToolsHTML,bindIdentityTools} from "./identity-content.mjs";
 import {recovery,itemSettingsHTML,bindItemSettings} from './recovery.mjs';
 import {compactCard,cardSection,cardArtwork,decorateCardHTML,cardSettingsHTML,bindCardSettings,bindCards} from "./cards.mjs";
 let activeDialog;
@@ -155,7 +155,7 @@ const roll=async f=>{
 const chat=async (html,r,recordedResult=false)=>{
  html=decorateCardHTML(html,/CORRUPTION THRESHOLD|ABOMINATION THRESHOLD/i.test(html)?"Corruption":/Stigma/i.test(html)?"Stigma":/Condition|Disease|Infestation/i.test(html)?"Condition":"Result");
  const payload={content:html,whisper:ChatMessage.getWhisperRecipients('GM').map(u=>u.id),speaker:ChatMessage.getSpeaker(),...(r?{rolls:Array.isArray(r)?r:[r]}:{})};
- if(!operation)return ChatMessage.create(payload);
+ if(!operation)return ChatMessage.create({...payload,flags:{[NS]:{gmCard:true}}});
  // Write an intent before posting; a surviving flagged message resolves an uncertain delivery.
  const index=cursor,old=nextEvent('chat','message');
  if(old?.done){cursor++;return {id:old.messageId};}
@@ -292,6 +292,16 @@ async function grouped(work){
  }finally{chain=null;}
 }
 async function show(k,x,r,t,context='',search=null,extra=null){
+ const magical=/^(Mystical Treasures|Artifacts):/.test(x.cardId??"");
+ if(magical && typeof recovery!=="undefined"){
+   const api=game.modules.get(NS).api, markup=api.getItemLinkForCard(x.cardId),uuid=/@UUID\[(Item\.[A-Za-z0-9]+)\]/.exec(markup)?.[1];
+   if(!uuid)throw Error("Install the associated find Item first.");
+   const key=operation?operation.id+":find:"+cursor+":"+x.cardId:foundry.utils.randomID();
+   const actor=search?.actorUuid?actorByUUID(search.actorUuid):null;
+   const message=await recovery.reveal(NS,{key,uuid,quantity:1,privateFind:true,context:"Item discovery",discoverer:actor?.name??"",rolls:[search?.roll,r].flat().filter(Boolean)});
+   record({kind:"result",pool:k,title:recovery.findRecord(NS,key)?.name??"Recovered Item",cardId:x.cardId,total:r.total,context,actorUuid:search?.actorUuid??null,messageId:message?.id??null});
+   await saveExpedition(true);return;
+ }
  const p=await page(k,x);
  // Use distinct native UUID links for the source journal and the physical Item.
  const editor=foundry.applications.ux.TextEditor?.implementation ?? globalThis.TextEditor;
@@ -366,16 +376,6 @@ async function triggerSummary(k,x,r,label,prior=null){
  return {html:`${prior?.html??''}<div data-ac-followup-trigger="true" style="padding:5px 6px;margin:4px 0;border:1px solid #aaa79e;border-radius:4px;background:#eee9dc;color:#302820"><div style="font-size:11px">${esc(label)}</div><div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:space-between"><b>${link}</b><span style="background:#ded5c0;border-radius:3px;padding:2px 5px;font-size:11px">${esc(r.formula)} = ${esc(r.total)}</span></div>${detail}</div>`,roll:[prior?.roll,r].flat().filter(Boolean)};
 }
 async function draw(k,{min,exclude=()=>false,context='',quiet=false,search=null,beforeShow=null}={}){
- if(/^Curiosities(?:$| )/.test(k)&&!quiet&&(!beforeShow||k==="Curiosities")){
-   const chance=Number(game.settings?.get?.(NS,"hiddenIdentityChance")??0);
-   if(chance>0&&(await roll("1d100")).total<=chance){
-     const entries=(await identityCatalog()).entries.filter(e=>e.classification!=="Curiosity");
-     const r=await roll("1d"+entries.length),e=entries[r.total-1],actor=search?.actorUuid?actorByUUID(search.actorUuid):null;
-     const m=await hiddenDiscovery(e.id,{discoverer:actor?.name??"",origin:context||"Curiosity Discovery",prefix:search?.html??"",emit:html=>chat(html,[search?.roll,r].flat().filter(Boolean),true)});
-     record({kind:"result",pool:k,title:e.publicName,cardId:null,total:r.total,context,actorUuid:search?.actorUuid??null,messageId:m?.id??null});
-     await saveExpedition(true);return {n:e.publicName,cardId:null};
-   }
- }
  progress('Drawing '+titleCase(k)+'…');const rows=DATA[k],t=await table(k),lo=min??rows[0].l,hi=rows.at(-1).u;
  if(!rows.some(x=>x.u>=lo&&!exclude(x)))throw Error('No eligible results in '+k);
  for(let i=0;i<200;i++){

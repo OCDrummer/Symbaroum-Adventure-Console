@@ -1,3 +1,4 @@
+import {registerVisibility} from "./chat-visibility.mjs";
 // Shared presentation preferences. No document ownership or game state is changed.
 export const escapeHTML=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KEY="symbaroumCardPresentation";
@@ -58,6 +59,7 @@ export function bindCards(root){
  }
 }
 export function registerCards(){
+ registerVisibility();
  if(globalThis.__symbaroumSharedCards)return;globalThis.__symbaroumSharedCards=true;
  Hooks.on("renderChatMessageHTML",(_message,html)=>bindCards(html?.[0]??html));
 }
