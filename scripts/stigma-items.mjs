@@ -6,22 +6,23 @@ export async function installStigmaItems(catalog){
  if(!game.user.isGM||game.system?.id!=="symbaroum")return;
  let folder=collection(game.folders).find(f=>f.type==="Item"&&flag(f,"stigmaFolder"));
  if(!folder)folder=await Folder.create({name:"Stigmas",type:"Item",flags:{[ID]:{stigmaFolder:true}}});
- const data=catalog.filter(e=>e.kind==="stigma").filter(e=>!stigmaMaster(e.id)).map(e=>({name:e.title,img:e.img,type:"trait",folder:folder.id,ownership:{default:0},system:{marker:true,description:e.description,reference:"Stigma"},flags:{[ID]:{stigmaTemplate:e.id}}}));
+ const updates=collection(game.items).filter(i=>flag(i,"stigmaTemplate")&&!i.name.startsWith("Stigma: ")).map(i=>({_id:i.id,name:"Stigma: "+i.name}));if(updates.length&&Item.updateDocuments)await Item.updateDocuments(updates);
+ const data=catalog.filter(e=>e.kind==="stigma").filter(e=>!stigmaMaster(e.id)).map(e=>({name:"Stigma: "+e.title,img:e.img,type:"trait",folder:folder.id,ownership:{default:0},system:{marker:true,description:e.description,reference:"Stigma"},flags:{[ID]:{stigmaTemplate:e.id}}}));
  for(let i=0;i<data.length;i+=20)await Item.createDocuments(data.slice(i,i+20));
 }
-export async function embedStigma(actor,e,assignment){
+export async function embedStigma(actor,e,assignment,metadata={}){
  if(!actor?.createEmbeddedDocuments||game.system?.id!=="symbaroum")return;
- if(collection(actor.items).some(i=>flag(i,"stigmaAssignment")===assignment))return;
- await actor.createEmbeddedDocuments("Item",[{name:e.title,type:"trait",img:e.img,system:{marker:true,description:e.description,reference:"Stigma"},flags:{[ID]:{stigmaAssignment:assignment,stigmaCatalog:e.id}}}]);
+ const existing=collection(actor.items).find(i=>flag(i,"stigmaAssignment")===assignment);const state={permanent:!!metadata.permanent,expires:metadata.expires??null,override:!!metadata.override};if(existing){if(existing.update)await existing.update({name:"Stigma: "+e.title,["flags."+ID+".stigmaState"]:state});return;}
+ await actor.createEmbeddedDocuments("Item",[{name:"Stigma: "+e.title,type:"trait",img:e.img,system:{marker:true,description:e.description,reference:"Stigma"},flags:{[ID]:{stigmaAssignment:assignment,stigmaCatalog:e.id,stigmaState:state}}}]);
 }
 export async function deleteStigma(actor,assignment){
  const ids=collection(actor?.items).filter(i=>flag(i,"stigmaAssignment")===assignment).map(i=>i.id);
  if(ids.length&&actor?.deleteEmbeddedDocuments)await actor.deleteEmbeddedDocuments("Item",ids);
 }
-export function stigmaLink(e){
- const m=stigmaMaster(e.id);if(!m)return e.title;
+export function stigmaLink(e,image=false){
+ const m=stigmaMaster(e.id);if(!m)return image?'':e.title;
  const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
- return '<a data-stigma-item="'+esc(m.uuid)+'" draggable="true" title="Click to View Stigma">'+esc(e.title)+'</a> <span draggable="true" data-stigma-handle="'+esc(m.uuid)+'" title="Drag Stigma to Character Sheet"><i class="fa-solid fa-grip-vertical"></i></span>';
+ return '<a data-stigma-item="'+esc(m.uuid)+'" draggable="true" title="Click to open Stigma; drag to character sheet" style="text-decoration:underline">'+(image?'<img src="'+esc(e.img)+'" alt="" style="width:26px;height:26px;object-fit:cover">':esc(e.title))+'</a>';
 }
 export function bindStigmaLinks(root){
  if(!game.user.isGM)return;
@@ -41,3 +42,4 @@ export function registerStigmaItems(handle){
   return false;
  });
 }
+

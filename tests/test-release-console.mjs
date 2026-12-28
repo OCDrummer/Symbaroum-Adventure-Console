@@ -128,7 +128,7 @@ const valdef={guide:'manual',reg:'Wild',hab:'forest',vig:'13',bush:'2',req:'0',m
 const actors=[['Ari',13,10],['Boru',13,12],['Skip',15,20]].map(([name,v,ds],i)=>({name,id:'P'+i,uuid:'Actor.P'+i,hasPlayerOwner:true,system:{attributes:{vigilant:{value:v},discreet:{value:ds}}}}));
 function pkey(a){return encodeURIComponent(a.uuid).replace(/\./g,'%2E')}
 async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},pending=null,confirm=true,guideActors=actors,guideVig=undefined,expeditionRecord=null,operationRecord=null,operationBaseRecord=null,failChatAt=null,failAfterChat=false,priorMessages=[],failFlag=null,systemId='symbaroum'}={}){
- const queue=[...dice], messages=[...priorMessages], rolls=[], timeline=[], flagWrites=[], saved={symbaroumAdventureSite:structuredClone(site),symbaroumAdventureGuideVigilant:guideVig,symbaroumAdventurePCPrefsV1:prefs,symbaroumAdventurePreferencesV1:{dailyChat:"all",...adventure},symbaroumAdventureOrientationV1:pending,symbaroumAdventureExpeditionV1:expeditionRecord,symbaroumAdventureOperationV1:operationRecord,symbaroumAdventureOperationBaseV1:operationBaseRecord};
+ const queue=[...dice], messages=[...priorMessages], rolls=[], timeline=[], flagWrites=[], saved={symbaroumCardPresentation:{hidePrivateRolls:false},symbaroumAdventureSite:structuredClone(site),symbaroumAdventureGuideVigilant:guideVig,symbaroumAdventurePCPrefsV1:prefs,symbaroumAdventurePreferencesV1:{dailyChat:"all",...adventure},symbaroumAdventureOrientationV1:pending,symbaroumAdventureExpeditionV1:expeditionRecord,symbaroumAdventureOperationV1:operationRecord,symbaroumAdventureOperationBaseV1:operationBaseRecord};
  globalThis.game={system:{id:systemId},modules:new Map([[ID,{api:{getPoolsForConsole:async()=>pools,getCorruptionCatalog:async()=>d.corruption,tableFor:async k=>({name:k,results:pools[k].map(r=>({range:[r.l,r.u]}))}),pageFor:async cid=>({uuid:'JournalEntry.Journal.JournalEntryPage.'+cid.replace(/[^a-z0-9]/gi,'') }),getItemLinkForCard:cid=>process.env.AC_CAPTURE==='render'&&/^(Artifacts|Mystical Treasures|Curiosities|Books|Debris):/.test(cid)?itemLinkMarkup({uuid:'Item.Example'+cid.replace(/[^a-z0-9]/gi,'')}):'',linkEncounterActors,countEncounterActorMatches,decorateEncounterScaling,scalingConfig,placeItemLinkInHeader:process.env.AC_CAPTURE==='render'?itemHeader:(html)=>({html,placed:false}),getCardForConsole:async cid=>({cardId:cid,n:d.cards[cid].title,html:d.cards[cid].html})}}]]),user:{isGM:true,id:'GM',getFlag:(n,k)=>saved[k],setFlag:async(n,k,v)=>{if(k===failFlag)throw Error('Injected flag failure');flagWrites.push({key:k,value:structuredClone(v)});saved[k]=structuredClone(v)},update:async changes=>{const entries=Object.entries(changes).map(([path,value])=>[path.split('.').at(-1),value]);if(entries.some(([key])=>key===failFlag))throw Error('Injected flag failure');for(const [key,value] of entries){flagWrites.push({key,value:structuredClone(value),atomic:true});saved[key]=structuredClone(value);}}},actors:guideActors,messages,users:[],world:{id:'TEST'}};
  globalThis.canvas={tokens:{controlled:[]}};globalThis.localStorage={getItem:()=>null,setItem(){}};
  globalThis.foundry={applications:{api:{DialogV2:{confirm:async()=>confirm}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t}}}},utils:{getProperty:()=>undefined},applications:{api:{DialogV2:{confirm:async()=>confirm}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t}}}}};
@@ -504,7 +504,7 @@ for(const [act,label,itemDice,itemRollCount] of [
   t=await setup({values:{lootType:act,lootQty:qty},site,dice:[...(qty==='1d6'?[['1d6',1]]:[]),...itemDice]});
   await t.run('loot');t.done();assert.deepEqual(t.site(),site);assert.equal(t.messages.length,1,act);
   assert.ok(!t.messages[0].content.includes('GENERATING '+label),act);
-  assert.ok(t.messages[0].content.includes('1 of 1'));
+  assert.ok(!t.messages[0].content.includes('1 of 1'));
   assert.equal(t.messages[0].rolls.length,itemRollCount+(qty==='1d6'?1:0));
   if(qty==='1d6')assert.ok(t.messages[0].rolls.some(r=>r.formula==='1d6'));
  }
@@ -577,8 +577,8 @@ await t.saveInputs();assert.ok(!Object.hasOwn(t.saved.symbaroumAdventurePreferen
 t=await setup({site:{...exhaustedSite,name:'Rune-covered <Obelisk>'},adventure:{confirmExhausted:true},confirm:true});
 await t.run('clearRuin');t.done();assert.equal(t.site(),null);assert.equal(t.messages.length,1);assert.ok(t.joined().includes('Rune-covered &lt;Obelisk&gt;'));assert.ok(t.joined().includes('>RUIN CLEARED</div>'));
 console.log('PASS: exhausted ruins survive search and cap adjustment, legacy autoClear is ignored, GM overrides reopen the site, and manual clearing posts one compact escaped card.');
-t=await setup({site:{...site,day:0},values:{stationPC:pkey(actors[0])},dice:[['1d20',11],['1d10000',1]]});await t.run('stationary');t.done();assert.ok(t.joined().includes('Ari'));assert.equal(t.site().day,0);assert.ok(t.joined().includes('STATIONARY DISCREET — FAILURE'));assert.ok(t.joined().includes('Encounter check triggered.'));assert.ok(!t.joined().includes('Automatic Stationary Discreet Test'));
-t=await setup({site,values:{stationPC:'manual',dis:'20'},dice:[['1d20',19]]});await t.run('stationary');t.done();assert.ok(t.joined().includes('GM Override'));assert.ok(t.joined().includes('STATIONARY DISCREET — SUCCESS'));
+t=await setup({site:{...site,day:0},values:{stationPC:pkey(actors[0])},dice:[['1d20',11],['1d10000',1]]});await t.run('stationary');t.done();assert.ok(t.joined().includes('Ari'));assert.equal(t.site().day,0);assert.ok(t.joined().includes('STATIONARY DISCREET TEST — FAILURE'));assert.ok(t.joined().includes('Encounter check triggered.'));assert.ok(!t.joined().includes('Automatic Stationary Discreet Test'));
+t=await setup({site,values:{stationPC:'manual',dis:'20'},dice:[['1d20',19]]});await t.run('stationary');t.done();assert.ok(t.joined().includes('GM Override'));assert.ok(t.joined().includes('STATIONARY DISCREET TEST — SUCCESS'));
 t=await setup({values:{lootType:'lootDebris',lootQty:'2'},dice:[['1d10',3],['1d10',9]]});await t.run('loot');t.done();assert.equal(t.messages.length,3);
 t=await setup({values:{lootType:'lootBooks',lootQty:'1'},dice:[['1d100',1]]});await t.run('loot');t.done();assert.ok(t.joined().includes('Books'));
 console.log('PASS: pending Orientation survives relaunch and is consumed once; saved manual pass/fail, daily event follow-ups, confirmation, auto-switch, retained exhausted ruins, manual stationary PC override, Books/Debris generation.');
@@ -621,7 +621,7 @@ await t.run('search');t.done();
 assert.ok(t.timeline[0].chat.includes('START OF SEARCH DAY —'));
 assert.ok(t.timeline[0].chat.includes('1 find left'));
 assert.ok(t.timeline[0].chat.includes('Stationary Discreet:'));
-assert.equal(t.timeline[1].roll,'1d20');assert.ok(t.messages[1].content.includes('STATIONARY DISCREET — SUCCESS'));
+assert.equal(t.timeline[1].roll,'1d20');assert.ok(t.messages[1].content.includes('STATIONARY DISCREET TEST — SUCCESS'));
 assert.ok(t.messages.at(-1).content.includes('END OF SEARCH DAY —'));assert.equal(t.site().remaining,0);
 t=await setup({site:{...site,day:1},values:{success:'0',stationPC:'manual',dis:''}});
 await assert.rejects(t.run('search'),/No valid Discreet target/);t.done();assert.equal(t.messages.length,0);assert.equal(t.site().day,1);
@@ -640,10 +640,10 @@ assert.ok(t.content.includes('Automatic tests disabled. Manual tests remain avai
 await t.run('searchDay');t.done();
 assert.equal(t.site().day,2);assert.equal(t.site().remaining,0);
 assert.ok(t.messages[0].content.includes('START OF SEARCH'));
-assert.ok(!t.joined().includes('STATIONARY DISCREET — SUCCESS'));assert.ok(!t.joined().includes('Stationary Discreet failed'));
+assert.ok(!t.joined().includes('STATIONARY DISCREET TEST — SUCCESS'));assert.ok(!t.joined().includes('Stationary Discreet failed'));
 assert.equal(t.rolls.length,2);
 t=await setup({site:{...site,day:1},adventure:{skipStationary:true},values:{stationPC:'manual',dis:'20'},dice:[['1d20',2]]});
-await t.run('stationary');t.done();assert.ok(t.joined().includes('STATIONARY DISCREET — SUCCESS'));assert.equal(t.site().day,1);
+await t.run('stationary');t.done();assert.ok(t.joined().includes('STATIONARY DISCREET TEST — SUCCESS'));assert.equal(t.site().day,1);
 t=await setup({site:{...site,day:1}});assert.ok(t.content.includes('id="autoStationary" type="checkbox" checked'));
 console.log('PASS: saved skip-automatic-stationary preference defaults off, avoids rolls and target validation when enabled, and permits manual stationary tests.');
 
@@ -1415,3 +1415,4 @@ console.log('PASS: v42 eligible search count, abomination protection, explicit u
  assert.equal(t.expedition().partyStatus[u],'Abomination');t.done();
 }
 console.log('PASS: v45 persisted integration day/location/roster contract and external Resolute threshold crossings without duplicate corruption.');
+

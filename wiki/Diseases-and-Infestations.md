@@ -87,3 +87,13 @@ The wording changes for both attribute and Toughness loss so it is clear how oft
 ![Daily result shows the actual tests, damage and changed values](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Condition_Chat.png)
 
 *Daily result shows the actual tests, damage and changed values.*
+
+## Walkthrough — manage multiple conditions on a single PC
+
+Boru has Moderate Disease and Spite Infestation. Open **Conditions → Diseases and Infestations**. Expand Boru’s group; both conditions are listed together. Select Moderate Disease to populate the shared editor with that condition. Change its permitted duration, notes or daily settings and save. Click **+ Add Condition** to start a different record instead of overwriting the existing one.
+
+For an original condition, choose the test attribute and its modifier, then enable **Affects Attribute** or **Affects Toughness** only when needed. Configure a fixed loss (such as 2) or a dice formula (such as 1d4), and choose when the loss applies. The linked/console-only icon next to the character identifies the tracking source.
+
+Choose **Reveal to Player** to notify the affected player privately and show their condition updates. Leave it unchecked to track the effects without naming the condition. In **GM Tools → Condition Resolution Settings**, Auto-reveal Conditions controls the default for new assignments.
+
+Clearing **Automatically Resolve Daily Conditions** is not a cure and does not make conditions permanent. It only pauses automatic progression. Existing effects remain active. Select the condition and use **Apply Now** when you want to advance it manually, or use **Mark Recovered** when the condition actually ends.

@@ -31,7 +31,7 @@ test("shared recovery: hidden pools, idempotence, quantity, requests, concurrent
  const id=rec(AC,"find1").id;assert.equal((await recovery.reveal(AC,{key:"find1",uuid:hidden.uuid,quantity:99})).id,msg.id);
  await recovery.reveal(EC,{key:"find1",uuid:hidden.uuid,quantity:1});assert.notEqual(rec(EC,"find1").id,id);assert.equal(journals.length,2);
  await assert.rejects(recovery.assign(AC,id,nonparty.uuid,1),/party roster/);
- await recovery.assign(AC,id,a.uuid,2);assert.equal(items.length,1);assert.equal(items[0].system.number,2);assert.equal(hidden.system.number,1);assert.deepEqual(hidden.ownership,{default:0});assert.match(msg.content,/1 of 3 available/);
+ await recovery.assign(AC,id,a.uuid,2);assert.equal(items.length,1);assert.equal(items[0].system.number,2);assert.equal(hidden.system.number,1);assert.deepEqual(hidden.ownership,{default:0});assert.match(msg.content,/1\/3 available/);
  assert.equal(items[0].getFlag("private","text"),undefined);
  await assert.rejects(recovery.assign(AC,id,a.uuid,2),/remaining/);
  const denied=request(AC,id,a.uuid,1);await recovery.process(denied,p.id);assert.equal(rec(AC,"find1").requests[denied.id].status,"denied");
@@ -39,9 +39,9 @@ test("shared recovery: hidden pools, idempotence, quantity, requests, concurrent
  mode="free";const forged=request(AC,id,a.uuid,1,p);await recovery.process(forged,other.id);assert.equal(rec(AC,"find1").requests[forged.id],undefined);
  const invalid=request(AC,id,a.uuid,1,other);await recovery.process(invalid,other.id);assert.equal(rec(AC,"find1").requests[invalid.id].status,"denied");
  const q1=request(AC,id,a.uuid,1),q2=request(AC,id,a.uuid,1);
- await Promise.all([recovery.process(q1,p.id),recovery.process(q2,p.id)]);assert.equal(items.length,2);assert.match(msg.content,/0 of 3 available/);
+ await Promise.all([recovery.process(q1,p.id),recovery.process(q2,p.id)]);assert.equal(items.length,2);assert.match(msg.content,/0\/3 available/);
  await recovery.process(q1,p.id);assert.equal(items.length,2);
- const grant=rec(AC,"find1").grants[0];await recovery.undo(AC,id,grant.id);assert.equal(items.length,1);assert.match(msg.content,/2 of 3 available/);
+ const grant=rec(AC,"find1").grants[0];await recovery.undo(AC,id,grant.id);assert.equal(items.length,1);assert.match(msg.content,/2\/3 available/);
  const encounter=rec(EC,"find1");await recovery.assign(EC,encounter.id,a.uuid,1);assert.equal(items.length,2);assert.equal(rec(AC,"find1").quantity,3);
  assert.equal(recovery.drop(a,null,{type:"Item",uuid:"Item.Normal"}),undefined);
  game.user=p;await assert.rejects(recovery.assign(AC,id,a.uuid,1),/primary active GM/);game.user=gm;
@@ -114,3 +114,4 @@ test("Witchsight consumes temporary corruption and calculates the normal thresho
  assert.deepEqual(corruptionConsequences({temp:4,perm:2,res:10},1,2),{after:{temp:5,perm:4,res:10},consequence:2,threshold:5});
  assert.throws(()=>corruptionConsequences({temp:0,perm:0,res:0},1),/valid corruption/);
 });
+

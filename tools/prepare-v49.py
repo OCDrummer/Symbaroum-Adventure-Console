@@ -3,7 +3,7 @@ from pathlib import Path
 import json,re,markdown
 catalog=Path('data/catalog.json');c=json.loads(catalog.read_text());root='modules/symbaroum-adventure-console/'
 guides=json.loads(Path('tools/guide-v48.json').read_text())
-mapping={'01':['Getting-Started','Adventure'],'02':['Orientation-Test'],'04':['Travel-Day','Standalone-Actions','Chat-Examples'],'05':['Ruins-and-Excavation','Worked-Example-Ruin-Discovery'],'05b':['Worked-Example-Search-Day-Two'],'06':['GM-Tools','Item-Recovery-and-Distribution','Treasure-Generation-and-Items','Encounter-Console-Integration'],'07':['Conditions','Party-Health-and-Downtime','Corruption-and-Stigmas']}
+mapping={'01':['Getting-Started','Adventure'],'02':['Orientation-Test'],'04':['Travel-Day','Standalone-Actions','Chat-Examples'],'05':['Ruins-and-Excavation','Worked-Example-Ruin-Discovery'],'05b':['Worked-Example-Search-Day-Two'],'06':['GM-Tools','Item-Recovery-and-Distribution','Treasure-Generation-and-Items','Encounter-Console-Integration'],'07':['Conditions','Party-Health-and-Downtime','Diseases-and-Infestations','Corruption-and-Stigmas']}
 for k,v in guides.items():
  ident=k.split(':')[-1]
  old=v['html'].replace('v1.1.30 / PACKAGE v47','v1.1.32 · GM USER GUIDE').replace('v1.1.31 · GM USER GUIDE','v1.1.32 · GM USER GUIDE')
@@ -20,3 +20,4 @@ for card in c['cards'].values():
  card['html']=re.sub(r'(>\s*)(?:Printed|Published|Original|Homebrew):\s*',r'\1',card['html'])
 catalog.write_text(json.dumps(c,ensure_ascii=False,separators=(',',':'))+'\n')
 Path('tools/guide-v49.json').write_text(json.dumps(guides,ensure_ascii=False))
+

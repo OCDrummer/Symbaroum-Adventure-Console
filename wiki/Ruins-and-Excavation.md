@@ -87,7 +87,7 @@ Use Exploration → Discovered Ruins to reopen a previously saved site. Clear Ru
 
 *Ruin Details: maximum and remaining capacity.*
 
-Enter the new **Maximum Site Finds**, then select **Adjust Maximum Finds**. Example: 4 recovered from a site with maximum 4; raise maximum to 6 to make 2 finds available. Clearing the active selection keeps the saved site; permanently removing a saved site is different.
+Enter a signed change in **Adjust Finds**, then click **Apply**. For example, with four recovered out of four, enter +2 to make two finds available again. Clearing the active selection keeps the saved site; permanently removing a saved site is different.
 
 ![Earlier example of Maximum Finds Updated and Ruin Cleared confirmation cards.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_11_Ruin_Management.png)
 
@@ -137,14 +137,26 @@ Press **Resolve Expedition Day** only when ready to search. Read the opening and
 
 Choose Activate beside a saved site. Undo Last Clear or Switch restores the preceding active site as available. Saved-site removal/clear-all explicitly discards site progress; it does not undo awarded Items. If the operation generates a confirmation card, it identifies the site. Compare the ruin-management example above. For a clear worked sequence, see [Day 2 and Awarding Finds](Worked-Example-Search-Day-Two).
 
-**Screen order:** Discovered Ruins → Ruin Details → Search Party → Stationary Discreet Test → automatic check option → Resolve Expedition Day. The active ruin is first in the saved list. Search controls are disabled without an active site. The closing card identifies the expedition day played, the site-local Ruin Search Day, and either Next Expedition Day or Awaiting Day Completion. See [time terminology](Understanding-Time-and-Day-Counters).
+**Screen order:** Discovered Ruins → Ruin Details → Search Party → Stationary Discreet Test (including the automatic check option) → Resolve Search Day. The active ruin is first in the saved list. Search controls are disabled without an active site. The closing card identifies the expedition day played, the site-local Ruin Search Day, and either Next Expedition Day or Awaiting Day Completion. See [time terminology](Understanding-Time-and-Day-Counters).
 
 ## Adjust additional finds without losing recovered items
 
-Open **Discovered Ruins** in Exploration. Set the additional number in **Add Finds**, read the preview, then click **+ Apply**. This increases maximum and remaining finds by the same quantity, preserving the recovered count. Use **Correct Maximum Finds** to correct a total instead.
+Open **Discovered Ruins** in Exploration. Enter a positive or negative number in **Adjust Finds**, read the live preview, then click **Apply**. This increases maximum and remaining finds by the same quantity, preserving the recovered count. Use **Correct Maximum Finds** to correct a total instead.
 
 ![Preview the new remaining and maximum finds before applying](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.30/assets/guide/V47_Add_Finds.png)
 
 Click a ruin's title to read its journal; use Activate to switch active sites. The summary lists completed search days, recovered finds and remaining finds.
 
 The search-party method selections can be configured before a ruin is selected. Choose who searches and how; the actual search resolution still requires an active site. Travel Day, Search Day and Expedition Day are separate counters. Administrative start and end cards use day markers rather than repeated scene artwork.
+
+## Worked example — a successful search in a sparse ruin
+
+1. Start in **Exploration** and activate the ruin. In **Search Party**, use Roll PC Tests or Enter Successes. In Roll PC Tests, the full Vigilant and Discreet attribute names appear above their scores.
+2. Enable **Sparse with Treasure**. Hover over it for the rule: after each successful search, there is only a 50% chance of recovering a find.
+3. In the **Stationary Discreet Test** section, select the tester. The header shows their Discreet score and success chance. Enable **Automatically Roll from Day 2** if you want the console to check for encounters during subsequent search days. Close the section if you do not need to change the settings.
+4. Resolve Search Day. Hugly rolls 6 against Vigilant 10: the primary test succeeds. The console rolls 1d2 for sparse treasure. A 1 passes; the green secondary result appears directly beneath the Vigilant result and the find is generated. A 2 fails; the amber secondary line explains that the search yields no find. No find slot is consumed on failure.
+5. The end-of-search card counts actual recovered finds, not merely successful Vigilant tests. Hover over the secondary result for the actual die and 50% chance.
+
+### Adjust the finds remaining without changing recovered items
+
+A ruin has 20 recovered finds out of 41, leaving 21. Enter **+1** under Adjust Finds. The preview reads **New: 22/42 left**. Apply to make one additional find available. To correct an overestimate, enter **−2**, review the preview and confirm the reduction. The maximum cannot fall below recovered finds; items already recovered remain in inventories and history.

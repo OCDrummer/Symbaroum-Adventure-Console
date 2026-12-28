@@ -48,3 +48,9 @@ Under **Item Recovery & Distribution**, choose **Player rolls** or **Auto-roll**
 
 
 **Identification rolls** controls who initiates the attribute roll. Witchsight corruption is applied to the actual character sheet. When the console is closed, open **Review Corruption** on the GM-only chat card to review thresholds and stigma consequences.
+
+## Keep the console and chat compact
+
+In Card Management, **Remember card states** keeps your expanded or collapsed choices across same-type cards. Expand All and Collapse All change the presentation, not the underlying results. Enable **Suppress private roll placeholders** to keep console-generated secret dice out of player chat while retaining the actual totals for GM review in Roll details. Deliberately shared narration and normal player rolls are unaffected.
+
+Under Corruption & Stigma Settings, choose the Stigma Collection, Stigma Assignment method and Abomination handling from the three aligned fields. The two checkboxes govern confirming temporary corruption clearing and automatically revealing stigmas. Under Condition Resolution Settings, set the daily condition chat detail and the default reveal behavior.

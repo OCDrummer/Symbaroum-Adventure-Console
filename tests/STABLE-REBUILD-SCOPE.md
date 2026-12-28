@@ -1,0 +1,15 @@
+# Stable rebuild release gate
+
+Do not publish until both consoles meet the agreed behavior, have a passing complete CI run and their user-facing journal/wiki documentation and screenshots match the shipped UI.
+
+- [ ] Verify every card family, old and newly generated: integrated collapse headers, persisted section state, mandatory warnings/actions visible, no overflow, consistent GM and safe player templates; no unnecessary private dice placeholders.
+- [ ] Finds, items, rewards, books, debris, trophies, artifacts and mystical treasures: compact category/value/status, title/art drag, journal, distinguish discovery/reveal/identity, first valid claim, approval, reverse/reassign with safe inventory reconciliation and synchronized messages, no spoiler permissions, no 1 of 1. Verify native source drag behavior, every category and disguised item path.
+- [ ] Verify all travel/search/day/standalone/encounter cards, primary/secondary outcomes including sparse check, stationary, region/habitat, terrain, misfortune, orientation, encounter composition, recommendations and reveal. Verify every scenario and player projection.
+- [ ] Verify Death Tests: eligible selector, auto-zero confirmation, modifier, natural 1 restores 1d4, natural 20 and three failures, distinct dead status, native skull counts and external sheet recovery, reset/reverse/death confirmation, affected-player notification, exclude Dead, placeholder Party and absent characters where appropriate. Test actual linked Symbaroum v13 sheet behavior, including closed console case.
+- [ ] Conditions and stigmas: grouped per PC and individually collapsible, selectable editor, compact aligned fields, searchable stigma selector, shared assignment from card and all link/drag sources, reveal and notifications, native prefixed trait metadata, scheduler/recovery, no spoilers. Verify condition-specific native item behavior and notifications.
+- [ ] Corruption: signed subtraction clamps to zero, scheduled threshold and secondary consequences/notifications, assignment and recovery, abomination handling, stop recurring for dead/abomination.
+- [ ] Expedition: signed Adjust Finds and previews/confirmation, sparse tooltip, full attribute names and station checkbox inside section, collapsed state, archived records, no redundant sheet-linked indicators.
+- [ ] Encounter Console: rolled encounter scroll, activate collapsed, history/log/archive, drag inline Actor/Item/stigma/condition links, compact sections, collapse controls, integrated rewards and chat. Verify standalone and Adventure-connected.
+- [ ] Review current identification-redesign changes and association artwork/workbooks; preserve binary identification, safe private projections and real inventory state. Do not detach candidate association assets.
+- [ ] Comprehensive user-facing walkthroughs for both consoles, real rendered screenshots, manuals regenerated and wiki links checked. No engineering/testing discussion in GM docs.
+- [ ] Full package/manifest tests, stable version and validated archives, both native wiki publication jobs, stable release assets verified. No release candidate publication.
