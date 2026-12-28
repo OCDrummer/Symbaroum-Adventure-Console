@@ -236,7 +236,7 @@ Alternatively, download the ZIP from [Releases](https://github.com/OCDrummer/Sym
 
 Back up your world, enable **Symbaroum — Adventure Console**, and open the world as GM. World content installs automatically; no installer macro or confirmation is required. Wait for the completion notification. Interrupted installations retry automatically and resume on the next GM load. Run the macro of the same name from the Macro Directory or hotbar. Click the same macro again to close the console, and again to reopen it with its saved preferences. The toggle waits for active operations to complete. The GM User Guide is in the module's journal folder.
 
-## Version 1.1.35 (Package v50)
+## Version 1.1.35 (Package v51)
 
 Stable update for installations of 1.1.32-rc.1. All console features and illustrated GM workflows from Package v49 are retained.
 

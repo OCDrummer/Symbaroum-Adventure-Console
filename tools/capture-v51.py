@@ -13,7 +13,7 @@ with sync_playwright() as pw:
  with tempfile.TemporaryDirectory() as tmp:
   f=Path(tmp)/'cards.html';f.write_text('<style>'+css+'</style><main></main>');page.goto(f.as_uri())
   page.add_script_tag(content=js('cards.mjs'))
-  page.add_script_tag(content='(()=>{'+js('identification.mjs')+';window.identificationCard=identificationCard;})()')
+  page.add_script_tag(content='(()=>{const esc=escapeHTML;'+js('identification.mjs')+';window.identificationCard=identificationCard;})()')
   page.add_script_tag(content='(()=>{'+js('recovery.mjs')+';window.recoveryHTML=recoveryHTML;window.claimHTML=claimHTML;window.recovery=recovery;})()')
   page.evaluate('''()=>{window.Hooks={once(){},on(){}};window.gm={id:"GM",isGM:true,active:true};window.player={id:"P",isGM:false,active:true};window.game={user:gm,world:{id:"v51"},users:[gm,player],journal:[],actors:[],modules:new Map([["symbaroum-adventure-console",{active:true}]]),settings:{get:()=>"approval"}};recovery.register("symbaroum-adventure-console",{roster:()=>[]});}''')
   # Rebuild the exact same message repeatedly, with another nested section injected.
