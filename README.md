@@ -1,3 +1,69 @@
+Symbaroum Adventure & Encounter Consoles
+Integrated GM tools for Symbaroum 1e and Foundry VTT v13
+The Symbaroum Adventure Console and Symbaroum Encounter Console are complementary modules designed to streamline game preparation, automate complex game mechanics, reduce administrative overhead, and provide Game Masters with more time to focus on storytelling and player engagement.
+
+Both modules embrace the atmosphere and mechanics of Symbaroum while providing extensive content, configurable automation, integrated Foundry functionality, and compact, interactive interfaces. They can be used independently or together to provide a more comprehensive campaign management experience.
+1. Symbaroum Adventure Console
+The Adventure Console provides a centralized environment for managing travel, wilderness exploration, expeditions, ruin exploration, discoveries, corruption, and character conditions. It combines automated game mechanics with extensive content libraries while allowing the GM to retain control over how events unfold.
+Core capabilities
+Travel and expedition management
+- Automated daily travel and exploration sequences.
+- Orientation tests with modifiers, character selection and GM overrides.
+- Regional encounter probabilities and automated encounter generation.
+- Misfortunes, environmental hazards and vengeful terrain.
+- Support for Bright, Wild and Dark Davokar, Ambria, mountains, waterways and the underworld.
+- Expedition day tracking and historical activity logs.
+- Individual event resolution or full-day automation.
+Ruin exploration and discoveries
+- Extensive library of ruins and exploration sites.
+- Automated character search and stationary exploration checks.
+- Tracking of maximum discoveries and remaining finds at individual sites.
+- Support for sparse exploration sites.
+- Extensive libraries of discoverable content, including curiosities, mystical treasures, artifacts, books and debris.
+- Illustrated discoveries with descriptions, mechanical effects and GM guidance.
+Character conditions and corruption
+- Centralized party management.
+- Management of diseases, poisons, infestations and other persistent conditions.
+- Automated daily attribute and Toughness adjustments.
+- Fixed-value and dice-based effects.
+- Optional resistance tests and character sheet integration.
+- Temporary and permanent corruption management.
+- Visual corruption tracking and threshold warnings.
+- Stigma assignment, management and removal.
+- Abomination transformation guidance and notifications.
+Foundry integration and GM tools
+- Interactive chat cards with expandable details.
+- Actor and item linking with drag-and-drop functionality.
+- Controlled item revelation and distribution.
+- Player item requests and GM approval workflows.
+- Direct access to content libraries and rollable tables.
+- Actor-link auditing and management.
+- Configurable automation and persistent settings.
+- Integrated journals, illustrated content and user documentation.
+Extensive ready-to-use content
+
+The Adventure Console includes hundreds of original and adapted content entries, packaged as native Foundry documents.
+2,228
+Roll table results
+
+608
+Discoverable items
+
+1,949
+Journal pages
+
+44
+Native roll tables
+
+68
+Illustrated stigmas
+
+50
+Original abomination transformations
+
+
+
+
 # Symbaroum Adventure Console
 
 An unofficial GM module for Symbaroum TTRPG on Foundry Virtual Tabletop. The console brings regional travel, encounters, ruin discovery, excavation and treasure generation into a single workflow and provides native roll tables, illustrated player-facing finds, and reference journals for the GM. The module includes hundreds of new Curiosities, Mystical Treasures, Artifacts, Encounters, and more.
