@@ -181,7 +181,8 @@ console.log("PASS: player and secondary GM skip startup writes; active GM instal
 const api=game.modules.get(ID).api;
 const {patchFindItemLink}=await import(new URL("scripts/item-links.mjs",base));
 assert.equal(game.journal.filter(j=>!j.getFlag(ID,"identityTemplate")).length,35);assert.equal(game.journal.filter(j=>j.getFlag(ID,"identityTemplate")).length,31); assert.equal(game.tables.length,45);
-assert.equal(game.macros.length,3); assert.equal(game.folders.length,16);
+assert.equal(game.macros.length,3); assert.equal(game.folders.length,17);
+const conditionTemplates=game.items.filter(i=>i.getFlag(ID,"conditionTemplate"));assert.equal(conditionTemplates.length,7);assert.ok(conditionTemplates.every(i=>i.name.startsWith("Condition: ")&&i.ownership.default===0),"condition references are private and distinctly named");
 assert.equal(game.journal.slice(1).filter(j=>!j.getFlag(ID,"identityTemplate")).flatMap(j=>j.pages).length,1949);
 assert.equal(game.tables.slice(1).flatMap(t=>t.results).length,2228);
 assert.equal(oldJ.pages.length,0); assert.equal(oldT.results.length,0);
@@ -351,4 +352,5 @@ await liveAPI.launch();assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")===
 assert.ok(journalAuditIterations>0,"managed content deletion must invalidate audit");
 await liveAPI.launch();delete game.journal[Symbol.iterator];
 console.log("PASS: existing hotbar macro alternates open/close, avoids repeated world audits, and repairs actually deleted managed content.");
+
 

@@ -45,6 +45,6 @@ else:
  archive('Symbaroum-Encounter-Collection.zip',[Path('collection')/n for n in ['encounters','packages','artwork','index.json','Symbaroum-Encounter-Collection.xlsx']],relative=Path('collection'))
  archive('SEEF-Creation-Kit-1.2.zip',['schema','encounters','assets','docs/CREATION-BRIEF.md','docs/creation-kit.html','docs/wiki/Standard-Encounter-Format.md','docs/wiki/Creator-Guide.md'])
  for p in Path('collection/packages').glob('*.zip'):shutil.copyfile(p,dist/p.name)
-for p in wb:shutil.copyfile(p,dist/p.name)
+for p in wb:shutil.copyfile(p,dist/p.name.replace(' ','.'))
 (dist/'SHA256SUMS.txt').write_text(''.join(hashlib.file_digest(p.open('rb'),'sha256').hexdigest()+'  '+p.name+'\n' for p in sorted(dist.iterdir()) if p.is_file() and p.name!='SHA256SUMS.txt'))
 print('Stable package verified:',name)
