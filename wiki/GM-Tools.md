@@ -63,3 +63,8 @@ Under Corruption & Stigma Settings, choose the Stigma Collection, Stigma Assignm
 ### Card expansion
 
 Use the arrow in a card header to collapse or expand that card. Opening one find does not open every find of that category. In Card Management, choose the default expansion behavior and whether to remember individual cards. Expand All and Collapse All change the section defaults and existing saved choices. Keep important outcomes visible while minimizing detail; disable private dice placeholders to keep player chat clear during GM-only rolls.
+
+
+## Item folder organization (next build)
+
+Managed Item folders are grouped beneath **Symbaroum Adventure Console**: Symbaroum Adventure Finds (with its category subfolders), Ordinary Curiosities, Unidentified Mystical Treasures, Unidentified Artifacts, Revealed Relics, Stigmas and Conditions. The updated content installers reparent existing managed folders in place, preserving folder IDs, Item UUIDs and permissions. Personal folders and actor inventory are not moved. Back up the world before upgrading; verify the hierarchy in the Items directory after a full content install or repair.
