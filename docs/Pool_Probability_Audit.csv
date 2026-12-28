@@ -1,4 +1,4 @@
-﻿Pool,Formula,Result,Lower,Upper,Weight,Initial probability (%),Card ID
+Pool,Formula,Result,Lower,Upper,Weight,ProbabilityPercent,Card ID
 Master Daily Events / Bright,1d1000,No events,1,146,146,14.60000000,Master Daily Events:2
 Master Daily Events / Bright,1d1000,Ruins,147,225,79,7.90000000,Master Daily Events:3
 Master Daily Events / Bright,1d1000,Encounter,226,274,49,4.90000000,Master Daily Events:4
@@ -123,287 +123,285 @@ Corrupted Nature Forms / Bright,1d100,Blight Mists,1,65,65,65.00000000,Corrupted
 Corrupted Nature Forms / Bright,1d100,Night Mirrors,66,90,25,25.00000000,Corrupted Nature Forms:3
 Corrupted Nature Forms / Bright,1d100,Black Lands,91,99,9,9.00000000,Corrupted Nature Forms:4
 Corrupted Nature Forms / Bright,1d100,World Wounds,100,100,1,1.00000000,Corrupted Nature Forms:5
-Bright forest,1d10000,No Encounter,1,2200,2200,22.00000000,Bright Davokar Encounters:2
-Bright forest,1d10000,The Shack That Says Do Not Leave,2201,2221,21,0.21000000,Bright Davokar Encounters:3
-Bright forest,1d10000,The Lonely Stone Flue,2222,2242,21,0.21000000,Bright Davokar Encounters:4
-Bright forest,1d10000,The Rope in the Broken Well,2243,2263,21,0.21000000,Bright Davokar Encounters:5
-Bright forest,1d10000,Offerings on the Wayside Shrine,2264,2284,21,0.21000000,Bright Davokar Encounters:6
-Bright forest,1d10000,The Road to Nowhere,2285,2305,21,0.21000000,Bright Davokar Encounters:7
-Bright forest,1d10000,The Wall Across the Trail,2306,2326,21,0.21000000,Bright Davokar Encounters:8
-Bright forest,1d10000,The Boarded Ranger Post,2327,2347,21,0.21000000,Bright Davokar Encounters:9
-Bright forest,1d10000,The Cliff of Many Mouths,2348,2368,21,0.21000000,Bright Davokar Encounters:10
-Bright forest,1d10000,The Unnatural Stones,2369,2389,21,0.21000000,Bright Davokar Encounters:11
-Bright forest,1d10000,The Forgotten Minehead,2390,2410,21,0.21000000,Bright Davokar Encounters:12
-Bright forest,1d10000,The Fungus-Covered Windfall,2411,2441,31,0.31000000,Bright Davokar Encounters:13
-Bright forest,1d10000,Flowers Around the Camp,2442,2472,31,0.31000000,Bright Davokar Encounters:14
-Bright forest,1d10000,The Shining Berries,2473,2503,31,0.31000000,Bright Davokar Encounters:15
-Bright forest,1d10000,Falling Stones in the Distance,2504,2534,31,0.31000000,Bright Davokar Encounters:16
-Bright forest,1d10000,The Reeking Wind,2535,2565,31,0.31000000,Bright Davokar Encounters:17
-Bright forest,1d10000,The Stray Goat,2566,2595,30,0.30000000,Bright Davokar Encounters:18
-Bright forest,1d10000,The Restorative Spring,2596,2625,30,0.30000000,Bright Davokar Encounters:19
-Bright forest,1d10000,The Falling Treeline,2626,2655,30,0.30000000,Bright Davokar Encounters:20
-Bright forest,1d10000,The Butterfly Glade,2656,2685,30,0.30000000,Bright Davokar Encounters:21
-Bright forest,1d10000,The Tunnel of Interwoven Boughs,2686,2715,30,0.30000000,Bright Davokar Encounters:22
-Bright forest,1d10000,The Jakaar at the Ford,2716,2726,11,0.11000000,Bright Davokar Encounters:23
-Bright forest,1d10000,Three Crows at the Kill,2727,2737,11,0.11000000,Bright Davokar Encounters:24
-Bright forest,1d10000,The Torn Cocoon,2738,2748,11,0.11000000,Bright Davokar Encounters:25
-Bright forest,1d10000,The Silent Tainted Hive,2749,2759,11,0.11000000,Bright Davokar Encounters:26
-Bright forest,1d10000,A Grave Bearing Your Name,2760,2770,11,0.11000000,Bright Davokar Encounters:27
-Bright forest,1d10000,The Bound Little Skeleton,2771,2781,11,0.11000000,Bright Davokar Encounters:28
-Bright forest,1d10000,Wings Made of Flies,2782,2792,11,0.11000000,Bright Davokar Encounters:29
-Bright forest,1d10000,Blade and Broken Helmet,2793,2803,11,0.11000000,Bright Davokar Encounters:30
-Bright forest,1d10000,Black-Fletched Warning,2804,2814,11,0.11000000,Bright Davokar Encounters:31
-Bright forest,1d10000,The Chained Dead Tree,2815,2825,11,0.11000000,Bright Davokar Encounters:32
-Bright forest,1d10000,The Hex Doll,2826,2836,11,0.11000000,Bright Davokar Encounters:33
-Bright forest,1d10000,The Sweet Wind and Shadow,2837,2847,11,0.11000000,Bright Davokar Encounters:34
-Bright forest,1d10000,The Elf Who Steals a Shadow,2848,2853,6,0.06000000,Bright Davokar Encounters:35
-Bright forest,1d10000,The Gully of Rock and Roots,2854,2864,11,0.11000000,Bright Davokar Encounters:36
-Bright forest,1d10000,The Gallows Across the Track,2865,2875,11,0.11000000,Bright Davokar Encounters:37
-Bright forest,1d10000,Bones Beneath the Bridge,2876,2886,11,0.11000000,Bright Davokar Encounters:38
-Bright forest,1d10000,The Mudbound Dragouls,2887,2892,6,0.06000000,Bright Davokar Encounters:39
-Bright forest,1d10000,The Ravine of Rot,2893,2903,11,0.11000000,Bright Davokar Encounters:40
-Bright forest,1d10000,Blood in the Trampled Grass,2904,2914,11,0.11000000,Bright Davokar Encounters:41
-Bright forest,1d10000,The Rippling Earth,2915,2925,11,0.11000000,Bright Davokar Encounters:42
-Bright forest,1d10000,The Prios Chain at the Bridge,2926,2946,21,0.21000000,Bright Davokar Encounters:43
-Bright forest,1d10000,The Queen Face Down,2947,2967,21,0.21000000,Bright Davokar Encounters:44
-Bright forest,1d10000,Howling from the East,2968,2988,21,0.21000000,Bright Davokar Encounters:45
-Bright forest,1d10000,The Crackling Crossroads,2989,3009,21,0.21000000,Bright Davokar Encounters:46
-Bright forest,1d10000,The Chorus That Stops,3010,3030,21,0.21000000,Bright Davokar Encounters:47
-Bright forest,1d10000,Coin in Scorched Soil,3031,3051,21,0.21000000,Bright Davokar Encounters:48
-Bright forest,1d10000,The Weathered Tree Warning,3052,3072,21,0.21000000,Bright Davokar Encounters:49
-Bright forest,1d10000,The Changing Milestone,3073,3093,21,0.21000000,Bright Davokar Encounters:50
-Bright forest,1d10000,The Nameless Stone Figure,3094,3114,21,0.21000000,Bright Davokar Encounters:51
-Bright forest,1d10000,The Glass Tree,3115,3135,21,0.21000000,Bright Davokar Encounters:52
-Bright forest,1d10000,The Donkey with Empty Bags,3136,3165,30,0.30000000,Bright Davokar Encounters:53
-Bright forest,1d10000,The Snapped Fine Arrows,3166,3195,30,0.30000000,Bright Davokar Encounters:54
-Bright forest,1d10000,Tracks of the Dozen,3196,3225,30,0.30000000,Bright Davokar Encounters:55
-Bright forest,1d10000,The Abandoned Herbal Poultice,3226,3255,30,0.30000000,Bright Davokar Encounters:56
-Bright forest,1d10000,The Hand-Dug Hole,3256,3285,30,0.30000000,Bright Davokar Encounters:57
-Bright forest,1d10000,The Blade in the Bleeding Tree,3286,3315,30,0.30000000,Bright Davokar Encounters:58
-Bright forest,1d10000,The Bloodied Black Coat,3316,3345,30,0.30000000,Bright Davokar Encounters:59
-Bright forest,1d10000,The Last Rare Herb,3346,3375,30,0.30000000,Bright Davokar Encounters:60
-Bright forest,1d10000,The Thorn-Woven Cage,3376,3405,30,0.30000000,Bright Davokar Encounters:61
-Bright forest,1d10000,The Spilled Knapsack,3406,3435,30,0.30000000,Bright Davokar Encounters:62
-Bright forest,1d10000,Music on the Wind,3436,3446,11,0.11000000,Bright Davokar Encounters:63
-Bright forest,1d10000,The Plume of Purple Smoke,3447,3457,11,0.11000000,Bright Davokar Encounters:64
-Bright forest,1d10000,The Dream of Fire,3458,3468,11,0.11000000,Bright Davokar Encounters:65
-Bright forest,1d10000,The Ring in the Living Branch,3469,3479,11,0.11000000,Bright Davokar Encounters:66
-Bright forest,1d10000,The Spring Elf Who Fades,3480,3485,6,0.06000000,Bright Davokar Encounters:67
-Bright forest,1d10000,The Unreachable Stone Circle,3486,3491,6,0.06000000,Bright Davokar Encounters:68
-Bright forest,1d10000,Dancing Lights Between the Trees,3492,3502,11,0.11000000,Bright Davokar Encounters:69
-Bright forest,1d10000,The Sheltering Stone Circle,3503,3508,6,0.06000000,Bright Davokar Encounters:70
-Bright forest,1d10000,The Unfinished Pit Trap,3509,3519,11,0.11000000,Bright Davokar Encounters:71
-Bright forest,1d10000,The Shoes on the Water,3520,3530,11,0.11000000,Bright Davokar Encounters:72
-Bright forest,1d10000,The Air That Stirs Shadows,3531,3541,11,0.11000000,Bright Davokar Encounters:73
-Bright forest,1d10000,The Starless Hour,3542,3552,11,0.11000000,Bright Davokar Encounters:74
-Bright forest,1d10000,Borrowed Shadows in Sunlight,3553,3563,11,0.11000000,Bright Davokar Encounters:75
-Bright forest,1d10000,The Mare Cat on the Wind,3564,3584,21,0.21000000,Bright Davokar Encounters:76
-Bright forest,1d10000,The Pocket of Rime,3585,3605,21,0.21000000,Bright Davokar Encounters:77
-Bright forest,1d10000,The Broken Cartwheel,3606,3626,21,0.21000000,Bright Davokar Encounters:78
-Bright forest,1d10000,The Rainbound Clearing,3627,3647,21,0.21000000,Bright Davokar Encounters:79
-Bright forest,1d10000,Storm Clouds to the West,3648,3668,21,0.21000000,Bright Davokar Encounters:80
-Bright forest,1d10000,Thunder Beneath Your Feet,3669,3689,21,0.21000000,Bright Davokar Encounters:81
-Bright forest,1d10000,The Perfume of Memory,3690,3710,21,0.21000000,Bright Davokar Encounters:82
-Bright forest,1d10000,The Exhausting Patch of Light,3711,3713,3,0.03000000,Bright Davokar Encounters:83
-Bright forest,1d10000,The Webbed Camp,3714,3716,3,0.03000000,Bright Davokar Encounters:84
-Bright forest,1d10000,The Sweet Empty Glade,3717,3719,3,0.03000000,Bright Davokar Encounters:85
-Bright forest,1d10000,The Shimmering Cairn,3720,3722,3,0.03000000,Bright Davokar Encounters:86
-Bright forest,1d10000,The Oily Pool,3723,3725,3,0.03000000,Bright Davokar Encounters:87
-Bright forest,1d10000,Water Gone Bad,3726,3728,3,0.03000000,Bright Davokar Encounters:88
-Bright forest,1d10000,The Black Insect Pool,3729,3731,3,0.03000000,Bright Davokar Encounters:89
-Bright forest,1d10000,The Glowing Fungal Hollow,3732,3734,3,0.03000000,Bright Davokar Encounters:90
-Bright forest,1d10000,The Living Skinless Stag,3735,3737,3,0.03000000,Bright Davokar Encounters:91
-Bright forest,1d10000,The Oily Breath of the Forest,3738,3740,3,0.03000000,Bright Davokar Encounters:92
-Bright forest,1d10000,The Fleeing Aboar,3741,3766,26,0.26000000,Bright Davokar Encounters:93
-Bright forest,1d10000,The Mare Cats' Quarrel,3767,3792,26,0.26000000,Bright Davokar Encounters:94
-Bright forest,1d10000,The Wild Dogs' Kill,3793,3818,26,0.26000000,Bright Davokar Encounters:95
-Bright forest,1d10000,The Wounded Deer,3819,3844,26,0.26000000,Bright Davokar Encounters:96
-Bright forest,1d10000,The Raptor's Watch,3845,3870,26,0.26000000,Bright Davokar Encounters:97
-Bright forest,1d10000,The Cawing Black Flock,3871,3896,26,0.26000000,Bright Davokar Encounters:98
-Bright forest,1d10000,The Watchful Black Bird,3897,3922,26,0.26000000,Bright Davokar Encounters:99
-Bright forest,1d10000,The Songbirds' Contest,3923,3948,26,0.26000000,Bright Davokar Encounters:100
-Bright forest,1d10000,The Biting Cloud,3949,3974,26,0.26000000,Bright Davokar Encounters:101
-Bright forest,1d10000,The Silken Drifters,3975,4000,26,0.26000000,Bright Davokar Encounters:102
-Bright forest,1d10000,Spring Elves,4001,4060,60,0.60000000,Bright Davokar Encounters:103
-Bright forest,1d10000,Hunting Party of Goblin Warriors,4061,4365,305,3.05000000,Bright Davokar Encounters:104
-Bright forest,1d10000,Cultists,4366,4443,78,0.78000000,Bright Davokar Encounters:105
-Bright forest,1d10000,Brigands,4444,4786,343,3.43000000,Bright Davokar Encounters:106
-Bright forest,1d10000,Treasure Hunters,4787,5090,304,3.04000000,Bright Davokar Encounters:107
-Bright forest,1d10000,Frost Lights,5091,5243,153,1.53000000,Bright Davokar Encounters:108
-Bright forest,1d10000,Blight-Born Fairy,5244,5320,77,0.77000000,Bright Davokar Encounters:109
-Bright forest,1d10000,"Jakaar, Wild",5321,5699,379,3.79000000,Bright Davokar Encounters:110
-Bright forest,1d10000,Troll Shadow,5700,5746,47,0.47000000,Bright Davokar Encounters:111
-Bright forest,1d10000,Glowing Guardians,5747,5770,24,0.24000000,Bright Davokar Encounters:112
-Bright forest,1d10000,Goblin Refugees,5771,5850,80,0.80000000,Bright Davokar Encounters:113
-Bright forest,1d10000,Robber Band of Village Warriors,5851,6002,152,1.52000000,Bright Davokar Encounters:114
-Bright forest,1d10000,Summer Elf Warband,6003,6079,77,0.77000000,Bright Davokar Encounters:115
-Bright forest,1d10000,Rage Troll Group,6080,6126,47,0.47000000,Bright Davokar Encounters:116
-Bright forest,1d10000,Ranger Patrol,6127,6203,77,0.77000000,Bright Davokar Encounters:117
-Bright forest,1d10000,Clan Warriors,6204,6339,136,1.36000000,Bright Davokar Encounters:118
-Bright forest,1d10000,Etterherd Swarm,6340,6461,122,1.22000000,Bright Davokar Encounters:119
-Bright forest,1d10000,Pack of Mare Cats,6462,6597,136,1.36000000,Bright Davokar Encounters:120
-Bright forest,1d10000,Baiagorn,6598,6689,92,0.92000000,Bright Davokar Encounters:121
-Bright forest,1d10000,Violing,6690,6825,136,1.36000000,Bright Davokar Encounters:122
-Bright forest,1d10000,Hoard of Blight Born Humans,6826,6872,47,0.47000000,Bright Davokar Encounters:123
-Bright forest,1d10000,Blight-Born Elk,6873,6934,62,0.62000000,Bright Davokar Encounters:124
-Bright forest,1d10000,Roaming Dragouls,6935,6981,47,0.47000000,Bright Davokar Encounters:125
-Bright forest,1d10000,Tricklesting,6982,7043,62,0.62000000,Bright Davokar Encounters:126
-Bright forest,1d10000,Blaze Bug Swarm,7044,7120,77,0.77000000,Bright Davokar Encounters:127
-Bright forest,1d10000,Hornet Swarm,7121,7227,107,1.07000000,Bright Davokar Encounters:128
-Bright forest,1d10000,"Jakaar, Battle-trained",7228,7304,77,0.77000000,Bright Davokar Encounters:129
-Bright forest,1d10000,Lostling,7305,7328,24,0.24000000,Bright Davokar Encounters:130
-Bright forest,1d10000,Mosey Munk,7329,7374,46,0.46000000,Bright Davokar Encounters:131
-Bright forest,1d10000,Blight Worm,7375,7398,24,0.24000000,Bright Davokar Encounters:132
-Bright forest,1d10000,Hunting Spider,7399,7489,91,0.91000000,Bright Davokar Encounters:133
-Bright forest,1d10000,Black Plague Termites,7490,7535,46,0.46000000,Bright Davokar Encounters:134
-Bright forest,1d10000,Wraith,7536,7566,31,0.31000000,Bright Davokar Encounters:135
-Bright forest,1d10000,Poisoner Arach,7567,7582,16,0.16000000,Bright Davokar Encounters:136
-Bright forest,1d10000,Gwann,7583,7598,16,0.16000000,Bright Davokar Encounters:137
-Bright forest,1d10000,"Living Thorns, Familiar",7599,7614,16,0.16000000,Bright Davokar Encounters:138
-Bright forest,1d10000,Marlit,7615,7645,31,0.31000000,Bright Davokar Encounters:139
-Bright forest,1d10000,"Skullbiter, Hatchling",7646,7653,8,0.08000000,Bright Davokar Encounters:140
-Bright forest,1d10000,Witchhunter Inquisitors,7654,7673,20,0.20000000,Bright Davokar Encounters:141
-Bright forest,1d10000,Kotka Hunting Pack,7674,7684,11,0.11000000,Bright Davokar Encounters:142
-Bright forest,1d10000,Snow Wraith,7685,7688,4,0.04000000,Bright Davokar Encounters:143
-Bright forest,1d10000,Servant Daemon and Demonologist,7689,7695,7,0.07000000,Bright Davokar Encounters:144
-Bright forest,1d10000,Prios Pilgrimage,7696,7745,50,0.50000000,Bright Davokar Encounters:145
-Bright forest,1d10000,Traveling Healer,7746,7800,55,0.55000000,Bright Davokar Encounters:146
-Bright forest,1d10000,A Lone Aboar,7801,8039,239,2.39000000,Bright Davokar Encounters:147
-Bright forest,1d10000,Kanaran,8040,8208,169,1.69000000,Bright Davokar Encounters:148
-Bright forest,1d10000,Necromage,8209,8230,22,0.22000000,Bright Davokar Encounters:149
-Bright forest,1d10000,Dragon Fly,8231,8351,121,1.21000000,Bright Davokar Encounters:150
-Bright forest,1d10000,Beamon,8352,8472,121,1.21000000,Bright Davokar Encounters:151
-Bright forest,1d10000,Ferber,8473,8593,121,1.21000000,Bright Davokar Encounters:152
-Bright forest,1d10000,Fey Beast,8594,8667,74,0.74000000,Bright Davokar Encounters:153
-Bright forest,1d10000,Kelder,8668,8741,74,0.74000000,Bright Davokar Encounters:154
-Bright forest,1d10000,Moose,8742,8957,216,2.16000000,Bright Davokar Encounters:155
-Bright forest,1d10000,Fray Spider,8958,9031,74,0.74000000,Bright Davokar Encounters:156
-Bright forest,1d10000,"Bestiaal, Clawing Fighter",9032,9069,38,0.38000000,Bright Davokar Encounters:157
-Bright forest,1d10000,"Bestiaal, Glint Carrier",9070,9077,8,0.08000000,Bright Davokar Encounters:158
-Bright forest,1d10000,"Bestiaal, Winged Hunter",9078,9108,31,0.31000000,Bright Davokar Encounters:159
-Bright forest,1d10000,"Darkling, Hunter",9109,9120,12,0.12000000,Bright Davokar Encounters:160
-Bright forest,1d10000,"Darkling, Leader",9121,9126,6,0.06000000,Bright Davokar Encounters:161
-Bright forest,1d10000,Glimmer,9127,9149,23,0.23000000,Bright Davokar Encounters:162
-Bright forest,1d10000,Glint,9150,9161,12,0.12000000,Bright Davokar Encounters:163
-Bright forest,1d10000,"Illgoblin, Necromage Servant",9162,9173,12,0.12000000,Bright Davokar Encounters:164
-Bright forest,1d10000,"Living Thorns, Wild",9174,9223,50,0.50000000,Bright Davokar Encounters:165
-Bright forest,1d10000,"Managaal, Spawn",9224,9234,11,0.11000000,Bright Davokar Encounters:166
-Bright forest,1d10000,Nefarani,9235,9239,5,0.05000000,Bright Davokar Encounters:167
-Bright forest,1d10000,Nightmare,9240,9255,16,0.16000000,Bright Davokar Encounters:168
-Bright forest,1d10000,"Night Swarmers, Swarm",9256,9273,18,0.18000000,Bright Davokar Encounters:169
-Bright forest,1d10000,Spite,9274,9298,25,0.25000000,Bright Davokar Encounters:170
-Bright forest,1d10000,Gobble Gnome,9299,9307,9,0.09000000,Bright Davokar Encounters:171
-Bright forest,1d10000,"Glint Carrier, Guard Warrior",9308,9323,16,0.16000000,Bright Davokar Encounters:172
-Bright forest,1d10000,Hostile Clan Witch,9324,9353,30,0.30000000,Bright Davokar Encounters:173
-Bright forest,1d10000,Rogue Ordo Magica Expedition,9354,9386,33,0.33000000,Bright Davokar Encounters:174
-Bright forest,1d10000,Vindictive Daemon,9387,9390,4,0.04000000,Bright Davokar Encounters:175
-Bright forest,1d10000,Knowledgeable Daemon,9391,9393,3,0.03000000,Bright Davokar Encounters:176
-Bright forest,1d10000,Guardian Daemon,9394,9398,5,0.05000000,Bright Davokar Encounters:177
-Bright forest,1d10000,Wraith Owl,9399,9411,13,0.13000000,Bright Davokar Encounters:178
-Bright forest,1d10000,Hunger Fury,9412,9417,6,0.06000000,Bright Davokar Encounters:179
-Bright forest,1d10000,Ire Sylph,9418,9423,6,0.06000000,Bright Davokar Encounters:180
-Bright forest,1d10000,Clan Fiend Band,9424,9426,3,0.03000000,Bright Davokar Encounters:181
-Bright forest,1d10000,Beast Clan Guardian Patrol,9427,9430,4,0.04000000,Bright Davokar Encounters:182
-Bright forest,1d10000,Beast Clan Mystic Cell,9431,9433,3,0.03000000,Bright Davokar Encounters:183
-Bright forest,1d10000,Noble Cultist Retinue,9434,9435,2,0.02000000,Bright Davokar Encounters:184
-Bright forest,1d10000,Intruder Daemon,9436,9440,5,0.05000000,Bright Davokar Encounters:185
-Bright forest,1d10000,Royal Military Patrol,9441,9505,65,0.65000000,Bright Davokar Encounters:186
-Bright forest,1d10000,Military Engineering Expedition,9506,9550,45,0.45000000,Bright Davokar Encounters:187
-Bright forest,1d10000,Ettermite Swarms,9551,9581,31,0.31000000,Bright Davokar Encounters:188
-Bright forest,1d10000,Blight Born Aboar,9582,9604,23,0.23000000,Bright Davokar Encounters:189
-Bright forest,1d10000,Liege Troll,9605,9610,6,0.06000000,Bright Davokar Encounters:190
-Bright forest,1d10000,Lindworm,9611,9618,8,0.08000000,Bright Davokar Encounters:191
-Bright forest,1d10000,Cryptwalker,9619,9631,13,0.13000000,Bright Davokar Encounters:192
-Bright forest,1d10000,Darak,9632,9639,8,0.08000000,Bright Davokar Encounters:193
-Bright forest,1d10000,Blood Cat,9640,9658,19,0.19000000,Bright Davokar Encounters:194
-Bright forest,1d10000,Crypt Lord,9659,9663,5,0.05000000,Bright Davokar Encounters:195
-Bright forest,1d10000,Hunger Wolf,9664,9690,27,0.27000000,Bright Davokar Encounters:196
-Bright forest,1d10000,Shelob,9691,9705,15,0.15000000,Bright Davokar Encounters:197
-Bright forest,1d10000,Exalted Arach,9706,9709,4,0.04000000,Bright Davokar Encounters:198
-Bright forest,1d10000,Coloss,9710,9715,6,0.06000000,Bright Davokar Encounters:199
-Bright forest,1d10000,Death Prince,9716,9719,4,0.04000000,Bright Davokar Encounters:200
-Bright forest,1d10000,Drakworm,9720,9723,4,0.04000000,Bright Davokar Encounters:201
-Bright forest,1d10000,"Gwann, Slaughterer",9724,9726,3,0.03000000,Bright Davokar Encounters:202
-Bright forest,1d10000,"Managaal, Adult",9727,9729,3,0.03000000,Bright Davokar Encounters:203
-Bright forest,1d10000,"Night Swarmers,  Murder Cloud",9730,9732,3,0.03000000,Bright Davokar Encounters:204
-Bright forest,1d10000,"Ravenous Willow, Young Strangler",9733,9746,14,0.14000000,Bright Davokar Encounters:205
-Bright forest,1d10000,Scorner,9747,9748,2,0.02000000,Bright Davokar Encounters:206
-Bright forest,1d10000,"World Serpent, Tunneler",9749,9750,2,0.02000000,Bright Davokar Encounters:207
-Bright forest,1d10000,"Glint Carrier, Aboar",9751,9755,5,0.05000000,Bright Davokar Encounters:208
-Bright forest,1d10000,Autumn Elf Wardens,9756,9760,5,0.05000000,Bright Davokar Encounters:209
-Bright forest,1d10000,Templar Detachment,9761,9767,7,0.07000000,Bright Davokar Encounters:210
-Bright forest,1d10000,Keeper of a Forbidden Grove,9768,9770,3,0.03000000,Bright Davokar Encounters:211
-Bright forest,1d10000,Rival Monster Hunters,9771,9778,8,0.08000000,Bright Davokar Encounters:212
-Bright forest,1d10000,Stone Boar,9779,9784,6,0.06000000,Bright Davokar Encounters:213
-Bright forest,1d10000,Skullbiter Wraith,9785,9786,2,0.02000000,Bright Davokar Encounters:214
-Bright forest,1d10000,Axe Fiend,9787,9788,2,0.02000000,Bright Davokar Encounters:215
-Bright forest,1d10000,High Cultist of Wratha,9789,9790,2,0.02000000,Bright Davokar Encounters:216
-Bright forest,1d10000,Daemonic Trooper,9791,9792,2,0.02000000,Bright Davokar Encounters:217
-Bright forest,1d10000,Ordo Magica Research Expedition,9793,9827,35,0.35000000,Bright Davokar Encounters:218
-Bright forest,1d10000,Artifact Recovery Expedition,9828,9841,14,0.14000000,Bright Davokar Encounters:219
-Bright forest,1d10000,Sun Church Exorcism Party,9842,9863,22,0.22000000,Bright Davokar Encounters:220
-Bright forest,1d10000,Purification Expedition,9864,9868,5,0.05000000,Bright Davokar Encounters:221
-Bright forest,1d10000,Royal Intelligence Mission,9869,9882,14,0.14000000,Bright Davokar Encounters:222
-Bright forest,1d10000,Noble Hunting Expedition,9883,9920,38,0.38000000,Bright Davokar Encounters:223
-Bright forest,1d10000,Primal Blight Beast,9921,9929,9,0.09000000,Bright Davokar Encounters:224
-Bright forest,1d10000,Arch Troll,9930,9938,9,0.09000000,Bright Davokar Encounters:225
-Bright forest,1d10000,Dragon,9939,9941,3,0.03000000,Bright Davokar Encounters:226
-Bright forest,1d10000,"Ravenous Willow, Old Crusher",9942,9948,7,0.07000000,Bright Davokar Encounters:227
-Bright forest,1d10000,Night Giant,9949,9950,2,0.02000000,Bright Davokar Encounters:228
-Bright forest,1d10000,Corrupted Nature,9951,9990,40,0.40000000,Bright Davokar Encounters:229
-Bright forest,1d10000,"Roll twice, use both…",9991,10000,10,0.10000000,Bright Davokar Encounters:230
-Bright water,1d10000,No Encounter,1,1800,1800,18.00000000,Water Encounters:2
-Bright water,1d10000,The Ferry With No Ferryman,1801,2026,226,2.26000000,Water Encounters:3
-Bright water,1d10000,Floating Bells,2027,2196,170,1.70000000,Water Encounters:4
-Bright water,1d10000,The River Running Backward,2197,2394,198,1.98000000,Water Encounters:5
-Bright water,1d10000,Isle of Kneeling Stones,2395,2536,142,1.42000000,Water Encounters:6
-Bright water,1d10000,The Message in the Reed Bottle,2537,2734,198,1.98000000,Water Encounters:7
-Bright water,1d10000,Mirror Pool of the Missing Branch,2735,2848,114,1.14000000,Water Encounters:8
-Bright water,1d10000,The Drowned Road,2849,3046,198,1.98000000,Water Encounters:9
-Bright water,1d10000,Bridge of the Hanging Nets,3047,3244,198,1.98000000,Water Encounters:10
-Bright water,1d10000,The White Driftwood Boat,3245,3386,142,1.42000000,Water Encounters:11
-Bright water,1d10000,Midnight Reeds,3387,3500,114,1.14000000,Water Encounters:12
-Bright water,1d10000,Goblin Fishing Weir,3501,3671,171,1.71000000,Water Encounters:13
-Bright water,1d10000,Stranded Salvage Crew,3672,3871,200,2.00000000,Water Encounters:14
-Bright water,1d10000,The False Ferry Toll,3872,4071,200,2.00000000,Water Encounters:15
-Bright water,1d10000,Frost Lights on the Flooded Meadow,4072,4157,86,0.86000000,Water Encounters:16
-Bright water,1d10000,Jakaar on the Gravel Island,4158,4300,143,1.43000000,Water Encounters:17
-Bright water,1d10000,Drilling Leech Clusters,4301,4732,432,4.32000000,Water Encounters:18
-Bright water,1d10000,Nipper Pack,4733,5218,486,4.86000000,Water Encounters:19
-Bright water,1d10000,Vapaya Swarms,5219,5704,486,4.86000000,Water Encounters:20
-Bright water,1d10000,"King Toad, Young",5705,5920,216,2.16000000,Water Encounters:21
-Bright water,1d10000,Clan Fishers' Boundary,5921,6158,238,2.38000000,Water Encounters:22
-Bright water,1d10000,Leeches in the Floating Carcass,6159,6356,198,1.98000000,Water Encounters:23
-Bright water,1d10000,Nippers Beneath the Bloodied Ford,6357,6593,237,2.37000000,Water Encounters:24
-Bright water,1d10000,Vapaya Among the Stolen Bait,6594,6830,237,2.37000000,Water Encounters:25
-Bright water,1d10000,Young King Toads at the Floating Nest,6831,7028,198,1.98000000,Water Encounters:26
-Bright water,1d10000,Dragouls at the Drowned Jetty,7029,7108,80,0.80000000,Water Encounters:27
-Bright water,1d10000,Rangers Surveying the Crossing,7109,7345,237,2.37000000,Water Encounters:28
-Bright water,1d10000,The Refugees' Last Boat,7346,7622,277,2.77000000,Water Encounters:29
-Bright water,1d10000,Mare Cats Among the Willow Roots,7623,7741,119,1.19000000,Water Encounters:30
-Bright water,1d10000,Marlits on the Driftwood Bank,7742,7900,159,1.59000000,Water Encounters:31
-Bright water,1d10000,Hammer Eel,7901,7959,59,0.59000000,Water Encounters:32
-Bright water,1d10000,Skullan,7960,8037,78,0.78000000,Water Encounters:33
-Bright water,1d10000,Choking Undine,8038,8048,11,0.11000000,Water Encounters:34
-Bright water,1d10000,Sly River Hunter,8049,8240,192,1.92000000,Water Encounters:35
-Bright water,1d10000,Kanaran (Waterbank Ambush),8241,8432,192,1.92000000,Water Encounters:36
-Bright water,1d10000,Dragon Fly (Shoreline Hunt),8433,8701,269,2.69000000,Water Encounters:37
-Bright water,1d10000,The Hammer Eel's Broken Ferry Cable,8702,8835,134,1.34000000,Water Encounters:38
-Bright water,1d10000,Skullan at the Snagged Anchor,8836,8924,89,0.89000000,Water Encounters:39
-Bright water,1d10000,The Sly River Hunter's Drift Trap,8925,9013,89,0.89000000,Water Encounters:40
-Bright water,1d10000,Kanaran in the Flooded Willow Thicket,9014,9146,133,1.33000000,Water Encounters:41
-Bright water,1d10000,Dragon Fly at the Shimmering Reed Gate,9147,9324,178,1.78000000,Water Encounters:42
-Bright water,1d10000,The Necromage's Drowned Ledger,9325,9369,45,0.45000000,Water Encounters:43
-Bright water,1d10000,Ordo Magica's Unmoored Experiment,9370,9547,178,1.78000000,Water Encounters:44
-Bright water,1d10000,The River Witch's Offered Horn,9548,9680,133,1.33000000,Water Encounters:45
-Bright water,1d10000,Garoug,9681,9683,3,0.03000000,Water Encounters:46
-Bright water,1d10000,"King Toad, Older",9684,9806,123,1.23000000,Water Encounters:47
-Bright water,1d10000,The Elder King's Drowned Court,9807,9896,90,0.90000000,Water Encounters:48
-Bright water,1d10000,Garoug on the Ice-Broken Island,9897,9900,4,0.04000000,Water Encounters:49
-Bright water,1d10000,Darak at the Trampled Watering Place,9901,9946,46,0.46000000,Water Encounters:50
-Bright water,1d10000,Lindworm at the Silted Oxbow,9947,9960,14,0.14000000,Water Encounters:51
-Bright water,1d10000,Corrupted Nature,9961,9980,20,0.20000000,Water Encounters:52
-Bright water,1d10000,Roll twice,9981,10000,20,0.20000000,Water Encounters:53
+Bright forest,1d7800+2200,The Shack That Says Do Not Leave,2201,2221,21,0.26923077,Bright Davokar Encounters:3
+Bright forest,1d7800+2200,The Lonely Stone Flue,2222,2242,21,0.26923077,Bright Davokar Encounters:4
+Bright forest,1d7800+2200,The Rope in the Broken Well,2243,2263,21,0.26923077,Bright Davokar Encounters:5
+Bright forest,1d7800+2200,Offerings on the Wayside Shrine,2264,2284,21,0.26923077,Bright Davokar Encounters:6
+Bright forest,1d7800+2200,The Road to Nowhere,2285,2305,21,0.26923077,Bright Davokar Encounters:7
+Bright forest,1d7800+2200,The Wall Across the Trail,2306,2326,21,0.26923077,Bright Davokar Encounters:8
+Bright forest,1d7800+2200,The Boarded Ranger Post,2327,2347,21,0.26923077,Bright Davokar Encounters:9
+Bright forest,1d7800+2200,The Cliff of Many Mouths,2348,2368,21,0.26923077,Bright Davokar Encounters:10
+Bright forest,1d7800+2200,The Unnatural Stones,2369,2389,21,0.26923077,Bright Davokar Encounters:11
+Bright forest,1d7800+2200,The Forgotten Minehead,2390,2410,21,0.26923077,Bright Davokar Encounters:12
+Bright forest,1d7800+2200,The Fungus-Covered Windfall,2411,2441,31,0.39743590,Bright Davokar Encounters:13
+Bright forest,1d7800+2200,Flowers Around the Camp,2442,2472,31,0.39743590,Bright Davokar Encounters:14
+Bright forest,1d7800+2200,The Shining Berries,2473,2503,31,0.39743590,Bright Davokar Encounters:15
+Bright forest,1d7800+2200,Falling Stones in the Distance,2504,2534,31,0.39743590,Bright Davokar Encounters:16
+Bright forest,1d7800+2200,The Reeking Wind,2535,2565,31,0.39743590,Bright Davokar Encounters:17
+Bright forest,1d7800+2200,The Stray Goat,2566,2595,30,0.38461538,Bright Davokar Encounters:18
+Bright forest,1d7800+2200,The Restorative Spring,2596,2625,30,0.38461538,Bright Davokar Encounters:19
+Bright forest,1d7800+2200,The Falling Treeline,2626,2655,30,0.38461538,Bright Davokar Encounters:20
+Bright forest,1d7800+2200,The Butterfly Glade,2656,2685,30,0.38461538,Bright Davokar Encounters:21
+Bright forest,1d7800+2200,The Tunnel of Interwoven Boughs,2686,2715,30,0.38461538,Bright Davokar Encounters:22
+Bright forest,1d7800+2200,The Jakaar at the Ford,2716,2726,11,0.14102564,Bright Davokar Encounters:23
+Bright forest,1d7800+2200,Three Crows at the Kill,2727,2737,11,0.14102564,Bright Davokar Encounters:24
+Bright forest,1d7800+2200,The Torn Cocoon,2738,2748,11,0.14102564,Bright Davokar Encounters:25
+Bright forest,1d7800+2200,The Silent Tainted Hive,2749,2759,11,0.14102564,Bright Davokar Encounters:26
+Bright forest,1d7800+2200,A Grave Bearing Your Name,2760,2770,11,0.14102564,Bright Davokar Encounters:27
+Bright forest,1d7800+2200,The Bound Little Skeleton,2771,2781,11,0.14102564,Bright Davokar Encounters:28
+Bright forest,1d7800+2200,Wings Made of Flies,2782,2792,11,0.14102564,Bright Davokar Encounters:29
+Bright forest,1d7800+2200,Blade and Broken Helmet,2793,2803,11,0.14102564,Bright Davokar Encounters:30
+Bright forest,1d7800+2200,Black-Fletched Warning,2804,2814,11,0.14102564,Bright Davokar Encounters:31
+Bright forest,1d7800+2200,The Chained Dead Tree,2815,2825,11,0.14102564,Bright Davokar Encounters:32
+Bright forest,1d7800+2200,The Hex Doll,2826,2836,11,0.14102564,Bright Davokar Encounters:33
+Bright forest,1d7800+2200,The Sweet Wind and Shadow,2837,2847,11,0.14102564,Bright Davokar Encounters:34
+Bright forest,1d7800+2200,The Elf Who Steals a Shadow,2848,2853,6,0.07692308,Bright Davokar Encounters:35
+Bright forest,1d7800+2200,The Gully of Rock and Roots,2854,2864,11,0.14102564,Bright Davokar Encounters:36
+Bright forest,1d7800+2200,The Gallows Across the Track,2865,2875,11,0.14102564,Bright Davokar Encounters:37
+Bright forest,1d7800+2200,Bones Beneath the Bridge,2876,2886,11,0.14102564,Bright Davokar Encounters:38
+Bright forest,1d7800+2200,The Mudbound Dragouls,2887,2892,6,0.07692308,Bright Davokar Encounters:39
+Bright forest,1d7800+2200,The Ravine of Rot,2893,2903,11,0.14102564,Bright Davokar Encounters:40
+Bright forest,1d7800+2200,Blood in the Trampled Grass,2904,2914,11,0.14102564,Bright Davokar Encounters:41
+Bright forest,1d7800+2200,The Rippling Earth,2915,2925,11,0.14102564,Bright Davokar Encounters:42
+Bright forest,1d7800+2200,The Prios Chain at the Bridge,2926,2946,21,0.26923077,Bright Davokar Encounters:43
+Bright forest,1d7800+2200,The Queen Face Down,2947,2967,21,0.26923077,Bright Davokar Encounters:44
+Bright forest,1d7800+2200,Howling from the East,2968,2988,21,0.26923077,Bright Davokar Encounters:45
+Bright forest,1d7800+2200,The Crackling Crossroads,2989,3009,21,0.26923077,Bright Davokar Encounters:46
+Bright forest,1d7800+2200,The Chorus That Stops,3010,3030,21,0.26923077,Bright Davokar Encounters:47
+Bright forest,1d7800+2200,Coin in Scorched Soil,3031,3051,21,0.26923077,Bright Davokar Encounters:48
+Bright forest,1d7800+2200,The Weathered Tree Warning,3052,3072,21,0.26923077,Bright Davokar Encounters:49
+Bright forest,1d7800+2200,The Changing Milestone,3073,3093,21,0.26923077,Bright Davokar Encounters:50
+Bright forest,1d7800+2200,The Nameless Stone Figure,3094,3114,21,0.26923077,Bright Davokar Encounters:51
+Bright forest,1d7800+2200,The Glass Tree,3115,3135,21,0.26923077,Bright Davokar Encounters:52
+Bright forest,1d7800+2200,The Donkey with Empty Bags,3136,3165,30,0.38461538,Bright Davokar Encounters:53
+Bright forest,1d7800+2200,The Snapped Fine Arrows,3166,3195,30,0.38461538,Bright Davokar Encounters:54
+Bright forest,1d7800+2200,Tracks of the Dozen,3196,3225,30,0.38461538,Bright Davokar Encounters:55
+Bright forest,1d7800+2200,The Abandoned Herbal Poultice,3226,3255,30,0.38461538,Bright Davokar Encounters:56
+Bright forest,1d7800+2200,The Hand-Dug Hole,3256,3285,30,0.38461538,Bright Davokar Encounters:57
+Bright forest,1d7800+2200,The Blade in the Bleeding Tree,3286,3315,30,0.38461538,Bright Davokar Encounters:58
+Bright forest,1d7800+2200,The Bloodied Black Coat,3316,3345,30,0.38461538,Bright Davokar Encounters:59
+Bright forest,1d7800+2200,The Last Rare Herb,3346,3375,30,0.38461538,Bright Davokar Encounters:60
+Bright forest,1d7800+2200,The Thorn-Woven Cage,3376,3405,30,0.38461538,Bright Davokar Encounters:61
+Bright forest,1d7800+2200,The Spilled Knapsack,3406,3435,30,0.38461538,Bright Davokar Encounters:62
+Bright forest,1d7800+2200,Music on the Wind,3436,3446,11,0.14102564,Bright Davokar Encounters:63
+Bright forest,1d7800+2200,The Plume of Purple Smoke,3447,3457,11,0.14102564,Bright Davokar Encounters:64
+Bright forest,1d7800+2200,The Dream of Fire,3458,3468,11,0.14102564,Bright Davokar Encounters:65
+Bright forest,1d7800+2200,The Ring in the Living Branch,3469,3479,11,0.14102564,Bright Davokar Encounters:66
+Bright forest,1d7800+2200,The Spring Elf Who Fades,3480,3485,6,0.07692308,Bright Davokar Encounters:67
+Bright forest,1d7800+2200,The Unreachable Stone Circle,3486,3491,6,0.07692308,Bright Davokar Encounters:68
+Bright forest,1d7800+2200,Dancing Lights Between the Trees,3492,3502,11,0.14102564,Bright Davokar Encounters:69
+Bright forest,1d7800+2200,The Sheltering Stone Circle,3503,3508,6,0.07692308,Bright Davokar Encounters:70
+Bright forest,1d7800+2200,The Unfinished Pit Trap,3509,3519,11,0.14102564,Bright Davokar Encounters:71
+Bright forest,1d7800+2200,The Shoes on the Water,3520,3530,11,0.14102564,Bright Davokar Encounters:72
+Bright forest,1d7800+2200,The Air That Stirs Shadows,3531,3541,11,0.14102564,Bright Davokar Encounters:73
+Bright forest,1d7800+2200,The Starless Hour,3542,3552,11,0.14102564,Bright Davokar Encounters:74
+Bright forest,1d7800+2200,Borrowed Shadows in Sunlight,3553,3563,11,0.14102564,Bright Davokar Encounters:75
+Bright forest,1d7800+2200,The Mare Cat on the Wind,3564,3584,21,0.26923077,Bright Davokar Encounters:76
+Bright forest,1d7800+2200,The Pocket of Rime,3585,3605,21,0.26923077,Bright Davokar Encounters:77
+Bright forest,1d7800+2200,The Broken Cartwheel,3606,3626,21,0.26923077,Bright Davokar Encounters:78
+Bright forest,1d7800+2200,The Rainbound Clearing,3627,3647,21,0.26923077,Bright Davokar Encounters:79
+Bright forest,1d7800+2200,Storm Clouds to the West,3648,3668,21,0.26923077,Bright Davokar Encounters:80
+Bright forest,1d7800+2200,Thunder Beneath Your Feet,3669,3689,21,0.26923077,Bright Davokar Encounters:81
+Bright forest,1d7800+2200,The Perfume of Memory,3690,3710,21,0.26923077,Bright Davokar Encounters:82
+Bright forest,1d7800+2200,The Exhausting Patch of Light,3711,3713,3,0.03846154,Bright Davokar Encounters:83
+Bright forest,1d7800+2200,The Webbed Camp,3714,3716,3,0.03846154,Bright Davokar Encounters:84
+Bright forest,1d7800+2200,The Sweet Empty Glade,3717,3719,3,0.03846154,Bright Davokar Encounters:85
+Bright forest,1d7800+2200,The Shimmering Cairn,3720,3722,3,0.03846154,Bright Davokar Encounters:86
+Bright forest,1d7800+2200,The Oily Pool,3723,3725,3,0.03846154,Bright Davokar Encounters:87
+Bright forest,1d7800+2200,Water Gone Bad,3726,3728,3,0.03846154,Bright Davokar Encounters:88
+Bright forest,1d7800+2200,The Black Insect Pool,3729,3731,3,0.03846154,Bright Davokar Encounters:89
+Bright forest,1d7800+2200,The Glowing Fungal Hollow,3732,3734,3,0.03846154,Bright Davokar Encounters:90
+Bright forest,1d7800+2200,The Living Skinless Stag,3735,3737,3,0.03846154,Bright Davokar Encounters:91
+Bright forest,1d7800+2200,The Oily Breath of the Forest,3738,3740,3,0.03846154,Bright Davokar Encounters:92
+Bright forest,1d7800+2200,The Fleeing Aboar,3741,3766,26,0.33333333,Bright Davokar Encounters:93
+Bright forest,1d7800+2200,The Mare Cats' Quarrel,3767,3792,26,0.33333333,Bright Davokar Encounters:94
+Bright forest,1d7800+2200,The Wild Dogs' Kill,3793,3818,26,0.33333333,Bright Davokar Encounters:95
+Bright forest,1d7800+2200,The Wounded Deer,3819,3844,26,0.33333333,Bright Davokar Encounters:96
+Bright forest,1d7800+2200,The Raptor's Watch,3845,3870,26,0.33333333,Bright Davokar Encounters:97
+Bright forest,1d7800+2200,The Cawing Black Flock,3871,3896,26,0.33333333,Bright Davokar Encounters:98
+Bright forest,1d7800+2200,The Watchful Black Bird,3897,3922,26,0.33333333,Bright Davokar Encounters:99
+Bright forest,1d7800+2200,The Songbirds' Contest,3923,3948,26,0.33333333,Bright Davokar Encounters:100
+Bright forest,1d7800+2200,The Biting Cloud,3949,3974,26,0.33333333,Bright Davokar Encounters:101
+Bright forest,1d7800+2200,The Silken Drifters,3975,4000,26,0.33333333,Bright Davokar Encounters:102
+Bright forest,1d7800+2200,Spring Elves,4001,4060,60,0.76923077,Bright Davokar Encounters:103
+Bright forest,1d7800+2200,Hunting Party of Goblin Warriors,4061,4365,305,3.91025641,Bright Davokar Encounters:104
+Bright forest,1d7800+2200,Cultists,4366,4443,78,1.00000000,Bright Davokar Encounters:105
+Bright forest,1d7800+2200,Brigands,4444,4786,343,4.39743590,Bright Davokar Encounters:106
+Bright forest,1d7800+2200,Treasure Hunters,4787,5090,304,3.89743590,Bright Davokar Encounters:107
+Bright forest,1d7800+2200,Frost Lights,5091,5243,153,1.96153846,Bright Davokar Encounters:108
+Bright forest,1d7800+2200,Blight-Born Fairy,5244,5320,77,0.98717949,Bright Davokar Encounters:109
+Bright forest,1d7800+2200,"Jakaar, Wild",5321,5699,379,4.85897436,Bright Davokar Encounters:110
+Bright forest,1d7800+2200,Troll Shadow,5700,5746,47,0.60256410,Bright Davokar Encounters:111
+Bright forest,1d7800+2200,Glowing Guardians,5747,5770,24,0.30769231,Bright Davokar Encounters:112
+Bright forest,1d7800+2200,Goblin Refugees,5771,5850,80,1.02564103,Bright Davokar Encounters:113
+Bright forest,1d7800+2200,Robber Band of Village Warriors,5851,6002,152,1.94871795,Bright Davokar Encounters:114
+Bright forest,1d7800+2200,Summer Elf Warband,6003,6079,77,0.98717949,Bright Davokar Encounters:115
+Bright forest,1d7800+2200,Rage Troll Group,6080,6126,47,0.60256410,Bright Davokar Encounters:116
+Bright forest,1d7800+2200,Ranger Patrol,6127,6203,77,0.98717949,Bright Davokar Encounters:117
+Bright forest,1d7800+2200,Clan Warriors,6204,6339,136,1.74358974,Bright Davokar Encounters:118
+Bright forest,1d7800+2200,Etterherd Swarm,6340,6461,122,1.56410256,Bright Davokar Encounters:119
+Bright forest,1d7800+2200,Pack of Mare Cats,6462,6597,136,1.74358974,Bright Davokar Encounters:120
+Bright forest,1d7800+2200,Baiagorn,6598,6689,92,1.17948718,Bright Davokar Encounters:121
+Bright forest,1d7800+2200,Violing,6690,6825,136,1.74358974,Bright Davokar Encounters:122
+Bright forest,1d7800+2200,Hoard of Blight Born Humans,6826,6872,47,0.60256410,Bright Davokar Encounters:123
+Bright forest,1d7800+2200,Blight-Born Elk,6873,6934,62,0.79487179,Bright Davokar Encounters:124
+Bright forest,1d7800+2200,Roaming Dragouls,6935,6981,47,0.60256410,Bright Davokar Encounters:125
+Bright forest,1d7800+2200,Tricklesting,6982,7043,62,0.79487179,Bright Davokar Encounters:126
+Bright forest,1d7800+2200,Blaze Bug Swarm,7044,7120,77,0.98717949,Bright Davokar Encounters:127
+Bright forest,1d7800+2200,Hornet Swarm,7121,7227,107,1.37179487,Bright Davokar Encounters:128
+Bright forest,1d7800+2200,"Jakaar, Battle-trained",7228,7304,77,0.98717949,Bright Davokar Encounters:129
+Bright forest,1d7800+2200,Lostling,7305,7328,24,0.30769231,Bright Davokar Encounters:130
+Bright forest,1d7800+2200,Mosey Munk,7329,7374,46,0.58974359,Bright Davokar Encounters:131
+Bright forest,1d7800+2200,Blight Worm,7375,7398,24,0.30769231,Bright Davokar Encounters:132
+Bright forest,1d7800+2200,Hunting Spider,7399,7489,91,1.16666667,Bright Davokar Encounters:133
+Bright forest,1d7800+2200,Black Plague Termites,7490,7535,46,0.58974359,Bright Davokar Encounters:134
+Bright forest,1d7800+2200,Wraith,7536,7566,31,0.39743590,Bright Davokar Encounters:135
+Bright forest,1d7800+2200,Poisoner Arach,7567,7582,16,0.20512821,Bright Davokar Encounters:136
+Bright forest,1d7800+2200,Gwann,7583,7598,16,0.20512821,Bright Davokar Encounters:137
+Bright forest,1d7800+2200,"Living Thorns, Familiar",7599,7614,16,0.20512821,Bright Davokar Encounters:138
+Bright forest,1d7800+2200,Marlit,7615,7645,31,0.39743590,Bright Davokar Encounters:139
+Bright forest,1d7800+2200,"Skullbiter, Hatchling",7646,7653,8,0.10256410,Bright Davokar Encounters:140
+Bright forest,1d7800+2200,Witchhunter Inquisitors,7654,7673,20,0.25641026,Bright Davokar Encounters:141
+Bright forest,1d7800+2200,Kotka Hunting Pack,7674,7684,11,0.14102564,Bright Davokar Encounters:142
+Bright forest,1d7800+2200,Snow Wraith,7685,7688,4,0.05128205,Bright Davokar Encounters:143
+Bright forest,1d7800+2200,Servant Daemon and Demonologist,7689,7695,7,0.08974359,Bright Davokar Encounters:144
+Bright forest,1d7800+2200,Prios Pilgrimage,7696,7745,50,0.64102564,Bright Davokar Encounters:145
+Bright forest,1d7800+2200,Traveling Healer,7746,7800,55,0.70512821,Bright Davokar Encounters:146
+Bright forest,1d7800+2200,A Lone Aboar,7801,8039,239,3.06410256,Bright Davokar Encounters:147
+Bright forest,1d7800+2200,Kanaran,8040,8208,169,2.16666667,Bright Davokar Encounters:148
+Bright forest,1d7800+2200,Necromage,8209,8230,22,0.28205128,Bright Davokar Encounters:149
+Bright forest,1d7800+2200,Dragon Fly,8231,8351,121,1.55128205,Bright Davokar Encounters:150
+Bright forest,1d7800+2200,Beamon,8352,8472,121,1.55128205,Bright Davokar Encounters:151
+Bright forest,1d7800+2200,Ferber,8473,8593,121,1.55128205,Bright Davokar Encounters:152
+Bright forest,1d7800+2200,Fey Beast,8594,8667,74,0.94871795,Bright Davokar Encounters:153
+Bright forest,1d7800+2200,Kelder,8668,8741,74,0.94871795,Bright Davokar Encounters:154
+Bright forest,1d7800+2200,Moose,8742,8957,216,2.76923077,Bright Davokar Encounters:155
+Bright forest,1d7800+2200,Fray Spider,8958,9031,74,0.94871795,Bright Davokar Encounters:156
+Bright forest,1d7800+2200,"Bestiaal, Clawing Fighter",9032,9069,38,0.48717949,Bright Davokar Encounters:157
+Bright forest,1d7800+2200,"Bestiaal, Glint Carrier",9070,9077,8,0.10256410,Bright Davokar Encounters:158
+Bright forest,1d7800+2200,"Bestiaal, Winged Hunter",9078,9108,31,0.39743590,Bright Davokar Encounters:159
+Bright forest,1d7800+2200,"Darkling, Hunter",9109,9120,12,0.15384615,Bright Davokar Encounters:160
+Bright forest,1d7800+2200,"Darkling, Leader",9121,9126,6,0.07692308,Bright Davokar Encounters:161
+Bright forest,1d7800+2200,Glimmer,9127,9149,23,0.29487179,Bright Davokar Encounters:162
+Bright forest,1d7800+2200,Glint,9150,9161,12,0.15384615,Bright Davokar Encounters:163
+Bright forest,1d7800+2200,"Illgoblin, Necromage Servant",9162,9173,12,0.15384615,Bright Davokar Encounters:164
+Bright forest,1d7800+2200,"Living Thorns, Wild",9174,9223,50,0.64102564,Bright Davokar Encounters:165
+Bright forest,1d7800+2200,"Managaal, Spawn",9224,9234,11,0.14102564,Bright Davokar Encounters:166
+Bright forest,1d7800+2200,Nefarani,9235,9239,5,0.06410256,Bright Davokar Encounters:167
+Bright forest,1d7800+2200,Nightmare,9240,9255,16,0.20512821,Bright Davokar Encounters:168
+Bright forest,1d7800+2200,"Night Swarmers, Swarm",9256,9273,18,0.23076923,Bright Davokar Encounters:169
+Bright forest,1d7800+2200,Spite,9274,9298,25,0.32051282,Bright Davokar Encounters:170
+Bright forest,1d7800+2200,Gobble Gnome,9299,9307,9,0.11538462,Bright Davokar Encounters:171
+Bright forest,1d7800+2200,"Glint Carrier, Guard Warrior",9308,9323,16,0.20512821,Bright Davokar Encounters:172
+Bright forest,1d7800+2200,Hostile Clan Witch,9324,9353,30,0.38461538,Bright Davokar Encounters:173
+Bright forest,1d7800+2200,Rogue Ordo Magica Expedition,9354,9386,33,0.42307692,Bright Davokar Encounters:174
+Bright forest,1d7800+2200,Vindictive Daemon,9387,9390,4,0.05128205,Bright Davokar Encounters:175
+Bright forest,1d7800+2200,Knowledgeable Daemon,9391,9393,3,0.03846154,Bright Davokar Encounters:176
+Bright forest,1d7800+2200,Guardian Daemon,9394,9398,5,0.06410256,Bright Davokar Encounters:177
+Bright forest,1d7800+2200,Wraith Owl,9399,9411,13,0.16666667,Bright Davokar Encounters:178
+Bright forest,1d7800+2200,Hunger Fury,9412,9417,6,0.07692308,Bright Davokar Encounters:179
+Bright forest,1d7800+2200,Ire Sylph,9418,9423,6,0.07692308,Bright Davokar Encounters:180
+Bright forest,1d7800+2200,Clan Fiend Band,9424,9426,3,0.03846154,Bright Davokar Encounters:181
+Bright forest,1d7800+2200,Beast Clan Guardian Patrol,9427,9430,4,0.05128205,Bright Davokar Encounters:182
+Bright forest,1d7800+2200,Beast Clan Mystic Cell,9431,9433,3,0.03846154,Bright Davokar Encounters:183
+Bright forest,1d7800+2200,Noble Cultist Retinue,9434,9435,2,0.02564103,Bright Davokar Encounters:184
+Bright forest,1d7800+2200,Intruder Daemon,9436,9440,5,0.06410256,Bright Davokar Encounters:185
+Bright forest,1d7800+2200,Royal Military Patrol,9441,9505,65,0.83333333,Bright Davokar Encounters:186
+Bright forest,1d7800+2200,Military Engineering Expedition,9506,9550,45,0.57692308,Bright Davokar Encounters:187
+Bright forest,1d7800+2200,Ettermite Swarms,9551,9581,31,0.39743590,Bright Davokar Encounters:188
+Bright forest,1d7800+2200,Blight Born Aboar,9582,9604,23,0.29487179,Bright Davokar Encounters:189
+Bright forest,1d7800+2200,Liege Troll,9605,9610,6,0.07692308,Bright Davokar Encounters:190
+Bright forest,1d7800+2200,Lindworm,9611,9618,8,0.10256410,Bright Davokar Encounters:191
+Bright forest,1d7800+2200,Cryptwalker,9619,9631,13,0.16666667,Bright Davokar Encounters:192
+Bright forest,1d7800+2200,Darak,9632,9639,8,0.10256410,Bright Davokar Encounters:193
+Bright forest,1d7800+2200,Blood Cat,9640,9658,19,0.24358974,Bright Davokar Encounters:194
+Bright forest,1d7800+2200,Crypt Lord,9659,9663,5,0.06410256,Bright Davokar Encounters:195
+Bright forest,1d7800+2200,Hunger Wolf,9664,9690,27,0.34615385,Bright Davokar Encounters:196
+Bright forest,1d7800+2200,Shelob,9691,9705,15,0.19230769,Bright Davokar Encounters:197
+Bright forest,1d7800+2200,Exalted Arach,9706,9709,4,0.05128205,Bright Davokar Encounters:198
+Bright forest,1d7800+2200,Coloss,9710,9715,6,0.07692308,Bright Davokar Encounters:199
+Bright forest,1d7800+2200,Death Prince,9716,9719,4,0.05128205,Bright Davokar Encounters:200
+Bright forest,1d7800+2200,Drakworm,9720,9723,4,0.05128205,Bright Davokar Encounters:201
+Bright forest,1d7800+2200,"Gwann, Slaughterer",9724,9726,3,0.03846154,Bright Davokar Encounters:202
+Bright forest,1d7800+2200,"Managaal, Adult",9727,9729,3,0.03846154,Bright Davokar Encounters:203
+Bright forest,1d7800+2200,"Night Swarmers,  Murder Cloud",9730,9732,3,0.03846154,Bright Davokar Encounters:204
+Bright forest,1d7800+2200,"Ravenous Willow, Young Strangler",9733,9746,14,0.17948718,Bright Davokar Encounters:205
+Bright forest,1d7800+2200,Scorner,9747,9748,2,0.02564103,Bright Davokar Encounters:206
+Bright forest,1d7800+2200,"World Serpent, Tunneler",9749,9750,2,0.02564103,Bright Davokar Encounters:207
+Bright forest,1d7800+2200,"Glint Carrier, Aboar",9751,9755,5,0.06410256,Bright Davokar Encounters:208
+Bright forest,1d7800+2200,Autumn Elf Wardens,9756,9760,5,0.06410256,Bright Davokar Encounters:209
+Bright forest,1d7800+2200,Templar Detachment,9761,9767,7,0.08974359,Bright Davokar Encounters:210
+Bright forest,1d7800+2200,Keeper of a Forbidden Grove,9768,9770,3,0.03846154,Bright Davokar Encounters:211
+Bright forest,1d7800+2200,Rival Monster Hunters,9771,9778,8,0.10256410,Bright Davokar Encounters:212
+Bright forest,1d7800+2200,Stone Boar,9779,9784,6,0.07692308,Bright Davokar Encounters:213
+Bright forest,1d7800+2200,Skullbiter Wraith,9785,9786,2,0.02564103,Bright Davokar Encounters:214
+Bright forest,1d7800+2200,Axe Fiend,9787,9788,2,0.02564103,Bright Davokar Encounters:215
+Bright forest,1d7800+2200,High Cultist of Wratha,9789,9790,2,0.02564103,Bright Davokar Encounters:216
+Bright forest,1d7800+2200,Daemonic Trooper,9791,9792,2,0.02564103,Bright Davokar Encounters:217
+Bright forest,1d7800+2200,Ordo Magica Research Expedition,9793,9827,35,0.44871795,Bright Davokar Encounters:218
+Bright forest,1d7800+2200,Artifact Recovery Expedition,9828,9841,14,0.17948718,Bright Davokar Encounters:219
+Bright forest,1d7800+2200,Sun Church Exorcism Party,9842,9863,22,0.28205128,Bright Davokar Encounters:220
+Bright forest,1d7800+2200,Purification Expedition,9864,9868,5,0.06410256,Bright Davokar Encounters:221
+Bright forest,1d7800+2200,Royal Intelligence Mission,9869,9882,14,0.17948718,Bright Davokar Encounters:222
+Bright forest,1d7800+2200,Noble Hunting Expedition,9883,9920,38,0.48717949,Bright Davokar Encounters:223
+Bright forest,1d7800+2200,Primal Blight Beast,9921,9929,9,0.11538462,Bright Davokar Encounters:224
+Bright forest,1d7800+2200,Arch Troll,9930,9938,9,0.11538462,Bright Davokar Encounters:225
+Bright forest,1d7800+2200,Dragon,9939,9941,3,0.03846154,Bright Davokar Encounters:226
+Bright forest,1d7800+2200,"Ravenous Willow, Old Crusher",9942,9948,7,0.08974359,Bright Davokar Encounters:227
+Bright forest,1d7800+2200,Night Giant,9949,9950,2,0.02564103,Bright Davokar Encounters:228
+Bright forest,1d7800+2200,Corrupted Nature,9951,9990,40,0.51282051,Bright Davokar Encounters:229
+Bright forest,1d7800+2200,"Roll twice, use both…",9991,10000,10,0.12820513,Bright Davokar Encounters:230
+Bright water,1d8200+1800,The Ferry With No Ferryman,1801,2026,226,2.75609756,Water Encounters:3
+Bright water,1d8200+1800,Floating Bells,2027,2196,170,2.07317073,Water Encounters:4
+Bright water,1d8200+1800,The River Running Backward,2197,2394,198,2.41463415,Water Encounters:5
+Bright water,1d8200+1800,Isle of Kneeling Stones,2395,2536,142,1.73170732,Water Encounters:6
+Bright water,1d8200+1800,The Message in the Reed Bottle,2537,2734,198,2.41463415,Water Encounters:7
+Bright water,1d8200+1800,Mirror Pool of the Missing Branch,2735,2848,114,1.39024390,Water Encounters:8
+Bright water,1d8200+1800,The Drowned Road,2849,3046,198,2.41463415,Water Encounters:9
+Bright water,1d8200+1800,Bridge of the Hanging Nets,3047,3244,198,2.41463415,Water Encounters:10
+Bright water,1d8200+1800,The White Driftwood Boat,3245,3386,142,1.73170732,Water Encounters:11
+Bright water,1d8200+1800,Midnight Reeds,3387,3500,114,1.39024390,Water Encounters:12
+Bright water,1d8200+1800,Goblin Fishing Weir,3501,3671,171,2.08536585,Water Encounters:13
+Bright water,1d8200+1800,Stranded Salvage Crew,3672,3871,200,2.43902439,Water Encounters:14
+Bright water,1d8200+1800,The False Ferry Toll,3872,4071,200,2.43902439,Water Encounters:15
+Bright water,1d8200+1800,Frost Lights on the Flooded Meadow,4072,4157,86,1.04878049,Water Encounters:16
+Bright water,1d8200+1800,Jakaar on the Gravel Island,4158,4300,143,1.74390244,Water Encounters:17
+Bright water,1d8200+1800,Drilling Leech Clusters,4301,4732,432,5.26829268,Water Encounters:18
+Bright water,1d8200+1800,Nipper Pack,4733,5218,486,5.92682927,Water Encounters:19
+Bright water,1d8200+1800,Vapaya Swarms,5219,5704,486,5.92682927,Water Encounters:20
+Bright water,1d8200+1800,"King Toad, Young",5705,5920,216,2.63414634,Water Encounters:21
+Bright water,1d8200+1800,Clan Fishers' Boundary,5921,6158,238,2.90243902,Water Encounters:22
+Bright water,1d8200+1800,Leeches in the Floating Carcass,6159,6356,198,2.41463415,Water Encounters:23
+Bright water,1d8200+1800,Nippers Beneath the Bloodied Ford,6357,6593,237,2.89024390,Water Encounters:24
+Bright water,1d8200+1800,Vapaya Among the Stolen Bait,6594,6830,237,2.89024390,Water Encounters:25
+Bright water,1d8200+1800,Young King Toads at the Floating Nest,6831,7028,198,2.41463415,Water Encounters:26
+Bright water,1d8200+1800,Dragouls at the Drowned Jetty,7029,7108,80,0.97560976,Water Encounters:27
+Bright water,1d8200+1800,Rangers Surveying the Crossing,7109,7345,237,2.89024390,Water Encounters:28
+Bright water,1d8200+1800,The Refugees' Last Boat,7346,7622,277,3.37804878,Water Encounters:29
+Bright water,1d8200+1800,Mare Cats Among the Willow Roots,7623,7741,119,1.45121951,Water Encounters:30
+Bright water,1d8200+1800,Marlits on the Driftwood Bank,7742,7900,159,1.93902439,Water Encounters:31
+Bright water,1d8200+1800,Hammer Eel,7901,7959,59,0.71951220,Water Encounters:32
+Bright water,1d8200+1800,Skullan,7960,8037,78,0.95121951,Water Encounters:33
+Bright water,1d8200+1800,Choking Undine,8038,8048,11,0.13414634,Water Encounters:34
+Bright water,1d8200+1800,Sly River Hunter,8049,8240,192,2.34146341,Water Encounters:35
+Bright water,1d8200+1800,Kanaran (Waterbank Ambush),8241,8432,192,2.34146341,Water Encounters:36
+Bright water,1d8200+1800,Dragon Fly (Shoreline Hunt),8433,8701,269,3.28048780,Water Encounters:37
+Bright water,1d8200+1800,The Hammer Eel's Broken Ferry Cable,8702,8835,134,1.63414634,Water Encounters:38
+Bright water,1d8200+1800,Skullan at the Snagged Anchor,8836,8924,89,1.08536585,Water Encounters:39
+Bright water,1d8200+1800,The Sly River Hunter's Drift Trap,8925,9013,89,1.08536585,Water Encounters:40
+Bright water,1d8200+1800,Kanaran in the Flooded Willow Thicket,9014,9146,133,1.62195122,Water Encounters:41
+Bright water,1d8200+1800,Dragon Fly at the Shimmering Reed Gate,9147,9324,178,2.17073171,Water Encounters:42
+Bright water,1d8200+1800,The Necromage's Drowned Ledger,9325,9369,45,0.54878049,Water Encounters:43
+Bright water,1d8200+1800,Ordo Magica's Unmoored Experiment,9370,9547,178,2.17073171,Water Encounters:44
+Bright water,1d8200+1800,The River Witch's Offered Horn,9548,9680,133,1.62195122,Water Encounters:45
+Bright water,1d8200+1800,Garoug,9681,9683,3,0.03658537,Water Encounters:46
+Bright water,1d8200+1800,"King Toad, Older",9684,9806,123,1.50000000,Water Encounters:47
+Bright water,1d8200+1800,The Elder King's Drowned Court,9807,9896,90,1.09756098,Water Encounters:48
+Bright water,1d8200+1800,Garoug on the Ice-Broken Island,9897,9900,4,0.04878049,Water Encounters:49
+Bright water,1d8200+1800,Darak at the Trampled Watering Place,9901,9946,46,0.56097561,Water Encounters:50
+Bright water,1d8200+1800,Lindworm at the Silted Oxbow,9947,9960,14,0.17073171,Water Encounters:51
+Bright water,1d8200+1800,Corrupted Nature,9961,9980,20,0.24390244,Water Encounters:52
+Bright water,1d8200+1800,Roll twice,9981,10000,20,0.24390244,Water Encounters:53
 Master Daily Events / Wild,1d1000,No events,1,84,84,8.40000000,Master Daily Events:2
 Master Daily Events / Wild,1d1000,Ruins,85,153,69,6.90000000,Master Daily Events:3
 Master Daily Events / Wild,1d1000,Encounter,154,168,15,1.50000000,Master Daily Events:4
@@ -534,295 +532,293 @@ Corrupted Nature Forms / Wild,1d100,Blight Mists,1,40,40,40.00000000,Corrupted N
 Corrupted Nature Forms / Wild,1d100,Night Mirrors,41,70,30,30.00000000,Corrupted Nature Forms:3
 Corrupted Nature Forms / Wild,1d100,Black Lands,71,95,25,25.00000000,Corrupted Nature Forms:4
 Corrupted Nature Forms / Wild,1d100,World Wounds,96,100,5,5.00000000,Corrupted Nature Forms:5
-Wild forest,1d10000,No Encounter,1,1500,1500,15.00000000,Wild Davokar Encounters:2
-Wild forest,1d10000,The Shack That Says Do Not Leave,1501,1513,13,0.13000000,Wild Davokar Encounters:3
-Wild forest,1d10000,The Lonely Stone Flue,1514,1526,13,0.13000000,Wild Davokar Encounters:4
-Wild forest,1d10000,The Rope in the Broken Well,1527,1539,13,0.13000000,Wild Davokar Encounters:5
-Wild forest,1d10000,Offerings on the Wayside Shrine,1540,1552,13,0.13000000,Wild Davokar Encounters:6
-Wild forest,1d10000,The Road to Nowhere,1553,1565,13,0.13000000,Wild Davokar Encounters:7
-Wild forest,1d10000,The Wall Across the Trail,1566,1578,13,0.13000000,Wild Davokar Encounters:8
-Wild forest,1d10000,The Boarded Ranger Post,1579,1591,13,0.13000000,Wild Davokar Encounters:9
-Wild forest,1d10000,The Cliff of Many Mouths,1592,1604,13,0.13000000,Wild Davokar Encounters:10
-Wild forest,1d10000,The Unnatural Stones,1605,1617,13,0.13000000,Wild Davokar Encounters:11
-Wild forest,1d10000,The Forgotten Minehead,1618,1630,13,0.13000000,Wild Davokar Encounters:12
-Wild forest,1d10000,The Fungus-Covered Windfall,1631,1648,18,0.18000000,Wild Davokar Encounters:13
-Wild forest,1d10000,Flowers Around the Camp,1649,1666,18,0.18000000,Wild Davokar Encounters:14
-Wild forest,1d10000,The Shining Berries,1667,1684,18,0.18000000,Wild Davokar Encounters:15
-Wild forest,1d10000,Falling Stones in the Distance,1685,1702,18,0.18000000,Wild Davokar Encounters:16
-Wild forest,1d10000,The Reeking Wind,1703,1720,18,0.18000000,Wild Davokar Encounters:17
-Wild forest,1d10000,The Stray Goat,1721,1738,18,0.18000000,Wild Davokar Encounters:18
-Wild forest,1d10000,The Restorative Spring,1739,1756,18,0.18000000,Wild Davokar Encounters:19
-Wild forest,1d10000,The Falling Treeline,1757,1774,18,0.18000000,Wild Davokar Encounters:20
-Wild forest,1d10000,The Butterfly Glade,1775,1792,18,0.18000000,Wild Davokar Encounters:21
-Wild forest,1d10000,The Tunnel of Interwoven Boughs,1793,1810,18,0.18000000,Wild Davokar Encounters:22
-Wild forest,1d10000,The Jakaar at the Ford,1811,1823,13,0.13000000,Wild Davokar Encounters:23
-Wild forest,1d10000,Three Crows at the Kill,1824,1836,13,0.13000000,Wild Davokar Encounters:24
-Wild forest,1d10000,The Torn Cocoon,1837,1849,13,0.13000000,Wild Davokar Encounters:25
-Wild forest,1d10000,The Silent Tainted Hive,1850,1862,13,0.13000000,Wild Davokar Encounters:26
-Wild forest,1d10000,A Grave Bearing Your Name,1863,1875,13,0.13000000,Wild Davokar Encounters:27
-Wild forest,1d10000,The Bound Little Skeleton,1876,1888,13,0.13000000,Wild Davokar Encounters:28
-Wild forest,1d10000,Wings Made of Flies,1889,1901,13,0.13000000,Wild Davokar Encounters:29
-Wild forest,1d10000,Blade and Broken Helmet,1902,1914,13,0.13000000,Wild Davokar Encounters:30
-Wild forest,1d10000,Black-Fletched Warning,1915,1927,13,0.13000000,Wild Davokar Encounters:31
-Wild forest,1d10000,The Chained Dead Tree,1928,1940,13,0.13000000,Wild Davokar Encounters:32
-Wild forest,1d10000,The Hex Doll,1941,1958,18,0.18000000,Wild Davokar Encounters:33
-Wild forest,1d10000,The Sweet Wind and Shadow,1959,1976,18,0.18000000,Wild Davokar Encounters:34
-Wild forest,1d10000,The Elf Who Steals a Shadow,1977,1994,18,0.18000000,Wild Davokar Encounters:35
-Wild forest,1d10000,The Gully of Rock and Roots,1995,2012,18,0.18000000,Wild Davokar Encounters:36
-Wild forest,1d10000,The Gallows Across the Track,2013,2030,18,0.18000000,Wild Davokar Encounters:37
-Wild forest,1d10000,Bones Beneath the Bridge,2031,2048,18,0.18000000,Wild Davokar Encounters:38
-Wild forest,1d10000,The Mudbound Dragouls,2049,2066,18,0.18000000,Wild Davokar Encounters:39
-Wild forest,1d10000,The Ravine of Rot,2067,2084,18,0.18000000,Wild Davokar Encounters:40
-Wild forest,1d10000,Blood in the Trampled Grass,2085,2102,18,0.18000000,Wild Davokar Encounters:41
-Wild forest,1d10000,The Rippling Earth,2103,2120,18,0.18000000,Wild Davokar Encounters:42
-Wild forest,1d10000,The Prios Chain at the Bridge,2121,2138,18,0.18000000,Wild Davokar Encounters:43
-Wild forest,1d10000,The Queen Face Down,2139,2156,18,0.18000000,Wild Davokar Encounters:44
-Wild forest,1d10000,Howling from the East,2157,2174,18,0.18000000,Wild Davokar Encounters:45
-Wild forest,1d10000,The Crackling Crossroads,2175,2192,18,0.18000000,Wild Davokar Encounters:46
-Wild forest,1d10000,The Chorus That Stops,2193,2210,18,0.18000000,Wild Davokar Encounters:47
-Wild forest,1d10000,Coin in Scorched Soil,2211,2228,18,0.18000000,Wild Davokar Encounters:48
-Wild forest,1d10000,The Weathered Tree Warning,2229,2246,18,0.18000000,Wild Davokar Encounters:49
-Wild forest,1d10000,The Changing Milestone,2247,2264,18,0.18000000,Wild Davokar Encounters:50
-Wild forest,1d10000,The Nameless Stone Figure,2265,2282,18,0.18000000,Wild Davokar Encounters:51
-Wild forest,1d10000,The Glass Tree,2283,2300,18,0.18000000,Wild Davokar Encounters:52
-Wild forest,1d10000,The Donkey with Empty Bags,2301,2313,13,0.13000000,Wild Davokar Encounters:53
-Wild forest,1d10000,The Snapped Fine Arrows,2314,2326,13,0.13000000,Wild Davokar Encounters:54
-Wild forest,1d10000,Tracks of the Dozen,2327,2339,13,0.13000000,Wild Davokar Encounters:55
-Wild forest,1d10000,The Abandoned Herbal Poultice,2340,2352,13,0.13000000,Wild Davokar Encounters:56
-Wild forest,1d10000,The Hand-Dug Hole,2353,2365,13,0.13000000,Wild Davokar Encounters:57
-Wild forest,1d10000,The Blade in the Bleeding Tree,2366,2378,13,0.13000000,Wild Davokar Encounters:58
-Wild forest,1d10000,The Bloodied Black Coat,2379,2391,13,0.13000000,Wild Davokar Encounters:59
-Wild forest,1d10000,The Last Rare Herb,2392,2404,13,0.13000000,Wild Davokar Encounters:60
-Wild forest,1d10000,The Thorn-Woven Cage,2405,2417,13,0.13000000,Wild Davokar Encounters:61
-Wild forest,1d10000,The Spilled Knapsack,2418,2430,13,0.13000000,Wild Davokar Encounters:62
-Wild forest,1d10000,Music on the Wind,2431,2443,13,0.13000000,Wild Davokar Encounters:63
-Wild forest,1d10000,The Plume of Purple Smoke,2444,2456,13,0.13000000,Wild Davokar Encounters:64
-Wild forest,1d10000,The Dream of Fire,2457,2469,13,0.13000000,Wild Davokar Encounters:65
-Wild forest,1d10000,The Ring in the Living Branch,2470,2482,13,0.13000000,Wild Davokar Encounters:66
-Wild forest,1d10000,The Spring Elf Who Fades,2483,2495,13,0.13000000,Wild Davokar Encounters:67
-Wild forest,1d10000,The Unreachable Stone Circle,2496,2508,13,0.13000000,Wild Davokar Encounters:68
-Wild forest,1d10000,Dancing Lights Between the Trees,2509,2521,13,0.13000000,Wild Davokar Encounters:69
-Wild forest,1d10000,The Sheltering Stone Circle,2522,2534,13,0.13000000,Wild Davokar Encounters:70
-Wild forest,1d10000,The Unfinished Pit Trap,2535,2547,13,0.13000000,Wild Davokar Encounters:71
-Wild forest,1d10000,The Shoes on the Water,2548,2560,13,0.13000000,Wild Davokar Encounters:72
-Wild forest,1d10000,The Air That Stirs Shadows,2561,2573,13,0.13000000,Wild Davokar Encounters:73
-Wild forest,1d10000,The Starless Hour,2574,2586,13,0.13000000,Wild Davokar Encounters:74
-Wild forest,1d10000,Borrowed Shadows in Sunlight,2587,2599,13,0.13000000,Wild Davokar Encounters:75
-Wild forest,1d10000,The Mare Cat on the Wind,2600,2612,13,0.13000000,Wild Davokar Encounters:76
-Wild forest,1d10000,The Pocket of Rime,2613,2625,13,0.13000000,Wild Davokar Encounters:77
-Wild forest,1d10000,The Broken Cartwheel,2626,2638,13,0.13000000,Wild Davokar Encounters:78
-Wild forest,1d10000,The Rainbound Clearing,2639,2651,13,0.13000000,Wild Davokar Encounters:79
-Wild forest,1d10000,Storm Clouds to the West,2652,2664,13,0.13000000,Wild Davokar Encounters:80
-Wild forest,1d10000,Thunder Beneath Your Feet,2665,2677,13,0.13000000,Wild Davokar Encounters:81
-Wild forest,1d10000,The Perfume of Memory,2678,2690,13,0.13000000,Wild Davokar Encounters:82
-Wild forest,1d10000,The Exhausting Patch of Light,2691,2703,13,0.13000000,Wild Davokar Encounters:83
-Wild forest,1d10000,The Webbed Camp,2704,2716,13,0.13000000,Wild Davokar Encounters:84
-Wild forest,1d10000,The Sweet Empty Glade,2717,2729,13,0.13000000,Wild Davokar Encounters:85
-Wild forest,1d10000,The Shimmering Cairn,2730,2742,13,0.13000000,Wild Davokar Encounters:86
-Wild forest,1d10000,The Oily Pool,2743,2755,13,0.13000000,Wild Davokar Encounters:87
-Wild forest,1d10000,Water Gone Bad,2756,2768,13,0.13000000,Wild Davokar Encounters:88
-Wild forest,1d10000,The Black Insect Pool,2769,2781,13,0.13000000,Wild Davokar Encounters:89
-Wild forest,1d10000,The Glowing Fungal Hollow,2782,2794,13,0.13000000,Wild Davokar Encounters:90
-Wild forest,1d10000,The Living Skinless Stag,2795,2807,13,0.13000000,Wild Davokar Encounters:91
-Wild forest,1d10000,The Oily Breath of the Forest,2808,2820,13,0.13000000,Wild Davokar Encounters:92
-Wild forest,1d10000,The Fleeing Aboar,2821,2838,18,0.18000000,Wild Davokar Encounters:93
-Wild forest,1d10000,The Mare Cats' Quarrel,2839,2856,18,0.18000000,Wild Davokar Encounters:94
-Wild forest,1d10000,The Wild Dogs' Kill,2857,2874,18,0.18000000,Wild Davokar Encounters:95
-Wild forest,1d10000,The Wounded Deer,2875,2892,18,0.18000000,Wild Davokar Encounters:96
-Wild forest,1d10000,The Raptor's Watch,2893,2910,18,0.18000000,Wild Davokar Encounters:97
-Wild forest,1d10000,The Cawing Black Flock,2911,2928,18,0.18000000,Wild Davokar Encounters:98
-Wild forest,1d10000,The Watchful Black Bird,2929,2946,18,0.18000000,Wild Davokar Encounters:99
-Wild forest,1d10000,The Songbirds' Contest,2947,2964,18,0.18000000,Wild Davokar Encounters:100
-Wild forest,1d10000,The Biting Cloud,2965,2982,18,0.18000000,Wild Davokar Encounters:101
-Wild forest,1d10000,The Silken Drifters,2983,3000,18,0.18000000,Wild Davokar Encounters:102
-Wild forest,1d10000,Spring Elves,3001,3045,45,0.45000000,Wild Davokar Encounters:103
-Wild forest,1d10000,Hunting Party of Goblin Warriors,3046,3341,296,2.96000000,Wild Davokar Encounters:104
-Wild forest,1d10000,Cultists,3342,3428,87,0.87000000,Wild Davokar Encounters:105
-Wild forest,1d10000,Brigands,3429,3682,254,2.54000000,Wild Davokar Encounters:106
-Wild forest,1d10000,Treasure Hunters,3683,3895,213,2.13000000,Wild Davokar Encounters:107
-Wild forest,1d10000,Frost Lights,3896,4107,212,2.12000000,Wild Davokar Encounters:108
-Wild forest,1d10000,Blight-Born Fairy,4108,4319,212,2.12000000,Wild Davokar Encounters:109
-Wild forest,1d10000,"Jakaar, Wild",4320,4657,338,3.38000000,Wild Davokar Encounters:110
-Wild forest,1d10000,Troll Shadow,4658,4784,127,1.27000000,Wild Davokar Encounters:111
-Wild forest,1d10000,Glowing Guardians,4785,4835,51,0.51000000,Wild Davokar Encounters:112
-Wild forest,1d10000,Goblin Refugees,4836,4900,65,0.65000000,Wild Davokar Encounters:113
-Wild forest,1d10000,Robber Band of Village Warriors,4901,4999,99,0.99000000,Wild Davokar Encounters:114
-Wild forest,1d10000,Summer Elf Warband,5000,5084,85,0.85000000,Wild Davokar Encounters:115
-Wild forest,1d10000,Rage Troll Group,5085,5155,71,0.71000000,Wild Davokar Encounters:116
-Wild forest,1d10000,Ranger Patrol,5156,5199,44,0.44000000,Wild Davokar Encounters:117
-Wild forest,1d10000,Clan Warriors,5200,5270,71,0.71000000,Wild Davokar Encounters:118
-Wild forest,1d10000,Etterherd Swarm,5271,5396,126,1.26000000,Wild Davokar Encounters:119
-Wild forest,1d10000,Pack of Mare Cats,5397,5536,140,1.40000000,Wild Davokar Encounters:120
-Wild forest,1d10000,Baiagorn,5537,5635,99,0.99000000,Wild Davokar Encounters:121
-Wild forest,1d10000,Violing,5636,5761,126,1.26000000,Wild Davokar Encounters:122
-Wild forest,1d10000,Hoard of Blight Born Humans,5762,5832,71,0.71000000,Wild Davokar Encounters:123
-Wild forest,1d10000,Blight-Born Elk,5833,5931,99,0.99000000,Wild Davokar Encounters:124
-Wild forest,1d10000,Roaming Dragouls,5932,6002,71,0.71000000,Wild Davokar Encounters:125
-Wild forest,1d10000,Tricklesting,6003,6087,85,0.85000000,Wild Davokar Encounters:126
-Wild forest,1d10000,Blaze Bug Swarm,6088,6158,71,0.71000000,Wild Davokar Encounters:127
-Wild forest,1d10000,Hornet Swarm,6159,6243,85,0.85000000,Wild Davokar Encounters:128
-Wild forest,1d10000,"Jakaar, Battle-trained",6244,6273,30,0.30000000,Wild Davokar Encounters:129
-Wild forest,1d10000,Lostling,6274,6317,44,0.44000000,Wild Davokar Encounters:130
-Wild forest,1d10000,Mosey Munk,6318,6374,57,0.57000000,Wild Davokar Encounters:131
-Wild forest,1d10000,Blight Worm,6375,6431,57,0.57000000,Wild Davokar Encounters:132
-Wild forest,1d10000,Hunting Spider,6432,6542,111,1.11000000,Wild Davokar Encounters:133
-Wild forest,1d10000,Black Plague Termites,6543,6612,70,0.70000000,Wild Davokar Encounters:134
-Wild forest,1d10000,Wraith,6613,6668,56,0.56000000,Wild Davokar Encounters:135
-Wild forest,1d10000,Poisoner Arach,6669,6696,28,0.28000000,Wild Davokar Encounters:136
-Wild forest,1d10000,Gwann,6697,6732,36,0.36000000,Wild Davokar Encounters:137
-Wild forest,1d10000,"Living Thorns, Familiar",6733,6752,20,0.20000000,Wild Davokar Encounters:138
-Wild forest,1d10000,Marlit,6753,6795,43,0.43000000,Wild Davokar Encounters:139
-Wild forest,1d10000,"Skullbiter, Hatchling",6796,6817,22,0.22000000,Wild Davokar Encounters:140
-Wild forest,1d10000,Witchhunter Inquisitors,6818,6828,11,0.11000000,Wild Davokar Encounters:141
-Wild forest,1d10000,Kotka Hunting Pack,6829,6843,15,0.15000000,Wild Davokar Encounters:142
-Wild forest,1d10000,Snow Wraith,6844,6850,7,0.07000000,Wild Davokar Encounters:143
-Wild forest,1d10000,Servant Daemon and Demonologist,6851,6860,10,0.10000000,Wild Davokar Encounters:144
-Wild forest,1d10000,"Death Lord, Bound Guardian",6861,6875,15,0.15000000,Wild Davokar Encounters:145
-Wild forest,1d10000,Prios Pilgrimage,6876,6885,10,0.10000000,Wild Davokar Encounters:146
-Wild forest,1d10000,Traveling Healer,6886,6900,15,0.15000000,Wild Davokar Encounters:147
-Wild forest,1d10000,A Lone Aboar,6901,7070,170,1.70000000,Wild Davokar Encounters:148
-Wild forest,1d10000,Kanaran,7071,7221,151,1.51000000,Wild Davokar Encounters:149
-Wild forest,1d10000,Necromage,7222,7260,39,0.39000000,Wild Davokar Encounters:150
-Wild forest,1d10000,Dragon Fly,7261,7374,114,1.14000000,Wild Davokar Encounters:151
-Wild forest,1d10000,Beamon,7375,7488,114,1.14000000,Wild Davokar Encounters:152
-Wild forest,1d10000,Ferber,7489,7639,151,1.51000000,Wild Davokar Encounters:153
-Wild forest,1d10000,Fey Beast,7640,7734,95,0.95000000,Wild Davokar Encounters:154
-Wild forest,1d10000,Kelder,7735,7848,114,1.14000000,Wild Davokar Encounters:155
-Wild forest,1d10000,Moose,7849,7962,114,1.14000000,Wild Davokar Encounters:156
-Wild forest,1d10000,Fray Spider,7963,8057,95,0.95000000,Wild Davokar Encounters:157
-Wild forest,1d10000,Killer Shrub,8058,8115,58,0.58000000,Wild Davokar Encounters:158
-Wild forest,1d10000,"Bestiaal, Clawing Fighter",8116,8154,39,0.39000000,Wild Davokar Encounters:159
-Wild forest,1d10000,"Bestiaal, Glint Carrier",8155,8168,14,0.14000000,Wild Davokar Encounters:160
-Wild forest,1d10000,"Bestiaal, Winged Hunter",8169,8207,39,0.39000000,Wild Davokar Encounters:161
-Wild forest,1d10000,"Darkling, Hunter",8208,8225,18,0.18000000,Wild Davokar Encounters:162
-Wild forest,1d10000,"Darkling, Leader",8226,8234,9,0.09000000,Wild Davokar Encounters:163
-Wild forest,1d10000,Glimmer,8235,8273,39,0.39000000,Wild Davokar Encounters:164
-Wild forest,1d10000,Glint,8274,8303,30,0.30000000,Wild Davokar Encounters:165
-Wild forest,1d10000,"Illgoblin, Necromage Servant",8304,8321,18,0.18000000,Wild Davokar Encounters:166
-Wild forest,1d10000,"Living Thorns, Wild",8322,8397,76,0.76000000,Wild Davokar Encounters:167
-Wild forest,1d10000,"Managaal, Spawn",8398,8429,32,0.32000000,Wild Davokar Encounters:168
-Wild forest,1d10000,Nefarani,8430,8437,8,0.08000000,Wild Davokar Encounters:169
-Wild forest,1d10000,Nightmare,8438,8465,28,0.28000000,Wild Davokar Encounters:170
-Wild forest,1d10000,"Night Swarmers, Swarm",8466,8514,49,0.49000000,Wild Davokar Encounters:171
-Wild forest,1d10000,Spite,8515,8563,49,0.49000000,Wild Davokar Encounters:172
-Wild forest,1d10000,Gobble Gnome,8564,8583,20,0.20000000,Wild Davokar Encounters:173
-Wild forest,1d10000,"Glint Carrier, Guard Warrior",8584,8596,13,0.13000000,Wild Davokar Encounters:174
-Wild forest,1d10000,Hostile Clan Witch,8597,8625,29,0.29000000,Wild Davokar Encounters:175
-Wild forest,1d10000,Rogue Ordo Magica Expedition,8626,8647,22,0.22000000,Wild Davokar Encounters:176
-Wild forest,1d10000,Vindictive Daemon,8648,8651,4,0.04000000,Wild Davokar Encounters:177
-Wild forest,1d10000,Knowledgeable Daemon,8652,8655,4,0.04000000,Wild Davokar Encounters:178
-Wild forest,1d10000,Guardian Daemon,8656,8662,7,0.07000000,Wild Davokar Encounters:179
-Wild forest,1d10000,Wraith Owl,8663,8682,20,0.20000000,Wild Davokar Encounters:180
-Wild forest,1d10000,Hunger Fury,8683,8697,15,0.15000000,Wild Davokar Encounters:181
-Wild forest,1d10000,Ire Sylph,8698,8712,15,0.15000000,Wild Davokar Encounters:182
-Wild forest,1d10000,Clan Fiend Band,8713,8716,4,0.04000000,Wild Davokar Encounters:183
-Wild forest,1d10000,Beast Clan Guardian Patrol,8717,8722,6,0.06000000,Wild Davokar Encounters:184
-Wild forest,1d10000,Beast Clan Mystic Cell,8723,8726,4,0.04000000,Wild Davokar Encounters:185
-Wild forest,1d10000,Noble Cultist Retinue,8727,8729,3,0.03000000,Wild Davokar Encounters:186
-Wild forest,1d10000,Intruder Daemon,8730,8740,11,0.11000000,Wild Davokar Encounters:187
-Wild forest,1d10000,"Illgoblin, Arch Troll Patron",8741,8752,12,0.12000000,Wild Davokar Encounters:188
-Wild forest,1d10000,"Illgoblin, Lindworm Patron",8753,8764,12,0.12000000,Wild Davokar Encounters:189
-Wild forest,1d10000,"Illgoblin, Shelob Patron",8765,8771,7,0.07000000,Wild Davokar Encounters:190
-Wild forest,1d10000,Royal Military Patrol,8772,8788,17,0.17000000,Wild Davokar Encounters:191
-Wild forest,1d10000,Military Engineering Expedition,8789,8800,12,0.12000000,Wild Davokar Encounters:192
-Wild forest,1d10000,Ettermite Swarms,8801,8885,85,0.85000000,Wild Davokar Encounters:193
-Wild forest,1d10000,Blight Born Aboar,8886,8970,85,0.85000000,Wild Davokar Encounters:194
-Wild forest,1d10000,Liege Troll,8971,8997,27,0.27000000,Wild Davokar Encounters:195
-Wild forest,1d10000,Lindworm,8998,9032,35,0.35000000,Wild Davokar Encounters:196
-Wild forest,1d10000,Cryptwalker,9033,9083,51,0.51000000,Wild Davokar Encounters:197
-Wild forest,1d10000,Darak,9084,9107,24,0.24000000,Wild Davokar Encounters:198
-Wild forest,1d10000,Blood Cat,9108,9175,68,0.68000000,Wild Davokar Encounters:199
-Wild forest,1d10000,Crypt Lord,9176,9197,22,0.22000000,Wild Davokar Encounters:200
-Wild forest,1d10000,Hunger Wolf,9198,9298,101,1.01000000,Wild Davokar Encounters:201
-Wild forest,1d10000,Shelob,9299,9349,51,0.51000000,Wild Davokar Encounters:202
-Wild forest,1d10000,Exalted Arach,9350,9363,14,0.14000000,Wild Davokar Encounters:203
-Wild forest,1d10000,Coloss,9364,9385,22,0.22000000,Wild Davokar Encounters:204
-Wild forest,1d10000,Death Prince,9386,9401,16,0.16000000,Wild Davokar Encounters:205
-Wild forest,1d10000,Drakworm,9402,9417,16,0.16000000,Wild Davokar Encounters:206
-Wild forest,1d10000,"Gwann, Slaughterer",9418,9436,19,0.19000000,Wild Davokar Encounters:207
-Wild forest,1d10000,"Managaal, Adult",9437,9458,22,0.22000000,Wild Davokar Encounters:208
-Wild forest,1d10000,"Night Swarmers,  Murder Cloud",9459,9476,18,0.18000000,Wild Davokar Encounters:209
-Wild forest,1d10000,"Ravenous Willow, Young Strangler",9477,9527,51,0.51000000,Wild Davokar Encounters:210
-Wild forest,1d10000,Scorner,9528,9540,13,0.13000000,Wild Davokar Encounters:211
-Wild forest,1d10000,"Skullbiter, Crusher",9541,9561,21,0.21000000,Wild Davokar Encounters:212
-Wild forest,1d10000,"World Serpent, Tunneler",9562,9567,6,0.06000000,Wild Davokar Encounters:213
-Wild forest,1d10000,"Glint Carrier, Aboar",9568,9584,17,0.17000000,Wild Davokar Encounters:214
-Wild forest,1d10000,Autumn Elf Wardens,9585,9601,17,0.17000000,Wild Davokar Encounters:215
-Wild forest,1d10000,Templar Detachment,9602,9611,10,0.10000000,Wild Davokar Encounters:216
-Wild forest,1d10000,Keeper of a Forbidden Grove,9612,9626,15,0.15000000,Wild Davokar Encounters:217
-Wild forest,1d10000,Rival Monster Hunters,9627,9639,13,0.13000000,Wild Davokar Encounters:218
-Wild forest,1d10000,Stone Boar,9640,9654,15,0.15000000,Wild Davokar Encounters:219
-Wild forest,1d10000,Skullbiter Wraith,9655,9659,5,0.05000000,Wild Davokar Encounters:220
-Wild forest,1d10000,Axe Fiend,9660,9663,4,0.04000000,Wild Davokar Encounters:221
-Wild forest,1d10000,High Cultist of Wratha,9664,9666,3,0.03000000,Wild Davokar Encounters:222
-Wild forest,1d10000,Daemonic Trooper,9667,9669,3,0.03000000,Wild Davokar Encounters:223
-Wild forest,1d10000,Blood Elf Hunter,9670,9679,10,0.10000000,Wild Davokar Encounters:224
-Wild forest,1d10000,Ordo Magica Research Expedition,9680,9707,28,0.28000000,Wild Davokar Encounters:225
-Wild forest,1d10000,Artifact Recovery Expedition,9708,9729,22,0.22000000,Wild Davokar Encounters:226
-Wild forest,1d10000,Sun Church Exorcism Party,9730,9757,28,0.28000000,Wild Davokar Encounters:227
-Wild forest,1d10000,Purification Expedition,9758,9772,15,0.15000000,Wild Davokar Encounters:228
-Wild forest,1d10000,Royal Intelligence Mission,9773,9792,20,0.20000000,Wild Davokar Encounters:229
-Wild forest,1d10000,Noble Hunting Expedition,9793,9800,8,0.08000000,Wild Davokar Encounters:230
-Wild forest,1d10000,Primal Blight Beast,9801,9830,30,0.30000000,Wild Davokar Encounters:231
-Wild forest,1d10000,Arch Troll,9831,9860,30,0.30000000,Wild Davokar Encounters:232
-Wild forest,1d10000,Dragon,9861,9868,8,0.08000000,Wild Davokar Encounters:233
-Wild forest,1d10000,"Ravenous Willow, Old Crusher",9869,9894,26,0.26000000,Wild Davokar Encounters:234
-Wild forest,1d10000,"World Serpent, Wallower",9895,9896,2,0.02000000,Wild Davokar Encounters:235
-Wild forest,1d10000,Night Giant,9897,9900,4,0.04000000,Wild Davokar Encounters:236
-Wild forest,1d10000,Corrupted Nature,9901,9960,60,0.60000000,Wild Davokar Encounters:237
-Wild forest,1d10000,"Roll twice, use both…",9961,10000,40,0.40000000,Wild Davokar Encounters:238
-Wild water,1d10000,No Encounter,1,1300,1300,13.00000000,Water Encounters:2
-Wild water,1d10000,The Ferry With No Ferryman,1301,1409,109,1.09000000,Water Encounters:3
-Wild water,1d10000,Floating Bells,1410,1540,131,1.31000000,Water Encounters:4
-Wild water,1d10000,The River Running Backward,1541,1693,153,1.53000000,Water Encounters:5
-Wild water,1d10000,Isle of Kneeling Stones,1694,1824,131,1.31000000,Water Encounters:6
-Wild water,1d10000,The Message in the Reed Bottle,1825,1933,109,1.09000000,Water Encounters:7
-Wild water,1d10000,Mirror Pool of the Missing Branch,1934,2042,109,1.09000000,Water Encounters:8
-Wild water,1d10000,The Drowned Road,2043,2173,131,1.31000000,Water Encounters:9
-Wild water,1d10000,Bridge of the Hanging Nets,2174,2282,109,1.09000000,Water Encounters:10
-Wild water,1d10000,The White Driftwood Boat,2283,2391,109,1.09000000,Water Encounters:11
-Wild water,1d10000,Midnight Reeds,2392,2500,109,1.09000000,Water Encounters:12
-Wild water,1d10000,Goblin Fishing Weir,2501,2682,182,1.82000000,Water Encounters:13
-Wild water,1d10000,Stranded Salvage Crew,2683,2804,122,1.22000000,Water Encounters:14
-Wild water,1d10000,The False Ferry Toll,2805,2926,122,1.22000000,Water Encounters:15
-Wild water,1d10000,Frost Lights on the Flooded Meadow,2927,3078,152,1.52000000,Water Encounters:16
-Wild water,1d10000,Jakaar on the Gravel Island,3079,3200,122,1.22000000,Water Encounters:17
-Wild water,1d10000,Drilling Leech Clusters,3201,3571,371,3.71000000,Water Encounters:18
-Wild water,1d10000,Nipper Pack,3572,3989,418,4.18000000,Water Encounters:19
-Wild water,1d10000,Vapaya Swarms,3990,4407,418,4.18000000,Water Encounters:20
-Wild water,1d10000,"King Toad, Young",4408,4685,278,2.78000000,Water Encounters:21
-Wild water,1d10000,Clan Fishers' Boundary,4686,4863,178,1.78000000,Water Encounters:22
-Wild water,1d10000,Leeches in the Floating Carcass,4864,5076,213,2.13000000,Water Encounters:23
-Wild water,1d10000,Nippers Beneath the Bloodied Ford,5077,5289,213,2.13000000,Water Encounters:24
-Wild water,1d10000,Vapaya Among the Stolen Bait,5290,5502,213,2.13000000,Water Encounters:25
-Wild water,1d10000,Young King Toads at the Floating Nest,5503,5715,213,2.13000000,Water Encounters:26
-Wild water,1d10000,Dragouls at the Drowned Jetty,5716,5858,143,1.43000000,Water Encounters:27
-Wild water,1d10000,Rangers Surveying the Crossing,5859,6001,143,1.43000000,Water Encounters:28
-Wild water,1d10000,The Refugees' Last Boat,6002,6144,143,1.43000000,Water Encounters:29
-Wild water,1d10000,Mare Cats Among the Willow Roots,6145,6322,178,1.78000000,Water Encounters:30
-Wild water,1d10000,Marlits on the Driftwood Bank,6323,6500,178,1.78000000,Water Encounters:31
-Wild water,1d10000,Hammer Eel,6501,6639,139,1.39000000,Water Encounters:32
-Wild water,1d10000,Skullan,6640,6824,185,1.85000000,Water Encounters:33
-Wild water,1d10000,Choking Undine,6825,6874,50,0.50000000,Water Encounters:34
-Wild water,1d10000,Sly River Hunter,6875,7199,325,3.25000000,Water Encounters:35
-Wild water,1d10000,Kanaran (Waterbank Ambush),7200,7431,232,2.32000000,Water Encounters:36
-Wild water,1d10000,Dragon Fly (Shoreline Hunt),7432,7756,325,3.25000000,Water Encounters:37
-Wild water,1d10000,The Hammer Eel's Broken Ferry Cable,7757,7975,219,2.19000000,Water Encounters:38
-Wild water,1d10000,Skullan at the Snagged Anchor,7976,8194,219,2.19000000,Water Encounters:39
-Wild water,1d10000,The Sly River Hunter's Drift Trap,8195,8413,219,2.19000000,Water Encounters:40
-Wild water,1d10000,Kanaran in the Flooded Willow Thicket,8414,8632,219,2.19000000,Water Encounters:41
-Wild water,1d10000,Dragon Fly at the Shimmering Reed Gate,8633,8851,219,2.19000000,Water Encounters:42
-Wild water,1d10000,The Necromage's Drowned Ledger,8852,8983,132,1.32000000,Water Encounters:43
-Wild water,1d10000,Ordo Magica's Unmoored Experiment,8984,9115,132,1.32000000,Water Encounters:44
-Wild water,1d10000,The River Witch's Offered Horn,9116,9290,175,1.75000000,Water Encounters:45
-Wild water,1d10000,Garoug,9291,9292,2,0.02000000,Water Encounters:46
-Wild water,1d10000,"King Toad, Older",9293,9560,268,2.68000000,Water Encounters:47
-Wild water,1d10000,The Elder King's Drowned Court,9561,9722,162,1.62000000,Water Encounters:48
-Wild water,1d10000,Garoug on the Ice-Broken Island,9723,9727,5,0.05000000,Water Encounters:49
-Wild water,1d10000,Darak at the Trampled Watering Place,9728,9835,108,1.08000000,Water Encounters:50
-Wild water,1d10000,Lindworm at the Silted Oxbow,9836,9890,55,0.55000000,Water Encounters:51
-Wild water,1d10000,Corrupted Nature,9891,9950,60,0.60000000,Water Encounters:52
-Wild water,1d10000,Roll twice,9951,10000,50,0.50000000,Water Encounters:53
+Wild forest,1d8500+1500,The Shack That Says Do Not Leave,1501,1513,13,0.15294118,Wild Davokar Encounters:3
+Wild forest,1d8500+1500,The Lonely Stone Flue,1514,1526,13,0.15294118,Wild Davokar Encounters:4
+Wild forest,1d8500+1500,The Rope in the Broken Well,1527,1539,13,0.15294118,Wild Davokar Encounters:5
+Wild forest,1d8500+1500,Offerings on the Wayside Shrine,1540,1552,13,0.15294118,Wild Davokar Encounters:6
+Wild forest,1d8500+1500,The Road to Nowhere,1553,1565,13,0.15294118,Wild Davokar Encounters:7
+Wild forest,1d8500+1500,The Wall Across the Trail,1566,1578,13,0.15294118,Wild Davokar Encounters:8
+Wild forest,1d8500+1500,The Boarded Ranger Post,1579,1591,13,0.15294118,Wild Davokar Encounters:9
+Wild forest,1d8500+1500,The Cliff of Many Mouths,1592,1604,13,0.15294118,Wild Davokar Encounters:10
+Wild forest,1d8500+1500,The Unnatural Stones,1605,1617,13,0.15294118,Wild Davokar Encounters:11
+Wild forest,1d8500+1500,The Forgotten Minehead,1618,1630,13,0.15294118,Wild Davokar Encounters:12
+Wild forest,1d8500+1500,The Fungus-Covered Windfall,1631,1648,18,0.21176471,Wild Davokar Encounters:13
+Wild forest,1d8500+1500,Flowers Around the Camp,1649,1666,18,0.21176471,Wild Davokar Encounters:14
+Wild forest,1d8500+1500,The Shining Berries,1667,1684,18,0.21176471,Wild Davokar Encounters:15
+Wild forest,1d8500+1500,Falling Stones in the Distance,1685,1702,18,0.21176471,Wild Davokar Encounters:16
+Wild forest,1d8500+1500,The Reeking Wind,1703,1720,18,0.21176471,Wild Davokar Encounters:17
+Wild forest,1d8500+1500,The Stray Goat,1721,1738,18,0.21176471,Wild Davokar Encounters:18
+Wild forest,1d8500+1500,The Restorative Spring,1739,1756,18,0.21176471,Wild Davokar Encounters:19
+Wild forest,1d8500+1500,The Falling Treeline,1757,1774,18,0.21176471,Wild Davokar Encounters:20
+Wild forest,1d8500+1500,The Butterfly Glade,1775,1792,18,0.21176471,Wild Davokar Encounters:21
+Wild forest,1d8500+1500,The Tunnel of Interwoven Boughs,1793,1810,18,0.21176471,Wild Davokar Encounters:22
+Wild forest,1d8500+1500,The Jakaar at the Ford,1811,1823,13,0.15294118,Wild Davokar Encounters:23
+Wild forest,1d8500+1500,Three Crows at the Kill,1824,1836,13,0.15294118,Wild Davokar Encounters:24
+Wild forest,1d8500+1500,The Torn Cocoon,1837,1849,13,0.15294118,Wild Davokar Encounters:25
+Wild forest,1d8500+1500,The Silent Tainted Hive,1850,1862,13,0.15294118,Wild Davokar Encounters:26
+Wild forest,1d8500+1500,A Grave Bearing Your Name,1863,1875,13,0.15294118,Wild Davokar Encounters:27
+Wild forest,1d8500+1500,The Bound Little Skeleton,1876,1888,13,0.15294118,Wild Davokar Encounters:28
+Wild forest,1d8500+1500,Wings Made of Flies,1889,1901,13,0.15294118,Wild Davokar Encounters:29
+Wild forest,1d8500+1500,Blade and Broken Helmet,1902,1914,13,0.15294118,Wild Davokar Encounters:30
+Wild forest,1d8500+1500,Black-Fletched Warning,1915,1927,13,0.15294118,Wild Davokar Encounters:31
+Wild forest,1d8500+1500,The Chained Dead Tree,1928,1940,13,0.15294118,Wild Davokar Encounters:32
+Wild forest,1d8500+1500,The Hex Doll,1941,1958,18,0.21176471,Wild Davokar Encounters:33
+Wild forest,1d8500+1500,The Sweet Wind and Shadow,1959,1976,18,0.21176471,Wild Davokar Encounters:34
+Wild forest,1d8500+1500,The Elf Who Steals a Shadow,1977,1994,18,0.21176471,Wild Davokar Encounters:35
+Wild forest,1d8500+1500,The Gully of Rock and Roots,1995,2012,18,0.21176471,Wild Davokar Encounters:36
+Wild forest,1d8500+1500,The Gallows Across the Track,2013,2030,18,0.21176471,Wild Davokar Encounters:37
+Wild forest,1d8500+1500,Bones Beneath the Bridge,2031,2048,18,0.21176471,Wild Davokar Encounters:38
+Wild forest,1d8500+1500,The Mudbound Dragouls,2049,2066,18,0.21176471,Wild Davokar Encounters:39
+Wild forest,1d8500+1500,The Ravine of Rot,2067,2084,18,0.21176471,Wild Davokar Encounters:40
+Wild forest,1d8500+1500,Blood in the Trampled Grass,2085,2102,18,0.21176471,Wild Davokar Encounters:41
+Wild forest,1d8500+1500,The Rippling Earth,2103,2120,18,0.21176471,Wild Davokar Encounters:42
+Wild forest,1d8500+1500,The Prios Chain at the Bridge,2121,2138,18,0.21176471,Wild Davokar Encounters:43
+Wild forest,1d8500+1500,The Queen Face Down,2139,2156,18,0.21176471,Wild Davokar Encounters:44
+Wild forest,1d8500+1500,Howling from the East,2157,2174,18,0.21176471,Wild Davokar Encounters:45
+Wild forest,1d8500+1500,The Crackling Crossroads,2175,2192,18,0.21176471,Wild Davokar Encounters:46
+Wild forest,1d8500+1500,The Chorus That Stops,2193,2210,18,0.21176471,Wild Davokar Encounters:47
+Wild forest,1d8500+1500,Coin in Scorched Soil,2211,2228,18,0.21176471,Wild Davokar Encounters:48
+Wild forest,1d8500+1500,The Weathered Tree Warning,2229,2246,18,0.21176471,Wild Davokar Encounters:49
+Wild forest,1d8500+1500,The Changing Milestone,2247,2264,18,0.21176471,Wild Davokar Encounters:50
+Wild forest,1d8500+1500,The Nameless Stone Figure,2265,2282,18,0.21176471,Wild Davokar Encounters:51
+Wild forest,1d8500+1500,The Glass Tree,2283,2300,18,0.21176471,Wild Davokar Encounters:52
+Wild forest,1d8500+1500,The Donkey with Empty Bags,2301,2313,13,0.15294118,Wild Davokar Encounters:53
+Wild forest,1d8500+1500,The Snapped Fine Arrows,2314,2326,13,0.15294118,Wild Davokar Encounters:54
+Wild forest,1d8500+1500,Tracks of the Dozen,2327,2339,13,0.15294118,Wild Davokar Encounters:55
+Wild forest,1d8500+1500,The Abandoned Herbal Poultice,2340,2352,13,0.15294118,Wild Davokar Encounters:56
+Wild forest,1d8500+1500,The Hand-Dug Hole,2353,2365,13,0.15294118,Wild Davokar Encounters:57
+Wild forest,1d8500+1500,The Blade in the Bleeding Tree,2366,2378,13,0.15294118,Wild Davokar Encounters:58
+Wild forest,1d8500+1500,The Bloodied Black Coat,2379,2391,13,0.15294118,Wild Davokar Encounters:59
+Wild forest,1d8500+1500,The Last Rare Herb,2392,2404,13,0.15294118,Wild Davokar Encounters:60
+Wild forest,1d8500+1500,The Thorn-Woven Cage,2405,2417,13,0.15294118,Wild Davokar Encounters:61
+Wild forest,1d8500+1500,The Spilled Knapsack,2418,2430,13,0.15294118,Wild Davokar Encounters:62
+Wild forest,1d8500+1500,Music on the Wind,2431,2443,13,0.15294118,Wild Davokar Encounters:63
+Wild forest,1d8500+1500,The Plume of Purple Smoke,2444,2456,13,0.15294118,Wild Davokar Encounters:64
+Wild forest,1d8500+1500,The Dream of Fire,2457,2469,13,0.15294118,Wild Davokar Encounters:65
+Wild forest,1d8500+1500,The Ring in the Living Branch,2470,2482,13,0.15294118,Wild Davokar Encounters:66
+Wild forest,1d8500+1500,The Spring Elf Who Fades,2483,2495,13,0.15294118,Wild Davokar Encounters:67
+Wild forest,1d8500+1500,The Unreachable Stone Circle,2496,2508,13,0.15294118,Wild Davokar Encounters:68
+Wild forest,1d8500+1500,Dancing Lights Between the Trees,2509,2521,13,0.15294118,Wild Davokar Encounters:69
+Wild forest,1d8500+1500,The Sheltering Stone Circle,2522,2534,13,0.15294118,Wild Davokar Encounters:70
+Wild forest,1d8500+1500,The Unfinished Pit Trap,2535,2547,13,0.15294118,Wild Davokar Encounters:71
+Wild forest,1d8500+1500,The Shoes on the Water,2548,2560,13,0.15294118,Wild Davokar Encounters:72
+Wild forest,1d8500+1500,The Air That Stirs Shadows,2561,2573,13,0.15294118,Wild Davokar Encounters:73
+Wild forest,1d8500+1500,The Starless Hour,2574,2586,13,0.15294118,Wild Davokar Encounters:74
+Wild forest,1d8500+1500,Borrowed Shadows in Sunlight,2587,2599,13,0.15294118,Wild Davokar Encounters:75
+Wild forest,1d8500+1500,The Mare Cat on the Wind,2600,2612,13,0.15294118,Wild Davokar Encounters:76
+Wild forest,1d8500+1500,The Pocket of Rime,2613,2625,13,0.15294118,Wild Davokar Encounters:77
+Wild forest,1d8500+1500,The Broken Cartwheel,2626,2638,13,0.15294118,Wild Davokar Encounters:78
+Wild forest,1d8500+1500,The Rainbound Clearing,2639,2651,13,0.15294118,Wild Davokar Encounters:79
+Wild forest,1d8500+1500,Storm Clouds to the West,2652,2664,13,0.15294118,Wild Davokar Encounters:80
+Wild forest,1d8500+1500,Thunder Beneath Your Feet,2665,2677,13,0.15294118,Wild Davokar Encounters:81
+Wild forest,1d8500+1500,The Perfume of Memory,2678,2690,13,0.15294118,Wild Davokar Encounters:82
+Wild forest,1d8500+1500,The Exhausting Patch of Light,2691,2703,13,0.15294118,Wild Davokar Encounters:83
+Wild forest,1d8500+1500,The Webbed Camp,2704,2716,13,0.15294118,Wild Davokar Encounters:84
+Wild forest,1d8500+1500,The Sweet Empty Glade,2717,2729,13,0.15294118,Wild Davokar Encounters:85
+Wild forest,1d8500+1500,The Shimmering Cairn,2730,2742,13,0.15294118,Wild Davokar Encounters:86
+Wild forest,1d8500+1500,The Oily Pool,2743,2755,13,0.15294118,Wild Davokar Encounters:87
+Wild forest,1d8500+1500,Water Gone Bad,2756,2768,13,0.15294118,Wild Davokar Encounters:88
+Wild forest,1d8500+1500,The Black Insect Pool,2769,2781,13,0.15294118,Wild Davokar Encounters:89
+Wild forest,1d8500+1500,The Glowing Fungal Hollow,2782,2794,13,0.15294118,Wild Davokar Encounters:90
+Wild forest,1d8500+1500,The Living Skinless Stag,2795,2807,13,0.15294118,Wild Davokar Encounters:91
+Wild forest,1d8500+1500,The Oily Breath of the Forest,2808,2820,13,0.15294118,Wild Davokar Encounters:92
+Wild forest,1d8500+1500,The Fleeing Aboar,2821,2838,18,0.21176471,Wild Davokar Encounters:93
+Wild forest,1d8500+1500,The Mare Cats' Quarrel,2839,2856,18,0.21176471,Wild Davokar Encounters:94
+Wild forest,1d8500+1500,The Wild Dogs' Kill,2857,2874,18,0.21176471,Wild Davokar Encounters:95
+Wild forest,1d8500+1500,The Wounded Deer,2875,2892,18,0.21176471,Wild Davokar Encounters:96
+Wild forest,1d8500+1500,The Raptor's Watch,2893,2910,18,0.21176471,Wild Davokar Encounters:97
+Wild forest,1d8500+1500,The Cawing Black Flock,2911,2928,18,0.21176471,Wild Davokar Encounters:98
+Wild forest,1d8500+1500,The Watchful Black Bird,2929,2946,18,0.21176471,Wild Davokar Encounters:99
+Wild forest,1d8500+1500,The Songbirds' Contest,2947,2964,18,0.21176471,Wild Davokar Encounters:100
+Wild forest,1d8500+1500,The Biting Cloud,2965,2982,18,0.21176471,Wild Davokar Encounters:101
+Wild forest,1d8500+1500,The Silken Drifters,2983,3000,18,0.21176471,Wild Davokar Encounters:102
+Wild forest,1d8500+1500,Spring Elves,3001,3045,45,0.52941176,Wild Davokar Encounters:103
+Wild forest,1d8500+1500,Hunting Party of Goblin Warriors,3046,3341,296,3.48235294,Wild Davokar Encounters:104
+Wild forest,1d8500+1500,Cultists,3342,3428,87,1.02352941,Wild Davokar Encounters:105
+Wild forest,1d8500+1500,Brigands,3429,3682,254,2.98823529,Wild Davokar Encounters:106
+Wild forest,1d8500+1500,Treasure Hunters,3683,3895,213,2.50588235,Wild Davokar Encounters:107
+Wild forest,1d8500+1500,Frost Lights,3896,4107,212,2.49411765,Wild Davokar Encounters:108
+Wild forest,1d8500+1500,Blight-Born Fairy,4108,4319,212,2.49411765,Wild Davokar Encounters:109
+Wild forest,1d8500+1500,"Jakaar, Wild",4320,4657,338,3.97647059,Wild Davokar Encounters:110
+Wild forest,1d8500+1500,Troll Shadow,4658,4784,127,1.49411765,Wild Davokar Encounters:111
+Wild forest,1d8500+1500,Glowing Guardians,4785,4835,51,0.60000000,Wild Davokar Encounters:112
+Wild forest,1d8500+1500,Goblin Refugees,4836,4900,65,0.76470588,Wild Davokar Encounters:113
+Wild forest,1d8500+1500,Robber Band of Village Warriors,4901,4999,99,1.16470588,Wild Davokar Encounters:114
+Wild forest,1d8500+1500,Summer Elf Warband,5000,5084,85,1.00000000,Wild Davokar Encounters:115
+Wild forest,1d8500+1500,Rage Troll Group,5085,5155,71,0.83529412,Wild Davokar Encounters:116
+Wild forest,1d8500+1500,Ranger Patrol,5156,5199,44,0.51764706,Wild Davokar Encounters:117
+Wild forest,1d8500+1500,Clan Warriors,5200,5270,71,0.83529412,Wild Davokar Encounters:118
+Wild forest,1d8500+1500,Etterherd Swarm,5271,5396,126,1.48235294,Wild Davokar Encounters:119
+Wild forest,1d8500+1500,Pack of Mare Cats,5397,5536,140,1.64705882,Wild Davokar Encounters:120
+Wild forest,1d8500+1500,Baiagorn,5537,5635,99,1.16470588,Wild Davokar Encounters:121
+Wild forest,1d8500+1500,Violing,5636,5761,126,1.48235294,Wild Davokar Encounters:122
+Wild forest,1d8500+1500,Hoard of Blight Born Humans,5762,5832,71,0.83529412,Wild Davokar Encounters:123
+Wild forest,1d8500+1500,Blight-Born Elk,5833,5931,99,1.16470588,Wild Davokar Encounters:124
+Wild forest,1d8500+1500,Roaming Dragouls,5932,6002,71,0.83529412,Wild Davokar Encounters:125
+Wild forest,1d8500+1500,Tricklesting,6003,6087,85,1.00000000,Wild Davokar Encounters:126
+Wild forest,1d8500+1500,Blaze Bug Swarm,6088,6158,71,0.83529412,Wild Davokar Encounters:127
+Wild forest,1d8500+1500,Hornet Swarm,6159,6243,85,1.00000000,Wild Davokar Encounters:128
+Wild forest,1d8500+1500,"Jakaar, Battle-trained",6244,6273,30,0.35294118,Wild Davokar Encounters:129
+Wild forest,1d8500+1500,Lostling,6274,6317,44,0.51764706,Wild Davokar Encounters:130
+Wild forest,1d8500+1500,Mosey Munk,6318,6374,57,0.67058824,Wild Davokar Encounters:131
+Wild forest,1d8500+1500,Blight Worm,6375,6431,57,0.67058824,Wild Davokar Encounters:132
+Wild forest,1d8500+1500,Hunting Spider,6432,6542,111,1.30588235,Wild Davokar Encounters:133
+Wild forest,1d8500+1500,Black Plague Termites,6543,6612,70,0.82352941,Wild Davokar Encounters:134
+Wild forest,1d8500+1500,Wraith,6613,6668,56,0.65882353,Wild Davokar Encounters:135
+Wild forest,1d8500+1500,Poisoner Arach,6669,6696,28,0.32941176,Wild Davokar Encounters:136
+Wild forest,1d8500+1500,Gwann,6697,6732,36,0.42352941,Wild Davokar Encounters:137
+Wild forest,1d8500+1500,"Living Thorns, Familiar",6733,6752,20,0.23529412,Wild Davokar Encounters:138
+Wild forest,1d8500+1500,Marlit,6753,6795,43,0.50588235,Wild Davokar Encounters:139
+Wild forest,1d8500+1500,"Skullbiter, Hatchling",6796,6817,22,0.25882353,Wild Davokar Encounters:140
+Wild forest,1d8500+1500,Witchhunter Inquisitors,6818,6828,11,0.12941176,Wild Davokar Encounters:141
+Wild forest,1d8500+1500,Kotka Hunting Pack,6829,6843,15,0.17647059,Wild Davokar Encounters:142
+Wild forest,1d8500+1500,Snow Wraith,6844,6850,7,0.08235294,Wild Davokar Encounters:143
+Wild forest,1d8500+1500,Servant Daemon and Demonologist,6851,6860,10,0.11764706,Wild Davokar Encounters:144
+Wild forest,1d8500+1500,"Death Lord, Bound Guardian",6861,6875,15,0.17647059,Wild Davokar Encounters:145
+Wild forest,1d8500+1500,Prios Pilgrimage,6876,6885,10,0.11764706,Wild Davokar Encounters:146
+Wild forest,1d8500+1500,Traveling Healer,6886,6900,15,0.17647059,Wild Davokar Encounters:147
+Wild forest,1d8500+1500,A Lone Aboar,6901,7070,170,2.00000000,Wild Davokar Encounters:148
+Wild forest,1d8500+1500,Kanaran,7071,7221,151,1.77647059,Wild Davokar Encounters:149
+Wild forest,1d8500+1500,Necromage,7222,7260,39,0.45882353,Wild Davokar Encounters:150
+Wild forest,1d8500+1500,Dragon Fly,7261,7374,114,1.34117647,Wild Davokar Encounters:151
+Wild forest,1d8500+1500,Beamon,7375,7488,114,1.34117647,Wild Davokar Encounters:152
+Wild forest,1d8500+1500,Ferber,7489,7639,151,1.77647059,Wild Davokar Encounters:153
+Wild forest,1d8500+1500,Fey Beast,7640,7734,95,1.11764706,Wild Davokar Encounters:154
+Wild forest,1d8500+1500,Kelder,7735,7848,114,1.34117647,Wild Davokar Encounters:155
+Wild forest,1d8500+1500,Moose,7849,7962,114,1.34117647,Wild Davokar Encounters:156
+Wild forest,1d8500+1500,Fray Spider,7963,8057,95,1.11764706,Wild Davokar Encounters:157
+Wild forest,1d8500+1500,Killer Shrub,8058,8115,58,0.68235294,Wild Davokar Encounters:158
+Wild forest,1d8500+1500,"Bestiaal, Clawing Fighter",8116,8154,39,0.45882353,Wild Davokar Encounters:159
+Wild forest,1d8500+1500,"Bestiaal, Glint Carrier",8155,8168,14,0.16470588,Wild Davokar Encounters:160
+Wild forest,1d8500+1500,"Bestiaal, Winged Hunter",8169,8207,39,0.45882353,Wild Davokar Encounters:161
+Wild forest,1d8500+1500,"Darkling, Hunter",8208,8225,18,0.21176471,Wild Davokar Encounters:162
+Wild forest,1d8500+1500,"Darkling, Leader",8226,8234,9,0.10588235,Wild Davokar Encounters:163
+Wild forest,1d8500+1500,Glimmer,8235,8273,39,0.45882353,Wild Davokar Encounters:164
+Wild forest,1d8500+1500,Glint,8274,8303,30,0.35294118,Wild Davokar Encounters:165
+Wild forest,1d8500+1500,"Illgoblin, Necromage Servant",8304,8321,18,0.21176471,Wild Davokar Encounters:166
+Wild forest,1d8500+1500,"Living Thorns, Wild",8322,8397,76,0.89411765,Wild Davokar Encounters:167
+Wild forest,1d8500+1500,"Managaal, Spawn",8398,8429,32,0.37647059,Wild Davokar Encounters:168
+Wild forest,1d8500+1500,Nefarani,8430,8437,8,0.09411765,Wild Davokar Encounters:169
+Wild forest,1d8500+1500,Nightmare,8438,8465,28,0.32941176,Wild Davokar Encounters:170
+Wild forest,1d8500+1500,"Night Swarmers, Swarm",8466,8514,49,0.57647059,Wild Davokar Encounters:171
+Wild forest,1d8500+1500,Spite,8515,8563,49,0.57647059,Wild Davokar Encounters:172
+Wild forest,1d8500+1500,Gobble Gnome,8564,8583,20,0.23529412,Wild Davokar Encounters:173
+Wild forest,1d8500+1500,"Glint Carrier, Guard Warrior",8584,8596,13,0.15294118,Wild Davokar Encounters:174
+Wild forest,1d8500+1500,Hostile Clan Witch,8597,8625,29,0.34117647,Wild Davokar Encounters:175
+Wild forest,1d8500+1500,Rogue Ordo Magica Expedition,8626,8647,22,0.25882353,Wild Davokar Encounters:176
+Wild forest,1d8500+1500,Vindictive Daemon,8648,8651,4,0.04705882,Wild Davokar Encounters:177
+Wild forest,1d8500+1500,Knowledgeable Daemon,8652,8655,4,0.04705882,Wild Davokar Encounters:178
+Wild forest,1d8500+1500,Guardian Daemon,8656,8662,7,0.08235294,Wild Davokar Encounters:179
+Wild forest,1d8500+1500,Wraith Owl,8663,8682,20,0.23529412,Wild Davokar Encounters:180
+Wild forest,1d8500+1500,Hunger Fury,8683,8697,15,0.17647059,Wild Davokar Encounters:181
+Wild forest,1d8500+1500,Ire Sylph,8698,8712,15,0.17647059,Wild Davokar Encounters:182
+Wild forest,1d8500+1500,Clan Fiend Band,8713,8716,4,0.04705882,Wild Davokar Encounters:183
+Wild forest,1d8500+1500,Beast Clan Guardian Patrol,8717,8722,6,0.07058824,Wild Davokar Encounters:184
+Wild forest,1d8500+1500,Beast Clan Mystic Cell,8723,8726,4,0.04705882,Wild Davokar Encounters:185
+Wild forest,1d8500+1500,Noble Cultist Retinue,8727,8729,3,0.03529412,Wild Davokar Encounters:186
+Wild forest,1d8500+1500,Intruder Daemon,8730,8740,11,0.12941176,Wild Davokar Encounters:187
+Wild forest,1d8500+1500,"Illgoblin, Arch Troll Patron",8741,8752,12,0.14117647,Wild Davokar Encounters:188
+Wild forest,1d8500+1500,"Illgoblin, Lindworm Patron",8753,8764,12,0.14117647,Wild Davokar Encounters:189
+Wild forest,1d8500+1500,"Illgoblin, Shelob Patron",8765,8771,7,0.08235294,Wild Davokar Encounters:190
+Wild forest,1d8500+1500,Royal Military Patrol,8772,8788,17,0.20000000,Wild Davokar Encounters:191
+Wild forest,1d8500+1500,Military Engineering Expedition,8789,8800,12,0.14117647,Wild Davokar Encounters:192
+Wild forest,1d8500+1500,Ettermite Swarms,8801,8885,85,1.00000000,Wild Davokar Encounters:193
+Wild forest,1d8500+1500,Blight Born Aboar,8886,8970,85,1.00000000,Wild Davokar Encounters:194
+Wild forest,1d8500+1500,Liege Troll,8971,8997,27,0.31764706,Wild Davokar Encounters:195
+Wild forest,1d8500+1500,Lindworm,8998,9032,35,0.41176471,Wild Davokar Encounters:196
+Wild forest,1d8500+1500,Cryptwalker,9033,9083,51,0.60000000,Wild Davokar Encounters:197
+Wild forest,1d8500+1500,Darak,9084,9107,24,0.28235294,Wild Davokar Encounters:198
+Wild forest,1d8500+1500,Blood Cat,9108,9175,68,0.80000000,Wild Davokar Encounters:199
+Wild forest,1d8500+1500,Crypt Lord,9176,9197,22,0.25882353,Wild Davokar Encounters:200
+Wild forest,1d8500+1500,Hunger Wolf,9198,9298,101,1.18823529,Wild Davokar Encounters:201
+Wild forest,1d8500+1500,Shelob,9299,9349,51,0.60000000,Wild Davokar Encounters:202
+Wild forest,1d8500+1500,Exalted Arach,9350,9363,14,0.16470588,Wild Davokar Encounters:203
+Wild forest,1d8500+1500,Coloss,9364,9385,22,0.25882353,Wild Davokar Encounters:204
+Wild forest,1d8500+1500,Death Prince,9386,9401,16,0.18823529,Wild Davokar Encounters:205
+Wild forest,1d8500+1500,Drakworm,9402,9417,16,0.18823529,Wild Davokar Encounters:206
+Wild forest,1d8500+1500,"Gwann, Slaughterer",9418,9436,19,0.22352941,Wild Davokar Encounters:207
+Wild forest,1d8500+1500,"Managaal, Adult",9437,9458,22,0.25882353,Wild Davokar Encounters:208
+Wild forest,1d8500+1500,"Night Swarmers,  Murder Cloud",9459,9476,18,0.21176471,Wild Davokar Encounters:209
+Wild forest,1d8500+1500,"Ravenous Willow, Young Strangler",9477,9527,51,0.60000000,Wild Davokar Encounters:210
+Wild forest,1d8500+1500,Scorner,9528,9540,13,0.15294118,Wild Davokar Encounters:211
+Wild forest,1d8500+1500,"Skullbiter, Crusher",9541,9561,21,0.24705882,Wild Davokar Encounters:212
+Wild forest,1d8500+1500,"World Serpent, Tunneler",9562,9567,6,0.07058824,Wild Davokar Encounters:213
+Wild forest,1d8500+1500,"Glint Carrier, Aboar",9568,9584,17,0.20000000,Wild Davokar Encounters:214
+Wild forest,1d8500+1500,Autumn Elf Wardens,9585,9601,17,0.20000000,Wild Davokar Encounters:215
+Wild forest,1d8500+1500,Templar Detachment,9602,9611,10,0.11764706,Wild Davokar Encounters:216
+Wild forest,1d8500+1500,Keeper of a Forbidden Grove,9612,9626,15,0.17647059,Wild Davokar Encounters:217
+Wild forest,1d8500+1500,Rival Monster Hunters,9627,9639,13,0.15294118,Wild Davokar Encounters:218
+Wild forest,1d8500+1500,Stone Boar,9640,9654,15,0.17647059,Wild Davokar Encounters:219
+Wild forest,1d8500+1500,Skullbiter Wraith,9655,9659,5,0.05882353,Wild Davokar Encounters:220
+Wild forest,1d8500+1500,Axe Fiend,9660,9663,4,0.04705882,Wild Davokar Encounters:221
+Wild forest,1d8500+1500,High Cultist of Wratha,9664,9666,3,0.03529412,Wild Davokar Encounters:222
+Wild forest,1d8500+1500,Daemonic Trooper,9667,9669,3,0.03529412,Wild Davokar Encounters:223
+Wild forest,1d8500+1500,Blood Elf Hunter,9670,9679,10,0.11764706,Wild Davokar Encounters:224
+Wild forest,1d8500+1500,Ordo Magica Research Expedition,9680,9707,28,0.32941176,Wild Davokar Encounters:225
+Wild forest,1d8500+1500,Artifact Recovery Expedition,9708,9729,22,0.25882353,Wild Davokar Encounters:226
+Wild forest,1d8500+1500,Sun Church Exorcism Party,9730,9757,28,0.32941176,Wild Davokar Encounters:227
+Wild forest,1d8500+1500,Purification Expedition,9758,9772,15,0.17647059,Wild Davokar Encounters:228
+Wild forest,1d8500+1500,Royal Intelligence Mission,9773,9792,20,0.23529412,Wild Davokar Encounters:229
+Wild forest,1d8500+1500,Noble Hunting Expedition,9793,9800,8,0.09411765,Wild Davokar Encounters:230
+Wild forest,1d8500+1500,Primal Blight Beast,9801,9830,30,0.35294118,Wild Davokar Encounters:231
+Wild forest,1d8500+1500,Arch Troll,9831,9860,30,0.35294118,Wild Davokar Encounters:232
+Wild forest,1d8500+1500,Dragon,9861,9868,8,0.09411765,Wild Davokar Encounters:233
+Wild forest,1d8500+1500,"Ravenous Willow, Old Crusher",9869,9894,26,0.30588235,Wild Davokar Encounters:234
+Wild forest,1d8500+1500,"World Serpent, Wallower",9895,9896,2,0.02352941,Wild Davokar Encounters:235
+Wild forest,1d8500+1500,Night Giant,9897,9900,4,0.04705882,Wild Davokar Encounters:236
+Wild forest,1d8500+1500,Corrupted Nature,9901,9960,60,0.70588235,Wild Davokar Encounters:237
+Wild forest,1d8500+1500,"Roll twice, use both…",9961,10000,40,0.47058824,Wild Davokar Encounters:238
+Wild water,1d8700+1300,The Ferry With No Ferryman,1301,1409,109,1.25287356,Water Encounters:3
+Wild water,1d8700+1300,Floating Bells,1410,1540,131,1.50574713,Water Encounters:4
+Wild water,1d8700+1300,The River Running Backward,1541,1693,153,1.75862069,Water Encounters:5
+Wild water,1d8700+1300,Isle of Kneeling Stones,1694,1824,131,1.50574713,Water Encounters:6
+Wild water,1d8700+1300,The Message in the Reed Bottle,1825,1933,109,1.25287356,Water Encounters:7
+Wild water,1d8700+1300,Mirror Pool of the Missing Branch,1934,2042,109,1.25287356,Water Encounters:8
+Wild water,1d8700+1300,The Drowned Road,2043,2173,131,1.50574713,Water Encounters:9
+Wild water,1d8700+1300,Bridge of the Hanging Nets,2174,2282,109,1.25287356,Water Encounters:10
+Wild water,1d8700+1300,The White Driftwood Boat,2283,2391,109,1.25287356,Water Encounters:11
+Wild water,1d8700+1300,Midnight Reeds,2392,2500,109,1.25287356,Water Encounters:12
+Wild water,1d8700+1300,Goblin Fishing Weir,2501,2682,182,2.09195402,Water Encounters:13
+Wild water,1d8700+1300,Stranded Salvage Crew,2683,2804,122,1.40229885,Water Encounters:14
+Wild water,1d8700+1300,The False Ferry Toll,2805,2926,122,1.40229885,Water Encounters:15
+Wild water,1d8700+1300,Frost Lights on the Flooded Meadow,2927,3078,152,1.74712644,Water Encounters:16
+Wild water,1d8700+1300,Jakaar on the Gravel Island,3079,3200,122,1.40229885,Water Encounters:17
+Wild water,1d8700+1300,Drilling Leech Clusters,3201,3571,371,4.26436782,Water Encounters:18
+Wild water,1d8700+1300,Nipper Pack,3572,3989,418,4.80459770,Water Encounters:19
+Wild water,1d8700+1300,Vapaya Swarms,3990,4407,418,4.80459770,Water Encounters:20
+Wild water,1d8700+1300,"King Toad, Young",4408,4685,278,3.19540230,Water Encounters:21
+Wild water,1d8700+1300,Clan Fishers' Boundary,4686,4863,178,2.04597701,Water Encounters:22
+Wild water,1d8700+1300,Leeches in the Floating Carcass,4864,5076,213,2.44827586,Water Encounters:23
+Wild water,1d8700+1300,Nippers Beneath the Bloodied Ford,5077,5289,213,2.44827586,Water Encounters:24
+Wild water,1d8700+1300,Vapaya Among the Stolen Bait,5290,5502,213,2.44827586,Water Encounters:25
+Wild water,1d8700+1300,Young King Toads at the Floating Nest,5503,5715,213,2.44827586,Water Encounters:26
+Wild water,1d8700+1300,Dragouls at the Drowned Jetty,5716,5858,143,1.64367816,Water Encounters:27
+Wild water,1d8700+1300,Rangers Surveying the Crossing,5859,6001,143,1.64367816,Water Encounters:28
+Wild water,1d8700+1300,The Refugees' Last Boat,6002,6144,143,1.64367816,Water Encounters:29
+Wild water,1d8700+1300,Mare Cats Among the Willow Roots,6145,6322,178,2.04597701,Water Encounters:30
+Wild water,1d8700+1300,Marlits on the Driftwood Bank,6323,6500,178,2.04597701,Water Encounters:31
+Wild water,1d8700+1300,Hammer Eel,6501,6639,139,1.59770115,Water Encounters:32
+Wild water,1d8700+1300,Skullan,6640,6824,185,2.12643678,Water Encounters:33
+Wild water,1d8700+1300,Choking Undine,6825,6874,50,0.57471264,Water Encounters:34
+Wild water,1d8700+1300,Sly River Hunter,6875,7199,325,3.73563218,Water Encounters:35
+Wild water,1d8700+1300,Kanaran (Waterbank Ambush),7200,7431,232,2.66666667,Water Encounters:36
+Wild water,1d8700+1300,Dragon Fly (Shoreline Hunt),7432,7756,325,3.73563218,Water Encounters:37
+Wild water,1d8700+1300,The Hammer Eel's Broken Ferry Cable,7757,7975,219,2.51724138,Water Encounters:38
+Wild water,1d8700+1300,Skullan at the Snagged Anchor,7976,8194,219,2.51724138,Water Encounters:39
+Wild water,1d8700+1300,The Sly River Hunter's Drift Trap,8195,8413,219,2.51724138,Water Encounters:40
+Wild water,1d8700+1300,Kanaran in the Flooded Willow Thicket,8414,8632,219,2.51724138,Water Encounters:41
+Wild water,1d8700+1300,Dragon Fly at the Shimmering Reed Gate,8633,8851,219,2.51724138,Water Encounters:42
+Wild water,1d8700+1300,The Necromage's Drowned Ledger,8852,8983,132,1.51724138,Water Encounters:43
+Wild water,1d8700+1300,Ordo Magica's Unmoored Experiment,8984,9115,132,1.51724138,Water Encounters:44
+Wild water,1d8700+1300,The River Witch's Offered Horn,9116,9290,175,2.01149425,Water Encounters:45
+Wild water,1d8700+1300,Garoug,9291,9292,2,0.02298851,Water Encounters:46
+Wild water,1d8700+1300,"King Toad, Older",9293,9560,268,3.08045977,Water Encounters:47
+Wild water,1d8700+1300,The Elder King's Drowned Court,9561,9722,162,1.86206897,Water Encounters:48
+Wild water,1d8700+1300,Garoug on the Ice-Broken Island,9723,9727,5,0.05747126,Water Encounters:49
+Wild water,1d8700+1300,Darak at the Trampled Watering Place,9728,9835,108,1.24137931,Water Encounters:50
+Wild water,1d8700+1300,Lindworm at the Silted Oxbow,9836,9890,55,0.63218391,Water Encounters:51
+Wild water,1d8700+1300,Corrupted Nature,9891,9950,60,0.68965517,Water Encounters:52
+Wild water,1d8700+1300,Roll twice,9951,10000,50,0.57471264,Water Encounters:53
 Master Daily Events / Dark,1d1000,No events,1,27,27,2.70000000,Master Daily Events:2
 Master Daily Events / Dark,1d1000,Ruins,28,60,33,3.30000000,Master Daily Events:3
 Master Daily Events / Dark,1d1000,Encounter,61,63,3,0.30000000,Master Daily Events:4
@@ -953,397 +949,393 @@ Corrupted Nature Forms / Dark,1d100,Blight Mists,1,25,25,25.00000000,Corrupted N
 Corrupted Nature Forms / Dark,1d100,Night Mirrors,26,50,25,25.00000000,Corrupted Nature Forms:3
 Corrupted Nature Forms / Dark,1d100,Black Lands,51,85,35,35.00000000,Corrupted Nature Forms:4
 Corrupted Nature Forms / Dark,1d100,World Wounds,86,100,15,15.00000000,Corrupted Nature Forms:5
-Dark forest,1d10000,No Encounter,1,700,700,7.00000000,Dark Davokar Encounters:2
-Dark forest,1d10000,The Shack That Says Do Not Leave,701,705,5,0.05000000,Dark Davokar Encounters:3
-Dark forest,1d10000,The Lonely Stone Flue,706,710,5,0.05000000,Dark Davokar Encounters:4
-Dark forest,1d10000,The Rope in the Broken Well,711,715,5,0.05000000,Dark Davokar Encounters:5
-Dark forest,1d10000,Offerings on the Wayside Shrine,716,720,5,0.05000000,Dark Davokar Encounters:6
-Dark forest,1d10000,The Road to Nowhere,721,725,5,0.05000000,Dark Davokar Encounters:7
-Dark forest,1d10000,The Wall Across the Trail,726,730,5,0.05000000,Dark Davokar Encounters:8
-Dark forest,1d10000,The Boarded Ranger Post,731,735,5,0.05000000,Dark Davokar Encounters:9
-Dark forest,1d10000,The Cliff of Many Mouths,736,740,5,0.05000000,Dark Davokar Encounters:10
-Dark forest,1d10000,The Unnatural Stones,741,745,5,0.05000000,Dark Davokar Encounters:11
-Dark forest,1d10000,The Forgotten Minehead,746,750,5,0.05000000,Dark Davokar Encounters:12
-Dark forest,1d10000,The Fungus-Covered Windfall,751,753,3,0.03000000,Dark Davokar Encounters:13
-Dark forest,1d10000,Flowers Around the Camp,754,756,3,0.03000000,Dark Davokar Encounters:14
-Dark forest,1d10000,The Shining Berries,757,759,3,0.03000000,Dark Davokar Encounters:15
-Dark forest,1d10000,Falling Stones in the Distance,760,762,3,0.03000000,Dark Davokar Encounters:16
-Dark forest,1d10000,The Reeking Wind,763,765,3,0.03000000,Dark Davokar Encounters:17
-Dark forest,1d10000,The Stray Goat,766,768,3,0.03000000,Dark Davokar Encounters:18
-Dark forest,1d10000,The Restorative Spring,769,770,2,0.02000000,Dark Davokar Encounters:19
-Dark forest,1d10000,The Falling Treeline,771,773,3,0.03000000,Dark Davokar Encounters:20
-Dark forest,1d10000,The Butterfly Glade,774,775,2,0.02000000,Dark Davokar Encounters:21
-Dark forest,1d10000,The Tunnel of Interwoven Boughs,776,778,3,0.03000000,Dark Davokar Encounters:22
-Dark forest,1d10000,The Jakaar at the Ford,779,790,12,0.12000000,Dark Davokar Encounters:23
-Dark forest,1d10000,Three Crows at the Kill,791,802,12,0.12000000,Dark Davokar Encounters:24
-Dark forest,1d10000,The Torn Cocoon,803,814,12,0.12000000,Dark Davokar Encounters:25
-Dark forest,1d10000,The Silent Tainted Hive,815,826,12,0.12000000,Dark Davokar Encounters:26
-Dark forest,1d10000,A Grave Bearing Your Name,827,838,12,0.12000000,Dark Davokar Encounters:27
-Dark forest,1d10000,The Bound Little Skeleton,839,850,12,0.12000000,Dark Davokar Encounters:28
-Dark forest,1d10000,Wings Made of Flies,851,862,12,0.12000000,Dark Davokar Encounters:29
-Dark forest,1d10000,Blade and Broken Helmet,863,874,12,0.12000000,Dark Davokar Encounters:30
-Dark forest,1d10000,Black-Fletched Warning,875,886,12,0.12000000,Dark Davokar Encounters:31
-Dark forest,1d10000,The Chained Dead Tree,887,898,12,0.12000000,Dark Davokar Encounters:32
-Dark forest,1d10000,The Hex Doll,899,910,12,0.12000000,Dark Davokar Encounters:33
-Dark forest,1d10000,The Sweet Wind and Shadow,911,922,12,0.12000000,Dark Davokar Encounters:34
-Dark forest,1d10000,The Elf Who Steals a Shadow,923,937,15,0.15000000,Dark Davokar Encounters:35
-Dark forest,1d10000,The Gully of Rock and Roots,938,949,12,0.12000000,Dark Davokar Encounters:36
-Dark forest,1d10000,The Gallows Across the Track,950,961,12,0.12000000,Dark Davokar Encounters:37
-Dark forest,1d10000,Bones Beneath the Bridge,962,973,12,0.12000000,Dark Davokar Encounters:38
-Dark forest,1d10000,The Mudbound Dragouls,974,988,15,0.15000000,Dark Davokar Encounters:39
-Dark forest,1d10000,The Ravine of Rot,989,1000,12,0.12000000,Dark Davokar Encounters:40
-Dark forest,1d10000,Blood in the Trampled Grass,1001,1011,11,0.11000000,Dark Davokar Encounters:41
-Dark forest,1d10000,The Rippling Earth,1012,1022,11,0.11000000,Dark Davokar Encounters:42
-Dark forest,1d10000,The Prios Chain at the Bridge,1023,1031,9,0.09000000,Dark Davokar Encounters:43
-Dark forest,1d10000,The Queen Face Down,1032,1040,9,0.09000000,Dark Davokar Encounters:44
-Dark forest,1d10000,Howling from the East,1041,1049,9,0.09000000,Dark Davokar Encounters:45
-Dark forest,1d10000,The Crackling Crossroads,1050,1058,9,0.09000000,Dark Davokar Encounters:46
-Dark forest,1d10000,The Chorus That Stops,1059,1067,9,0.09000000,Dark Davokar Encounters:47
-Dark forest,1d10000,Coin in Scorched Soil,1068,1076,9,0.09000000,Dark Davokar Encounters:48
-Dark forest,1d10000,The Weathered Tree Warning,1077,1085,9,0.09000000,Dark Davokar Encounters:49
-Dark forest,1d10000,The Changing Milestone,1086,1094,9,0.09000000,Dark Davokar Encounters:50
-Dark forest,1d10000,The Nameless Stone Figure,1095,1103,9,0.09000000,Dark Davokar Encounters:51
-Dark forest,1d10000,The Glass Tree,1104,1112,9,0.09000000,Dark Davokar Encounters:52
-Dark forest,1d10000,The Donkey with Empty Bags,1113,1115,3,0.03000000,Dark Davokar Encounters:53
-Dark forest,1d10000,The Snapped Fine Arrows,1116,1117,2,0.02000000,Dark Davokar Encounters:54
-Dark forest,1d10000,Tracks of the Dozen,1118,1119,2,0.02000000,Dark Davokar Encounters:55
-Dark forest,1d10000,The Abandoned Herbal Poultice,1120,1121,2,0.02000000,Dark Davokar Encounters:56
-Dark forest,1d10000,The Hand-Dug Hole,1122,1123,2,0.02000000,Dark Davokar Encounters:57
-Dark forest,1d10000,The Blade in the Bleeding Tree,1124,1126,3,0.03000000,Dark Davokar Encounters:58
-Dark forest,1d10000,The Bloodied Black Coat,1127,1128,2,0.02000000,Dark Davokar Encounters:59
-Dark forest,1d10000,The Last Rare Herb,1129,1130,2,0.02000000,Dark Davokar Encounters:60
-Dark forest,1d10000,The Thorn-Woven Cage,1131,1132,2,0.02000000,Dark Davokar Encounters:61
-Dark forest,1d10000,The Spilled Knapsack,1133,1134,2,0.02000000,Dark Davokar Encounters:62
-Dark forest,1d10000,Music on the Wind,1135,1143,9,0.09000000,Dark Davokar Encounters:63
-Dark forest,1d10000,The Plume of Purple Smoke,1144,1152,9,0.09000000,Dark Davokar Encounters:64
-Dark forest,1d10000,The Dream of Fire,1153,1161,9,0.09000000,Dark Davokar Encounters:65
-Dark forest,1d10000,The Ring in the Living Branch,1162,1170,9,0.09000000,Dark Davokar Encounters:66
-Dark forest,1d10000,The Spring Elf Who Fades,1171,1182,12,0.12000000,Dark Davokar Encounters:67
-Dark forest,1d10000,The Unreachable Stone Circle,1183,1194,12,0.12000000,Dark Davokar Encounters:68
-Dark forest,1d10000,Dancing Lights Between the Trees,1195,1203,9,0.09000000,Dark Davokar Encounters:69
-Dark forest,1d10000,The Sheltering Stone Circle,1204,1212,9,0.09000000,Dark Davokar Encounters:70
-Dark forest,1d10000,The Unfinished Pit Trap,1213,1221,9,0.09000000,Dark Davokar Encounters:71
-Dark forest,1d10000,The Shoes on the Water,1222,1230,9,0.09000000,Dark Davokar Encounters:72
-Dark forest,1d10000,The Air That Stirs Shadows,1231,1239,9,0.09000000,Dark Davokar Encounters:73
-Dark forest,1d10000,The Starless Hour,1240,1248,9,0.09000000,Dark Davokar Encounters:74
-Dark forest,1d10000,Borrowed Shadows in Sunlight,1249,1257,9,0.09000000,Dark Davokar Encounters:75
-Dark forest,1d10000,The Mare Cat on the Wind,1258,1264,7,0.07000000,Dark Davokar Encounters:76
-Dark forest,1d10000,The Pocket of Rime,1265,1271,7,0.07000000,Dark Davokar Encounters:77
-Dark forest,1d10000,The Broken Cartwheel,1272,1278,7,0.07000000,Dark Davokar Encounters:78
-Dark forest,1d10000,The Rainbound Clearing,1279,1285,7,0.07000000,Dark Davokar Encounters:79
-Dark forest,1d10000,Storm Clouds to the West,1286,1292,7,0.07000000,Dark Davokar Encounters:80
-Dark forest,1d10000,Thunder Beneath Your Feet,1293,1299,7,0.07000000,Dark Davokar Encounters:81
-Dark forest,1d10000,The Perfume of Memory,1300,1306,7,0.07000000,Dark Davokar Encounters:82
-Dark forest,1d10000,The Exhausting Patch of Light,1307,1320,14,0.14000000,Dark Davokar Encounters:83
-Dark forest,1d10000,The Webbed Camp,1321,1337,17,0.17000000,Dark Davokar Encounters:84
-Dark forest,1d10000,The Sweet Empty Glade,1338,1351,14,0.14000000,Dark Davokar Encounters:85
-Dark forest,1d10000,The Shimmering Cairn,1352,1365,14,0.14000000,Dark Davokar Encounters:86
-Dark forest,1d10000,The Oily Pool,1366,1379,14,0.14000000,Dark Davokar Encounters:87
-Dark forest,1d10000,Water Gone Bad,1380,1393,14,0.14000000,Dark Davokar Encounters:88
-Dark forest,1d10000,The Black Insect Pool,1394,1407,14,0.14000000,Dark Davokar Encounters:89
-Dark forest,1d10000,The Glowing Fungal Hollow,1408,1421,14,0.14000000,Dark Davokar Encounters:90
-Dark forest,1d10000,The Living Skinless Stag,1422,1438,17,0.17000000,Dark Davokar Encounters:91
-Dark forest,1d10000,The Oily Breath of the Forest,1439,1452,14,0.14000000,Dark Davokar Encounters:92
-Dark forest,1d10000,The Fleeing Aboar,1453,1457,5,0.05000000,Dark Davokar Encounters:93
-Dark forest,1d10000,The Mare Cats' Quarrel,1458,1462,5,0.05000000,Dark Davokar Encounters:94
-Dark forest,1d10000,The Wild Dogs' Kill,1463,1467,5,0.05000000,Dark Davokar Encounters:95
-Dark forest,1d10000,The Wounded Deer,1468,1472,5,0.05000000,Dark Davokar Encounters:96
-Dark forest,1d10000,The Raptor's Watch,1473,1477,5,0.05000000,Dark Davokar Encounters:97
-Dark forest,1d10000,The Cawing Black Flock,1478,1482,5,0.05000000,Dark Davokar Encounters:98
-Dark forest,1d10000,The Watchful Black Bird,1483,1487,5,0.05000000,Dark Davokar Encounters:99
-Dark forest,1d10000,The Songbirds' Contest,1488,1490,3,0.03000000,Dark Davokar Encounters:100
-Dark forest,1d10000,The Biting Cloud,1491,1495,5,0.05000000,Dark Davokar Encounters:101
-Dark forest,1d10000,The Silken Drifters,1496,1500,5,0.05000000,Dark Davokar Encounters:102
-Dark forest,1d10000,Spring Elves,1501,1522,22,0.22000000,Dark Davokar Encounters:103
-Dark forest,1d10000,Hunting Party of Goblin Warriors,1523,1718,196,1.96000000,Dark Davokar Encounters:104
-Dark forest,1d10000,Cultists,1719,1769,51,0.51000000,Dark Davokar Encounters:105
-Dark forest,1d10000,Brigands,1770,1845,76,0.76000000,Dark Davokar Encounters:106
-Dark forest,1d10000,Treasure Hunters,1846,1921,76,0.76000000,Dark Davokar Encounters:107
-Dark forest,1d10000,Frost Lights,1922,2165,244,2.44000000,Dark Davokar Encounters:108
-Dark forest,1d10000,Blight-Born Fairy,2166,2554,389,3.89000000,Dark Davokar Encounters:109
-Dark forest,1d10000,"Jakaar, Wild",2555,2797,243,2.43000000,Dark Davokar Encounters:110
-Dark forest,1d10000,Troll Shadow,2798,3090,293,2.93000000,Dark Davokar Encounters:111
-Dark forest,1d10000,Glowing Guardians,3091,3188,98,0.98000000,Dark Davokar Encounters:112
-Dark forest,1d10000,Goblin Refugees,3189,3200,12,0.12000000,Dark Davokar Encounters:113
-Dark forest,1d10000,Robber Band of Village Warriors,3201,3224,24,0.24000000,Dark Davokar Encounters:114
-Dark forest,1d10000,Ranger Patrol,3225,3233,9,0.09000000,Dark Davokar Encounters:115
-Dark forest,1d10000,Clan Warriors,3234,3257,24,0.24000000,Dark Davokar Encounters:116
-Dark forest,1d10000,Etterherd Swarm,3258,3372,115,1.15000000,Dark Davokar Encounters:117
-Dark forest,1d10000,Pack of Mare Cats,3373,3473,101,1.01000000,Dark Davokar Encounters:118
-Dark forest,1d10000,Baiagorn,3474,3532,59,0.59000000,Dark Davokar Encounters:119
-Dark forest,1d10000,Violing,3533,3633,101,1.01000000,Dark Davokar Encounters:120
-Dark forest,1d10000,Hoard of Blight Born Humans,3634,3763,130,1.30000000,Dark Davokar Encounters:121
-Dark forest,1d10000,Blight-Born Elk,3764,3893,130,1.30000000,Dark Davokar Encounters:122
-Dark forest,1d10000,Roaming Dragouls,3894,4023,130,1.30000000,Dark Davokar Encounters:123
-Dark forest,1d10000,Tricklesting,4024,4110,87,0.87000000,Dark Davokar Encounters:124
-Dark forest,1d10000,Blaze Bug Swarm,4111,4169,59,0.59000000,Dark Davokar Encounters:125
-Dark forest,1d10000,Hornet Swarm,4170,4228,59,0.59000000,Dark Davokar Encounters:126
-Dark forest,1d10000,"Jakaar, Battle-trained",4229,4240,12,0.12000000,Dark Davokar Encounters:127
-Dark forest,1d10000,Lostling,4241,4313,73,0.73000000,Dark Davokar Encounters:128
-Dark forest,1d10000,Mosey Munk,4314,4357,44,0.44000000,Dark Davokar Encounters:129
-Dark forest,1d10000,Blight Worm,4358,4457,100,1.00000000,Dark Davokar Encounters:130
-Dark forest,1d10000,Hunting Spider,4458,4571,114,1.14000000,Dark Davokar Encounters:131
-Dark forest,1d10000,Black Plague Termites,4572,4657,86,0.86000000,Dark Davokar Encounters:132
-Dark forest,1d10000,Wraith,4658,4771,114,1.14000000,Dark Davokar Encounters:133
-Dark forest,1d10000,Poisoner Arach,4772,4843,72,0.72000000,Dark Davokar Encounters:134
-Dark forest,1d10000,Gwann,4844,4901,58,0.58000000,Dark Davokar Encounters:135
-Dark forest,1d10000,"Living Thorns, Familiar",4902,4909,8,0.08000000,Dark Davokar Encounters:136
-Dark forest,1d10000,Marlit,4910,4953,44,0.44000000,Dark Davokar Encounters:137
-Dark forest,1d10000,"Skullbiter, Hatchling",4954,5025,72,0.72000000,Dark Davokar Encounters:138
-Dark forest,1d10000,Witchhunter Inquisitors,5026,5029,4,0.04000000,Dark Davokar Encounters:139
-Dark forest,1d10000,Kotka Hunting Pack,5030,5039,10,0.10000000,Dark Davokar Encounters:140
-Dark forest,1d10000,Snow Wraith,5040,5047,8,0.08000000,Dark Davokar Encounters:141
-Dark forest,1d10000,Servant Daemon and Demonologist,5048,5060,13,0.13000000,Dark Davokar Encounters:142
-Dark forest,1d10000,"Death Lord, Bound Guardian",5061,5100,40,0.40000000,Dark Davokar Encounters:143
-Dark forest,1d10000,Summer Elf Warband,5101,5179,79,0.79000000,Dark Davokar Encounters:144
-Dark forest,1d10000,Rage Troll Group,5180,5289,110,1.10000000,Dark Davokar Encounters:145
-Dark forest,1d10000,A Lone Aboar,5290,5368,79,0.79000000,Dark Davokar Encounters:146
-Dark forest,1d10000,Kanaran,5369,5478,110,1.10000000,Dark Davokar Encounters:147
-Dark forest,1d10000,Necromage,5479,5542,64,0.64000000,Dark Davokar Encounters:148
-Dark forest,1d10000,Dragon Fly,5543,5636,94,0.94000000,Dark Davokar Encounters:149
-Dark forest,1d10000,Beamon,5637,5700,64,0.64000000,Dark Davokar Encounters:150
-Dark forest,1d10000,Ferber,5701,5825,125,1.25000000,Dark Davokar Encounters:151
-Dark forest,1d10000,Fey Beast,5826,5919,94,0.94000000,Dark Davokar Encounters:152
-Dark forest,1d10000,Kelder,5920,6028,109,1.09000000,Dark Davokar Encounters:153
-Dark forest,1d10000,Moose,6029,6077,49,0.49000000,Dark Davokar Encounters:154
-Dark forest,1d10000,Fray Spider,6078,6186,109,1.09000000,Dark Davokar Encounters:155
-Dark forest,1d10000,Killer Shrub,6187,6311,125,1.25000000,Dark Davokar Encounters:156
-Dark forest,1d10000,"Bestiaal, Clawing Fighter",6312,6344,33,0.33000000,Dark Davokar Encounters:157
-Dark forest,1d10000,"Bestiaal, Glint Carrier",6345,6369,25,0.25000000,Dark Davokar Encounters:158
-Dark forest,1d10000,"Bestiaal, Winged Hunter",6370,6402,33,0.33000000,Dark Davokar Encounters:159
-Dark forest,1d10000,"Darkling, Hunter",6403,6438,36,0.36000000,Dark Davokar Encounters:160
-Dark forest,1d10000,"Darkling, Leader",6439,6452,14,0.14000000,Dark Davokar Encounters:161
-Dark forest,1d10000,Glimmer,6453,6515,63,0.63000000,Dark Davokar Encounters:162
-Dark forest,1d10000,Glint,6516,6563,48,0.48000000,Dark Davokar Encounters:163
-Dark forest,1d10000,"Illgoblin, Necromage Servant",6564,6589,26,0.26000000,Dark Davokar Encounters:164
-Dark forest,1d10000,"Living Thorns, Wild",6590,6697,108,1.08000000,Dark Davokar Encounters:165
-Dark forest,1d10000,"Managaal, Spawn",6698,6760,63,0.63000000,Dark Davokar Encounters:166
-Dark forest,1d10000,Nefarani,6761,6769,9,0.09000000,Dark Davokar Encounters:167
-Dark forest,1d10000,Nightmare,6770,6817,48,0.48000000,Dark Davokar Encounters:168
-Dark forest,1d10000,"Night Swarmers, Swarm",6818,6895,78,0.78000000,Dark Davokar Encounters:169
-Dark forest,1d10000,Spite,6896,6973,78,0.78000000,Dark Davokar Encounters:170
-Dark forest,1d10000,Gobble Gnome,6974,7021,48,0.48000000,Dark Davokar Encounters:171
-Dark forest,1d10000,"Glint Carrier, Guard Warrior",7022,7033,12,0.12000000,Dark Davokar Encounters:172
-Dark forest,1d10000,Hostile Clan Witch,7034,7047,14,0.14000000,Dark Davokar Encounters:173
-Dark forest,1d10000,Rogue Ordo Magica Expedition,7048,7056,9,0.09000000,Dark Davokar Encounters:174
-Dark forest,1d10000,Vindictive Daemon,7057,7062,6,0.06000000,Dark Davokar Encounters:175
-Dark forest,1d10000,Knowledgeable Daemon,7063,7067,5,0.05000000,Dark Davokar Encounters:176
-Dark forest,1d10000,Guardian Daemon,7068,7076,9,0.09000000,Dark Davokar Encounters:177
-Dark forest,1d10000,Wraith Owl,7077,7105,29,0.29000000,Dark Davokar Encounters:178
-Dark forest,1d10000,Hunger Fury,7106,7134,29,0.29000000,Dark Davokar Encounters:179
-Dark forest,1d10000,Ire Sylph,7135,7163,29,0.29000000,Dark Davokar Encounters:180
-Dark forest,1d10000,Clan Fiend Band,7164,7171,8,0.08000000,Dark Davokar Encounters:181
-Dark forest,1d10000,Beast Clan Guardian Patrol,7172,7179,8,0.08000000,Dark Davokar Encounters:182
-Dark forest,1d10000,Beast Clan Mystic Cell,7180,7184,5,0.05000000,Dark Davokar Encounters:183
-Dark forest,1d10000,Noble Cultist Retinue,7185,7188,4,0.04000000,Dark Davokar Encounters:184
-Dark forest,1d10000,Intruder Daemon,7189,7217,29,0.29000000,Dark Davokar Encounters:185
-Dark forest,1d10000,"Illgoblin, Arch Troll Patron",7218,7241,24,0.24000000,Dark Davokar Encounters:186
-Dark forest,1d10000,"Illgoblin, Lindworm Patron",7242,7265,24,0.24000000,Dark Davokar Encounters:187
-Dark forest,1d10000,"Illgoblin, Shelob Patron",7266,7295,30,0.30000000,Dark Davokar Encounters:188
-Dark forest,1d10000,"Illgoblin, Winter Elf Patron",7296,7300,5,0.05000000,Dark Davokar Encounters:189
-Dark forest,1d10000,Ettermite Swarms,7301,7406,106,1.06000000,Dark Davokar Encounters:190
-Dark forest,1d10000,Blight Born Aboar,7407,7546,140,1.40000000,Dark Davokar Encounters:191
-Dark forest,1d10000,Liege Troll,7547,7600,54,0.54000000,Dark Davokar Encounters:192
-Dark forest,1d10000,Lindworm,7601,7689,89,0.89000000,Dark Davokar Encounters:193
-Dark forest,1d10000,Cryptwalker,7690,7778,89,0.89000000,Dark Davokar Encounters:194
-Dark forest,1d10000,Darak,7779,7815,37,0.37000000,Dark Davokar Encounters:195
-Dark forest,1d10000,Blood Cat,7816,7921,106,1.06000000,Dark Davokar Encounters:196
-Dark forest,1d10000,Crypt Lord,7922,7967,46,0.46000000,Dark Davokar Encounters:197
-Dark forest,1d10000,Hunger Wolf,7968,8107,140,1.40000000,Dark Davokar Encounters:198
-Dark forest,1d10000,Shelob,8108,8213,106,1.06000000,Dark Davokar Encounters:199
-Dark forest,1d10000,Exalted Arach,8214,8246,33,0.33000000,Dark Davokar Encounters:200
-Dark forest,1d10000,Coloss,8247,8283,37,0.37000000,Dark Davokar Encounters:201
-Dark forest,1d10000,Death Prince,8284,8311,28,0.28000000,Dark Davokar Encounters:202
-Dark forest,1d10000,Drakworm,8312,8348,37,0.37000000,Dark Davokar Encounters:203
-Dark forest,1d10000,"Gwann, Slaughterer",8349,8394,46,0.46000000,Dark Davokar Encounters:204
-Dark forest,1d10000,"Managaal, Adult",8395,8448,54,0.54000000,Dark Davokar Encounters:205
-Dark forest,1d10000,"Night Swarmers,  Murder Cloud",8449,8520,72,0.72000000,Dark Davokar Encounters:206
-Dark forest,1d10000,"Ravenous Willow, Young Strangler",8521,8626,106,1.06000000,Dark Davokar Encounters:207
-Dark forest,1d10000,Scorner,8627,8663,37,0.37000000,Dark Davokar Encounters:208
-Dark forest,1d10000,"Skullbiter, Crusher",8664,8735,72,0.72000000,Dark Davokar Encounters:209
-Dark forest,1d10000,"World Serpent, Tunneler",8736,8755,20,0.20000000,Dark Davokar Encounters:210
-Dark forest,1d10000,"Glint Carrier, Aboar",8756,8801,46,0.46000000,Dark Davokar Encounters:211
-Dark forest,1d10000,Autumn Elf Wardens,8802,8837,36,0.36000000,Dark Davokar Encounters:212
-Dark forest,1d10000,Templar Detachment,8838,8841,4,0.04000000,Dark Davokar Encounters:213
-Dark forest,1d10000,Keeper of a Forbidden Grove,8842,8870,29,0.29000000,Dark Davokar Encounters:214
-Dark forest,1d10000,Rival Monster Hunters,8871,8876,6,0.06000000,Dark Davokar Encounters:215
-Dark forest,1d10000,Stone Boar,8877,8895,19,0.19000000,Dark Davokar Encounters:216
-Dark forest,1d10000,Skullbiter Wraith,8896,8905,10,0.10000000,Dark Davokar Encounters:217
-Dark forest,1d10000,Axe Fiend,8906,8911,6,0.06000000,Dark Davokar Encounters:218
-Dark forest,1d10000,High Cultist of Wratha,8912,8916,5,0.05000000,Dark Davokar Encounters:219
-Dark forest,1d10000,Daemonic Trooper,8917,8921,5,0.05000000,Dark Davokar Encounters:220
-Dark forest,1d10000,Blood Elf Hunter,8922,8957,36,0.36000000,Dark Davokar Encounters:221
-Dark forest,1d10000,Blood Elf Mystic,8958,8970,13,0.13000000,Dark Davokar Encounters:222
-Dark forest,1d10000,Ordo Magica Research Expedition,8971,8977,7,0.07000000,Dark Davokar Encounters:223
-Dark forest,1d10000,Artifact Recovery Expedition,8978,8983,6,0.06000000,Dark Davokar Encounters:224
-Dark forest,1d10000,Sun Church Exorcism Party,8984,8991,8,0.08000000,Dark Davokar Encounters:225
-Dark forest,1d10000,Purification Expedition,8992,8996,5,0.05000000,Dark Davokar Encounters:226
-Dark forest,1d10000,Royal Intelligence Mission,8997,9000,4,0.04000000,Dark Davokar Encounters:227
-Dark forest,1d10000,Primal Blight Beast,9001,9214,214,2.14000000,Dark Davokar Encounters:228
-Dark forest,1d10000,Arch Troll,9215,9385,171,1.71000000,Dark Davokar Encounters:229
-Dark forest,1d10000,Dragon,9386,9437,52,0.52000000,Dark Davokar Encounters:230
-Dark forest,1d10000,"Ravenous Willow, Old Crusher",9438,9566,129,1.29000000,Dark Davokar Encounters:231
-Dark forest,1d10000,"Skullbiter, Queen",9567,9652,86,0.86000000,Dark Davokar Encounters:232
-Dark forest,1d10000,"World Serpent, Wallower",9653,9678,26,0.26000000,Dark Davokar Encounters:233
-Dark forest,1d10000,Night Giant,9679,9700,22,0.22000000,Dark Davokar Encounters:234
-Dark forest,1d10000,Corrupted Nature,9701,9900,200,2.00000000,Dark Davokar Encounters:235
-Dark forest,1d10000,"Roll twice, use both…",9901,10000,100,1.00000000,Dark Davokar Encounters:236
-Dark water,1d10000,No Encounter,1,300,300,3.00000000,Water Encounters:2
-Dark water,1d10000,The Ferry With No Ferryman,301,346,46,0.46000000,Water Encounters:3
-Dark water,1d10000,Floating Bells,347,407,61,0.61000000,Water Encounters:4
-Dark water,1d10000,The River Running Backward,408,483,76,0.76000000,Water Encounters:5
-Dark water,1d10000,Isle of Kneeling Stones,484,559,76,0.76000000,Water Encounters:6
-Dark water,1d10000,The Message in the Reed Bottle,560,605,46,0.46000000,Water Encounters:7
-Dark water,1d10000,Mirror Pool of the Missing Branch,606,711,106,1.06000000,Water Encounters:8
-Dark water,1d10000,The Drowned Road,712,787,76,0.76000000,Water Encounters:9
-Dark water,1d10000,Bridge of the Hanging Nets,788,833,46,0.46000000,Water Encounters:10
-Dark water,1d10000,The White Driftwood Boat,834,894,61,0.61000000,Water Encounters:11
-Dark water,1d10000,Midnight Reeds,895,1000,106,1.06000000,Water Encounters:12
-Dark water,1d10000,Goblin Fishing Weir,1001,1115,115,1.15000000,Water Encounters:13
-Dark water,1d10000,Stranded Salvage Crew,1116,1154,39,0.39000000,Water Encounters:14
-Dark water,1d10000,The False Ferry Toll,1155,1193,39,0.39000000,Water Encounters:15
-Dark water,1d10000,Frost Lights on the Flooded Meadow,1194,1423,230,2.30000000,Water Encounters:16
-Dark water,1d10000,Jakaar on the Gravel Island,1424,1500,77,0.77000000,Water Encounters:17
-Dark water,1d10000,Drilling Leech Clusters,1501,1815,315,3.15000000,Water Encounters:18
-Dark water,1d10000,Nipper Pack,1816,2175,360,3.60000000,Water Encounters:19
-Dark water,1d10000,Vapaya Swarms,2176,2535,360,3.60000000,Water Encounters:20
-Dark water,1d10000,"King Toad, Young",2536,2895,360,3.60000000,Water Encounters:21
-Dark water,1d10000,Clan Fishers' Boundary,2896,2961,66,0.66000000,Water Encounters:22
-Dark water,1d10000,Leeches in the Floating Carcass,2962,3190,229,2.29000000,Water Encounters:23
-Dark water,1d10000,Nippers Beneath the Bloodied Ford,3191,3419,229,2.29000000,Water Encounters:24
-Dark water,1d10000,Vapaya Among the Stolen Bait,3420,3681,262,2.62000000,Water Encounters:25
-Dark water,1d10000,Young King Toads at the Floating Nest,3682,3943,262,2.62000000,Water Encounters:26
-Dark water,1d10000,Dragouls at the Drowned Jetty,3944,4172,229,2.29000000,Water Encounters:27
-Dark water,1d10000,Rangers Surveying the Crossing,4173,4206,34,0.34000000,Water Encounters:28
-Dark water,1d10000,The Refugees' Last Boat,4207,4240,34,0.34000000,Water Encounters:29
-Dark water,1d10000,Mare Cats Among the Willow Roots,4241,4404,164,1.64000000,Water Encounters:30
-Dark water,1d10000,Marlits on the Driftwood Bank,4405,4600,196,1.96000000,Water Encounters:31
-Dark water,1d10000,Hammer Eel,4601,4812,212,2.12000000,Water Encounters:32
-Dark water,1d10000,Skullan,4813,5131,319,3.19000000,Water Encounters:33
-Dark water,1d10000,Choking Undine,5132,5397,266,2.66000000,Water Encounters:34
-Dark water,1d10000,Sly River Hunter,5398,5824,427,4.27000000,Water Encounters:35
-Dark water,1d10000,Kanaran (Waterbank Ambush),5825,6036,212,2.12000000,Water Encounters:36
-Dark water,1d10000,Dragon Fly (Shoreline Hunt),6037,6355,319,3.19000000,Water Encounters:37
-Dark water,1d10000,The Hammer Eel's Broken Ferry Cable,6356,6704,349,3.49000000,Water Encounters:38
-Dark water,1d10000,Skullan at the Snagged Anchor,6705,7053,349,3.49000000,Water Encounters:39
-Dark water,1d10000,The Sly River Hunter's Drift Trap,7054,7402,349,3.49000000,Water Encounters:40
-Dark water,1d10000,Kanaran in the Flooded Willow Thicket,7403,7701,299,2.99000000,Water Encounters:41
-Dark water,1d10000,Dragon Fly at the Shimmering Reed Gate,7702,8050,349,3.49000000,Water Encounters:42
-Dark water,1d10000,The Necromage's Drowned Ledger,8051,8299,249,2.49000000,Water Encounters:43
-Dark water,1d10000,Ordo Magica's Unmoored Experiment,8300,8350,51,0.51000000,Water Encounters:44
-Dark water,1d10000,The River Witch's Offered Horn,8351,8500,150,1.50000000,Water Encounters:45
-Dark water,1d10000,Garoug,8501,8502,2,0.02000000,Water Encounters:46
-Dark water,1d10000,"King Toad, Older",8503,9004,502,5.02000000,Water Encounters:47
-Dark water,1d10000,The Elder King's Drowned Court,9005,9307,303,3.03000000,Water Encounters:48
-Dark water,1d10000,Garoug on the Ice-Broken Island,9308,9316,9,0.09000000,Water Encounters:49
-Dark water,1d10000,Darak at the Trampled Watering Place,9317,9468,152,1.52000000,Water Encounters:50
-Dark water,1d10000,Lindworm at the Silted Oxbow,9469,9620,152,1.52000000,Water Encounters:51
-Dark water,1d10000,Corrupted Nature,9621,9800,180,1.80000000,Water Encounters:52
-Dark water,1d10000,Roll twice,9801,10000,200,2.00000000,Water Encounters:53
-Mountain,1d10000,No Encounter,1,2200,2200,22.00000000,Mountain Encounters:2
-Mountain,1d10000,The Bell Beneath the Snow,2201,2377,177,1.77000000,Mountain Encounters:3
-Mountain,1d10000,Cairn of Borrowed Names,2378,2524,147,1.47000000,Mountain Encounters:4
-Mountain,1d10000,Bridge of the Uncut Rope,2525,2700,176,1.76000000,Mountain Encounters:5
-Mountain,1d10000,The Warm Stone in Winter,2701,2818,118,1.18000000,Mountain Encounters:6
-Mountain,1d10000,The Scree That Whispers,2819,2994,176,1.76000000,Mountain Encounters:7
-Mountain,1d10000,Frozen Pilgrims' Offerings,2995,3141,147,1.47000000,Mountain Encounters:8
-Mountain,1d10000,The Mountain That Hums,3142,3259,118,1.18000000,Mountain Encounters:9
-Mountain,1d10000,Sky-Burial Platform,3260,3377,118,1.18000000,Mountain Encounters:10
-Mountain,1d10000,The Cloven Waystone,3378,3524,147,1.47000000,Mountain Encounters:11
-Mountain,1d10000,The Refuge Without a Door,3525,3700,176,1.76000000,Mountain Encounters:12
-Mountain,1d10000,Crystal Fly Swarms,3701,4134,434,4.34000000,Mountain Encounters:13
-Mountain,1d10000,Troll Shadow Colony,4135,4150,16,0.16000000,Mountain Encounters:14
-Mountain,1d10000,Desperate Prospectors,4151,4282,132,1.32000000,Mountain Encounters:15
-Mountain,1d10000,Lantern Trail of Frost Lights,4283,4348,66,0.66000000,Mountain Encounters:16
-Mountain,1d10000,Goblin Scavengers on the Cliff,4349,4458,110,1.10000000,Mountain Encounters:17
-Mountain,1d10000,The Tollkeeper's Painted Cairns,4459,4568,110,1.10000000,Mountain Encounters:18
-Mountain,1d10000,Wild Jakaars at the Windbreak,4569,4700,132,1.32000000,Mountain Encounters:19
-Mountain,1d10000,Kotka Hunting Pack,4701,5572,872,8.72000000,Mountain Encounters:20
-Mountain,1d10000,Snow Wraith,5573,5690,118,1.18000000,Mountain Encounters:21
-Mountain,1d10000,Clan Wardens at the Ridge Gate,5691,5892,202,2.02000000,Mountain Encounters:22
-Mountain,1d10000,The Missing Ranger Patrol,5893,6053,161,1.61000000,Mountain Encounters:23
-Mountain,1d10000,Kotka at the Shattered Shrine,6054,6295,242,2.42000000,Mountain Encounters:24
-Mountain,1d10000,Rage Troll at the Empty Goat Pen,6296,6416,121,1.21000000,Mountain Encounters:25
-Mountain,1d10000,Dragouls in the Thawing Crevasse,6417,6537,121,1.21000000,Mountain Encounters:26
-Mountain,1d10000,The Violing Nest on the Broken Spur,6538,6698,161,1.61000000,Mountain Encounters:27
-Mountain,1d10000,Blight-Born Refuge in the Stone Hut,6699,6779,81,0.81000000,Mountain Encounters:28
-Mountain,1d10000,Mare Cats at the Last Treeline,6780,6900,121,1.21000000,Mountain Encounters:29
-Mountain,1d10000,Brimstone Oak,6901,6953,53,0.53000000,Mountain Encounters:30
-Mountain,1d10000,Mountain Troll,6954,7206,253,2.53000000,Mountain Encounters:31
-Mountain,1d10000,Rock Buck,7207,7613,407,4.07000000,Mountain Encounters:32
-Mountain,1d10000,Wraith Owl,7614,7814,201,2.01000000,Mountain Encounters:33
-Mountain,1d10000,Bestiaal Mountain Kin,7815,7885,71,0.71000000,Mountain Encounters:34
-Mountain,1d10000,"Gobble Gnome, Rocky Ground",7886,7910,25,0.25000000,Mountain Encounters:35
-Mountain,1d10000,"Ire Sylph, Exposed Pass",7911,7935,25,0.25000000,Mountain Encounters:36
-Mountain,1d10000,The Mountain Troll's Stone Debt,7936,8145,210,2.10000000,Mountain Encounters:37
-Mountain,1d10000,The Winged Bestiaal's Broken Banner,8146,8251,106,1.06000000,Mountain Encounters:38
-Mountain,1d10000,Wraith Owl Over the Silent Camp,8252,8409,158,1.58000000,Mountain Encounters:39
-Mountain,1d10000,Beamon in the Hollow of Roots,8410,8567,158,1.58000000,Mountain Encounters:40
-Mountain,1d10000,Rock Buck on the Crumbling Stair,8568,8830,263,2.63000000,Mountain Encounters:41
-Mountain,1d10000,The Loom Across the Ravine,8831,8936,106,1.06000000,Mountain Encounters:42
-Mountain,1d10000,The Grave-Marker Necromage,8937,9042,106,1.06000000,Mountain Encounters:43
-Mountain,1d10000,Guardian at the Carven Threshold,9043,9095,53,0.53000000,Mountain Encounters:44
-Mountain,1d10000,The Cult's Signal Fire,9096,9200,105,1.05000000,Mountain Encounters:45
-Mountain,1d10000,Stone Boar,9201,9470,270,2.70000000,Mountain Encounters:46
-Mountain,1d10000,Stone Boar at the Salt Seam,9471,9616,146,1.46000000,Mountain Encounters:47
-Mountain,1d10000,Hunger Wolf at the Treeline Crossing,9617,9690,74,0.74000000,Mountain Encounters:48
-Mountain,1d10000,The Liege Troll's Road of Oaths,9691,9763,73,0.73000000,Mountain Encounters:49
-Mountain,1d10000,The Lindworm's Fallen Stair,9764,9800,37,0.37000000,Mountain Encounters:50
-Mountain,1d10000,Arch Troll of the Crownless Mountain,9801,9850,50,0.50000000,Mountain Encounters:51
-Mountain,1d10000,Corrupted Nature,9851,9970,120,1.20000000,Mountain Encounters:52
-Mountain,1d10000,"Roll twice, use both…",9971,10000,30,0.30000000,Mountain Encounters:53
-Underworld,1d10000,No Encounter,1,1200,1200,12.00000000,Underworld Encounters:2
-Underworld,1d10000,The Lantern That Was Already Lit,1201,1380,180,1.80000000,Underworld Encounters:3
-Underworld,1d10000,Hall of Mineral Stars,1381,1535,155,1.55000000,Underworld Encounters:4
-Underworld,1d10000,The Door That Opens Inward Twice,1536,1639,104,1.04000000,Underworld Encounters:5
-Underworld,1d10000,The River of Fallen Ink,1640,1768,129,1.29000000,Underworld Encounters:6
-Underworld,1d10000,The Sealed Names in the Wall,1769,1871,103,1.03000000,Underworld Encounters:7
-Underworld,1d10000,Breathing Chamber of the Deep,1872,2000,129,1.29000000,Underworld Encounters:8
-Underworld,1d10000,Hunting Party of Goblin Warriors,2001,2502,502,5.02000000,Underworld Encounters:9
-Underworld,1d10000,Goblin Refugees,2503,2552,50,0.50000000,Underworld Encounters:10
-Underworld,1d10000,Troll Shadow Colony,2553,2650,98,0.98000000,Underworld Encounters:11
-Underworld,1d10000,Goblin Lift-Keepers,2651,2841,191,1.91000000,Underworld Encounters:12
-Underworld,1d10000,The Buried Expedition's Last Cache,2842,3000,159,1.59000000,Underworld Encounters:13
-Underworld,1d10000,Cave Ray,3001,3089,89,0.89000000,Underworld Encounters:14
-Underworld,1d10000,Gwann,3090,3583,494,4.94000000,Underworld Encounters:15
-Underworld,1d10000,Pale Crawlers,3584,4076,493,4.93000000,Underworld Encounters:16
-Underworld,1d10000,"Skullbiter, Hatchling",4077,4262,186,1.86000000,Underworld Encounters:17
-Underworld,1d10000,Vearon,4263,4570,308,3.08000000,Underworld Encounters:18
-Underworld,1d10000,"Death Lord, Bound Guardian",4571,4633,63,0.63000000,Underworld Encounters:19
-Underworld,1d10000,"Wraith, Buried Dead",4634,4690,57,0.57000000,Underworld Encounters:20
-Underworld,1d10000,Cave Rays in the Mirror Pools,4691,5021,331,3.31000000,Underworld Encounters:21
-Underworld,1d10000,Pale Crawlers' Stolen Hearth,5022,5352,331,3.31000000,Underworld Encounters:22
-Underworld,1d10000,The Vearon Bone Corridor,5353,5600,248,2.48000000,Underworld Encounters:23
-Underworld,1d10000,Chasm Stag,5601,5778,178,1.78000000,Underworld Encounters:24
-Underworld,1d10000,"Darkling, Hunter",5779,6062,284,2.84000000,Underworld Encounters:25
-Underworld,1d10000,"Darkling, Leader",6063,6163,101,1.01000000,Underworld Encounters:26
-Underworld,1d10000,Gobble Gnome,6164,6201,38,0.38000000,Underworld Encounters:27
-Underworld,1d10000,Intruder Daemon,6202,6231,30,0.30000000,Underworld Encounters:28
-Underworld,1d10000,Orahaug,6232,6479,248,2.48000000,Underworld Encounters:29
-Underworld,1d10000,Raskaal,6480,6727,248,2.48000000,Underworld Encounters:30
-Underworld,1d10000,Spite,6728,7080,353,3.53000000,Underworld Encounters:31
-Underworld,1d10000,The Wily,7081,7187,107,1.07000000,Underworld Encounters:32
-Underworld,1d10000,"Illgoblin, Arch Troll Patron",7188,7217,30,0.30000000,Underworld Encounters:33
-Underworld,1d10000,"Illgoblin, Shelob Patron",7218,7257,40,0.40000000,Underworld Encounters:34
-Underworld,1d10000,"Glimmer, Haunted Ruin",7258,7306,49,0.49000000,Underworld Encounters:35
-Underworld,1d10000,"Nightmare, Sealed Haunt",7307,7355,49,0.49000000,Underworld Encounters:36
-Underworld,1d10000,The Darkling's Braided Warning,7356,7775,420,4.20000000,Underworld Encounters:37
-Underworld,1d10000,Orahaug at the Flooded Fissure,7776,8090,315,3.15000000,Underworld Encounters:38
-Underworld,1d10000,The Lost Spirit's Last Route,8091,8300,210,2.10000000,Underworld Encounters:39
-Underworld,1d10000,"Gwann, Slaughterer",8301,8629,329,3.29000000,Underworld Encounters:40
-Underworld,1d10000,Liege Troll,8630,8761,132,1.32000000,Underworld Encounters:41
-Underworld,1d10000,"Skullbiter, Crusher",8762,8958,197,1.97000000,Underworld Encounters:42
-Underworld,1d10000,"World Serpent, Tunneler",8959,8993,35,0.35000000,Underworld Encounters:43
-Underworld,1d10000,"Cryptwalker, Buried Guardian",8994,9047,54,0.54000000,Underworld Encounters:44
-Underworld,1d10000,"Crypt Lord, Buried Court",9048,9080,33,0.33000000,Underworld Encounters:45
-Underworld,1d10000,The Crusher's Nursery Gate,9081,9395,315,3.15000000,Underworld Encounters:46
-Underworld,1d10000,Crypt Lord's Unanswered Petition,9396,9500,105,1.05000000,Underworld Encounters:47
-Underworld,1d10000,Arch Troll,9501,9571,71,0.71000000,Underworld Encounters:48
-Underworld,1d10000,"Skullbiter, Queen",9572,9684,113,1.13000000,Underworld Encounters:49
-Underworld,1d10000,"World Serpent, Wallower",9685,9695,11,0.11000000,Underworld Encounters:50
-Underworld,1d10000,Arch Troll and the Broken Seal,9696,9800,105,1.05000000,Underworld Encounters:51
-Underworld,1d10000,Corrupted Nature,9801,9950,150,1.50000000,Underworld Encounters:52
-Underworld,1d10000,"Roll twice, use both…",9951,10000,50,0.50000000,Underworld Encounters:53
+Dark forest,1d9300+700,The Shack That Says Do Not Leave,701,705,5,0.05376344,Dark Davokar Encounters:3
+Dark forest,1d9300+700,The Lonely Stone Flue,706,710,5,0.05376344,Dark Davokar Encounters:4
+Dark forest,1d9300+700,The Rope in the Broken Well,711,715,5,0.05376344,Dark Davokar Encounters:5
+Dark forest,1d9300+700,Offerings on the Wayside Shrine,716,720,5,0.05376344,Dark Davokar Encounters:6
+Dark forest,1d9300+700,The Road to Nowhere,721,725,5,0.05376344,Dark Davokar Encounters:7
+Dark forest,1d9300+700,The Wall Across the Trail,726,730,5,0.05376344,Dark Davokar Encounters:8
+Dark forest,1d9300+700,The Boarded Ranger Post,731,735,5,0.05376344,Dark Davokar Encounters:9
+Dark forest,1d9300+700,The Cliff of Many Mouths,736,740,5,0.05376344,Dark Davokar Encounters:10
+Dark forest,1d9300+700,The Unnatural Stones,741,745,5,0.05376344,Dark Davokar Encounters:11
+Dark forest,1d9300+700,The Forgotten Minehead,746,750,5,0.05376344,Dark Davokar Encounters:12
+Dark forest,1d9300+700,The Fungus-Covered Windfall,751,753,3,0.03225806,Dark Davokar Encounters:13
+Dark forest,1d9300+700,Flowers Around the Camp,754,756,3,0.03225806,Dark Davokar Encounters:14
+Dark forest,1d9300+700,The Shining Berries,757,759,3,0.03225806,Dark Davokar Encounters:15
+Dark forest,1d9300+700,Falling Stones in the Distance,760,762,3,0.03225806,Dark Davokar Encounters:16
+Dark forest,1d9300+700,The Reeking Wind,763,765,3,0.03225806,Dark Davokar Encounters:17
+Dark forest,1d9300+700,The Stray Goat,766,768,3,0.03225806,Dark Davokar Encounters:18
+Dark forest,1d9300+700,The Restorative Spring,769,770,2,0.02150538,Dark Davokar Encounters:19
+Dark forest,1d9300+700,The Falling Treeline,771,773,3,0.03225806,Dark Davokar Encounters:20
+Dark forest,1d9300+700,The Butterfly Glade,774,775,2,0.02150538,Dark Davokar Encounters:21
+Dark forest,1d9300+700,The Tunnel of Interwoven Boughs,776,778,3,0.03225806,Dark Davokar Encounters:22
+Dark forest,1d9300+700,The Jakaar at the Ford,779,790,12,0.12903226,Dark Davokar Encounters:23
+Dark forest,1d9300+700,Three Crows at the Kill,791,802,12,0.12903226,Dark Davokar Encounters:24
+Dark forest,1d9300+700,The Torn Cocoon,803,814,12,0.12903226,Dark Davokar Encounters:25
+Dark forest,1d9300+700,The Silent Tainted Hive,815,826,12,0.12903226,Dark Davokar Encounters:26
+Dark forest,1d9300+700,A Grave Bearing Your Name,827,838,12,0.12903226,Dark Davokar Encounters:27
+Dark forest,1d9300+700,The Bound Little Skeleton,839,850,12,0.12903226,Dark Davokar Encounters:28
+Dark forest,1d9300+700,Wings Made of Flies,851,862,12,0.12903226,Dark Davokar Encounters:29
+Dark forest,1d9300+700,Blade and Broken Helmet,863,874,12,0.12903226,Dark Davokar Encounters:30
+Dark forest,1d9300+700,Black-Fletched Warning,875,886,12,0.12903226,Dark Davokar Encounters:31
+Dark forest,1d9300+700,The Chained Dead Tree,887,898,12,0.12903226,Dark Davokar Encounters:32
+Dark forest,1d9300+700,The Hex Doll,899,910,12,0.12903226,Dark Davokar Encounters:33
+Dark forest,1d9300+700,The Sweet Wind and Shadow,911,922,12,0.12903226,Dark Davokar Encounters:34
+Dark forest,1d9300+700,The Elf Who Steals a Shadow,923,937,15,0.16129032,Dark Davokar Encounters:35
+Dark forest,1d9300+700,The Gully of Rock and Roots,938,949,12,0.12903226,Dark Davokar Encounters:36
+Dark forest,1d9300+700,The Gallows Across the Track,950,961,12,0.12903226,Dark Davokar Encounters:37
+Dark forest,1d9300+700,Bones Beneath the Bridge,962,973,12,0.12903226,Dark Davokar Encounters:38
+Dark forest,1d9300+700,The Mudbound Dragouls,974,988,15,0.16129032,Dark Davokar Encounters:39
+Dark forest,1d9300+700,The Ravine of Rot,989,1000,12,0.12903226,Dark Davokar Encounters:40
+Dark forest,1d9300+700,Blood in the Trampled Grass,1001,1011,11,0.11827957,Dark Davokar Encounters:41
+Dark forest,1d9300+700,The Rippling Earth,1012,1022,11,0.11827957,Dark Davokar Encounters:42
+Dark forest,1d9300+700,The Prios Chain at the Bridge,1023,1031,9,0.09677419,Dark Davokar Encounters:43
+Dark forest,1d9300+700,The Queen Face Down,1032,1040,9,0.09677419,Dark Davokar Encounters:44
+Dark forest,1d9300+700,Howling from the East,1041,1049,9,0.09677419,Dark Davokar Encounters:45
+Dark forest,1d9300+700,The Crackling Crossroads,1050,1058,9,0.09677419,Dark Davokar Encounters:46
+Dark forest,1d9300+700,The Chorus That Stops,1059,1067,9,0.09677419,Dark Davokar Encounters:47
+Dark forest,1d9300+700,Coin in Scorched Soil,1068,1076,9,0.09677419,Dark Davokar Encounters:48
+Dark forest,1d9300+700,The Weathered Tree Warning,1077,1085,9,0.09677419,Dark Davokar Encounters:49
+Dark forest,1d9300+700,The Changing Milestone,1086,1094,9,0.09677419,Dark Davokar Encounters:50
+Dark forest,1d9300+700,The Nameless Stone Figure,1095,1103,9,0.09677419,Dark Davokar Encounters:51
+Dark forest,1d9300+700,The Glass Tree,1104,1112,9,0.09677419,Dark Davokar Encounters:52
+Dark forest,1d9300+700,The Donkey with Empty Bags,1113,1115,3,0.03225806,Dark Davokar Encounters:53
+Dark forest,1d9300+700,The Snapped Fine Arrows,1116,1117,2,0.02150538,Dark Davokar Encounters:54
+Dark forest,1d9300+700,Tracks of the Dozen,1118,1119,2,0.02150538,Dark Davokar Encounters:55
+Dark forest,1d9300+700,The Abandoned Herbal Poultice,1120,1121,2,0.02150538,Dark Davokar Encounters:56
+Dark forest,1d9300+700,The Hand-Dug Hole,1122,1123,2,0.02150538,Dark Davokar Encounters:57
+Dark forest,1d9300+700,The Blade in the Bleeding Tree,1124,1126,3,0.03225806,Dark Davokar Encounters:58
+Dark forest,1d9300+700,The Bloodied Black Coat,1127,1128,2,0.02150538,Dark Davokar Encounters:59
+Dark forest,1d9300+700,The Last Rare Herb,1129,1130,2,0.02150538,Dark Davokar Encounters:60
+Dark forest,1d9300+700,The Thorn-Woven Cage,1131,1132,2,0.02150538,Dark Davokar Encounters:61
+Dark forest,1d9300+700,The Spilled Knapsack,1133,1134,2,0.02150538,Dark Davokar Encounters:62
+Dark forest,1d9300+700,Music on the Wind,1135,1143,9,0.09677419,Dark Davokar Encounters:63
+Dark forest,1d9300+700,The Plume of Purple Smoke,1144,1152,9,0.09677419,Dark Davokar Encounters:64
+Dark forest,1d9300+700,The Dream of Fire,1153,1161,9,0.09677419,Dark Davokar Encounters:65
+Dark forest,1d9300+700,The Ring in the Living Branch,1162,1170,9,0.09677419,Dark Davokar Encounters:66
+Dark forest,1d9300+700,The Spring Elf Who Fades,1171,1182,12,0.12903226,Dark Davokar Encounters:67
+Dark forest,1d9300+700,The Unreachable Stone Circle,1183,1194,12,0.12903226,Dark Davokar Encounters:68
+Dark forest,1d9300+700,Dancing Lights Between the Trees,1195,1203,9,0.09677419,Dark Davokar Encounters:69
+Dark forest,1d9300+700,The Sheltering Stone Circle,1204,1212,9,0.09677419,Dark Davokar Encounters:70
+Dark forest,1d9300+700,The Unfinished Pit Trap,1213,1221,9,0.09677419,Dark Davokar Encounters:71
+Dark forest,1d9300+700,The Shoes on the Water,1222,1230,9,0.09677419,Dark Davokar Encounters:72
+Dark forest,1d9300+700,The Air That Stirs Shadows,1231,1239,9,0.09677419,Dark Davokar Encounters:73
+Dark forest,1d9300+700,The Starless Hour,1240,1248,9,0.09677419,Dark Davokar Encounters:74
+Dark forest,1d9300+700,Borrowed Shadows in Sunlight,1249,1257,9,0.09677419,Dark Davokar Encounters:75
+Dark forest,1d9300+700,The Mare Cat on the Wind,1258,1264,7,0.07526882,Dark Davokar Encounters:76
+Dark forest,1d9300+700,The Pocket of Rime,1265,1271,7,0.07526882,Dark Davokar Encounters:77
+Dark forest,1d9300+700,The Broken Cartwheel,1272,1278,7,0.07526882,Dark Davokar Encounters:78
+Dark forest,1d9300+700,The Rainbound Clearing,1279,1285,7,0.07526882,Dark Davokar Encounters:79
+Dark forest,1d9300+700,Storm Clouds to the West,1286,1292,7,0.07526882,Dark Davokar Encounters:80
+Dark forest,1d9300+700,Thunder Beneath Your Feet,1293,1299,7,0.07526882,Dark Davokar Encounters:81
+Dark forest,1d9300+700,The Perfume of Memory,1300,1306,7,0.07526882,Dark Davokar Encounters:82
+Dark forest,1d9300+700,The Exhausting Patch of Light,1307,1320,14,0.15053763,Dark Davokar Encounters:83
+Dark forest,1d9300+700,The Webbed Camp,1321,1337,17,0.18279570,Dark Davokar Encounters:84
+Dark forest,1d9300+700,The Sweet Empty Glade,1338,1351,14,0.15053763,Dark Davokar Encounters:85
+Dark forest,1d9300+700,The Shimmering Cairn,1352,1365,14,0.15053763,Dark Davokar Encounters:86
+Dark forest,1d9300+700,The Oily Pool,1366,1379,14,0.15053763,Dark Davokar Encounters:87
+Dark forest,1d9300+700,Water Gone Bad,1380,1393,14,0.15053763,Dark Davokar Encounters:88
+Dark forest,1d9300+700,The Black Insect Pool,1394,1407,14,0.15053763,Dark Davokar Encounters:89
+Dark forest,1d9300+700,The Glowing Fungal Hollow,1408,1421,14,0.15053763,Dark Davokar Encounters:90
+Dark forest,1d9300+700,The Living Skinless Stag,1422,1438,17,0.18279570,Dark Davokar Encounters:91
+Dark forest,1d9300+700,The Oily Breath of the Forest,1439,1452,14,0.15053763,Dark Davokar Encounters:92
+Dark forest,1d9300+700,The Fleeing Aboar,1453,1457,5,0.05376344,Dark Davokar Encounters:93
+Dark forest,1d9300+700,The Mare Cats' Quarrel,1458,1462,5,0.05376344,Dark Davokar Encounters:94
+Dark forest,1d9300+700,The Wild Dogs' Kill,1463,1467,5,0.05376344,Dark Davokar Encounters:95
+Dark forest,1d9300+700,The Wounded Deer,1468,1472,5,0.05376344,Dark Davokar Encounters:96
+Dark forest,1d9300+700,The Raptor's Watch,1473,1477,5,0.05376344,Dark Davokar Encounters:97
+Dark forest,1d9300+700,The Cawing Black Flock,1478,1482,5,0.05376344,Dark Davokar Encounters:98
+Dark forest,1d9300+700,The Watchful Black Bird,1483,1487,5,0.05376344,Dark Davokar Encounters:99
+Dark forest,1d9300+700,The Songbirds' Contest,1488,1490,3,0.03225806,Dark Davokar Encounters:100
+Dark forest,1d9300+700,The Biting Cloud,1491,1495,5,0.05376344,Dark Davokar Encounters:101
+Dark forest,1d9300+700,The Silken Drifters,1496,1500,5,0.05376344,Dark Davokar Encounters:102
+Dark forest,1d9300+700,Spring Elves,1501,1522,22,0.23655914,Dark Davokar Encounters:103
+Dark forest,1d9300+700,Hunting Party of Goblin Warriors,1523,1718,196,2.10752688,Dark Davokar Encounters:104
+Dark forest,1d9300+700,Cultists,1719,1769,51,0.54838710,Dark Davokar Encounters:105
+Dark forest,1d9300+700,Brigands,1770,1845,76,0.81720430,Dark Davokar Encounters:106
+Dark forest,1d9300+700,Treasure Hunters,1846,1921,76,0.81720430,Dark Davokar Encounters:107
+Dark forest,1d9300+700,Frost Lights,1922,2165,244,2.62365591,Dark Davokar Encounters:108
+Dark forest,1d9300+700,Blight-Born Fairy,2166,2554,389,4.18279570,Dark Davokar Encounters:109
+Dark forest,1d9300+700,"Jakaar, Wild",2555,2797,243,2.61290323,Dark Davokar Encounters:110
+Dark forest,1d9300+700,Troll Shadow,2798,3090,293,3.15053763,Dark Davokar Encounters:111
+Dark forest,1d9300+700,Glowing Guardians,3091,3188,98,1.05376344,Dark Davokar Encounters:112
+Dark forest,1d9300+700,Goblin Refugees,3189,3200,12,0.12903226,Dark Davokar Encounters:113
+Dark forest,1d9300+700,Robber Band of Village Warriors,3201,3224,24,0.25806452,Dark Davokar Encounters:114
+Dark forest,1d9300+700,Ranger Patrol,3225,3233,9,0.09677419,Dark Davokar Encounters:115
+Dark forest,1d9300+700,Clan Warriors,3234,3257,24,0.25806452,Dark Davokar Encounters:116
+Dark forest,1d9300+700,Etterherd Swarm,3258,3372,115,1.23655914,Dark Davokar Encounters:117
+Dark forest,1d9300+700,Pack of Mare Cats,3373,3473,101,1.08602151,Dark Davokar Encounters:118
+Dark forest,1d9300+700,Baiagorn,3474,3532,59,0.63440860,Dark Davokar Encounters:119
+Dark forest,1d9300+700,Violing,3533,3633,101,1.08602151,Dark Davokar Encounters:120
+Dark forest,1d9300+700,Hoard of Blight Born Humans,3634,3763,130,1.39784946,Dark Davokar Encounters:121
+Dark forest,1d9300+700,Blight-Born Elk,3764,3893,130,1.39784946,Dark Davokar Encounters:122
+Dark forest,1d9300+700,Roaming Dragouls,3894,4023,130,1.39784946,Dark Davokar Encounters:123
+Dark forest,1d9300+700,Tricklesting,4024,4110,87,0.93548387,Dark Davokar Encounters:124
+Dark forest,1d9300+700,Blaze Bug Swarm,4111,4169,59,0.63440860,Dark Davokar Encounters:125
+Dark forest,1d9300+700,Hornet Swarm,4170,4228,59,0.63440860,Dark Davokar Encounters:126
+Dark forest,1d9300+700,"Jakaar, Battle-trained",4229,4240,12,0.12903226,Dark Davokar Encounters:127
+Dark forest,1d9300+700,Lostling,4241,4313,73,0.78494624,Dark Davokar Encounters:128
+Dark forest,1d9300+700,Mosey Munk,4314,4357,44,0.47311828,Dark Davokar Encounters:129
+Dark forest,1d9300+700,Blight Worm,4358,4457,100,1.07526882,Dark Davokar Encounters:130
+Dark forest,1d9300+700,Hunting Spider,4458,4571,114,1.22580645,Dark Davokar Encounters:131
+Dark forest,1d9300+700,Black Plague Termites,4572,4657,86,0.92473118,Dark Davokar Encounters:132
+Dark forest,1d9300+700,Wraith,4658,4771,114,1.22580645,Dark Davokar Encounters:133
+Dark forest,1d9300+700,Poisoner Arach,4772,4843,72,0.77419355,Dark Davokar Encounters:134
+Dark forest,1d9300+700,Gwann,4844,4901,58,0.62365591,Dark Davokar Encounters:135
+Dark forest,1d9300+700,"Living Thorns, Familiar",4902,4909,8,0.08602151,Dark Davokar Encounters:136
+Dark forest,1d9300+700,Marlit,4910,4953,44,0.47311828,Dark Davokar Encounters:137
+Dark forest,1d9300+700,"Skullbiter, Hatchling",4954,5025,72,0.77419355,Dark Davokar Encounters:138
+Dark forest,1d9300+700,Witchhunter Inquisitors,5026,5029,4,0.04301075,Dark Davokar Encounters:139
+Dark forest,1d9300+700,Kotka Hunting Pack,5030,5039,10,0.10752688,Dark Davokar Encounters:140
+Dark forest,1d9300+700,Snow Wraith,5040,5047,8,0.08602151,Dark Davokar Encounters:141
+Dark forest,1d9300+700,Servant Daemon and Demonologist,5048,5060,13,0.13978495,Dark Davokar Encounters:142
+Dark forest,1d9300+700,"Death Lord, Bound Guardian",5061,5100,40,0.43010753,Dark Davokar Encounters:143
+Dark forest,1d9300+700,Summer Elf Warband,5101,5179,79,0.84946237,Dark Davokar Encounters:144
+Dark forest,1d9300+700,Rage Troll Group,5180,5289,110,1.18279570,Dark Davokar Encounters:145
+Dark forest,1d9300+700,A Lone Aboar,5290,5368,79,0.84946237,Dark Davokar Encounters:146
+Dark forest,1d9300+700,Kanaran,5369,5478,110,1.18279570,Dark Davokar Encounters:147
+Dark forest,1d9300+700,Necromage,5479,5542,64,0.68817204,Dark Davokar Encounters:148
+Dark forest,1d9300+700,Dragon Fly,5543,5636,94,1.01075269,Dark Davokar Encounters:149
+Dark forest,1d9300+700,Beamon,5637,5700,64,0.68817204,Dark Davokar Encounters:150
+Dark forest,1d9300+700,Ferber,5701,5825,125,1.34408602,Dark Davokar Encounters:151
+Dark forest,1d9300+700,Fey Beast,5826,5919,94,1.01075269,Dark Davokar Encounters:152
+Dark forest,1d9300+700,Kelder,5920,6028,109,1.17204301,Dark Davokar Encounters:153
+Dark forest,1d9300+700,Moose,6029,6077,49,0.52688172,Dark Davokar Encounters:154
+Dark forest,1d9300+700,Fray Spider,6078,6186,109,1.17204301,Dark Davokar Encounters:155
+Dark forest,1d9300+700,Killer Shrub,6187,6311,125,1.34408602,Dark Davokar Encounters:156
+Dark forest,1d9300+700,"Bestiaal, Clawing Fighter",6312,6344,33,0.35483871,Dark Davokar Encounters:157
+Dark forest,1d9300+700,"Bestiaal, Glint Carrier",6345,6369,25,0.26881720,Dark Davokar Encounters:158
+Dark forest,1d9300+700,"Bestiaal, Winged Hunter",6370,6402,33,0.35483871,Dark Davokar Encounters:159
+Dark forest,1d9300+700,"Darkling, Hunter",6403,6438,36,0.38709677,Dark Davokar Encounters:160
+Dark forest,1d9300+700,"Darkling, Leader",6439,6452,14,0.15053763,Dark Davokar Encounters:161
+Dark forest,1d9300+700,Glimmer,6453,6515,63,0.67741935,Dark Davokar Encounters:162
+Dark forest,1d9300+700,Glint,6516,6563,48,0.51612903,Dark Davokar Encounters:163
+Dark forest,1d9300+700,"Illgoblin, Necromage Servant",6564,6589,26,0.27956989,Dark Davokar Encounters:164
+Dark forest,1d9300+700,"Living Thorns, Wild",6590,6697,108,1.16129032,Dark Davokar Encounters:165
+Dark forest,1d9300+700,"Managaal, Spawn",6698,6760,63,0.67741935,Dark Davokar Encounters:166
+Dark forest,1d9300+700,Nefarani,6761,6769,9,0.09677419,Dark Davokar Encounters:167
+Dark forest,1d9300+700,Nightmare,6770,6817,48,0.51612903,Dark Davokar Encounters:168
+Dark forest,1d9300+700,"Night Swarmers, Swarm",6818,6895,78,0.83870968,Dark Davokar Encounters:169
+Dark forest,1d9300+700,Spite,6896,6973,78,0.83870968,Dark Davokar Encounters:170
+Dark forest,1d9300+700,Gobble Gnome,6974,7021,48,0.51612903,Dark Davokar Encounters:171
+Dark forest,1d9300+700,"Glint Carrier, Guard Warrior",7022,7033,12,0.12903226,Dark Davokar Encounters:172
+Dark forest,1d9300+700,Hostile Clan Witch,7034,7047,14,0.15053763,Dark Davokar Encounters:173
+Dark forest,1d9300+700,Rogue Ordo Magica Expedition,7048,7056,9,0.09677419,Dark Davokar Encounters:174
+Dark forest,1d9300+700,Vindictive Daemon,7057,7062,6,0.06451613,Dark Davokar Encounters:175
+Dark forest,1d9300+700,Knowledgeable Daemon,7063,7067,5,0.05376344,Dark Davokar Encounters:176
+Dark forest,1d9300+700,Guardian Daemon,7068,7076,9,0.09677419,Dark Davokar Encounters:177
+Dark forest,1d9300+700,Wraith Owl,7077,7105,29,0.31182796,Dark Davokar Encounters:178
+Dark forest,1d9300+700,Hunger Fury,7106,7134,29,0.31182796,Dark Davokar Encounters:179
+Dark forest,1d9300+700,Ire Sylph,7135,7163,29,0.31182796,Dark Davokar Encounters:180
+Dark forest,1d9300+700,Clan Fiend Band,7164,7171,8,0.08602151,Dark Davokar Encounters:181
+Dark forest,1d9300+700,Beast Clan Guardian Patrol,7172,7179,8,0.08602151,Dark Davokar Encounters:182
+Dark forest,1d9300+700,Beast Clan Mystic Cell,7180,7184,5,0.05376344,Dark Davokar Encounters:183
+Dark forest,1d9300+700,Noble Cultist Retinue,7185,7188,4,0.04301075,Dark Davokar Encounters:184
+Dark forest,1d9300+700,Intruder Daemon,7189,7217,29,0.31182796,Dark Davokar Encounters:185
+Dark forest,1d9300+700,"Illgoblin, Arch Troll Patron",7218,7241,24,0.25806452,Dark Davokar Encounters:186
+Dark forest,1d9300+700,"Illgoblin, Lindworm Patron",7242,7265,24,0.25806452,Dark Davokar Encounters:187
+Dark forest,1d9300+700,"Illgoblin, Shelob Patron",7266,7295,30,0.32258065,Dark Davokar Encounters:188
+Dark forest,1d9300+700,"Illgoblin, Winter Elf Patron",7296,7300,5,0.05376344,Dark Davokar Encounters:189
+Dark forest,1d9300+700,Ettermite Swarms,7301,7406,106,1.13978495,Dark Davokar Encounters:190
+Dark forest,1d9300+700,Blight Born Aboar,7407,7546,140,1.50537634,Dark Davokar Encounters:191
+Dark forest,1d9300+700,Liege Troll,7547,7600,54,0.58064516,Dark Davokar Encounters:192
+Dark forest,1d9300+700,Lindworm,7601,7689,89,0.95698925,Dark Davokar Encounters:193
+Dark forest,1d9300+700,Cryptwalker,7690,7778,89,0.95698925,Dark Davokar Encounters:194
+Dark forest,1d9300+700,Darak,7779,7815,37,0.39784946,Dark Davokar Encounters:195
+Dark forest,1d9300+700,Blood Cat,7816,7921,106,1.13978495,Dark Davokar Encounters:196
+Dark forest,1d9300+700,Crypt Lord,7922,7967,46,0.49462366,Dark Davokar Encounters:197
+Dark forest,1d9300+700,Hunger Wolf,7968,8107,140,1.50537634,Dark Davokar Encounters:198
+Dark forest,1d9300+700,Shelob,8108,8213,106,1.13978495,Dark Davokar Encounters:199
+Dark forest,1d9300+700,Exalted Arach,8214,8246,33,0.35483871,Dark Davokar Encounters:200
+Dark forest,1d9300+700,Coloss,8247,8283,37,0.39784946,Dark Davokar Encounters:201
+Dark forest,1d9300+700,Death Prince,8284,8311,28,0.30107527,Dark Davokar Encounters:202
+Dark forest,1d9300+700,Drakworm,8312,8348,37,0.39784946,Dark Davokar Encounters:203
+Dark forest,1d9300+700,"Gwann, Slaughterer",8349,8394,46,0.49462366,Dark Davokar Encounters:204
+Dark forest,1d9300+700,"Managaal, Adult",8395,8448,54,0.58064516,Dark Davokar Encounters:205
+Dark forest,1d9300+700,"Night Swarmers,  Murder Cloud",8449,8520,72,0.77419355,Dark Davokar Encounters:206
+Dark forest,1d9300+700,"Ravenous Willow, Young Strangler",8521,8626,106,1.13978495,Dark Davokar Encounters:207
+Dark forest,1d9300+700,Scorner,8627,8663,37,0.39784946,Dark Davokar Encounters:208
+Dark forest,1d9300+700,"Skullbiter, Crusher",8664,8735,72,0.77419355,Dark Davokar Encounters:209
+Dark forest,1d9300+700,"World Serpent, Tunneler",8736,8755,20,0.21505376,Dark Davokar Encounters:210
+Dark forest,1d9300+700,"Glint Carrier, Aboar",8756,8801,46,0.49462366,Dark Davokar Encounters:211
+Dark forest,1d9300+700,Autumn Elf Wardens,8802,8837,36,0.38709677,Dark Davokar Encounters:212
+Dark forest,1d9300+700,Templar Detachment,8838,8841,4,0.04301075,Dark Davokar Encounters:213
+Dark forest,1d9300+700,Keeper of a Forbidden Grove,8842,8870,29,0.31182796,Dark Davokar Encounters:214
+Dark forest,1d9300+700,Rival Monster Hunters,8871,8876,6,0.06451613,Dark Davokar Encounters:215
+Dark forest,1d9300+700,Stone Boar,8877,8895,19,0.20430108,Dark Davokar Encounters:216
+Dark forest,1d9300+700,Skullbiter Wraith,8896,8905,10,0.10752688,Dark Davokar Encounters:217
+Dark forest,1d9300+700,Axe Fiend,8906,8911,6,0.06451613,Dark Davokar Encounters:218
+Dark forest,1d9300+700,High Cultist of Wratha,8912,8916,5,0.05376344,Dark Davokar Encounters:219
+Dark forest,1d9300+700,Daemonic Trooper,8917,8921,5,0.05376344,Dark Davokar Encounters:220
+Dark forest,1d9300+700,Blood Elf Hunter,8922,8957,36,0.38709677,Dark Davokar Encounters:221
+Dark forest,1d9300+700,Blood Elf Mystic,8958,8970,13,0.13978495,Dark Davokar Encounters:222
+Dark forest,1d9300+700,Ordo Magica Research Expedition,8971,8977,7,0.07526882,Dark Davokar Encounters:223
+Dark forest,1d9300+700,Artifact Recovery Expedition,8978,8983,6,0.06451613,Dark Davokar Encounters:224
+Dark forest,1d9300+700,Sun Church Exorcism Party,8984,8991,8,0.08602151,Dark Davokar Encounters:225
+Dark forest,1d9300+700,Purification Expedition,8992,8996,5,0.05376344,Dark Davokar Encounters:226
+Dark forest,1d9300+700,Royal Intelligence Mission,8997,9000,4,0.04301075,Dark Davokar Encounters:227
+Dark forest,1d9300+700,Primal Blight Beast,9001,9214,214,2.30107527,Dark Davokar Encounters:228
+Dark forest,1d9300+700,Arch Troll,9215,9385,171,1.83870968,Dark Davokar Encounters:229
+Dark forest,1d9300+700,Dragon,9386,9437,52,0.55913978,Dark Davokar Encounters:230
+Dark forest,1d9300+700,"Ravenous Willow, Old Crusher",9438,9566,129,1.38709677,Dark Davokar Encounters:231
+Dark forest,1d9300+700,"Skullbiter, Queen",9567,9652,86,0.92473118,Dark Davokar Encounters:232
+Dark forest,1d9300+700,"World Serpent, Wallower",9653,9678,26,0.27956989,Dark Davokar Encounters:233
+Dark forest,1d9300+700,Night Giant,9679,9700,22,0.23655914,Dark Davokar Encounters:234
+Dark forest,1d9300+700,Corrupted Nature,9701,9900,200,2.15053763,Dark Davokar Encounters:235
+Dark forest,1d9300+700,"Roll twice, use both…",9901,10000,100,1.07526882,Dark Davokar Encounters:236
+Dark water,1d9700+300,The Ferry With No Ferryman,301,346,46,0.47422680,Water Encounters:3
+Dark water,1d9700+300,Floating Bells,347,407,61,0.62886598,Water Encounters:4
+Dark water,1d9700+300,The River Running Backward,408,483,76,0.78350515,Water Encounters:5
+Dark water,1d9700+300,Isle of Kneeling Stones,484,559,76,0.78350515,Water Encounters:6
+Dark water,1d9700+300,The Message in the Reed Bottle,560,605,46,0.47422680,Water Encounters:7
+Dark water,1d9700+300,Mirror Pool of the Missing Branch,606,711,106,1.09278351,Water Encounters:8
+Dark water,1d9700+300,The Drowned Road,712,787,76,0.78350515,Water Encounters:9
+Dark water,1d9700+300,Bridge of the Hanging Nets,788,833,46,0.47422680,Water Encounters:10
+Dark water,1d9700+300,The White Driftwood Boat,834,894,61,0.62886598,Water Encounters:11
+Dark water,1d9700+300,Midnight Reeds,895,1000,106,1.09278351,Water Encounters:12
+Dark water,1d9700+300,Goblin Fishing Weir,1001,1115,115,1.18556701,Water Encounters:13
+Dark water,1d9700+300,Stranded Salvage Crew,1116,1154,39,0.40206186,Water Encounters:14
+Dark water,1d9700+300,The False Ferry Toll,1155,1193,39,0.40206186,Water Encounters:15
+Dark water,1d9700+300,Frost Lights on the Flooded Meadow,1194,1423,230,2.37113402,Water Encounters:16
+Dark water,1d9700+300,Jakaar on the Gravel Island,1424,1500,77,0.79381443,Water Encounters:17
+Dark water,1d9700+300,Drilling Leech Clusters,1501,1815,315,3.24742268,Water Encounters:18
+Dark water,1d9700+300,Nipper Pack,1816,2175,360,3.71134021,Water Encounters:19
+Dark water,1d9700+300,Vapaya Swarms,2176,2535,360,3.71134021,Water Encounters:20
+Dark water,1d9700+300,"King Toad, Young",2536,2895,360,3.71134021,Water Encounters:21
+Dark water,1d9700+300,Clan Fishers' Boundary,2896,2961,66,0.68041237,Water Encounters:22
+Dark water,1d9700+300,Leeches in the Floating Carcass,2962,3190,229,2.36082474,Water Encounters:23
+Dark water,1d9700+300,Nippers Beneath the Bloodied Ford,3191,3419,229,2.36082474,Water Encounters:24
+Dark water,1d9700+300,Vapaya Among the Stolen Bait,3420,3681,262,2.70103093,Water Encounters:25
+Dark water,1d9700+300,Young King Toads at the Floating Nest,3682,3943,262,2.70103093,Water Encounters:26
+Dark water,1d9700+300,Dragouls at the Drowned Jetty,3944,4172,229,2.36082474,Water Encounters:27
+Dark water,1d9700+300,Rangers Surveying the Crossing,4173,4206,34,0.35051546,Water Encounters:28
+Dark water,1d9700+300,The Refugees' Last Boat,4207,4240,34,0.35051546,Water Encounters:29
+Dark water,1d9700+300,Mare Cats Among the Willow Roots,4241,4404,164,1.69072165,Water Encounters:30
+Dark water,1d9700+300,Marlits on the Driftwood Bank,4405,4600,196,2.02061856,Water Encounters:31
+Dark water,1d9700+300,Hammer Eel,4601,4812,212,2.18556701,Water Encounters:32
+Dark water,1d9700+300,Skullan,4813,5131,319,3.28865979,Water Encounters:33
+Dark water,1d9700+300,Choking Undine,5132,5397,266,2.74226804,Water Encounters:34
+Dark water,1d9700+300,Sly River Hunter,5398,5824,427,4.40206186,Water Encounters:35
+Dark water,1d9700+300,Kanaran (Waterbank Ambush),5825,6036,212,2.18556701,Water Encounters:36
+Dark water,1d9700+300,Dragon Fly (Shoreline Hunt),6037,6355,319,3.28865979,Water Encounters:37
+Dark water,1d9700+300,The Hammer Eel's Broken Ferry Cable,6356,6704,349,3.59793814,Water Encounters:38
+Dark water,1d9700+300,Skullan at the Snagged Anchor,6705,7053,349,3.59793814,Water Encounters:39
+Dark water,1d9700+300,The Sly River Hunter's Drift Trap,7054,7402,349,3.59793814,Water Encounters:40
+Dark water,1d9700+300,Kanaran in the Flooded Willow Thicket,7403,7701,299,3.08247423,Water Encounters:41
+Dark water,1d9700+300,Dragon Fly at the Shimmering Reed Gate,7702,8050,349,3.59793814,Water Encounters:42
+Dark water,1d9700+300,The Necromage's Drowned Ledger,8051,8299,249,2.56701031,Water Encounters:43
+Dark water,1d9700+300,Ordo Magica's Unmoored Experiment,8300,8350,51,0.52577320,Water Encounters:44
+Dark water,1d9700+300,The River Witch's Offered Horn,8351,8500,150,1.54639175,Water Encounters:45
+Dark water,1d9700+300,Garoug,8501,8502,2,0.02061856,Water Encounters:46
+Dark water,1d9700+300,"King Toad, Older",8503,9004,502,5.17525773,Water Encounters:47
+Dark water,1d9700+300,The Elder King's Drowned Court,9005,9307,303,3.12371134,Water Encounters:48
+Dark water,1d9700+300,Garoug on the Ice-Broken Island,9308,9316,9,0.09278351,Water Encounters:49
+Dark water,1d9700+300,Darak at the Trampled Watering Place,9317,9468,152,1.56701031,Water Encounters:50
+Dark water,1d9700+300,Lindworm at the Silted Oxbow,9469,9620,152,1.56701031,Water Encounters:51
+Dark water,1d9700+300,Corrupted Nature,9621,9800,180,1.85567010,Water Encounters:52
+Dark water,1d9700+300,Roll twice,9801,10000,200,2.06185567,Water Encounters:53
+Mountain,1d7800+2200,The Bell Beneath the Snow,2201,2377,177,2.26923077,Mountain Encounters:3
+Mountain,1d7800+2200,Cairn of Borrowed Names,2378,2524,147,1.88461538,Mountain Encounters:4
+Mountain,1d7800+2200,Bridge of the Uncut Rope,2525,2700,176,2.25641026,Mountain Encounters:5
+Mountain,1d7800+2200,The Warm Stone in Winter,2701,2818,118,1.51282051,Mountain Encounters:6
+Mountain,1d7800+2200,The Scree That Whispers,2819,2994,176,2.25641026,Mountain Encounters:7
+Mountain,1d7800+2200,Frozen Pilgrims' Offerings,2995,3141,147,1.88461538,Mountain Encounters:8
+Mountain,1d7800+2200,The Mountain That Hums,3142,3259,118,1.51282051,Mountain Encounters:9
+Mountain,1d7800+2200,Sky-Burial Platform,3260,3377,118,1.51282051,Mountain Encounters:10
+Mountain,1d7800+2200,The Cloven Waystone,3378,3524,147,1.88461538,Mountain Encounters:11
+Mountain,1d7800+2200,The Refuge Without a Door,3525,3700,176,2.25641026,Mountain Encounters:12
+Mountain,1d7800+2200,Crystal Fly Swarms,3701,4134,434,5.56410256,Mountain Encounters:13
+Mountain,1d7800+2200,Troll Shadow Colony,4135,4150,16,0.20512821,Mountain Encounters:14
+Mountain,1d7800+2200,Desperate Prospectors,4151,4282,132,1.69230769,Mountain Encounters:15
+Mountain,1d7800+2200,Lantern Trail of Frost Lights,4283,4348,66,0.84615385,Mountain Encounters:16
+Mountain,1d7800+2200,Goblin Scavengers on the Cliff,4349,4458,110,1.41025641,Mountain Encounters:17
+Mountain,1d7800+2200,The Tollkeeper's Painted Cairns,4459,4568,110,1.41025641,Mountain Encounters:18
+Mountain,1d7800+2200,Wild Jakaars at the Windbreak,4569,4700,132,1.69230769,Mountain Encounters:19
+Mountain,1d7800+2200,Kotka Hunting Pack,4701,5572,872,11.17948718,Mountain Encounters:20
+Mountain,1d7800+2200,Snow Wraith,5573,5690,118,1.51282051,Mountain Encounters:21
+Mountain,1d7800+2200,Clan Wardens at the Ridge Gate,5691,5892,202,2.58974359,Mountain Encounters:22
+Mountain,1d7800+2200,The Missing Ranger Patrol,5893,6053,161,2.06410256,Mountain Encounters:23
+Mountain,1d7800+2200,Kotka at the Shattered Shrine,6054,6295,242,3.10256410,Mountain Encounters:24
+Mountain,1d7800+2200,Rage Troll at the Empty Goat Pen,6296,6416,121,1.55128205,Mountain Encounters:25
+Mountain,1d7800+2200,Dragouls in the Thawing Crevasse,6417,6537,121,1.55128205,Mountain Encounters:26
+Mountain,1d7800+2200,The Violing Nest on the Broken Spur,6538,6698,161,2.06410256,Mountain Encounters:27
+Mountain,1d7800+2200,Blight-Born Refuge in the Stone Hut,6699,6779,81,1.03846154,Mountain Encounters:28
+Mountain,1d7800+2200,Mare Cats at the Last Treeline,6780,6900,121,1.55128205,Mountain Encounters:29
+Mountain,1d7800+2200,Brimstone Oak,6901,6953,53,0.67948718,Mountain Encounters:30
+Mountain,1d7800+2200,Mountain Troll,6954,7206,253,3.24358974,Mountain Encounters:31
+Mountain,1d7800+2200,Rock Buck,7207,7613,407,5.21794872,Mountain Encounters:32
+Mountain,1d7800+2200,Wraith Owl,7614,7814,201,2.57692308,Mountain Encounters:33
+Mountain,1d7800+2200,Bestiaal Mountain Kin,7815,7885,71,0.91025641,Mountain Encounters:34
+Mountain,1d7800+2200,"Gobble Gnome, Rocky Ground",7886,7910,25,0.32051282,Mountain Encounters:35
+Mountain,1d7800+2200,"Ire Sylph, Exposed Pass",7911,7935,25,0.32051282,Mountain Encounters:36
+Mountain,1d7800+2200,The Mountain Troll's Stone Debt,7936,8145,210,2.69230769,Mountain Encounters:37
+Mountain,1d7800+2200,The Winged Bestiaal's Broken Banner,8146,8251,106,1.35897436,Mountain Encounters:38
+Mountain,1d7800+2200,Wraith Owl Over the Silent Camp,8252,8409,158,2.02564103,Mountain Encounters:39
+Mountain,1d7800+2200,Beamon in the Hollow of Roots,8410,8567,158,2.02564103,Mountain Encounters:40
+Mountain,1d7800+2200,Rock Buck on the Crumbling Stair,8568,8830,263,3.37179487,Mountain Encounters:41
+Mountain,1d7800+2200,The Loom Across the Ravine,8831,8936,106,1.35897436,Mountain Encounters:42
+Mountain,1d7800+2200,The Grave-Marker Necromage,8937,9042,106,1.35897436,Mountain Encounters:43
+Mountain,1d7800+2200,Guardian at the Carven Threshold,9043,9095,53,0.67948718,Mountain Encounters:44
+Mountain,1d7800+2200,The Cult's Signal Fire,9096,9200,105,1.34615385,Mountain Encounters:45
+Mountain,1d7800+2200,Stone Boar,9201,9470,270,3.46153846,Mountain Encounters:46
+Mountain,1d7800+2200,Stone Boar at the Salt Seam,9471,9616,146,1.87179487,Mountain Encounters:47
+Mountain,1d7800+2200,Hunger Wolf at the Treeline Crossing,9617,9690,74,0.94871795,Mountain Encounters:48
+Mountain,1d7800+2200,The Liege Troll's Road of Oaths,9691,9763,73,0.93589744,Mountain Encounters:49
+Mountain,1d7800+2200,The Lindworm's Fallen Stair,9764,9800,37,0.47435897,Mountain Encounters:50
+Mountain,1d7800+2200,Arch Troll of the Crownless Mountain,9801,9850,50,0.64102564,Mountain Encounters:51
+Mountain,1d7800+2200,Corrupted Nature,9851,9970,120,1.53846154,Mountain Encounters:52
+Mountain,1d7800+2200,"Roll twice, use both…",9971,10000,30,0.38461538,Mountain Encounters:53
+Underworld,1d8800+1200,The Lantern That Was Already Lit,1201,1380,180,2.04545455,Underworld Encounters:3
+Underworld,1d8800+1200,Hall of Mineral Stars,1381,1535,155,1.76136364,Underworld Encounters:4
+Underworld,1d8800+1200,The Door That Opens Inward Twice,1536,1639,104,1.18181818,Underworld Encounters:5
+Underworld,1d8800+1200,The River of Fallen Ink,1640,1768,129,1.46590909,Underworld Encounters:6
+Underworld,1d8800+1200,The Sealed Names in the Wall,1769,1871,103,1.17045455,Underworld Encounters:7
+Underworld,1d8800+1200,Breathing Chamber of the Deep,1872,2000,129,1.46590909,Underworld Encounters:8
+Underworld,1d8800+1200,Hunting Party of Goblin Warriors,2001,2502,502,5.70454545,Underworld Encounters:9
+Underworld,1d8800+1200,Goblin Refugees,2503,2552,50,0.56818182,Underworld Encounters:10
+Underworld,1d8800+1200,Troll Shadow Colony,2553,2650,98,1.11363636,Underworld Encounters:11
+Underworld,1d8800+1200,Goblin Lift-Keepers,2651,2841,191,2.17045455,Underworld Encounters:12
+Underworld,1d8800+1200,The Buried Expedition's Last Cache,2842,3000,159,1.80681818,Underworld Encounters:13
+Underworld,1d8800+1200,Cave Ray,3001,3089,89,1.01136364,Underworld Encounters:14
+Underworld,1d8800+1200,Gwann,3090,3583,494,5.61363636,Underworld Encounters:15
+Underworld,1d8800+1200,Pale Crawlers,3584,4076,493,5.60227273,Underworld Encounters:16
+Underworld,1d8800+1200,"Skullbiter, Hatchling",4077,4262,186,2.11363636,Underworld Encounters:17
+Underworld,1d8800+1200,Vearon,4263,4570,308,3.50000000,Underworld Encounters:18
+Underworld,1d8800+1200,"Death Lord, Bound Guardian",4571,4633,63,0.71590909,Underworld Encounters:19
+Underworld,1d8800+1200,"Wraith, Buried Dead",4634,4690,57,0.64772727,Underworld Encounters:20
+Underworld,1d8800+1200,Cave Rays in the Mirror Pools,4691,5021,331,3.76136364,Underworld Encounters:21
+Underworld,1d8800+1200,Pale Crawlers' Stolen Hearth,5022,5352,331,3.76136364,Underworld Encounters:22
+Underworld,1d8800+1200,The Vearon Bone Corridor,5353,5600,248,2.81818182,Underworld Encounters:23
+Underworld,1d8800+1200,Chasm Stag,5601,5778,178,2.02272727,Underworld Encounters:24
+Underworld,1d8800+1200,"Darkling, Hunter",5779,6062,284,3.22727273,Underworld Encounters:25
+Underworld,1d8800+1200,"Darkling, Leader",6063,6163,101,1.14772727,Underworld Encounters:26
+Underworld,1d8800+1200,Gobble Gnome,6164,6201,38,0.43181818,Underworld Encounters:27
+Underworld,1d8800+1200,Intruder Daemon,6202,6231,30,0.34090909,Underworld Encounters:28
+Underworld,1d8800+1200,Orahaug,6232,6479,248,2.81818182,Underworld Encounters:29
+Underworld,1d8800+1200,Raskaal,6480,6727,248,2.81818182,Underworld Encounters:30
+Underworld,1d8800+1200,Spite,6728,7080,353,4.01136364,Underworld Encounters:31
+Underworld,1d8800+1200,The Wily,7081,7187,107,1.21590909,Underworld Encounters:32
+Underworld,1d8800+1200,"Illgoblin, Arch Troll Patron",7188,7217,30,0.34090909,Underworld Encounters:33
+Underworld,1d8800+1200,"Illgoblin, Shelob Patron",7218,7257,40,0.45454545,Underworld Encounters:34
+Underworld,1d8800+1200,"Glimmer, Haunted Ruin",7258,7306,49,0.55681818,Underworld Encounters:35
+Underworld,1d8800+1200,"Nightmare, Sealed Haunt",7307,7355,49,0.55681818,Underworld Encounters:36
+Underworld,1d8800+1200,The Darkling's Braided Warning,7356,7775,420,4.77272727,Underworld Encounters:37
+Underworld,1d8800+1200,Orahaug at the Flooded Fissure,7776,8090,315,3.57954545,Underworld Encounters:38
+Underworld,1d8800+1200,The Lost Spirit's Last Route,8091,8300,210,2.38636364,Underworld Encounters:39
+Underworld,1d8800+1200,"Gwann, Slaughterer",8301,8629,329,3.73863636,Underworld Encounters:40
+Underworld,1d8800+1200,Liege Troll,8630,8761,132,1.50000000,Underworld Encounters:41
+Underworld,1d8800+1200,"Skullbiter, Crusher",8762,8958,197,2.23863636,Underworld Encounters:42
+Underworld,1d8800+1200,"World Serpent, Tunneler",8959,8993,35,0.39772727,Underworld Encounters:43
+Underworld,1d8800+1200,"Cryptwalker, Buried Guardian",8994,9047,54,0.61363636,Underworld Encounters:44
+Underworld,1d8800+1200,"Crypt Lord, Buried Court",9048,9080,33,0.37500000,Underworld Encounters:45
+Underworld,1d8800+1200,The Crusher's Nursery Gate,9081,9395,315,3.57954545,Underworld Encounters:46
+Underworld,1d8800+1200,Crypt Lord's Unanswered Petition,9396,9500,105,1.19318182,Underworld Encounters:47
+Underworld,1d8800+1200,Arch Troll,9501,9571,71,0.80681818,Underworld Encounters:48
+Underworld,1d8800+1200,"Skullbiter, Queen",9572,9684,113,1.28409091,Underworld Encounters:49
+Underworld,1d8800+1200,"World Serpent, Wallower",9685,9695,11,0.12500000,Underworld Encounters:50
+Underworld,1d8800+1200,Arch Troll and the Broken Seal,9696,9800,105,1.19318182,Underworld Encounters:51
+Underworld,1d8800+1200,Corrupted Nature,9801,9950,150,1.70454545,Underworld Encounters:52
+Underworld,1d8800+1200,"Roll twice, use both…",9951,10000,50,0.56818182,Underworld Encounters:53
 Ruins,1d100,Razed and empty structures,1,1,1,1.00000000,Ruins:2
 Ruins,1d100,Rune-covered obelisk,2,2,1,1.00000000,Ruins:3
 Ruins,1d100,Destroyed library,3,3,1,1.00000000,Ruins:4
