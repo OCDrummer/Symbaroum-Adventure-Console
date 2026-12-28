@@ -1,29 +1,35 @@
-Symbaroum Adventure & Encounter Consoles
-Integrated GM tools for Symbaroum 1e and Foundry VTT v13
-The Symbaroum Adventure Console and Symbaroum Encounter Console are complementary modules designed to streamline game preparation, automate complex game mechanics, reduce administrative overhead, and provide Game Masters with more time to focus on storytelling and player engagement.
+# Symbaroum Adventure & Encounter Consoles
 
-Both modules embrace the atmosphere and mechanics of Symbaroum while providing extensive content, configurable automation, integrated Foundry functionality, and compact, interactive interfaces. They can be used independently or together to provide a more comprehensive campaign management experience.
-1. Symbaroum Adventure Console
-The Adventure Console provides a centralized environment for managing travel, wilderness exploration, expeditions, ruin exploration, discoveries, corruption, and character conditions. It combines automated game mechanics with extensive content libraries while allowing the GM to retain control over how events unfold.
-Core capabilities
-Travel and expedition management
+### Integrated GM tools for Symbaroum 1e and Foundry VTT v13
+
+The **Symbaroum Adventure Console** and **Symbaroum Encounter Console** are complementary modules designed to streamline game preparation, automate complex game mechanics, reduce administrative overhead, and provide Game Masters with more time to focus on storytelling and player engagement. Both can operate independently or together.
+
+## 1. Symbaroum Adventure Console
+
+The Adventure Console provides a centralized environment for travel, wilderness exploration, expeditions, ruins, discoveries, corruption and character conditions.
+
+### Core capabilities
+
+**Travel and expedition management**
 - Automated daily travel and exploration sequences.
 - Orientation tests with modifiers, character selection and GM overrides.
 - Regional encounter probabilities and automated encounter generation.
 - Misfortunes, environmental hazards and vengeful terrain.
-- Support for Bright, Wild and Dark Davokar, Ambria, mountains, waterways and the underworld.
+- Bright, Wild and Dark Davokar, Ambria, mountains, waterways and the underworld.
 - Expedition day tracking and historical activity logs.
 - Individual event resolution or full-day automation.
-Ruin exploration and discoveries
+
+**Ruin exploration and discoveries**
 - Extensive library of ruins and exploration sites.
 - Automated character search and stationary exploration checks.
-- Tracking of maximum discoveries and remaining finds at individual sites.
+- Tracking of maximum discoveries and remaining finds.
 - Support for sparse exploration sites.
-- Extensive libraries of discoverable content, including curiosities, mystical treasures, artifacts, books and debris.
+- Curiosities, mystical treasures, artifacts, books and debris.
 - Illustrated discoveries with descriptions, mechanical effects and GM guidance.
-Character conditions and corruption
+
+**Character conditions and corruption**
 - Centralized party management.
-- Management of diseases, poisons, infestations and other persistent conditions.
+- Diseases, poisons, infestations and persistent conditions.
 - Automated daily attribute and Toughness adjustments.
 - Fixed-value and dice-based effects.
 - Optional resistance tests and character sheet integration.
@@ -31,40 +37,172 @@ Character conditions and corruption
 - Visual corruption tracking and threshold warnings.
 - Stigma assignment, management and removal.
 - Abomination transformation guidance and notifications.
-Foundry integration and GM tools
+
+**Foundry integration and GM tools**
 - Interactive chat cards with expandable details.
 - Actor and item linking with drag-and-drop functionality.
-- Controlled item revelation and distribution.
+- Controlled item revelation, distribution and identification.
 - Player item requests and GM approval workflows.
 - Direct access to content libraries and rollable tables.
 - Actor-link auditing and management.
 - Configurable automation and persistent settings.
 - Integrated journals, illustrated content and user documentation.
-Extensive ready-to-use content
+
+### Extensive ready-to-use content
 
 The Adventure Console includes hundreds of original and adapted content entries, packaged as native Foundry documents.
-2,228
-Roll table results
 
-608
-Discoverable items
+| **2,228** | **608** | **1,949** |
+| :---: | :---: | :---: |
+| Roll table results | Discoverable items | Journal pages |
+| **44** | **68** | **50** |
+| Native roll tables | Illustrated stigmas | Original abomination transformations |
 
-1,949
-Journal pages
+[GitHub Repository](https://github.com/OCDrummer/Symbaroum-Adventure-Console) · [GM User Guide and Wiki](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki)
 
-44
-Native roll tables
+---
 
-68
-Illustrated stigmas
+## 2. Symbaroum Encounter Console
 
-50
-Original abomination transformations
+The Encounter Console provides a structured environment for creating, importing, managing and running extended encounters featuring narrative developments, challenges, combat, exploration, meaningful decisions and rewards. It functions as both an encounter management tool and an expandable library of ready-to-run adventures.
 
+### Core capabilities
 
+**Extended encounter library**
+- Searchable library of ready-to-run extended encounters.
+- Filtering by region, habitat, challenge level and encounter status.
+- Combat, investigation, social interaction, exploration and other classifications.
+- Random encounter selection based on current filters.
+- Encounter previews, illustrations, background information and GM guidance.
+- Three bundled original encounters and 40 additional encounters in a separate collection.
 
+**Encounter execution and management**
+- Structured, multi-phase narrative encounters.
+- Phase-specific read-aloud text and private GM guidance.
+- Flexible, nonlinear progression between narrative phases.
+- Encounter and phase-specific objectives.
+- Manual and automated event triggers.
+- Configurable counters, timers and deadlines.
+- Combat-round, elapsed-time and expedition-day triggers.
+- Phase-specific actors, creatures, items, powers, roll tables and handouts.
+- Private GM notes and encounter outcomes.
+- Suspend, resume, complete, abandon and replay encounters.
 
-# Symbaroum Adventure Console
+**Combat and Foundry integration**
+- Native Foundry actors and creature statistics.
+- Drag-and-drop actors directly onto the scene.
+- Linked character sheets, abilities, items and journals.
+- Contextual roll tables and randomized discoveries.
+- Party-size scaling support.
+- Foundry combat-round tracking.
+- Interactive GM chat cards that update as encounters progress.
+- Separate player-facing narration and discovery cards.
+
+**Treasure, rewards and item management**
+- Phase-specific rewards and recoverable treasures.
+- Private GM revelation of discovered items.
+- Player item requests and GM approval.
+- Direct assignment and distribution of rewards.
+- Quantity tracking and independent encounter reward ledgers.
+- Identification of previously unidentified mystical treasures and artifacts.
+- Protection against premature disclosure of hidden items and encounter information.
+
+**Encounter creation, customization and sharing**
+- Integrated JSON-based encounter editor.
+- Standard Extended Encounter Format (SEEF).
+- Creation, modification and duplication of encounters.
+- Validation and preview before installation.
+- Import and export of individual encounters or portable ZIP packages.
+- Bulk import of encounter collections.
+- Installation of associated actors, items, journals, roll tables and artwork.
+- Creation templates for developing encounters manually or with external AI tools.
+- No live AI dependency, subscriptions or API keys required.
+
+**History and administration**
+- Persistent encounter progress and history.
+- Tracking of active, available, suspended, completed and abandoned encounters.
+- Archived encounter records.
+- Content installation, repair and maintenance tools.
+- Configurable GM preferences.
+- Illustrated GM handbook with practical walkthroughs.
+
+| **43** | **3** | **40** |
+| :---: | :---: | :---: |
+| Original extended encounters | Bundled encounters | Additional encounters |
+
+[GitHub Repository](https://github.com/OCDrummer/Symbaroum-Encounter-Console) · [GM User Guide and Wiki](https://github.com/OCDrummer/Symbaroum-Encounter-Console/wiki)
+
+---
+
+## 3. Integrated module experience
+
+Although both modules operate independently, connecting them creates a unified environment for managing wilderness adventures and extended narrative encounters.
+
+```mermaid
+flowchart TD
+    A["<b>ADVENTURE CONSOLE</b><br/>Travel • Exploration • Discoveries<br/>Conditions • Corruption • Misfortunes<br/>Party and Expedition Management"]
+    B["<b>SYNCHRONIZED CONTEXT</b><br/>Party • Region • Habitat • Expedition Day"]
+    C["<b>ENCOUNTER CONSOLE</b><br/>Extended Encounters • Narrative Phases<br/>Objectives • Events • Actors • Rewards<br/>Encounter Creation and Management"]
+    A --> B --> C
+    style A fill:#dce9df,stroke:#678e70,color:#172b1c
+    style B fill:#eeeeee,stroke:#888888,stroke-dasharray:4 3,color:#222222
+    style C fill:#f2e6d1,stroke:#b08b50,color:#382b17
+```
+
+### Integration capabilities
+
+- Synchronized party roster and expedition context.
+- Shared region and habitat information.
+- Synchronized expedition-day progression.
+- Context-sensitive extended encounter selection.
+- Expedition-driven encounter deadlines and events.
+- Background synchronization even when console windows are closed.
+- Independent encounter progress and reward tracking.
+- Consistent GM and player chat-card experiences.
+- Optional integration through a single configuration setting.
+
+### At a glance
+
+| Capability | Adventure Console | Encounter Console |
+|---|:---:|:---:|
+| Wilderness travel | ✓ | — |
+| Random encounters | ✓ | ✓ |
+| Extended narrative encounters | — | ✓ |
+| Ruin exploration | ✓ | — |
+| Treasure generation | ✓ | Contextual |
+| Item recovery and distribution | ✓ | ✓ |
+| Item identification | ✓ | ✓ |
+| Disease and condition automation | ✓ | — |
+| Corruption management | ✓ | — |
+| Stigma and abomination management | ✓ | — |
+| Narrative phase management | — | ✓ |
+| Objectives and event triggers | — | ✓ |
+| Encounter creation and editing | — | ✓ |
+| Portable encounter packages | — | ✓ |
+| Interactive chat cards | ✓ | ✓ |
+| Native Foundry documents | ✓ | ✓ |
+| Persistent history | ✓ | ✓ |
+| Standalone operation | ✓ | ✓ |
+| Illustrated documentation | ✓ | ✓ |
+
+## 4. Benefits for Game Masters
+
+- **Less preparation:** Extensive libraries of ready-to-use encounters, discoveries and game content.
+- **Less administration:** Automation of repetitive mechanics, calculations and tracking.
+- **Smoother gameplay:** Immediate access to relevant information without constantly consulting rulebooks.
+- **Greater immersion:** Illustrated discoveries, atmospheric narration and detailed encounters.
+- **Greater GM control:** Configurable automation, manual overrides and protected GM information.
+- **Greater replayability:** Randomized content, flexible narrative progression and expandable encounter libraries.
+- **Extensibility:** Original content, customized encounters and community-created encounter packages.
+- **Persistent campaign continuity:** Retained expedition information, character conditions, encounter progress and historical records.
+
+**The Adventure Console manages the journey. The Encounter Console brings the stories along that journey to life.**
+
+Both are unofficial, complementary tools designed specifically for Symbaroum 1e and Foundry VTT v13.
+
+---
+
+## Symbaroum Adventure Console — Installation and reference
 
 An unofficial GM module for Symbaroum TTRPG on Foundry Virtual Tabletop. The console brings regional travel, encounters, ruin discovery, excavation and treasure generation into a single workflow and provides native roll tables, illustrated player-facing finds, and reference journals for the GM. The module includes hundreds of new Curiosities, Mystical Treasures, Artifacts, Encounters, and more.
 
@@ -73,53 +211,6 @@ The compact user interface enables the GM to manage Travel, Encounters, Enemies,
 ## Unidentified finds
 
 Discover, share, distribute and identify every associated mystical treasure or artifact using its ordinary counterpart. Identification is independent per physical Item, with a private GM approval and native Symbaroum Item replacement. See the [illustrated identification walkthrough](wiki/Item-Recovery-and-Distribution.md).
-
-## Adventure Console — Core capabilities
-
-The Adventure Console manages the journey: travel, exploration, discoveries and ongoing character conditions.
-
-- **Travel and expeditions:** Daily travel workflows, orientation tests, regional encounter generation, misfortunes, vengeful terrain, GM overrides and expedition history.
-- **Exploration:** Ruin discovery, saved sites, character searches, stationary checks, sparse sites and remaining-find limits.
-- **Discoveries:** Illustrated curiosities, mystical treasures, artifacts, books and debris; native roll tables and reference journals.
-- **Conditions:** Diseases, poisons and infestations; immediate and daily effects; fixed or dice-based attribute and Toughness changes; optional resistance tests and sheet integration.
-- **Corruption:** Temporary and permanent corruption, visual threshold tracking, warnings, stigma management and abomination transformations.
-- **Item recovery:** Protected revelation, player claims, GM approval, assignment, quantity tracking, undo of intact assignments and individual item identification.
-- **GM tools:** Centralized party roster, direct table access, actor-link auditing, drag-and-drop links, interactive chat cards, persistent preferences and archived history.
-- **Content:** The documented catalog includes 2,228 table results, 608 native find items, 1,949 journal pages, 44 roll tables, 68 illustrated stigmas and 50 original abomination transformations.
-
-## Encounter Console — Core capabilities
-
-The Encounter Console brings the stories along the journey to life: create, import, select and run extended narrative encounters.
-
-- **Encounter library:** Search, preview and filter by region, habitat, challenge and status; randomly select eligible encounters without automatically starting them.
-- **Narrative management:** Flexible multi-phase progression, read-aloud narration, private GM guidance, objectives, notes, outcomes and phase-specific resources.
-- **Events and mechanics:** Manual and configured automatic triggers, counters, deadlines, local elapsed minutes, linked combat rounds and expedition-day thresholds. Mechanical consequences remain GM-adjudicated.
-- **Foundry integration:** Linked native actors, items, powers, journals and roll tables; drag actors onto scenes; contextual discoveries and interactive private GM cards with separate player-facing narration.
-- **Rewards:** Protected item revelation, claims, approval, assignment, quantity tracking, independent reward ledgers and individual identification.
-- **Creation and sharing:** JSON-based editor, Standard Extended Encounter Format (SEEF), validation, preview, duplication, JSON and portable ZIP import/export, bulk imports and artwork installation.
-- **Continuity:** Suspend, resume, complete, abandon or replay encounters; persistent progress, history, archives and maintenance tools.
-- **Content:** Three bundled original encounters and 40 additional original encounters in the separate collection, for 43 in total.
-- **Independent operation:** No live AI dependency, accounts or API keys required.
-
-## Using both modules together
-
-Both unofficial modules support Symbaroum 1e on Foundry VTT v13 and work independently. Optional integration synchronizes the party roster, region, habitat and expedition day, even when the console windows are closed. The Encounter Console can filter its library using current expedition context and evaluate eligible day-based deadlines as the Adventure Console advances time. Encounter progress and reward ledgers remain independent.
-
-| Capability | Adventure Console | Encounter Console |
-|---|---|---|
-| Travel, ruins and wilderness exploration | Yes | — |
-| Random encounter selection | Yes | Yes |
-| Extended narrative phases and objectives | — | Yes |
-| Treasure and item recovery | Yes | Contextual rewards |
-| Conditions and corruption automation | Yes | — |
-| Encounter authoring and portable packages | — | Yes |
-| Protected item distribution and identification | Yes | Yes |
-| Native Foundry documents, chat cards and history | Yes | Yes |
-
-Together, the modules reduce preparation and administrative overhead, support atmospheric storytelling, preserve GM control and provide expandable content libraries and persistent campaign continuity.
-
-- [Adventure Console repository](https://github.com/OCDrummer/Symbaroum-Adventure-Console) · [Adventure Console wiki](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki)
-- [Encounter Console repository](https://github.com/OCDrummer/Symbaroum-Encounter-Console) · [Encounter Console wiki](https://github.com/OCDrummer/Symbaroum-Encounter-Console/wiki)
 
 ## Download statistics
 
