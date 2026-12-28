@@ -1,0 +1,24 @@
+name: Promote identification candidate
+on:
+  push:
+    branches: [identification-redesign]
+permissions:
+  contents: write
+jobs:
+  promote:
+    if: contains(github.event.head_commit.message, '[promote-live-candidate]')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Confirm candidate and promote exact release
+        run: |
+          set -euo pipefail
+          tag=v1.1.32-rc.1
+          gh release view "$tag" --json tagName,isDraft,isPrerelease,assets
+          gh release download "$tag" --pattern module.json --dir /tmp/candidate
+          python -c 'import json; assert json.load(open("/tmp/candidate/module.json"))["version"] == "1.1.32-rc.1"'
+          gh release edit "$tag" --draft=false --prerelease=false --latest=true --title 'Adventure Console 1.1.32-rc.1 — Live identification candidate' --notes 'Live release candidate made available through the normal Foundry module update path at the GM’s request. Binary identification and new GM walkthroughs are included. Live multiplayer verification is pending; use a backed-up test world. Artwork and association worksheet expansion remain under review.'
+          test "$(gh release view "$tag" --json isPrerelease --jq .isPrerelease)" = false
+          test "$(gh release view --json tagName --jq .tagName)" = "$tag"
