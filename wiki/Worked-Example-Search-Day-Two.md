@@ -73,6 +73,6 @@ To perform a separate stationary check, select the participating PC or GM target
 
 ![Independent manual Stationary Discreet test successfully rolled against target 12](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_10_Manual_Stationary_Test.png)
 
-**Chat 10.** MANUAL STATIONARY DISCREET — SUCCESS appears on the green header; Boru passes with a roll of 7 against Discreet 12. A failed manual test triggers an Encounter Check with the Manual Stationary Discreet Test context, regardless of the current search day. If an encounter occurs, its card includes an optional Suggested Scenario.
+**Chat 10.** MANUAL STATIONARY DISCREET — SUCCESS appears on the green header; Boru passes with a roll of 7 against Discreet 12. A failed manual test guarantees an encounter with the Manual Stationary Discreet Test context, regardless of the current search day. If an encounter occurs, its card includes an optional Suggested Scenario.
 
 

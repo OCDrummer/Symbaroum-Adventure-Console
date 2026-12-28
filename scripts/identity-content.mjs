@@ -1,3 +1,4 @@
+import {pairedValueRolls} from "./value-rolls.mjs";
 import {recovery,itemSettingsHTML,bindItemSettings} from "./recovery.mjs";
 import {escIdentity as esc} from "./identity-model.mjs";
 const ID="symbaroum-adventure-console";
@@ -11,7 +12,7 @@ export async function identityCatalog(){
  })).then(([a,h,s])=>({entries:a.entries,legacy:h.entries,items:s.items}));
 }
 function assertPrivate(d){if(!d?.ownership||Object.entries(d.ownership).some(([k,v])=>v>0&&(k==="default"||!game.users.get(k)?.isGM)))throw Error("Identity source is shared: "+d?.name);return d;}
-const plain=(name,desc,cost)=>'<p>'+esc(desc)+'</p><p><b>Estimated value (thaler):</b> '+esc(cost)+'</p>';
+const plain=(name,desc,cost)=>pairedValueRolls('<p>'+esc(desc)+'</p><p><b>Estimated value (thaler):</b> '+esc(cost)+'</p>');
 function nativePlain(type,src,cost,desc){
  const sys={state:"other",number:1,isArtifact:false,power:{},cost:String(cost),description:desc};
  if(type==="weapon")Object.assign(sys,{reference:src.reference??"short",baseDamage:({"short":"1d6","1handed":"1d8","long":"1d8","heavy":"1d10","thrown":"1d6","shield":"1d4","ranged":"1d8","unarmed":"1d4"})[src.reference]??"1d6",bonusDamage:"",attribute:"accurate",qualities:{}});
@@ -57,3 +58,4 @@ export async function installIdentityContent(){
 export function identityToolsHTML(){return "";}
 export function bindIdentityTools(){}
 export function registerIdentityContent(){}
+

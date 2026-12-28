@@ -19,3 +19,4 @@
 For example, a site has 6 finds left of 8. Enter 2 next to Add Finds. The green preview shows 8/10 left. Click **+ Apply** to add those finds. Nothing changes until you apply. Use **Correct Maximum Finds** instead to correct an earlier cap, preserving recovered finds.
 
 See [Ruins and Excavation](Ruins-and-Excavation) and [Search Day Two](Worked-Example-Search-Day-Two).
+

@@ -1,3 +1,5 @@
+import {initializeCurrency} from "./currency.mjs";
+import {migratePrivateRecords} from "./private-records.mjs";
 import {registerNativeDeathSync} from "./death-sync.mjs";
 import {installStigmaItems,registerStigmaItems} from "./stigma-items.mjs";
 import {registerIdentityContent,installIdentityContent} from "./identity-content.mjs";
@@ -14,7 +16,7 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = globalThis.game?.modules?.get(ID)?.version || "1.1.33";
+const VERSION = globalThis.game?.modules?.get(ID)?.version || "1.1.34";
 let catalogPromise, artworkCatalogPromise, consolePoolCatalog, consolePools, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false,sessionReady=false,findIndex;
 
 function flags(values) { return {[ID]: values}; }
@@ -430,6 +432,22 @@ async function ensureLaunchers() {
   await ensureMacro(mf,"installMacro","Symbaroum — Install Missing Content",`await game.modules.get("${ID}").api.install();`);
   return mf;
 }
+
+async function migrateHabitatTables(d){
+ const retired=new Set(["Bright Davokar Encounters:2","Wild Davokar Encounters:2","Dark Davokar Encounters:2","Water Encounters:2","Mountain Encounters:2","Underworld Encounters:2"]);
+ for(const t of game.tables){
+   const key=flag(t,"pool"),g=d.encounterOccurrence?.[key];if(!g||flag(t,"kind")!=="table")continue;
+   const obsolete=Array.from(t.results).filter(r=>flag(r,"kind")==="result"&&retired.has(flag(r,"cardId")));
+   if(obsolete.length)await t.deleteEmbeddedDocuments("TableResult",obsolete.map(r=>r.id));
+   if(obsolete.length||t.formula==="1d"+g.sides)await t.update({formula:formula(d.pools[key])});
+ }
+ for(const j of game.journal){
+   if(flag(j,"kind")!=="journal")continue;
+   const obsolete=Array.from(j.pages).filter(p=>flag(p,"kind")==="page"&&retired.has(flag(p,"cardId")));
+   if(obsolete.length)await j.deleteEmbeddedDocuments("JournalEntryPage",obsolete.map(p=>p.id));
+ }
+}
+
 async function performInstall({automatic=false}={}) {
   gmOnly();
   if(artworkAudit)await artworkAudit;
@@ -438,6 +456,7 @@ async function performInstall({automatic=false}={}) {
   artworkSynced=false;
   const mf=await ensureLaunchers();
   const d=await catalogWithArtwork();
+  await migrateHabitatTables(d);await migratePrivateRecords();
   notify("Creating fresh Symbaroum journals. Please leave Foundry open until installation completes.");
   const jf=await folder("JournalEntry"), tf=await folder("RollTable");
   for(const [sheet,ids] of Object.entries(d.sheets)) {
@@ -583,6 +602,7 @@ function automaticInstall() {
         // Create the launchers even if catalog loading is interrupted.
         await ensureLaunchers();
         const d=await catalog();
+        if(old!==VERSION){await migrateHabitatTables(d);await migratePrivateRecords();}
         if(!old || missingContent(d)){
           notify(`${LABEL}: Installing or completing world content automatically…`);
           const installed=await install({confirmed:true,automatic:true});sessionReady=!!installed;return installed;
@@ -631,8 +651,9 @@ Hooks.once("init",()=>{
   game.settings.register(ID,"installedVersion",{name:"Installed content version",scope:"world",config:false,type:String,default:""});
 });
 Hooks.on("renderChatMessageHTML",(_message,html)=>{if(game.user.isGM)activateChatItemDrag(ID,html);activateChatActorDrag(html);activateScaledQuantityRolls(ID,_message,html);
- if(!game.user.isGM)return;
  const root=html?.[0]??html;
+ for(const el of root?.querySelectorAll?.("[data-ac-actor]")??[]){el.addEventListener("click",async e=>{e.preventDefault();e.stopPropagation();const a=await fromUuid(el.dataset.acActor);if(a&&(game.user.isGM||a.testUserPermission(game.user,"OWNER")))a.sheet?.render(true);});}
+ if(!game.user.isGM)return;
  if(_message.author?.isGM)for(const el of root?.querySelectorAll?.("[data-ac-reveal]")??[]){
    el.addEventListener("click",async e=>{e.preventDefault();e.stopPropagation();try{
      findIndex??=itemIndex(ID);const item=findIndex.get(el.dataset.acReveal);
@@ -641,7 +662,7 @@ Hooks.on("renderChatMessageHTML",(_message,html)=>{if(game.user.isGM)activateCha
      await recovery.reveal(ID,{key:_message.id+":"+el.dataset.acReveal+":"+Array.from(root.querySelectorAll("[data-ac-reveal]")).indexOf(el),uuid:item.uuid,quantity:1,context:el.dataset.context,discoverer:actor?.name||""});
    }catch(error){ui.notifications.warn(error.message);}});
  }
- for(const el of root?.querySelectorAll?.("[data-ac-actor]")??[]){el.addEventListener("click",e=>{e.preventDefault();game.actors.get(el.dataset.acActor?.replace(/^Actor\./,""))?.sheet?.render(true);});}
+
  for(const el of root?.querySelectorAll?.("[data-ac-card]")??[]){el.addEventListener("click",async e=>{e.preventDefault();try{const p=await pageFor(el.dataset.acCard);p?.parent?.sheet?.render(true,{pageId:p.id});}catch(error){ui.notifications.error(error.message);}});}
  for(const el of root?.querySelectorAll?.("[data-ac-stigma],[data-ac-stigma-choice],[data-ac-transform]")??[]){
    el.addEventListener("click",async e=>{e.preventDefault();try{const {handleV38ChatAction}=await import("./console.mjs");await handleV38ChatAction({suggestion:el.dataset.acStigma??el.dataset.acStigmaChoice,choose:!!el.dataset.acStigmaChoice,card:el.dataset.acCard,transform:el.dataset.acTransform});}catch(error){ui.notifications.error(error.message);}});
@@ -650,13 +671,15 @@ Hooks.on("renderChatMessageHTML",(_message,html)=>{if(game.user.isGM)activateCha
 for(const kind of ["JournalEntry","JournalEntryPage","RollTable","TableResult","Macro","Item"]){
   Hooks.on("delete"+kind,doc=>{if(!(kind==="Item"&&doc?.parent)&&(doc?.getFlag?.(ID,"kind")||doc?.getFlag?.(ID,"cardId"))){sessionReady=false;pages=tables=findIndex=undefined;}});
 }
+for(const hook of ["renderItemSheet","renderItemSheetV2"])Hooks.on(hook,(app,html)=>{const item=app.item??app.document??app.object;if(!item?.getFlag?.(ID,"symbaroumRecoveryV1")?.appraised)return;const root=html?.querySelector?html:html?.[0],field=root?.querySelector("[name=\"system.cost\"]");if(field&&!field.parentElement.querySelector("[data-cost-each]")){const span=document.createElement("span");span.dataset.costEach="1";span.textContent="each";span.style.marginLeft="4px";field.after(span);}});
 for(const event of ["createItem","updateItem"])Hooks.on(event,doc=>{if(!doc?.parent&&doc?.getFlag?.(ID,"kind")==="findItem")findIndex=undefined;});
+Hooks.on("createActor",a=>initializeCurrency(a));
 for(const event of ["createActor","deleteActor"])Hooks.on(event,invalidateEncounterActors);
 Hooks.on("updateActor",(_actor,changes)=>{if(changes&&"name" in changes)invalidateEncounterActors();});
 Hooks.once("ready",async()=>{
   invalidateEncounterActors();
   sessionReady=false;findIndex=undefined;
   game.modules.get(ID).api={install,importItems,launch,pageFor,tableFor,getPoolsForConsole,getCorruptionCatalog,getCardForConsole,getItemLinkForCard,syncIdentificationCorruption:async(effect,open)=>(await import("./console.mjs")).syncIdentificationCorruption(effect,open),placeItemLinkInHeader,linkEncounterActors,countEncounterActorMatches,getEncounterActorRevision,decorateEncounterScaling,scalingConfig,openActorAudit,actorAuditStatus};
-  await automaticInstall();
+  await automaticInstall();await initializeCurrency();
 });
 

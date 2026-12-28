@@ -20,7 +20,7 @@ This module has been tested on Foundry V13.
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.33**
+**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.34**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 
@@ -32,7 +32,7 @@ Alternatively, download the ZIP from [Releases](https://github.com/OCDrummer/Sym
 
 Back up your world, enable **Symbaroum — Adventure Console**, and open the world as GM. World content installs automatically; no installer macro or confirmation is required. Wait for the completion notification. Interrupted installations retry automatically and resume on the next GM load. Run the macro of the same name from the Macro Directory or hotbar. Click the same macro again to close the console, and again to reopen it with its saved preferences. The toggle waits for active operations to complete. The GM User Guide is in the module's journal folder.
 
-## Version 1.1.33 (Package v50)
+## Version 1.1.34 (Package v51)
 
 Stable update for installations of 1.1.32-rc.1. All console features and illustrated GM workflows from Package v49 are retained.
 
@@ -75,9 +75,9 @@ See the [Wiki](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki) fo
 | Contents | Count |
 |---|---:|
 | Journal entries | 34 |
-| Journal pages | 1,949 |
+| Journal pages | 1,943 |
 | Native roll tables | 44 |
-| Table results | 2,228 |
+| Table results | 2,220 |
 | Native find Items | 608 |
 | Bundled find artwork | 186 |
 | GM guide pages | 13 |
@@ -92,3 +92,8 @@ The guide includes probability references, excavation examples, interface exampl
 
 Package v42 adds the standalone **Actor Link Audit**, unified Discovered Ruins, shared region/habitat controls, consistent expedition time terminology, and explicit GM correction of accidental abomination transformations. See the [GM Tools handbook](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/GM-Tools), [Actor Link Audit](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/Actor-Link-Audit) and [Understanding Time and Day Counters](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/Understanding-Time-and-Day-Counters).
 
+
+
+### Version 1.1.34
+
+Encounter occurrence is separate from scene selection; stationary failures guarantee an encounter. See the illustrated GM handbook for compact recovery/claim and identification cards, partial retrieval, native currency, item appraisals, and saved chat-card display states. Existing content is migrated automatically without requiring an uninstall.

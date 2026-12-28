@@ -6,18 +6,18 @@ const scope=()=>globalThis.game?.modules?.get("symbaroum-adventure-console")?.ac
 const storageKey=()=>KEY+":"+game.world?.id+":"+game.user?.id;
 const shared=globalThis[Symbol.for("symbaroum.cards.preferences")]??={cache:null,queue:Promise.resolve()};
 export function cardPreferences(){
- if(shared.cache)return shared.cache;
+ if(shared.cache&&shared.key===storageKey())return shared.cache;shared.key=storageKey();
  let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey())||"{}");}catch{}
  const user=globalThis.game?.user?.getFlag?.(scope(),KEY)||{};
- return shared.cache={remember:true,expanded:true,hidePrivateRolls:true,states:{},instances:{},defaults:{},...saved,...user};
+ return shared.cache={remember:true,expanded:true,hidePrivateRolls:true,rollDetailsExpanded:false,states:{},instances:{},defaults:{},...user,...saved};
 }
-function save(p){shared.cache=p;try{localStorage.setItem(storageKey(),JSON.stringify(p));}catch{}if(globalThis.game?.user?.isGM&&game.user?.setFlag)shared.queue=shared.queue.catch(()=>{}).then(()=>game.user.setFlag(scope(),KEY,p));}
+function save(p){shared.cache=p;try{localStorage.setItem(storageKey(),JSON.stringify(p));}catch{}if(globalThis.game?.user?.setFlag){const u=game.user,ns=scope();shared.queue=shared.queue.catch(()=>{}).then(()=>u.setFlag(ns,KEY,p)).catch(()=>{});}}
 const k=(type,section)=>type+"|"+section;
 export function openState(type,section,instance=null){
- const p=cardPreferences(),key=k(type,section);return (p.remember&&instance?p.instances?.[instance]?.open:undefined)??(p.remember?p.states[key]:undefined)??p.defaults[key]??p.defaults[k(type,"*")]??p.expanded;
+ const p=cardPreferences(),key=k(type,section);return (p.remember&&instance?p.instances?.[instance]?.open:undefined)??(p.remember?p.states[key]:undefined)??p.defaults[key]??p.defaults[k(type,"*")]??(section==="Roll details"?p.rollDetailsExpanded:p.expanded);
 }
 export function cardSection(type,section,title,body,style=""){
- if(!body)return "";return '<details data-sym-card="'+escapeHTML(type)+'" data-sym-section="'+escapeHTML(section)+'" open style="margin:2px 0;'+style+'"><summary style="cursor:pointer;font-weight:600;padding:3px 4px;overflow-wrap:anywhere">'+title+'</summary><div style="padding:3px 4px;overflow-wrap:anywhere">'+body+'</div></details>';
+ if(!body)return "";return '<details data-sym-card="'+escapeHTML(type)+'" data-sym-section="'+escapeHTML(section)+'"'+(section==="Roll details"?"":" open")+' style="margin:2px 0;'+style+'"><summary style="cursor:pointer;font-weight:600;padding:3px 4px;overflow-wrap:anywhere">'+title+'</summary><div style="padding:3px 4px;overflow-wrap:anywhere">'+body+'</div></details>';
 }
 const dayTheme={"Travel Start":["#315a40","#315a40","fa-sun"],"Travel End":["#315a40","#315a40","fa-moon"],"Search Start":["#705239","#705239","fa-magnifying-glass"],"Search End":["#435b53","#779082","fa-flag-checkered"],"Downtime Start":["#745d38","#b39561","fa-campground"],"Downtime":["#485b68","#8193a0","fa-moon"]};
 export function compactCard(type,title,body,{color="#594d38",badge="",always="",art="",titleHTML=""}={}){
@@ -34,7 +34,7 @@ export function consolePrivateRolls(content,rolls){
  if(!list.length)return {content};
  if(!cardPreferences().hidePrivateRolls)return {content,rolls:list};
  const detail=list.map(r=>escapeHTML(r.formula??'Roll')+' = '+escapeHTML(r.total??'—')).join(' · ');
- return {content:content+cardSection("Result","Roll details","Roll details",detail)};
+ return {content:content+cardSection("Result","Roll details","Roll Details",detail)};
 }
 export function cardArtwork(type,img){return img?cardSection(type,"art","Artwork",'<img src="'+escapeHTML(img)+'" alt="" loading="lazy" style="width:100%;max-height:220px;object-fit:cover">'):"";}
 const controls='button,input,select,textarea,[data-ac-reveal],[data-recovery-controls]';
@@ -59,39 +59,56 @@ export function decorateCardHTML(html,type="Result"){
  return template.innerHTML;
 }
 let updating=false;
-function applyStates(root=document){if(!globalThis.game?.user?.isGM)return;updating=true;try{for(const d of root.querySelectorAll?.("details[data-sym-card]")||[]){d.open=openState(d.dataset.symCard,d.dataset.symSection,d.dataset.symInstance);}}finally{updating=false;}}
+function applyStates(root=document){if(!globalThis.game?.user)return;updating=true;try{for(const d of root.querySelectorAll?.("details[data-sym-card]")||[]){d.open=openState(d.dataset.symCard,d.dataset.symSection,d.dataset.symInstance);}}finally{updating=false;}}
 export function bindCards(root,messageId=null){
- if(!globalThis.game?.user?.isGM||!root?.querySelectorAll)return;
- const details=[...root.querySelectorAll("details[data-sym-card]")];
- for(const [i,d] of details.entries())if(messageId)d.dataset.symInstance=messageId+":"+i+":"+k(d.dataset.symCard,d.dataset.symSection);
- applyStates(root);
- for(const d of details){
+ if(!globalThis.game?.user||!root?.querySelectorAll)return;
+ const managed=root.querySelector("[data-sym-card],[data-recovery-root],[data-sym-root],[data-ac-card]");
+ if(!managed)return;
+ // Legacy and dynamically inserted sections use the same independent state keys.
+ const occurrences=new Map();
+ const content=root.querySelector(".message-content")??root;
+ const native=[...root.querySelectorAll(".dice-roll")].filter(el=>!el.closest("details")&&!el.closest("[data-native-roll-footer]"));
+ if(native.length){
+  const footer=document.createElement("details");footer.dataset.symCard="Result";footer.dataset.symSection="Roll details";footer.dataset.nativeRollFooter="1";const summary=document.createElement("summary");summary.textContent="Roll Details";footer.append(summary);for(const el of native)footer.append(el);content.append(footer);
+ }
+ for(const [i,d] of [...root.querySelectorAll("details")].entries()){
+  const summary=d.querySelector(":scope > summary");if(!summary)continue;
+  d.dataset.symCard ||= d.parentElement?.closest("details[data-sym-card]")?.dataset.symCard??"Result";
+  d.dataset.symSection ||= /^roll details$/i.test(summary.textContent.trim())?"Roll details":summary.textContent.trim().replace(/\s+/g," ").slice(0,70)||"Section";
+  const part=k(d.dataset.symCard,d.dataset.symSection),parent=d.parentElement?.closest("details[data-sym-instance]")?.dataset.symInstance??messageId??"local";
+  const base=parent+":"+part,count=occurrences.get(base)??0;occurrences.set(base,count+1);
+  if(messageId){
+   const old=messageId+":"+i+":"+part;
+   const stable=base+":"+count;
+   const p=cardPreferences();
+   if(!p.instances[stable]&&p.instances[old])p.instances[stable]=p.instances[old];
+   d.dataset.symInstance=stable;
+  }
   if(d.dataset.symBound)continue;d.dataset.symBound="1";
-  d.querySelector("summary")?.addEventListener("click",e=>{
+  summary.addEventListener("click",e=>{
    if(e.target.closest("a,button,input,select"))return;
    if(updating||!cardPreferences().remember||!d.dataset.symInstance)return;
    e.preventDefault();const p=cardPreferences(),instances={...p.instances,[d.dataset.symInstance]:{open:!d.open,type:d.dataset.symCard,section:d.dataset.symSection}};
-   // Recent individual state is bounded; type defaults continue to apply to older cards.
-   const keys=Object.keys(instances);for(const key of keys.slice(0,Math.max(0,keys.length-1000)))delete instances[key];
    save({...p,instances});d.open=!d.open;
   });
  }
+ applyStates(root);
 }
 export function registerCards(){
  registerVisibility();
  if(globalThis.__symbaroumSharedCards)return;globalThis.__symbaroumSharedCards=true;
- Hooks.on("renderChatMessageHTML",(message,html)=>bindCards(html?.[0]??html,message.id));
+ Hooks.on("renderChatMessageHTML",(message,html)=>{const root=html?.[0]??html;queueMicrotask(()=>bindCards(root,message.id));});
 }
-export const CARD_TYPES=["Travel Start","Travel End","Search Start","Search End","Downtime Start","Downtime","Orientation","Stationary Discreet","Failed Searches","Encounter","Ruin","Misfortune","Terrain","Find","Condition","Corruption","Stigma","Transformation","Encounter Started","Encounter Suspended","Encounter Resumed","Encounter Completed","Encounter Abandoned","Encounter Phase","Read Aloud","Item Recovery","Result"];
+export const CARD_TYPES=["Travel Start","Travel End","Search Start","Search End","Downtime Start","Downtime","Orientation","Stationary Discreet","Failed Searches","Encounter","Ruin","Misfortune","Terrain","Find","Condition","Corruption","Stigma","Transformation","Encounter Started","Encounter Suspended","Encounter Resumed","Encounter Completed","Encounter Abandoned","Encounter Phase","Read Aloud","Revealed Card","Item Recovery","Item Claim","Identification","Result"];
 export function cardSettingsHTML(types=CARD_TYPES){
- const p=cardPreferences();return '<div data-sym-settings style="display:grid;gap:4px;font-size:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:4px"><label><input type="checkbox" data-sym-remember '+(p.remember?"checked":"")+'> Remember card states</label><label><input type="checkbox" data-sym-default '+(p.expanded?"checked":"")+'> Expanded by default</label></div><label title="Prevent hidden GM console dice messages from appearing in player chat"><input type="checkbox" data-sym-private '+(p.hidePrivateRolls?"checked":"")+'> Suppress private roll placeholders</label><div style="display:flex;gap:4px"><button type="button" data-sym-all="expand" title="Expand every card section">Expand All</button><button type="button" data-sym-all="collapse" title="Collapse every card section">Collapse All</button><button type="button" data-sym-all="reset" title="Restore expanded defaults">Restore Defaults</button></div><div style="display:flex;gap:4px"><select data-sym-type style="flex:1">'+types.map(t=>'<option>'+escapeHTML(t)+'</option>').join("")+'</select><select data-sym-part><option value="*">All sections</option><option value="body">Card body</option><option value="art">Artwork</option></select><select data-sym-value><option value="inherit">Default</option><option value="open">Expanded</option><option value="closed">Collapsed</option></select></div></div>';
+ const p=cardPreferences();return '<div data-sym-settings style="display:grid;gap:4px;font-size:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:4px"><label><input type="checkbox" data-sym-remember '+(p.remember?"checked":"")+'> Remember card states</label><label><input type="checkbox" data-sym-default '+(p.expanded?"checked":"")+'> Expanded by default</label></div><label title="Prevent hidden GM console dice messages from appearing in player chat"><input type="checkbox" data-sym-private '+(p.hidePrivateRolls?"checked":"")+'> Suppress private roll placeholders</label><div style="display:flex;gap:4px"><button type="button" data-sym-all="expand" title="Expand every card section">Expand All</button><button type="button" data-sym-all="collapse" title="Collapse every card section">Collapse All</button><button type="button" data-sym-all="reset" title="Restore expanded defaults">Restore Defaults</button></div><div style="display:flex;gap:4px"><select data-sym-type style="flex:1">'+types.map(t=>'<option>'+escapeHTML(t)+'</option>').join("")+'</select><select data-sym-part><option value="*">All sections</option><option value="body">Card body</option><option value="art">Artwork</option><option value="Roll details">Roll Details</option></select><select data-sym-value><option value="inherit">Default</option><option value="open">Expanded</option><option value="closed">Collapsed</option></select></div></div>';
 }
 export function bindCardSettings(root){
  for(const box of root.querySelectorAll?.("[data-sym-settings]")||[]){
  if(box.dataset.bound)continue;box.dataset.bound="1";
  const q=s=>box.querySelector(s),sync=()=>{const p=cardPreferences(),val=p.defaults[k(q("[data-sym-type]").value,q("[data-sym-part]").value)];q("[data-sym-value]").value=val===undefined?"inherit":val?"open":"closed";q("[data-sym-remember]").checked=p.remember;q("[data-sym-default]").checked=p.expanded;const privateRolls=q("[data-sym-private]");if(privateRolls)privateRolls.checked=p.hidePrivateRolls;};
  box.addEventListener("change",e=>{const p=cardPreferences(),el=e.target;if(el.matches("[data-sym-remember]"))save({...p,remember:el.checked});else if(el.matches("[data-sym-default]"))save({...p,expanded:el.checked});else if(el.matches("[data-sym-private]"))save({...p,hidePrivateRolls:el.checked});else if(el.matches("[data-sym-value]")){const key=k(q("[data-sym-type]").value,q("[data-sym-part]").value),defaults={...p.defaults},states={...p.states};if(el.value==="inherit")delete defaults[key];else defaults[key]=el.value==="open";for(const x of Object.keys(states))if(x===key||key.endsWith("|*")&&x.startsWith(key.slice(0,-1)))delete states[x];const instances={...p.instances};for(const [x,v] of Object.entries(instances))if(k(v.type,v.section)===key||key.endsWith("|*")&&k(v.type,v.section).startsWith(key.slice(0,-1)))delete instances[x];save({...p,defaults,states,instances});}sync();applyStates();});
- box.addEventListener("click",e=>{const b=e.target.closest("[data-sym-all]");if(!b)return;e.preventDefault();const p=cardPreferences();save({...p,expanded:b.dataset.symAll!=="collapse",defaults:{},states:{},instances:{}});sync();applyStates();});sync();
+ box.addEventListener("click",e=>{const b=e.target.closest("[data-sym-all]");if(!b)return;e.preventDefault();const p=cardPreferences();save({...p,expanded:b.dataset.symAll!=="collapse",rollDetailsExpanded:b.dataset.symAll==="expand",defaults:{},states:{},instances:{}});sync();applyStates();});sync();
  }
 }
 

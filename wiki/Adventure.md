@@ -48,3 +48,4 @@ The global **Region and Habitat** selector is above the four tabs and applies ac
 ![Travel action layout](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Travel_Day.png)
 
 See [time terminology and examples](Understanding-Time-and-Day-Counters).
+

@@ -1,4 +1,7 @@
-import {cardSection} from "./cards.mjs";
+import {privateRecordsFolder} from "./private-records.mjs";
+import {pairedValueRolls,resolveValue} from "./value-rolls.mjs";
+import {DENOMS,denomination,currencyMaster,changeCurrency} from "./currency.mjs";
+import {cardSection,bindCards} from "./cards.mjs";
 import {registerIdentification} from "./identification.mjs";
 import {binaryItemData,DISCLOSURES,DISCLOSURE_LABELS,normalizeDisclosure,mergeDisclosure,projection,hiddenItemData,identityUpdate} from "./identity-model.mjs";
 /** Shared by both consoles. Private records are authoritative; chat never carries a source UUID.
@@ -28,7 +31,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
  async function store(source,create=false){
    auth();adapter(source);
    let doc=list(game.journal).find(j=>j.getFlag(source,KEY)===true);
-   if(!doc&&create)doc=await JournalEntry.create({name:(source===AC?"Adventure":"Encounter")+" Console — Private Item Recovery",ownership:{default:0},flags:{[source]:{[KEY]:true,recoveries:{}}}});
+   if(!doc&&create)doc=await JournalEntry.create({folder:(await privateRecordsFolder(source))?.id??null,name:(source===AC?"Adventure":"Encounter")+" Console — Private Item Recovery",ownership:{default:0},flags:{[source]:{[KEY]:true,recoveries:{}}}});
    if(!privateDoc(doc))throw Error("Private recovery journal unavailable or shared. Check its permissions.");
    return doc;
  }
@@ -43,7 +46,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
   const b=r.identity?.publicItem?.system?binaryItemData(r.identity,revealed):null;
   const ordinary=!!r.ordinary||!!r.identity&&!revealed,description=b?(revealed?String(b.system.description??"").replace(/<p[^>]*>\s*<(?:b|strong)>Estimated value[^<]*<\/(?:b|strong)>[\s\S]*?<\/p>/gi,"").replace(/<(?:b|strong)>Appearance:\s*<\/(?:b|strong)>\s*/gi,""):r.identity.publicItem.description):view?.description??r.description;
   const powers=b&&revealed?Object.values(b.system.power??{}).map(p=>"<p><b>"+esc(p.name)+"</b> "+p.description+"</p>").join(""):!r.identity?r.powers??"":"";
-  return recoveryHTML({title:b?.name??view?.name??r.name,img:b?.img??view?.img??r.img,description, powers,value:b?.system.cost??r.value,concealed:ordinary,context:ordinary?"Curiosity":view?.classification||r.category||r.context,contextName:r.contextName,discoverer:r.discoverer,quantity:r.quantity,remaining:available(r),assignments:r.grants.filter(g=>g.status==="assigned").map(g=>({name:g.actorName,img:g.actorImg,quantity:g.quantity,claimed:!!g.requestId})),requested:r.requests&&Object.values(r.requests).some(q=>q.status==="pending"),pending:r.grants.some(g=>pendingTransfer(g))});
+  return recoveryHTML({title:b?.name??view?.name??r.name,img:b?.img??view?.img??r.img,description, powers,value:r.currency?"":r.resolvedValue?String(r.resolvedValue.amount)+" thaler each":b?.system.cost??r.value,concealed:ordinary,context:r.currency?"Currency":ordinary?"Curiosity":view?.classification||r.category||r.context,contextName:r.contextName,discoverer:r.discoverer,quantity:r.quantity,remaining:available(r),assignments:r.grants.filter(g=>g.status==="assigned").map(g=>({name:g.actorName,img:g.actorImg,uuid:g.actorUuid,quantity:g.quantity,claimed:!!g.requestId})),requested:r.requests&&Object.values(r.requests).some(q=>q.status==="pending"),pending:r.grants.some(g=>pendingTransfer(g))});
  }
  async function refresh(doc,r){
    if(r.direct)return null;
@@ -59,11 +62,11 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
    const older=Object.values(records(doc,source)).find(r=>r.key===spec.key);
    if(older)return refresh(doc,structuredClone(older));
    const item=await fromUuid(spec.uuid);
-   if(item?.documentName!=="Item"||item.parent||!privateDoc(item))throw Error("Source Item must be a world Item with no player ownership. Check its ownership before revealing.");
-   const quantity=Number(spec.quantity??1);if(!validQty(quantity,100))throw Error("Choose a quantity from 1 to 100.");
+   if(item?.documentName!=="Item"||item.parent||!privateDoc(item)&&!denomination(item.name))throw Error("Source Item must be a world Item with no player ownership. Check its ownership before revealing.");
+   const quantity=Number(spec.quantity??1);if(!validQty(quantity,spec.currency?100000:100))throw Error("Choose a valid quantity.");
    const identity=item.getFlag(source,"hiddenIdentity")??item.getFlag(AC,"hiddenIdentity")??item.getFlag(EC,"hiddenIdentity");
    const future=identity&&!identity.publicItem?.system?doc.getFlag(source,"identityFuture")?.[identity.template]??[]:[];
-   const r={id:foundry.utils.randomID(),key:spec.key,source,uuid:item.uuid,name:identity?.publicItem?.name??item.name,img:safeImg(identity?.publicItem?.img??item.img),description:identity?null:(String(item.system?.description??"").match(/<p>\s*<strong>Appearance:\s*<\/strong>\s*([\s\S]*?)<\/p>/i)?.[1]??String(spec.description??"")).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim(),context:identity?"Curiosity":String(spec.context??""),category:String(spec.category??(item.system?.isArtifact?"Artifact":spec.context??"Item")),gmResult:String(spec.gmResult??"")+((spec.rolls??[]).length?'<details><summary>Roll details</summary>'+spec.rolls.map(roll=>esc(roll.formula??"Roll")+" = "+esc(roll.total??"—")).join(" · ")+"</details>":""),contextName:String(spec.contextName??""),powers:identity?"":Object.values(item.system?.power??{}).map(p=>"<p><b>"+esc(p.name)+"</b> "+esc(String(p.description??"").replace(/<[^>]+>/g," "))+"</p>").join(""),ordinary:(!identity&&(/^(Curiosities):/.test(item.getFlag(source,"cardId")??"")||item.getFlag(source,"identityRole")==="ordinary")),value:identity?undefined:item.system?.cost||spec.value||"GM adjudicates",discoverer:String(spec.discoverer??""),quantity,grants:[],requests:{},messageId:null,privateFind:!!spec.privateFind,shared:!spec.privateFind,...(identity?{identity:structuredClone(identity),disclosed:normalizeDisclosure(future)}:{})};
+   const r={id:foundry.utils.randomID(),key:spec.key,source,uuid:item.uuid,name:identity?.publicItem?.name??item.name,img:safeImg(identity?.publicItem?.img??item.img),description:identity?null:(String(item.system?.description??"").match(/<p>\s*<strong>Appearance:\s*<\/strong>\s*([\s\S]*?)<\/p>/i)?.[1]??String(spec.description??"")).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim(),context:identity?"Curiosity":String(spec.context??""),category:String(spec.category??(item.system?.isArtifact?"Artifact":spec.context??"Item")),gmResult:String(spec.gmResult??"")+((spec.rolls??[]).length?'<details><summary>Roll details</summary>'+spec.rolls.map(roll=>esc(roll.formula??"Roll")+" = "+esc(roll.total??"—")).join(" · ")+"</details>":""),contextName:String(spec.contextName??""),powers:identity?"":Object.values(item.system?.power??{}).map(p=>"<p><b>"+esc(p.name)+"</b> "+esc(String(p.description??"").replace(/<[^>]+>/g," "))+"</p>").join(""),ordinary:(!identity&&(/^(Curiosities):/.test(item.getFlag(source,"cardId")??"")||item.getFlag(source,"identityRole")==="ordinary")),value:identity?undefined:item.system?.cost||spec.value||"GM adjudicates",discoverer:String(spec.discoverer??""),quantity,grants:[],requests:{},messageId:null,currency:denomination(item.name)??null,privateFind:!!spec.privateFind,shared:!spec.privateFind,...(identity?{identity:structuredClone(identity),disclosed:normalizeDisclosure(future)}:{})};
    await save(doc,r);return refresh(doc,r);
  });}
  function findRecord(source,key){
@@ -77,7 +80,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
    const selected=await foundry.applications.api.DialogV2.wait({window:{title:"Item Recovery History"},content:'<form><label>Recovery <select name="recovery">'+rows.slice().reverse().map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name)+' · '+available(r)+'/'+r.quantity+' available · '+esc(r.context)+'</option>').join("")+'</select></label><p>Reopen or restore the chat card; assigned items stay assigned.</p></form>',buttons:[{action:"review",label:"Review",default:true,callback:(_e,b)=>b.form.elements.recovery.value},{action:"cancel",label:"Cancel",callback:()=>null}],rejectClose:false});
    if(selected)await review(source,selected);
  }
- async function review(source,id){const {doc,r}=await lookup(source,id);const m=await serial(()=>refresh(doc,r));document.querySelector('[data-message-id="'+m.id+'"]')?.scrollIntoView({block:"nearest"});if(available(r)>0&&!r.grants.some(g=>pendingTransfer(g))){const sel=await choose("Add "+r.name+" to Character",roster(source),available(r));if(sel)await assign(source,id,sel.uuid,sel.quantity);}else if(r.grants.some(g=>pendingTransfer(g)))await retry(source,id);else ui.notifications.info(r.name+" is fully distributed. Use Manage on its chat card to undo.");}
+ async function review(source,id){const {doc,r}=await lookup(source,id);const m=await serial(()=>refresh(doc,r));document.querySelector('[data-message-id="'+m.id+'"]')?.scrollIntoView({block:"nearest"});if(available(r)>0&&!r.grants.some(g=>pendingTransfer(g))){const sel=await choose("Add "+r.name+" to Character",roster(source),available(r));if(sel)await assign(source,id,sel.uuid,sel.quantity);}else if(r.grants.some(g=>pendingTransfer(g)))await retry(source,id);else ui.notifications.info(r.name+" is fully distributed. Use Manage Distribution on its chat card to retrieve.");}
  async function chooseMode(){
    auth();const current=mode(),options={gm:"GM assigns",approval:"Players claim with GM approval",free:"Players claim freely"};
    const result=await foundry.applications.api.DialogV2.wait({window:{title:"Item Distribution"},content:'<form><select name="mode">'+modes.map(k=>'<option value="'+k+'" '+(k===current?'selected':'')+'>'+options[k]+'</option>').join("")+'</select><p>Source Items always remain GM-only.</p></form>',buttons:[{action:"save",label:"Save",default:true,callback:(_e,b)=>b.form.elements.mode.value},{action:"cancel",label:"Cancel",callback:()=>null}],rejectClose:false});
@@ -88,41 +91,76 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
  async function grant(doc,r,actor,quantity,requestId){
    if(!validQty(quantity,available(r)))throw Error("Not enough items remaining.");
    if(r.grants.some(g=>pendingTransfer(g)))throw Error("A transfer needs GM recovery. Retry it before distributing more.");
-   const item=await fromUuid(r.uuid);if(item?.documentName!=="Item"||item.parent||!privateDoc(item))throw Error("Hidden source Item is missing or shared.");
+   const item=await fromUuid(r.uuid);if(item?.documentName!=="Item"||item.parent||!privateDoc(item)&&!r.currency)throw Error("Hidden source Item is missing or shared.");
    const grants=Array.from({length:r.identity?quantity:1},()=>({id:foundry.utils.randomID(),actorUuid:actor.uuid,actorName:actor.name,actorImg:safeImg(actor.img),quantity:r.identity?1:quantity,status:"pending",requestId:requestId??null,...(r.identity?{disclosed:normalizeDisclosure(r.disclosed)}:{})}));r.grants.push(...grants);
    await save(doc,r);
    try{for(const g of grants)await finish(doc,r,g,actor,item);}catch(e){try{await refresh(doc,r);}catch{}throw e;}
  }
  async function finish(doc,r,g,actor,item){
    // A persistent intent and receipt avoid duplicate creation on retry after a failed update.
+   if(r.currency){
+     const entry=await changeCurrency(actor,r.currency,g.quantity,g.id);
+     g.itemId=entry.id;g.status="assigned";
+     if(g.requestId&&r.requests[g.requestId])r.requests[g.requestId].status="approved";
+     await save(doc,r);await refresh(doc,r);await refreshClaims(r);return;
+   }
    let copies=list(actor.items).filter(i=>i.getFlag(r.source,KEY)?.grant===g.id);
    if(!copies.length){
      const data=r.identity?(r.identity.publicItem?.system?binaryItemData(r.identity,g.disclosed?.length===DISCLOSURES.length):hiddenItemData(r.identity,g.disclosed,g.quantity,{})):item.toObject();
      for(const k of ["_id","folder","ownership","_stats","sort","pack","flags"])delete data[k];
      data.flags={[r.source]:{[KEY]:{recovery:r.id,grant:g.id}}};
      data.system={...data.system,number:g.quantity};
+     data.system.description=pairedValueRolls(data.system.description);
+     const value=await resolveValue(data.system,r.resolvedValue);
+     if(value){r.resolvedValue=value;await save(doc,r);data.system.cost=String(value.amount);data.flags[r.source][KEY].appraised=true;if(!/estimated value/i.test(data.system.description??""))data.system.description=(data.system.description??"")+"<p><b>Estimated value (thaler):</b> [[/roll "+value.formula+"]] [["+value.formula+"]]</p>";}
      copies=await actor.createEmbeddedDocuments("Item",[data],{renderSheet:false});
      if(!copies?.length)throw Error("Item not created. Retry the pending transfer.");
    }
    g.itemId=copies[0].id;g.fingerprint=fingerprint(copies[0]);g.status="assigned";if(g.requestId&&r.requests[g.requestId]&&!r.grants.some(x=>x.requestId===g.requestId&&x.status==="pending"))r.requests[g.requestId].status="approved";
-   if(available(r)===0){for(const [rid,q] of Object.entries(r.requests))if(q.status==="pending"&&rid!==g.requestId){q.status="denied";const card=list(game.messages).find(m=>m.getFlag(r.source,"recoveryApproval")?.request===rid);if(card)await card.update({content:"<p>Item no longer available.</p>",["flags."+r.source+".-=recoveryApproval"]:null});}}
-   await save(doc,r);await refresh(doc,r);
+   if(available(r)===0){for(const [rid,q] of Object.entries(r.requests))if(q.status==="pending"&&rid!==g.requestId){q.status="denied";const card=list(game.messages).find(m=>m.getFlag(r.source,"recoveryApproval")?.request===rid);if(card)await card.update({content:claimHTML(r.name,q.actorName,q.quantity,"denied"),["flags."+r.source+".-=recoveryApproval"]:null});}}
+   await save(doc,r);await refresh(doc,r);await refreshClaims(r);
  }
  async function assign(source,id,uuid,quantity){return serial(async()=>{auth();const {doc,r}=await lookup(source,id);await grant(doc,r,recipient(source,uuid,game.user),quantity);});}
- async function retry(source,id){return serial(async()=>{const {doc,r}=await lookup(source,id),g=r.grants.find(pendingTransfer);if(!g)return refresh(doc,r);if(g.undoIntent)return completeUndo(doc,r,g);if(g.moveIntent)return completeMove(doc,r,g);const actor=await fromUuid(g.actorUuid),item=await fromUuid(r.uuid);if(!actor||!item||!privateDoc(item))throw Error("Missing recipient or protected source; resolve manually.");await finish(doc,r,g,actor,item);});}
+ async function retry(source,id){return serial(async()=>{const {doc,r}=await lookup(source,id),g=r.grants.find(pendingTransfer);if(!g)return refresh(doc,r);if(g.undoIntent)return completeUndo(doc,r,g);if(g.moveIntent)return completeMove(doc,r,g);const actor=await fromUuid(g.actorUuid),item=await fromUuid(r.uuid);if(!actor||!item||!privateDoc(item)&&!r.currency)throw Error("Missing recipient or protected source; resolve manually.");await finish(doc,r,g,actor,item);});}
  async function completeUndo(doc,r,g){
    const actor=await fromUuid(g.actorUuid);if(!actor)throw Error("Original recipient missing; correct manually.");
-   const copies=list(actor.items).filter(i=>i.getFlag(r.source,KEY)?.grant===g.id);
-   if(copies.length>1)throw Error("Duplicate copies require GM correction.");
-   if(copies.length){const item=copies[0];if(item.id!==g.itemId||fingerprint(item)!==g.undoIntent.fingerprint)throw Error("Item changed; correct manually.");await actor.deleteEmbeddedDocuments("Item",[item.id]);}
-   g.status="undone";delete g.undoIntent;await save(doc,r);await refresh(doc,r);
+   const intent=g.undoIntent,qty=intent.quantity??g.quantity;
+   if(r.currency){await changeCurrency(actor,r.currency,-qty,intent.id??g.id+"-retrieve");}
+   else{
+    const copies=list(actor.items).filter(i=>i.getFlag(r.source,KEY)?.grant===g.id);
+    if(copies.length>1)throw Error("Duplicate copies require GM correction.");
+    if(copies.length){
+     const item=copies[0];
+     if(item.id!==g.itemId)throw Error("Item changed; correct manually.");
+     if(qty===g.quantity){if(fingerprint(item)!==intent.fingerprint)throw Error("Item changed; correct manually.");await actor.deleteEmbeddedDocuments("Item",[item.id]);}
+     else{
+      const left=g.quantity-qty;
+      if(Number(item.system.number)!==left){if(fingerprint(item)!==intent.fingerprint)throw Error("Item changed; correct manually.");await item.update({"system.number":left});}
+      g.fingerprint=fingerprint(item);
+     }
+    }else if(qty!==g.quantity)throw Error("Item missing; correct manually.");
+   }
+   if(qty===g.quantity){g.status="undone";}else g.quantity-=qty;
+   delete g.undoIntent;
+   // Keep an owner-identified copy identified when it returns to GM custody.
+   if(r.identity&&g.status==="undone"&&normalizeDisclosure(g.disclosed).length!==normalizeDisclosure(r.disclosed).length){
+     r.quantity-=qty;
+     const split={...r,id:foundry.utils.randomID(),key:foundry.utils.randomID(),quantity:qty,grants:[],requests:{},messageId:null,direct:false,privateFind:true,shared:false,disclosed:normalizeDisclosure(g.disclosed)};
+     await save(doc,split);await refresh(doc,split);
+   }
+   await save(doc,r);await refresh(doc,r);
  }
- async function undo(source,id,grantId){return serial(async()=>{
+ async function undo(source,id,grantId,quantity=null){return serial(async()=>{
    const {doc,r}=await lookup(source,id),g=r.grants.find(g=>g.id===grantId&&g.status==="assigned");if(!g)throw Error("Assignment no longer available.");
    if(g.undoIntent)return completeUndo(doc,r,g);if(r.grants.some(pendingTransfer))throw Error("Resolve the pending transfer first.");
-   const location=locateGrant(r,g),actor=location?.actor??await fromUuid(g.actorUuid),item=location?.item??actor?.items.get(g.itemId);
-   if(!item||item.getFlag(r.source,KEY)?.grant!==g.id||Number(item.system?.number)!==g.quantity||g.transferred||g.fingerprint&&g.fingerprint!==fingerprint(item))throw Error("Item was moved, consumed or changed. Undo unavailable; adjust manually.");
-   g.undoIntent={fingerprint:fingerprint(item)};await save(doc,r);
+   const qty=quantity??g.quantity;if(!validQty(qty,g.quantity))throw Error("Invalid retrieval quantity.");
+   let fp=null;
+   if(!r.currency){
+    const location=locateGrant(r,g),actor=location?.actor??await fromUuid(g.actorUuid),item=location?.item??actor?.items.get(g.itemId);
+    if(!item||item.getFlag(r.source,KEY)?.grant!==g.id||Number(item.system?.number)!==g.quantity||g.fingerprint&&g.fingerprint!==fingerprint(item))throw Error("Item was moved, consumed or changed. Retrieve unavailable; adjust manually.");
+    fp=fingerprint(item);
+   }
+   g.undoIntent={fingerprint:fp,quantity:qty,id:foundry.utils.randomID()};await save(doc,r);
    try{return await completeUndo(doc,r,g);}catch(e){await refresh(doc,r);throw e;}
  });}
  async function completeMove(doc,r,g){
@@ -136,18 +174,26 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
    if(original.length)await from.deleteEmbeddedDocuments("Item",[original[0].id]);
    g.actorUuid=dest.uuid;g.actorName=dest.name;g.actorImg=safeImg(dest.img);g.itemId=copy.id;g.fingerprint=fingerprint(copy);if(intent.transferred)g.transferred=true;delete g.moveIntent;await save(doc,r);await refresh(doc,r);
  }
- async function reassign(source,id,grantId,uuid){return serial(async()=>{auth();const {doc,r}=await lookup(source,id),g=r.grants.find(g=>g.id===grantId&&g.status==="assigned");if(!g)throw Error("Assignment unavailable.");if(g.moveIntent)return completeMove(doc,r,g);if(r.grants.some(pendingTransfer))throw Error("Resolve the pending transfer first.");const at=locateGrant(r,g),dest=recipient(source,uuid,game.user);if(!at||g.transferred||Number(at.item.system?.number)!==g.quantity||g.fingerprint&&g.fingerprint!==fingerprint(at.item))throw Error("Item was moved, consumed or changed. Reassign unavailable; adjust manually.");if(at.actor.uuid===dest.uuid)return;g.moveIntent={dest:dest.uuid,fingerprint:fingerprint(at.item)};await save(doc,r);try{return await completeMove(doc,r,g);}catch(e){await refresh(doc,r);throw e;}});}
+ async function reassign(source,id,grantId,uuid,quantity=null){const {r:initial}=await lookup(source,id);const original=initial.grants.find(g=>g.id===grantId&&g.status==="assigned");if(!original)throw Error("Assignment unavailable.");if(original.actorUuid===uuid)return;if(initial.currency||quantity!=null&&quantity<original.quantity){const qty=quantity??original.quantity;await undo(source,id,grantId,qty);return assign(source,id,uuid,qty);}return serial(async()=>{auth();const {doc,r}=await lookup(source,id),g=r.grants.find(g=>g.id===grantId&&g.status==="assigned");if(!g)throw Error("Assignment unavailable.");if(g.moveIntent)return completeMove(doc,r,g);if(r.grants.some(pendingTransfer))throw Error("Resolve the pending transfer first.");const at=locateGrant(r,g),dest=recipient(source,uuid,game.user);if(!at||Number(at.item.system?.number)!==g.quantity||g.fingerprint&&g.fingerprint!==fingerprint(at.item))throw Error("Item was moved, consumed or changed. Reassign unavailable; adjust manually.");if(at.actor.uuid===dest.uuid)return;g.moveIntent={dest:dest.uuid,fingerprint:fingerprint(at.item)};await save(doc,r);try{return await completeMove(doc,r,g);}catch(e){await refresh(doc,r);throw e;}});}
  async function choose(title,actors,max=1,fixed=null){
    if(!actors.length)throw Error("No eligible characters.");
-   const content='<form><label>Character <select name="actor">'+actors.map(a=>'<option value="'+esc(a.uuid)+'">'+esc(a.name)+'</option>').join("")+'</select></label>'+ (max>1?'<label>Quantity <input name="quantity" type="number" min="1" max="'+max+'" value="1"></label>':"")+'</form>';
-   return foundry.applications.api.DialogV2.wait({window:{title},content,buttons:[{action:"add",label:"Confirm",default:true,callback:(_e,b)=>({uuid:fixed??b.form.elements.actor.value,quantity:Number(b.form.elements.quantity?.value??1)})},{action:"cancel",label:"Cancel",callback:()=>null}],rejectClose:false});
+   const content='<form style="display:flex;gap:5px;align-items:center"><label style="flex:1">Character <select name="actor">'+actors.map(a=>'<option value="'+esc(a.uuid)+'">'+esc(a.name)+'</option>').join("")+'</select></label>'+ (max>1?'<div style="display:flex;align-items:center;gap:3px"><button type="button" data-qty="-1">−</button><input name="quantity" type="number" min="1" max="'+max+'" value="1" style="width:55px"><button type="button" data-qty="1">+</button></div>':"")+'</form>';
+   return foundry.applications.api.DialogV2.wait({window:{title},content,render:(_e,app)=>{const root=app.element?.querySelector?app.element:app.element?.[0],input=root?.querySelector("[name=quantity]");for(const b of root?.querySelectorAll("[data-qty]")??[])b.onclick=e=>{e.preventDefault();input.value=Math.max(1,Math.min(max,Number(input.value||1)+Number(b.dataset.qty)));};},buttons:[{action:"add",label:"Confirm",default:true,callback:(_e,b)=>({uuid:fixed??b.form.elements.actor.value,quantity:Number(b.form.elements.quantity?.value??1)})},{action:"cancel",label:"Cancel",callback:()=>null}],rejectClose:false});
+ }
+ async function refreshClaims(r,just=null){
+   for(const [id,q] of Object.entries(r.requests??{})){
+     const m=just?.id===id?just:game.messages.get(id);
+     if(!m||!q.userId||m.author?.id!==q.userId)continue;
+     const content=claimHTML(q.privateRejected?"Item":r.name,q.actorName,q.quantity,q.status,q.actorUuid);
+     if(m.content!==content)await m.update({content});
+   }
  }
  async function request(source,id,uuid,quantity){
    if(!activeGM())throw Error("An active GM is required for item distribution.");
    if(game.user.isGM)return assign(source,id,uuid,quantity);
    if(mode()==="gm")throw Error("Only the GM can distribute items.");
    const actor=await fromUuid(uuid);if(!actor?.isOwner)throw Error("You must own that character.");
-   await ChatMessage.create({content:"<p>Item claim submitted for "+esc(actor.name)+".</p>",whisper:[...new Set([...gmWhisper(),game.user.id])],flags:{[source]:{recoveryRequest:{id,uuid,quantity}}}});
+   await ChatMessage.create({content:claimHTML("Item",actor.name,quantity,"pending",actor.uuid),whisper:[...new Set([...gmWhisper(),game.user.id])],flags:{[source]:{recoveryRequest:{id,uuid,quantity}}}});
  }
  async function process(message,userId){
    if(!game.user.isGM||!primary())return;
@@ -164,18 +210,18 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
        if(mode()==="gm")throw Error("Only the GM may distribute items.");if(r.privateFind&&!r.shared)throw Error("The GM has not revealed this item.");
        const actor=recipient(source,q.uuid,user);if(!validQty(q.quantity,available(r)))throw Error("Requested quantity is unavailable.");
        r.requests[message.id]={userId:user.id,actorUuid:actor.uuid,actorName:actor.name,quantity:q.quantity,status:"pending"};await save(doc,r);
-       if(mode()==="free"){await grant(doc,r,actor,q.quantity,message.id);return;}
-       await refresh(doc,r);await ChatMessage.create({whisper:gmWhisper(),content:"<p><b>Item Claim Request — "+esc(r.name)+" × "+q.quantity+"</b><br>"+esc(actor.name)+"</p>",flags:{[source]:{recoveryApproval:{id:r.id,request:message.id}}}});
-     }catch(e){if(!r.requests[message.id]){r.requests[message.id]={status:"denied"};await save(doc,r);}await ChatMessage.create({whisper:[user.id,...gmWhisper()],content:"<p>Item claim: "+esc(e.message)+"</p>"});}
+       if(mode()==="free"){await grant(doc,r,actor,q.quantity,message.id);await refreshClaims(r,message);return;}
+       await refresh(doc,r);await refreshClaims(r,message);
+     }catch(e){if(!r.requests[message.id]){r.requests[message.id]={status:"denied",userId:user.id,actorName:"Character",quantity:1,privateRejected:r.privateFind&&!r.shared};await save(doc,r);}if(r.privateFind&&!r.shared)await message.update({content:claimHTML("Item","Character",1,"denied")});else await refreshClaims(r,message);}
    });
  }
  async function decide(source,id,requestId,accept){return serial(async()=>{
    const {doc,r}=await lookup(source,id),q=r.requests[requestId];if(!q||q.status!=="pending")throw Error("Request is no longer pending.");
    if(accept){const user=game.users.get(q.userId);if(!user||mode()==="gm")throw Error("Player claims are no longer enabled.");await grant(doc,r,recipient(source,q.actorUuid,user),q.quantity,requestId);}
    else {q.status="denied";await save(doc,r);await refresh(doc,r);}
+   await refreshClaims(r);
    const card=list(game.messages).find(m=>m.getFlag(source,"recoveryApproval")?.request===requestId&&m.author?.isGM);
-   if(card)await card.update({content:"<p><b>"+esc(r.name)+" — "+(accept?"Approved":"Denied")+"</b> · "+esc(q.actorName)+"</p>",["flags."+source+".-=recoveryApproval"]:null});
-   await ChatMessage.create({whisper:[q.userId,...gmWhisper()],content:"<p>"+esc(r.name)+" claim "+(accept?"approved":"denied")+".</p>"});
+   if(card)await card.update({content:claimHTML(r.name,q.actorName,q.quantity,q.status),["flags."+source+".-=recoveryApproval"]:null});
  });}
  function button(label,icon,action){const b=document.createElement("button");b.type="button";b.style.cssText="width:auto;min-width:28px;flex:0 0 auto;padding:2px 5px";b.title=label;b.setAttribute("aria-label",label);b.innerHTML='<i class="fa-solid '+icon+'"></i>';b.onclick=e=>{e.preventDefault();e.stopPropagation();withError(action);};return b;}
  function locateGrant(r,g){
@@ -256,12 +302,12 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
    const {doc,r}=await lookup(receipt.source,receipt.id),g=r.grants.find(g=>g.id===receipt.grant&&g.status==="assigned"),at=g&&locateGrant(r,g);
    if(!r.identity||!at)throw Error("Item missing or duplicated.");
    const {actor,item}=at;if((g.disclosed?.length===DISCLOSURES.length)===revealed)return item;
-   const data=binaryItemData(r.identity,revealed,item);data.flags={[r.source]:{[KEY]:{recovery:r.id,grant:g.id}}};
+   const data=binaryItemData(r.identity,revealed,item);data.system.description=pairedValueRolls(data.system.description);if(r.resolvedValue&&String(item.system.cost)===String(r.resolvedValue.amount))data.system.cost=String(r.resolvedValue.amount);data.flags={[r.source]:{[KEY]:{recovery:r.id,grant:g.id}}};
    const [created]=await actor.createEmbeddedDocuments("Item",[data],{renderSheet:false});
    if(!created)throw Error("Replacement not created; original retained.");
    try{await actor.deleteEmbeddedDocuments("Item",[item.id]);}catch(e){await actor.deleteEmbeddedDocuments("Item",[created.id]);throw e;}
    g.itemId=created.id;g.fingerprint=fingerprint(created);g.actorUuid=actor.uuid;g.actorName=actor.name;g.disclosed=revealed?[...DISCLOSURES]:[];
-   await save(doc,r);return created;
+   await save(doc,r);await refresh(doc,r);return created;
  });}
  async function migrateIdentities(){
   auth();let reset=0,review=0;
@@ -303,28 +349,64 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
  async function share(source,id){return serial(async()=>{
    const {doc,r}=await lookup(source,id);r.shared=true;await save(doc,r);const m=await refresh(doc,r);if(m?.whisper?.length)await m.update({whisper:[],content:render(r),rolls:[]});
  });}
- async function identifyDiscovery(source,id){const {r}=await lookup(source,id);if(!r.identity||available(r)<1)return;const revealing=r.disclosed?.length!==DISCLOSURES.length,target=binaryItemData(r.identity,revealing),current=binaryItemData(r.identity,!revealing);
+ async function publishIdentity(source,id,grantId,revealed){
+  return serial(async()=>{
+   const {doc,r}=await lookup(source,id),g=r.grants.find(g=>g.id===grantId&&g.status==="assigned");
+   if(!g||!r.identity)throw Error("Assigned copy unavailable.");
+   const at=locateGrant(r,g);if(!at)throw Error("Assigned copy unavailable.");
+   const disclosed=revealed?[...DISCLOSURES]:[];
+   if(r.quantity===g.quantity){
+    r.disclosed=disclosed;r.resolvedValue=null;
+    await save(doc,r);await refresh(doc,r);return;
+   }
+   const child={...r,id:foundry.utils.randomID(),key:foundry.utils.randomID(),quantity:g.quantity,grants:[g],requests:{},messageId:null,direct:false,disclosed,resolvedValue:null};
+   r.quantity-=g.quantity;r.grants=r.grants.filter(x=>x.id!==g.id);
+   await save(doc,child);await at.item.update({["flags."+source+"."+KEY+".recovery"]:child.id});await save(doc,r);
+   await refresh(doc,r);await refresh(doc,child);
+  });
+ }
+ async function identifyDiscovery(source,id){const {r}=await lookup(source,id);if(!r.identity)return;
+ const assigned=r.grants.filter(g=>g.status==="assigned");
+ if(assigned.length){
+  const which=await foundry.applications.api.DialogV2.wait({window:{title:"Reveal Item Identity"},content:'<form><select name="which">'+(available(r)>0?'<option value="">Unassigned copy</option>':'')+assigned.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.actorName)+'</option>').join("")+'</select></form>',buttons:[{action:"reveal",label:"Continue",default:true,callback:(_e,b)=>b.form.elements.which.value},{action:"cancel",label:"Cancel",callback:()=>null}],rejectClose:false});
+  if(which===null||which===undefined)return;
+  if(which){const g=assigned.find(x=>x.id===which),info=g&&await findPhysical({source,id,grant:g.id});if(!info)return;const target=binaryItemData(r.identity,!info.revealed,info.item);
+   const yes=await foundry.applications.api.DialogV2.confirm({window:{title:"Reveal or Conceal Identity"},content:"<p>"+esc(info.item.name)+" → "+esc(target.name)+" · "+esc(g.actorName)+"</p>",rejectClose:false});
+   if(yes){const copy=await transformPhysical({source,id,grant:g.id},!info.revealed);await publishIdentity(source,id,g.id,!info.revealed);copy?.sheet?.render(true);}return;}
+ }
+ if(available(r)<1)return;const revealing=r.disclosed?.length!==DISCLOSURES.length,target=binaryItemData(r.identity,revealing),current=binaryItemData(r.identity,!revealing);
   const yes=await foundry.applications.api.DialogV2.confirm({window:{title:revealing?"Reveal Identity":"Conceal Identity"},content:'<div style="display:flex;align-items:center;gap:8px;text-align:center"><b style="flex:1">'+esc(current.name)+'</b><i class="fa-solid fa-arrow-right"></i><b style="flex:1">'+esc(target.name)+'</b></div>',rejectClose:false});if(!yes)return;
   await serial(async()=>{const {doc,r}=await lookup(source,id);if(available(r)<1||((r.disclosed?.length===DISCLOSURES.length)===revealing))return;
    if(available(r)>1){r.quantity--;await save(doc,r);await refresh(doc,r);const one={...r,id:foundry.utils.randomID(),key:foundry.utils.randomID(),quantity:1,grants:[],requests:{},messageId:null,disclosed:revealing?[...DISCLOSURES]:[]};await save(doc,one);await refresh(doc,one);return;}
-   r.disclosed=revealing?[...DISCLOSURES]:[];await save(doc,r);await refresh(doc,r);
+   r.disclosed=revealing?[...DISCLOSURES]:[];r.resolvedValue=null;await save(doc,r);await refresh(doc,r);
   });
  }
  function bind(message,html){
    const root=html?.querySelector?html:html?.[0];if(!root)return;
    for(const source of adapters.keys()){
      const rec=message.getFlag(source,KEY),approval=message.getFlag(source,"recoveryApproval");
+     const requestInfo=message.getFlag(source,"recoveryRequest");
+     if(requestInfo&&game.user.isGM&&!message.author?.isGM){
+       const record=list(game.journal).find(j=>j.getFlag(source,KEY)===true)?.getFlag(source,"recoveries")?.[requestInfo.id];
+       const q=record?.requests?.[message.id];
+       const target=root.querySelector("[data-claim-controls]")??root.querySelector(".message-content")??root;
+       if(q?.status==="pending"&&q.userId===message.author?.id&&!target.querySelector("[data-claim-decision]")){
+         const row=document.createElement("div");row.dataset.claimDecision="1";row.style.cssText="display:flex;gap:4px;justify-content:flex-start";row.append(button("Approve Claim","fa-check",()=>decide(source,record.id,message.id,true)),button("Deny Claim","fa-xmark",()=>decide(source,record.id,message.id,false)));target.append(row);
+       }
+       continue;
+     }
      if(!message.author?.isGM)continue;
      if(approval&&game.user.isGM){const target=root.querySelector(".message-content")??root;target.append(button("Approve","fa-check",()=>decide(source,approval.id,approval.request,true)),button("Deny","fa-xmark",()=>decide(source,approval.id,approval.request,false)));continue;}
      if(!rec)continue;
-     const line=root.querySelector("[data-recovery-controls]");if(!line)continue;
+     let line=root.querySelector("[data-recovery-controls]");
+     if(!line){const card=root.querySelector("[data-recovery-root]");if(!card)continue;line=document.createElement("div");line.dataset.recoveryControls="1";line.dataset.remaining="0";line.style.cssText="display:flex;gap:3px;align-items:center;padding:3px";card.append(line);}
+     if(line.dataset.recoveryBound)continue;line.dataset.recoveryBound="1";
+     line.querySelector("[data-control-placeholder]")?.remove();
      const max=Number(line.dataset.remaining);
      const title=root.querySelector("[data-recovery-title]"),modeNow=mode(),allowed=max>0&&(game.user.isGM||modeNow!=="gm");
-     const open=async()=>{if(game.user.isGM){const {r}=await lookup(source,rec.id);let item=await fromUuid(r.uuid);if(r.identity&&r.disclosed?.length!==DISCLOSURES.length){item=list(game.items).find(x=>[AC,EC].some(ns=>x.getFlag(ns,"identityTemplate")===r.identity.template&&x.getFlag(ns,"identityRole")==="concealed"))??item;}if(!privateDoc(item))throw Error("Protected Item unavailable.");item.sheet?.render(true);}else{
-       const safe=root.querySelector("[data-recovery-description]")?.textContent??"";
-       await foundry.applications.api.DialogV2.wait({window:{title:title?.textContent??"Recovered Item"},content:"<p>"+esc(safe)+"</p>",buttons:[{action:"close",label:"Close"}],rejectClose:false});}};
-     if(title){title.onclick=e=>{e.preventDefault();e.stopPropagation();withError(open);};title.title="Click to View Item"+(allowed?" • Drag to Character Sheet":"");}
-     const art=[...root.querySelectorAll("[data-recovery-art]")];for(const el of art){el.onclick=e=>{e.preventDefault();e.stopPropagation();withError(open);};el.title="Click to View Item"+(allowed?" • Drag to Character Sheet":"");}
+     const open=async()=>{if(game.user.isGM){const {r}=await lookup(source,rec.id);let item=await fromUuid(r.uuid);if(r.identity&&r.disclosed?.length!==DISCLOSURES.length){item=list(game.items).find(x=>[AC,EC].some(ns=>x.getFlag(ns,"identityTemplate")===r.identity.template&&x.getFlag(ns,"identityRole")==="concealed"))??item;}if(!privateDoc(item))throw Error("Protected Item unavailable.");item.sheet?.render(true);}};
+     if(title){title.onclick=e=>{e.preventDefault();e.stopPropagation();if(game.user.isGM)withError(open);};title.title=(game.user.isGM?"Open Item Sheet":"")+(allowed?" • Drag to Character Sheet":"");}
+     const art=[...root.querySelectorAll("[data-recovery-art]")];for(const el of art){el.onclick=e=>{e.preventDefault();e.stopPropagation();if(game.user.isGM)withError(open);};el.title=(game.user.isGM?"Open Item Sheet":"")+(allowed?" • Drag to Character Sheet":"");}
      if(allowed){
        const act=()=>{const actors=game.user.isGM?roster(source):list(game.actors).filter(a=>a.isOwner&&!a.isToken);return choose(game.user.isGM?"Assign Item":"Claim Item",actors,max).then(sel=>sel&&request(source,rec.id,sel.uuid,sel.quantity));};
        const assignButton=button(game.user.isGM?"Assign Item":"Claim Item","fa-user-plus",act);line.append(assignButton);
@@ -334,15 +416,21 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
      if(game.user.isGM){
        (root.querySelector("[data-recovery-title-controls]")??line).append(button("Open Item Journal","fa-book-open",async()=>{const {r}=await lookup(source,rec.id),item=await fromUuid(r.uuid),j= item?.getFlag(source,"identityJournal");if(j){const doc=await fromUuid(j);if(privateDoc(doc))doc.sheet?.render(true);return;}if(r.identity?.journalUuid){const doc=await fromUuid(r.identity.journalUuid);if(privateDoc(doc))doc.sheet?.render(true);return;}const cid=item?.getFlag(source,"cardId");const api=game.modules.get(source)?.api;if(cid&&api?.pageFor){const p=await api.pageFor(cid);p.parent?.sheet?.render(true,{pageId:p.id});}}));
        const privateRecord=findRecord(source,((list(game.journal).find(j=>j.getFlag(source,KEY)===true)?.getFlag(source,"recoveries")??{})[rec.id])?.key);
-       if(privateRecord?.gmResult&&!root.querySelector("[data-recovery-gm-result]")){const card=root.querySelector("[data-recovery-root]");if(card){const result=document.createElement("div");result.dataset.recoveryGmResult="1";result.innerHTML=privateRecord.gmResult;card.before(result);}}
+       if(privateRecord?.resolvedValue&&!root.querySelector("[data-appraised-roll]")){const footer=document.createElement("div");footer.dataset.appraisedRoll="1";footer.innerHTML=cardSection("Item Recovery","Roll details","Roll Details",esc(privateRecord.resolvedValue.formula)+" = "+esc(privateRecord.resolvedValue.amount)+" thaler each");root.querySelector("[data-recovery-root]")?.after(footer);}
+       if(privateRecord?.gmResult&&!root.querySelector("[data-recovery-gm-result]")){const card=root.querySelector("[data-recovery-root]");if(card){const result=document.createElement("div");result.dataset.recoveryGmResult="1";result.innerHTML=privateRecord.gmResult;
+         let tail=card;for(const d of [...result.querySelectorAll("details")]){const summary=d.querySelector(":scope > summary");if(!/^roll details$/i.test(summary?.textContent?.trim()??""))continue;d.dataset.symCard="Item Recovery";d.dataset.symSection="Roll details";d.open=false;summary.textContent="Roll Details";tail.after(d);tail=d;}card.before(result);bindCards(root,message.id);}}
        if(privateRecord?.identity){
          const revealed=privateRecord.disclosed?.length===DISCLOSURES.length;
-         const privateNote=document.createElement("details");privateNote.style.cssText="padding:3px 5px;font-size:11px";privateNote.open=true;const sum=document.createElement("summary");sum.textContent=revealed?"Identified":"True identity (GM)";const detail=document.createElement("div");detail.textContent=privateRecord.identity.trueItem.name+" · "+privateRecord.identity.trueItem.classification;privateNote.append(sum,detail);line.before(privateNote);
-         if(max>0)(root.querySelector("[data-recovery-title-controls]")??line).append(button(revealed?"Conceal Identity":"Reveal True Identity",revealed?"fa-eye-slash":"fa-eye",()=>identifyDiscovery(source,rec.id)));
+         if(!revealed){
+           const privateNote=document.createElement("details");privateNote.dataset.symCard="Item Recovery";privateNote.dataset.symSection="True identity (GM)";privateNote.style.cssText="padding:3px 5px;font-size:11px";privateNote.open=true;
+           const sum=document.createElement("summary");sum.textContent="True identity (GM)";const detail=document.createElement("div"),link=document.createElement("a");link.textContent=privateRecord.identity.trueItem.name;link.style.textDecoration="underline";link.title="Preview true Item privately";link.onclick=()=>withError(async()=>{const master=await fromUuid(privateRecord.uuid);const truth=list(game.items).find(x=>x.getFlag(source,"identityTemplate")===privateRecord.identity.template&&x.getFlag(source,"identityRole")==="revealed")??master;if(privateDoc(truth))truth.sheet?.render(true);});detail.append(link,button("Open True Identity Journal","fa-book-open",async()=>{const master=await fromUuid(privateRecord.uuid),uuid=privateRecord.identity.journalUuid??master?.getFlag(source,"identityJournal");if(uuid){const j=await fromUuid(uuid);if(privateDoc(j))j.sheet?.render(true);else if(j?.documentName==="JournalEntryPage"&&privateDoc(j.parent))j.parent.sheet?.render(true,{pageId:j.id});}}),document.createTextNode(" · "+privateRecord.identity.trueItem.classification));privateNote.append(sum,detail);line.before(privateNote);
+         }
+         if(max>0||privateRecord.grants.some(g=>g.status==="assigned"))(root.querySelector("[data-recovery-title-controls]")??line).append(button(revealed?"Conceal Identity":"Reveal True Identity",revealed?"fa-eye-slash":"fa-eye",()=>identifyDiscovery(source,rec.id)));
+
        }
        if(privateRecord?.privateFind&&message.whisper?.length){const reveal=button("Reveal Item to Players","fa-eye",()=>share(source,rec.id));reveal.append(document.createTextNode(" Reveal Item"));line.append(reveal);}
      }
-     if(game.user.isGM){line.style.justifyContent="space-between";const manage=button("Manage Distribution","fa-gear",async()=>{const {r}=await lookup(source,rec.id);if(r.grants.some(g=>pendingTransfer(g)))return retry(source,rec.id);const gs=r.grants.filter(g=>g.status==="assigned");const content='<form><label>Recipient<select name="grant">'+gs.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.actorName)+(g.quantity>1?' × '+g.quantity:'')+'</option>').join("")+'</select></label><p>'+esc(r.grants.map(g=>g.actorName+' — '+g.status).join(' · ')||'No grants yet.')+'</p></form>';const result=await foundry.applications.api.DialogV2.wait({window:{title:"Manage Distribution"},content,buttons:[{action:"view",label:"View Recipient",callback:(_e,b)=>({action:"view",grant:b.form.elements.grant.value})},{action:"reassign",label:"Reassign",callback:(_e,b)=>({action:"reassign",grant:b.form.elements.grant.value})},{action:"undo",label:"Undo Distribution",callback:(_e,b)=>({action:"undo",grant:b.form.elements.grant.value})},{action:"close",label:"Close",callback:()=>null}],rejectClose:false});if(!result)return;const g=gs.find(g=>g.id===result.grant);if(!g)throw Error("No assigned Item.");if(result.action==="view"){(await fromUuid(g.actorUuid))?.sheet?.render(true);return;}if(result.action==="reassign"){const to=await choose("Reassign Item",roster(source).filter(a=>a.uuid!==g.actorUuid),g.quantity);if(!to)return;const same=await foundry.applications.api.DialogV2.confirm({window:{title:"Reassign item?"},content:"<p>Remove the original copy and assign it to the selected character? Changed or transferred copies require manual correction.</p>"});if(!same)return;await reassign(source,rec.id,g.id,to.uuid);return;}const yes=await foundry.applications.api.DialogV2.confirm({window:{title:"Undo distribution?"},content:"<p>Remove the original inventory copy and restore availability on the recovery card?</p>"});if(yes)await undo(source,rec.id,g.id);});manage.style.marginLeft="auto";line.append(manage);}
+     if(game.user.isGM){line.style.justifyContent="flex-start";const manage=button("Manage Distribution","fa-gear",async()=>{const {r}=await lookup(source,rec.id);if(r.grants.some(g=>pendingTransfer(g)))return retry(source,rec.id);const gs=r.grants.filter(g=>g.status==="assigned");const content='<form><label>Recipient<select name="grant">'+gs.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.actorName)+(g.quantity>1?' × '+g.quantity:'')+'</option>').join("")+'</select></label><p>'+esc(r.grants.map(g=>g.actorName+' — '+g.status).join(' · ')||'No grants yet.')+'</p></form>';const result=await foundry.applications.api.DialogV2.wait({window:{title:"Manage Distribution"},content,buttons:[{action:"view",label:"View Recipient",callback:(_e,b)=>({action:"view",grant:b.form.elements.grant.value})},{action:"reassign",label:"Reassign",callback:(_e,b)=>({action:"reassign",grant:b.form.elements.grant.value})},{action:"undo",label:"Retrieve Item",callback:(_e,b)=>({action:"undo",grant:b.form.elements.grant.value})},{action:"close",label:"Close",callback:()=>null}],rejectClose:false});if(!result)return;const g=gs.find(g=>g.id===result.grant);if(!g)throw Error("No assigned Item.");if(result.action==="view"){(await fromUuid(g.actorUuid))?.sheet?.render(true);return;}if(result.action==="reassign"){const to=await choose("Reassign Item",roster(source).filter(a=>a.uuid!==g.actorUuid),g.quantity);if(!to)return;const same=await foundry.applications.api.DialogV2.confirm({window:{title:"Reassign item?"},content:"<p>Remove the original copy and assign it to the selected character? Changed or transferred copies require manual correction.</p>"});if(!same)return;await reassign(source,rec.id,g.id,to.uuid,to.quantity);return;}const recipientActor=await fromUuid(g.actorUuid);const selection=await choose("Retrieve Item",[recipientActor],g.quantity,g.actorUuid);if(selection)await undo(source,rec.id,g.id,selection.quantity);});line.append(manage);}
 
    }
  }
@@ -359,22 +447,33 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
  }
 
  const source=data?.symbaroumSourceReward;if(source&&adapters.has(source.source)){withError(async()=>{auth();const spec=await adapter(source.source).sourceReward?.(source.uuid);if(!spec)throw Error("That reward is not available in the current encounter phase.");recipient(source.source,actor.uuid,game.user);let r=findRecord(source.source,spec.key);if(!r){const ok=await foundry.applications.api.DialogV2.confirm({window:{title:"Reveal and assign reward?"},content:"<p>Recover this reward and assign one copy to "+esc(actor.name)+"?</p>",rejectClose:false});if(!ok)return;await reveal(source.source,spec);r=findRecord(source.source,spec.key);}if(!r)throw Error("Recovery unavailable.");const max=available(r);if(!max)throw Error("Reward already distributed.");const sel=await choose("Assign Reward",[actor],max,actor.uuid);if(sel)await assign(source.source,r.id,actor.uuid,sel.quantity);});return false;}
- const r=data?.symbaroumRecoveryV2??data?.symbaroumRecovery;if(!r||!adapters.has(r.source))return;withError(async()=>{if(!game.user.isGM&&mode()==="gm")throw Error("Only the GM can distribute items.");if(!game.user.isGM&&!actor.isOwner)throw Error("You must own that character.");const sel=await choose("Distribute Item",[actor],Math.max(1,Math.min(100,Number(r.max)||1)),actor.uuid);if(sel)await request(r.source,r.id,sel.uuid,sel.quantity);});return false;}
+ const r=data?.symbaroumRecoveryV2??data?.symbaroumRecovery;if(!r||!adapters.has(r.source))return;withError(async()=>{if(!game.user.isGM&&mode()==="gm")throw Error("Only the GM can distribute items.");if(!game.user.isGM&&!actor.isOwner)throw Error("You must own that character.");const sel=await choose("Distribute Item",[actor],Math.max(1,Math.min(100000,Number(r.max)||1)),actor.uuid);if(sel)await request(r.source,r.id,sel.uuid,sel.quantity);});return false;}
+ async function awardCurrency(source){
+   auth();const actors=roster(source);
+   const result=await foundry.applications.api.DialogV2.wait({window:{title:"Award Currency"},content:'<form><div style="display:flex;gap:4px"><select name="currency">'+DENOMS.map(d=>'<option>'+d+'</option>').join("")+'</select><input type="number" name="amount" min="1" max="100000" value="1"></div><p>Reveal a currency award to claim or assign. Existing equipment balance is updated.</p></form>',buttons:[{action:"award",label:"Create Award",default:true,callback:(_e,b)=>({d:b.form.elements.currency.value,n:Number(b.form.elements.amount.value)})},{action:"cancel",label:"Cancel",callback:()=>null}],rejectClose:false});
+   if(!result)return;const master=await currencyMaster(result.d);if(!validQty(result.n,100000))throw Error("Enter a positive whole amount.");
+   return reveal(source,{uuid:master.uuid,key:foundry.utils.randomID(),quantity:result.n,context:"Currency",privateFind:true,currency:true});
+ }
  function register(source,a){
    adapters.set(source,a);
    Hooks.once("init",()=>{game.settings.register(source,"identificationRollMode",{scope:"world",config:false,name:"Identification rolls",type:String,choices:{player:"Player rolls",auto:"Auto-roll"},default:"player"});game.settings.register(source,MODE,{scope:"world",config:source===AC||!game.modules.get(AC)?.active,name:"Item Distribution",hint:"Shared when Adventure Console is installed; change there. Hidden source Items are never shared.",type:String,choices:{gm:"GM assigns",approval:"Players claim with GM approval",free:"Players claim freely"},default:"gm"});});
  }
- return {register,reveal,assign,request,undo,reassign,retry,bind,drop,process,mode,findRecord,openLedger,review,chooseMode,openIdentification,identifyDialog,disclose,bindSheet,findPhysical,transformPhysical,directTemplate,share,migrateIdentities,setMode:async v=>{auth();if(modes.includes(v))await game.settings.set(owner(),MODE,v);}};
+ return {register,reveal,assign,request,awardCurrency,undo,reassign,retry,bind,drop,process,mode,findRecord,openLedger,review,chooseMode,openIdentification,identifyDialog,disclose,bindSheet,findPhysical,transformPhysical,directTemplate,share,migrateIdentities,setMode:async v=>{auth();if(modes.includes(v))await game.settings.set(owner(),MODE,v);}};
 })();
+export function claimHTML(title,actor,qty,status="pending",uuid=""){
+ const label={pending:"Pending",approved:"Approved",denied:"Denied"}[status]??"Pending",color={pending:"#91733e",approved:"#405943",denied:"#85332f"}[status]??"#91733e";
+ return '<div data-sym-root="Item Claim" style="border:1px solid '+color+';border-radius:4px">'+cardSection("Item Claim","body",'<span style="display:flex;justify-content:space-between;gap:4px;color:inherit"><b>Item Claim</b><b>'+label+'</b></span>','<b>'+esc(title)+(qty>1?' × '+qty:'')+'</b><div>'+(uuid?'<a data-ac-actor="'+esc(uuid)+'" title="Open Character Sheet: '+esc(actor)+'">'+esc(actor)+'</a>':esc(actor))+'</div><div data-claim-controls><span hidden>Actions</span></div>').replace('cursor:pointer;font-weight:600;padding:3px 4px;','cursor:pointer;font-weight:700;padding:4px;background:'+color+';color:white;')+'</div>';
+}
 export function recoveryHTML(r){
- const row=(r.assignments??[]).map(a=>'<div style="display:flex;gap:4px;align-items:center">'+(a.img?'<img src="'+esc(a.img)+'" style="width:20px;height:20px;object-fit:cover;border:0">':"")+'<span>Assigned to '+esc(a.name)+(a.quantity>1?' × '+a.quantity:'')+'</span></div>').join("");
- const raw=String(r.context??"Item"),category=r.concealed?'Curiosity':/artifact/i.test(raw)?'Artifact':/mystical treasure/i.test(raw)?'Mystical Treasure':/book/i.test(raw)?'Book':/debris/i.test(raw)?'Debris':/troph/i.test(raw)?'Monster Trophy':/curiosit/i.test(raw)?'Curiosity':'Item Recovery';
- const color={"Curiosity":"#705239","Mystical Treasure":"#665078","Artifact":"#85652d","Book":"#45596c","Debris":"#66645e","Monster Trophy":"#596b40","Item Recovery":"#705239"}[category];
+ const grouped=new Map();for(const a of r.assignments??[]){const key=a.uuid??a.name;const old=grouped.get(key);if(old)old.quantity+=a.quantity;else grouped.set(key,{...a});}
+ const row=[...grouped.values()].map(a=>'<div style="display:flex;gap:4px;align-items:center">'+(a.img?'<img src="'+esc(a.img)+'" style="width:20px;height:20px;object-fit:cover;border:0">':"")+'<span>Assigned to '+(a.uuid?'<a data-ac-actor="'+esc(a.uuid)+'" title="Open Character Sheet: '+esc(a.name)+'">'+esc(a.name)+'</a>':esc(a.name))+(a.quantity>1?' × '+a.quantity:'')+'</span></div>').join("");
+ const raw=String(r.context??"Item"),category=/currency/i.test(raw)?'Currency':r.concealed?'Curiosity':/artifact/i.test(raw)?'Artifact':/mystical treasure/i.test(raw)?'Mystical Treasure':/book/i.test(raw)?'Book':/debris/i.test(raw)?'Debris':/troph/i.test(raw)?'Monster Trophy':/curiosit/i.test(raw)?'Curiosity':'Item Recovery';
+ const color={"Curiosity":"#705239","Mystical Treasure":"#665078","Artifact":"#85652d","Book":"#45596c","Debris":"#66645e","Monster Trophy":"#596b40","Item Recovery":"#705239","Currency":"#596b40"}[category];
  const status=r.pending?"Transfer Pending":r.quantity>1?r.remaining+'/'+r.quantity+' available':r.remaining===0?((r.assignments??[]).some(a=>a.claimed)?"Claimed":"Assigned"):r.requested?"Requested":"Available";
- const title='<a data-recovery-title style="text-decoration:underline;cursor:pointer;font-weight:700;min-width:0;overflow-wrap:anywhere;white-space:normal">'+esc(r.title)+'</a><span data-recovery-title-controls style="display:inline-flex;gap:3px;flex:none;margin-left:4px"></span>';
+ const title='<a data-recovery-title style="text-decoration:underline;cursor:pointer;font-weight:700;min-width:0;overflow-wrap:anywhere;white-space:normal">'+esc(r.title)+'</a><span data-recovery-title-controls style="display:inline;vertical-align:middle;white-space:nowrap;margin-left:4px"></span>';
  const body=cardSection(category,"art","Artwork",r.img?'<img data-recovery-art src="'+esc(r.img)+'" alt="" style="width:100%;max-height:160px;object-fit:contain">':"")+(r.description?'<div data-recovery-description style="padding:3px;overflow-wrap:anywhere">'+(r.description.startsWith("<p>")?r.description:esc(r.description))+'</div>':"")+cardSection(category,"Powers","Powers",r.powers??"")+cardSection(category,"Assignments","Assignments",row);
  const rawValue=String(r.value??"").trim(),value=rawValue.length>100?(rawValue.match(/(?:\d+)?d\d+(?:[+-]\d+)?/i)?.[0]??"GM adjudicates"):rawValue;
- return '<div data-recovery-root style="border:1px solid '+color+';border-radius:4px;overflow:hidden;overflow-wrap:anywhere"><details open data-sym-card="Item Recovery" data-sym-section="body"><summary style="background:'+color+';color:white;padding:4px;cursor:pointer"><span style="display:flex;justify-content:space-between;gap:6px;font-size:11px"><b>'+category+'</b><b>'+esc(status)+'</b></span><div style="clear:both;overflow-wrap:anywhere">'+title+'</div>'+(value?'<div style="font-size:11px">Estimated Value: '+esc(value)+(value==="GM adjudicates"||/thaler|shilling|orteg|inherent|priceless|unknown|none/i.test(value)?"":" thaler")+'</div>':"")+(r.discoverer?'<div style="font-size:11px">Discovered by '+esc(r.discoverer)+'</div>':"")+'</summary>'+body+'</details><div data-recovery-controls data-remaining="'+(r.pending?0:r.remaining)+'" style="display:flex;gap:3px;align-items:center;padding:3px"></div>'+(r.pending?'<div>Transfer pending — GM retry required</div>':"")+'</div>';
+ return '<div data-recovery-root style="border:1px solid '+color+';border-radius:4px;overflow:hidden;overflow-wrap:anywhere"><details open data-sym-card="Item Recovery" data-sym-section="body"><summary style="background:'+color+';color:white;padding:4px;cursor:pointer"><span style="display:flex;justify-content:space-between;gap:6px;font-size:11px"><b>'+category+'</b><b>'+esc(status)+'</b></span><div style="clear:both;overflow-wrap:anywhere">'+title+'</div>'+(value?'<div style="font-size:11px">Estimated Value: '+esc(value)+(value==="GM adjudicates"||/thaler|shilling|orteg|inherent|priceless|unknown|none/i.test(value)?"":" thaler")+'</div>':"")+(r.discoverer?'<div style="font-size:11px">Discovered by '+esc(r.discoverer)+'</div>':"")+'</summary>'+body+'</details><div data-recovery-controls data-remaining="'+(r.pending?0:r.remaining)+'" style="display:flex;gap:3px;align-items:center;padding:3px"><span data-control-placeholder hidden>Actions</span></div>'+(r.pending?'<div>Transfer pending — GM retry required</div>':"")+'</div>';
 }
 export const recovery=registry;
 export function registerRecovery(source,adapter){registry.register(source,adapter);registerIdentification(registry);if(!globalThis[Symbol.for("symbaroum.recovery.hooks.v2")]){globalThis[Symbol.for("symbaroum.recovery.hooks.v2")]=true;Hooks.on("renderChatMessageHTML",(m,h)=>registry.bind(m,h));for(const hook of ["renderActorSheet","renderActorSheetV2","renderItemSheet","renderItemSheetV2","renderApplicationV2"])Hooks.on(hook,(app,html)=>registry.bindSheet(app,html));Hooks.on("dropActorSheetData",(a,s,d)=>registry.drop(a,s,d));Hooks.on("createChatMessage",(m,_o,u)=>registry.process(m,u).catch(e=>console.warn("Recovery request rejected",e)));}}

@@ -30,3 +30,4 @@ The failure count stays with that character between rolls and sessions. Reset cl
 Choose the condition and character, enter the test and loss settings, then apply immediately or schedule daily progression. Travel, search and downtime days resolve scheduled daily effects. Downtime's summary shows the day's changes and any remaining risks. Use the daily overview and the detailed cards to review each effect.
 
 See [Diseases and Infestations](Diseases-and-Infestations), [Party Health and Downtime](Party-Health-and-Downtime), and [Corruption and Stigmas](Corruption-and-Stigmas).
+

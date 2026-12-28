@@ -58,3 +58,4 @@ History filtering, exporting and clearing are administrative operations, not new
 ## Optional Encounter Console
 
 See [Encounter Console Integration](Encounter-Console-Integration) for how saved expedition day, region, habitat and party propagate to the extended encounter manager. Day-counter corrections do not rewind elapsed time. Neither window has to remain open.
+

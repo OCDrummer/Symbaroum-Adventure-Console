@@ -6,7 +6,7 @@ A concealed magical find enters play as an ordinary object. Its real powers, val
 
 1. Generate an artifact, mystical treasure or curiosity in **Treasure Generation**, **Direct Tables**, or an excavation search.
 2. Read the GM's discovery card. An unidentified artifact shows its mundane name and illustration, with the true identity visible only to the GM.
-3. Use the share control to make a safe recovery card available to the players. Click the title or artwork to view the Item. Drag the title or artwork onto a character sheet when distribution is enabled. Players see only the safe object details; the original source Item and its journal remain GM-only.
+3. Use the share control to make a safe recovery card available to the players. The GM clicks the title to preview the protected Item and the adjacent book icon to open its journal. Player artwork and title do not open a redundant popup. Drag the title or artwork onto a character sheet when distribution is enabled. Players see only the safe object details; the original source Item and its journal remain GM-only.
 4. In **GM Tools → Item Recovery & Distribution**, choose the distribution setting.
 
 | Distribution Mode | What happens |
@@ -92,3 +92,28 @@ In free-claim mode, the first valid request to reach the GM receives the availab
 All find categories use the same layout. The GM has the private journal and distribution controls; players have only the safe appearance, current estimated value and permitted claim controls. Expand the artwork or powers when needed. For a hidden identity, the player sees an ordinary curiosity until identification is approved. The status at the top right changes for everyone when a copy is claimed, reassigned or returned.
 
 ![GM and player recovery card examples for all find categories](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.32/assets/guide/Compact_Recovery_Cards.png)
+
+
+## Manage claims and transfers
+
+Choose **GM approval**, reveal a Copper Hand Brooch, and have Brackish drag the card to their sheet or choose Claim Item. The request begins with a single amber Pending card. The GM uses the check or cross; the same card becomes Approved or Denied. The original recovery card separately updates the available quantity. A fully claimed card still has the GM gear; player cards never expose the gear or hidden identity preview.
+
+![Claim and identification progression](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.34/assets/guide/Compact_Claim_Identification.png)
+
+### Example: five copies, three recipients
+
+For a five-copy recovery, assign Brackish 2, Boru 1 and Arastor 2. The card shows 0/5 available. Open Manage Distribution, select the recorded recipient/stack and Retrieve Item, enter 1 for Brackish, then 1 for Boru. The same card shows 2/5 available. Retrieve Arastor's 2 and Brackish's remaining 1 to reach 5/5. Reassignment moves a complete physical copy, or retrieves and reassigns part of an ordinary stack; a modified, consumed, missing, duplicated, or otherwise unsafe copy requires manual GM correction. A revealed copy remains revealed on retrieval; if the public identities differ, the GM sees a separate recovery record for that copy. Inventory transfers do not undo binding, corruption, or other gameplay effects.
+
+![Distribution progression](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.34/assets/guide/Compact_Distribution_Progression.png)
+
+### Currency and appraised values
+
+Use GM Tools → Item Recovery & Distribution → **Award Currency**, select the denomination and amount, then reveal and assign or let the player claim the award according to the distribution mode. Every PC has native Equipment entries Currency - Orteg, Currency - Shilling, Currency - Thaler, with missing entries initialized at zero from the existing world Items. Existing balances and manually adjusted amounts are preserved. An award of 12 Shillings for a PC with 8 increases the Shillings entry to 20. Retrieving 5 reduces it to 15; if the funds are insufficient, the GM must resolve it manually. The console never automatically exchanges currencies.
+
+Item appraisals are not money awards. For a find with value formula 1d10+10, an initial assignment rolling 7 records a cost of 17 thaler each. The description retains the original clickable and evaluated inline notation: `[[/roll 1d10+10]] [[1d10+10]]`. Existing fixed costs are not overwritten; identical copies from the same recovery use the stored value. Retrieval and reassignment do not reroll that value.
+
+### Identification outcomes and privacy
+
+The player's original identification request changes from **Attempting Identification — Pending** to **Item Identified — Success** or **Identification Attempt — Unsuccessful**. The success card compares the known name with the identified name and links the replacement inventory Item. On a failed, denied, or mundane attempt the same wording appears: **Identification revealed nothing further.** The GM can review the actual reason privately. A successful player attempt does not expose the true identity to the other players; a GM's deliberate revelation can update the shared recovery card. The GM-only true-identity link previews the protected Item without revealing it.
+
+Private Records in the Adventure Console's Journal folder contains the authoritative recovery, identification and history records. Keep the permissions GM-only. Do not delete these journals to clear chat.

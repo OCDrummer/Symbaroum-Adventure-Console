@@ -24,12 +24,15 @@ jobs:
           python -m pip install markdown playwright openpyxl
           python tools/import-association-worksheet.py 'docs/Symbaroum Adventure Item Identity Associations.xlsx' --check
           python tools/materialize-identity-art.py
+          python tools/rebalance-habitats.py
+          node tools/format-value-data.mjs
           python -m playwright install --with-deps chromium
           python tools/capture-identification.py
           python tools/audit-identification-browser.py
           python tools/capture-compact.py
           python tools/capture-card-catalog.py
-          python tools/prepare-v50.py
+          python tools/capture-v51.py
+          python tools/prepare-v51.py
       - name: Verify module
         run: |
           set -e
@@ -42,7 +45,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/catalog.json tools/guide-v50.json assets/guide wiki assets/symbaroum/hidden-identity
+          git add data/catalog.json data/item-catalog.json docs/Pool_Probability_Audit.csv docs/Encounter_Occurrence.csv "docs/Symbaroum Adventure Encounter Tables.xlsx" tools/guide-v51.json assets/guide wiki assets/symbaroum/hidden-identity
           git diff --cached --quiet || git commit -m "Refresh illustrated stable GM handbook and catalog"
           git push origin HEAD:refs/heads/stable-rebuild-work
           git push origin HEAD:refs/heads/main
@@ -54,7 +57,7 @@ jobs:
           version=$(node -p 'require("./module.json").version')
           tag="v$version"
           title="Symbaroum Adventure Console $version"
-          notes="Stable upgrade for release-candidate installations. Retains the complete compact-card, recovery, identification, GM workflow and illustrated handbook release."
+          notes="Stable Adventure Console update: separated encounter occurrence and selection, guaranteed stationary encounters, compact claim and identification workflows, retrieval, currency awards, appraisal and remembered chat cards. Includes updated illustrated GM handbook."
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" dist/* --draft --target "$(git rev-parse HEAD)" --title "$title" --notes "$notes"
           elif [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true ]; then

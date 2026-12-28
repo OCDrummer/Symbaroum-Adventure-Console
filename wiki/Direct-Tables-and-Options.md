@@ -70,3 +70,4 @@ Disposition and party-size/custom scaling are optional GM house-rule aids. They 
 
 See [Encounter Console Integration](Encounter-Console-Integration) for how saved expedition day, region, habitat and party propagate to the extended encounter manager. Day-counter corrections do not rewind elapsed time. Neither window has to remain open.
 
+

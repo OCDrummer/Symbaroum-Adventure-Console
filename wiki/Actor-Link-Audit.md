@@ -39,3 +39,4 @@ For a single correction, choose **All references** or a status filter and search
 A UUID is a document identifier such as `Actor.Example123`. The dropdown shows it next to each name so you can distinguish identical names. **Export Report** downloads JSON with the world, export time, references, status, selected UUIDs and candidates. Compare reports after an import to find changed references. The report is for diagnosis and cannot restore mappings.
 
 If a name is still plain text, check the filter, ignored entries and world Actor directory, then generate a fresh card. Descriptive prose and compendium-only creatures are outside the composition scan. A profile named in a danger can link directly to a unique matching world Actor.
+

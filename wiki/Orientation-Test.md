@@ -91,3 +91,4 @@ A roll of 17 against target 13 fails; the regional misfortune is generated at on
 
 
 Next: [Resolve a Travel Day](Travel-Day).
+

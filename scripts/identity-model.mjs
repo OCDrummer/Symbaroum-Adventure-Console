@@ -1,3 +1,4 @@
+import {pairedValueRolls} from "./value-rolls.mjs";
 /** Only explicitly disclosed fields may cross from the private recovery record to an embedded Item. */
 export const DISCLOSURES = ["name","classification","artwork","powers","activation","corruption","value"];
 export const DISCLOSURE_LABELS = {name:"True name",classification:"Classification",artwork:"Identified artwork",powers:"Powers",activation:"Activation and requirements",corruption:"Corruption costs",value:"Appraised value"};
@@ -49,7 +50,8 @@ export function binaryItemData(identity,revealed=false,existing=null){
  const p=projection(identity,revealed?DISCLOSURES:[]);
  const system=structuredClone(part.system??{...p.system,cost:String(part.value??p.system.cost??"")});
  if(!revealed){system.isArtifact=false;system.power={};if(!part.system)system.description='<p>'+escIdentity(part.description)+'</p>';}
- system.number=1;
+ system.number=1;system.description=pairedValueRolls(system.description);
  if(existing?.system?.state!==undefined)system.state=existing.system.state;
  return {name:part.name,img:part.img,type:identity.type??existing?.type??"equipment",system};
 }
+

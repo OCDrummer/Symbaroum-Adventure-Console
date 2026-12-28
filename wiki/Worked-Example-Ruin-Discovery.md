@@ -43,3 +43,4 @@ Click the colored card header to reveal the illustration, appearance, GM-only re
 
 **Chat 3.** The player Item shares the card’s appearance and image, but omits the GM-only read-aloud, source section and source-journal link.
 
+

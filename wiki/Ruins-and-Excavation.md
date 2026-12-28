@@ -35,7 +35,7 @@ flowchart TD
  D -->|Yes| E["Start of Search Day; next day number"]
  E --> F{"Day 2+ and auto stationary enabled?"}
  F -->|Yes| G["Discreet test using selected participating PC or GM target"]
- G -->|Fail| H["Encounter Check; suggest a scenario if an encounter occurs"]
+ G -->|Fail| H["Guaranteed encounter; suggest a scenario"]
  G -->|Pass| I["Resolve Vigilant searches"]
  H --> I
  F -->|No| I
@@ -65,7 +65,7 @@ flowchart TD
 2. In Ruin Details, adjust the maximum when needed; recovered finds are retained and the cap cannot be set below the number recovered. A matching MAXIMUM FINDS UPDATED card shows the maximum, recovered and remaining finds.
 3. Choose Roll PC Tests to roll Vigilant or enter each PC’s manual pass/fail; Not Searching excludes them. Choose Enter Successes when players have already rolled: enter only successful Vigilant tests. Switch to Roll PC Tests to set participants, then return to Enter Successes. The manual count cannot exceed the eligible participants.
 4. Enable Sparse with Treasure only for a sparse site. Each successful search then has the additional 50% find check; no find consumes no slot.
-5. Choose the stationary Discreet tester: Automatic (highest participating PC), a named participating PC, or a GM target override. The selected name and score appear in the section. Day 2 and later automatically run the test, regardless of search resolution mode, when Automatically Roll from Day 2 is checked in the Stationary Discreet Test section (default). Uncheck it to skip automatic tests. This per-GM preference is saved; manual stationary tests remain available independently. A failure triggers an Encounter Check (which can return No Encounter). If a scene occurs, a 1d4 suggests one of its four scenarios, without restricting the GM’s choice. The manual button runs an additional stationary test without advancing the day; its success or failure banner identifies it as manual. With automatic tests enabled, a manual test does not replace the next day’s automatic test.
+5. Choose the stationary Discreet tester: Automatic (highest participating PC), a named participating PC, or a GM target override. The selected name and score appear in the section. Day 2 and later automatically run the test, regardless of search resolution mode, when Automatically Roll from Day 2 is checked in the Stationary Discreet Test section (default). Uncheck it to skip automatic tests. This per-GM preference is saved; manual stationary tests remain available independently. A failure guarantees a regional encounter. If a scene occurs, a 1d4 suggests one of its four scenarios, without restricting the GM’s choice. The manual button runs an additional stationary test without advancing the day; its success or failure banner identifies it as manual. With automatic tests enabled, a manual test does not replace the next day’s automatic test.
 6. Click Resolve Expedition Day. A Start of Search Day card shows the ruin, starting finds remaining, participating PC count (or the entered successful Vigilant test count), and whether the Day 2+ automatic stationary test is required or skipped. It appears before the rolls. The day number advances by one (for example, a site showing Day 2 is about to start Search Day 3). Each recovered find immediately rolls its type and item, decrementing the site cap by one (even debris). Results are tied to the site’s original region and habitat. If automatic condition resolution is enabled, each active or recovering condition advances once before the closing card, independently of the completed travel-day counter. The day summary separately reports Successful Vigilant Tests, Finds Recovered, and remaining finds; a stationary failure is reported only when applicable.
 
 A depleted site remains active until cleared or switched. All discovered sites and their progress remain available in Exploration. No automatic clearing occurs. Use the worked examples on pages 05a and 05b for GM chat output.
@@ -175,3 +175,6 @@ A ruin has 20 recovered finds out of 41, leaving 21. Enter **+1** under Adjust F
 ![Select the stationary tester and enable automatic tests in this section.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.32/assets/guide/Compact_Stationary.png)
 
 *Select the stationary tester and enable automatic tests in this section.*
+
+
+**Last search.** The active green ruin row shows search days, recovered/maximum, remaining inventory and the count from the most recent completed search on the second line. “Last search: 0 Finds” means a search completed without recovering anything; a dash indicates no recorded search yet. Adjust Finds changes the maximum/remaining stock, not the last search count. Example: 10/10 recovered, no finds left, Last search: 3 Finds. Add 1 to the cap; it becomes 10/11 recovered, 1 find left, Last search: 3 Finds.

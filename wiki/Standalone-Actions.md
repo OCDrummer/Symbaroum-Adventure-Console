@@ -28,7 +28,7 @@ flowchart TD
  H --> K["Apply any explicit Lair follow-up"]
 ```
 
-When Special Terrain produces Vengeful Terrain, the original terrain result appears as a compact linked trigger strip above the elemental encounter, not as a separate card. The same chat message holds the original terrain and elemental dice; expand Read Aloud for the trigger narration. Lair of Evil similarly combines its linked misfortune trigger with its extra raw habitat card (including No Encounter). If Orientation failed, the failure banner and original die remain attached. Multi-result Corrupted Nature, Roll Twice and From Bad to Worse retain their separate cards and procedural guidance. Direct Table Draws continue to produce raw wrappers without automatically resolving their follow-ups.
+When Special Terrain produces Vengeful Terrain, the original terrain result appears as a compact linked trigger strip above the elemental encounter, not as a separate card. The same chat message holds the original terrain and elemental dice; expand Read Aloud for the trigger narration. Lair of Evil similarly combines its linked misfortune trigger with its extra occurrence check and, if triggered, the encounter selection card. If Orientation failed, the failure banner and original die remain attached. Multi-result Corrupted Nature, Roll Twice and From Bad to Worse retain their separate cards and procedural guidance. Direct Table Draws continue to produce raw wrappers without automatically resolving their follow-ups.
 
 A corruption sequence avoids duplicate dangers and a second Virulent Corruption family result. Encounter-generated corruption uses the current region unless a terrain-generated corruption zone has already been resolved during the same travel day. Follow-up cards are not counted as additional daily-event categories.
 
@@ -36,11 +36,11 @@ A corruption sequence avoids duplicate dangers and a second Virulent Corruption 
 
 ```mermaid
 flowchart TD
- A{"Standalone Action"} -->|Check for Encounter| B["Raw habitat table"]
- B --> C{"No Encounter?"}
+ A{"Standalone Action"} -->|Check for Encounter| B["Occurrence check (1d10000)"]
+ B --> C{"Check clear?"}
  C -->|Yes| N["No scene; stop"]
  C -->|No| D["Present scene"]
- A -->|Generate Encounter| E["Exclude No Encounter; preserve weights"]
+ A -->|Generate Encounter| E["Select a guaranteed encounter; preserve weights"]
  E --> F["Required scene draw"]
  D --> G{"Roll twice?"}
  F --> G
@@ -62,8 +62,8 @@ flowchart TD
 
 | Action | Meaning |
 | --- | --- |
-| Check for Encounter | Raw habitat roll. No Encounter is a possible result. Each actual encounter gets a Suggested Scenario (1d4); Roll Twice suggests one for each resulting scene. |
-| Generate Encounter | Draw a guaranteed encounter, excluding the No Encounter interval. Results retain their relative weights. Each actual scene gets an optional Suggested Scenario (1d4) in its chat card; all four scenarios remain available. Roll-twice results suggest a scene on each resulting card. |
+| Check for Encounter | Roll the regional occurrence chance first; a clear check does not draw a scene. On a trigger, roll the selection table. Each actual encounter gets a Suggested Scenario (1d4); Roll Twice suggests one for each resulting scene. |
+| Generate Encounter | Draw a guaranteed encounter, from the regional encounter selection table. Results retain their relative weights. Each actual scene gets an optional Suggested Scenario (1d4) in its chat card; all four scenarios remain available. Roll-twice results suggest a scene on each resulting card. |
 | Generate Ruin | Draw a ruin and initialize its maximum finds. A new discovery can switch the active tracked site; saved progress remains in Exploration. |
 | Generate Special Terrain | Regional terrain draw plus its required follow-ups. |
 | Generate Misfortune | Regional misfortune draw plus explicit follow-ups. |
@@ -75,7 +75,7 @@ These actions are useful when improvising or resolving only one part of the day.
 
 See [Diseases and Infestations](Diseases-and-Infestations) for conditional misfortune/encounter chat cards, exposure, treatment and condition tracking in Exploration.
 
-In Mountain habitat, Generate Encounter excludes No Encounter. A generated encounter draw of 8396 produces Wraith Owl Over the Silent Camp; a separate 1d4 suggests scenario 3. Expand the card to review all four options. If a unique Wraith Owl Actor exists in the world, the enemy name in the composition table is clickable and draggable. The GM can use the suggested scenario or choose a different one. The chat context reads Generated Encounter; no travel-day bookends appear for this action.
+In Mountain habitat, Generate Encounter always draws an encounter. A generated encounter draw of 8396 produces Wraith Owl Over the Silent Camp; a separate 1d4 suggests scenario 3. Expand the card to review all four options. If a unique Wraith Owl Actor exists in the world, the enemy name in the composition table is clickable and draggable. The GM can use the suggested scenario or choose a different one. The chat context reads Generated Encounter; no travel-day bookends appear for this action.
 
 ![Expanded Wraith Owl encounter with suggested scenario and native Actor link](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_12_Actor_Linked_Encounter.png)
 
@@ -120,3 +120,9 @@ Resolve the indicated obstacle and any explicit follow-up. A Lair of Evil can in
 
 
 For direct raw draws instead, use [GM Tools → Direct Tables](Direct-Tables-and-Options#3-direct-tables).
+
+
+
+![Check for Encounter and stationary failure](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.34/assets/guide/Compact_Encounter_Occurrence.png)
+
+Every direct habitat table draw selects a real occurrence. The Roll Twice result still follows the existing two-scene procedure for automatic encounter generation, with separate scenario recommendations.

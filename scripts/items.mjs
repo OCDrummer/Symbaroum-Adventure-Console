@@ -1,3 +1,4 @@
+import {pairedValueRolls} from "./value-rolls.mjs";
 import {sanitizeExistingFindItems,loadFindItemCatalog} from "./player-item-text.mjs";
 /* World Items from the existing journal catalog. No separate artifact Item type:
  * Symbaroum 6.1.x uses armor, weapon and equipment with the native isArtifact flag.
@@ -56,7 +57,7 @@ export async function installFindItems({id,d,pageFor}){
   for(const cid of expected){
     if(known.has(cid))continue;
     const {card,page,img}=byId.get(cid), spec=data[cid];
-    const system=structuredClone(spec.system);
+    const system=structuredClone(spec.system);system.description=pairedValueRolls(system.description);
     missing.push({name:spec.name??card.title,type:spec.type,img,folder:folders[card.sheet].id,system,ownership:{default:0},
       flags:{[id]:{kind:"findItem",cardId:cid,category:card.sheet,itemSchemaVersion:2,importedImage:img}}});
   }
@@ -70,3 +71,4 @@ export async function installFindItems({id,d,pageFor}){
   ui.notifications.info(`Symbaroum Adventure Finds: ${missing.length} new Items created; ${expected.length} available in the Items directory.`);
   return {created:missing.length,total:expected.length};
 }
+

@@ -1,3 +1,4 @@
+import {pairedValueRolls} from "./value-rolls.mjs";
 /* Player-facing Item schema 2. Only package-tagged world and Actor inventory
  * Items are migrated; journal pages, chat and tables are not edited here.
  * Fresh data, stable card IDs, and old power names are bundled together.
@@ -67,7 +68,7 @@ function updatesFor(collection,id,allowed,data){
     if(!flags)continue;
     const cid=flags.cardId,spec=data.items[cid].system,version=Number(flags.itemSchemaVersion??0);
     const update={_id:item.id};
-    const before=item.system?.description,after=migrateDescription(before,cid,spec.description,version);
+    const before=item.system?.description,after=pairedValueRolls(migrateDescription(before,cid,spec.description,version));
     if(after!==before)update["system.description"]=after;
     if(version<SCHEMA){
       const current=item.system?.power??{};
@@ -119,3 +120,4 @@ export async function sanitizeExistingFindItems({id,d}){
   if(errors.length){console.warn("Symbaroum: some inventory Items could not be migrated",errors);ui.notifications.warn("Some package inventory copies could not be updated. See the console; the migration retries on reload.");}
   return {world:world.length,owned,errors};
 }
+

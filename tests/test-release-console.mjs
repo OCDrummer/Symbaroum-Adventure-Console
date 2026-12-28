@@ -1,5 +1,6 @@
 import {reconcileDeathRecord,flushDeathSync} from "../scripts/death-sync.mjs";
 import * as cards from "../scripts/cards.mjs";
+import {privateRecordsFolder} from "../scripts/private-records.mjs";
 import {itemSettingsHTML,bindItemSettings} from "../scripts/recovery.mjs";
 import {decorateEncounterScaling,scalingConfig} from "../scripts/encounter-scaling.mjs";
 import fs from 'node:fs/promises';
@@ -123,7 +124,7 @@ const pools=Object.fromEntries(Object.entries(d.pools).map(([k,rs])=>[k,rs.map(r
 // Stubs are limited to Foundry services and the HTML template boundary.
 const instrument=source.replace(/^import[^\n]*\n/gm,"").replace('export const hasConsoleSession=','const hasConsoleSession=').replace('export async function syncIdentificationCorruption','async function syncIdentificationCorruption').replace('export async function handleV38ChatAction','async function handleV38ChatAction').replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {conditionsHTML,conditionActions:id=>{editingCondition=id;return selectedConditionActions();},run,setToughnessDamage:(id,config)=>{const c=expedition.conditions.find(c=>c.id===id);c.toughnessDamage=parseToughnessDamage(config.mode,config.formula,config.apply,config.actorUuid);if(config.actorUuid)c.actorUuid=config.actorUuid;return saveExpedition();},archiveHistory,completeHistory,rosterSearchHTML,parseToughnessDamage,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation,requiredBushcraftLabel,runRecoverable,activateSite,undoRuin,resolveCondition,reconcileDiscardedSheetSteps,queueLoss:(id,loss)=>queueConditionLoss(expedition.conditions.find(c=>c.id===id),loss),clearLoss:id=>clearConditionLoss(expedition.conditions.find(c=>c.id===id)),getExpedition:()=>structuredClone(expedition),getInterrupted:()=>structuredClone(interrupted),rosterHTML,partyActors,savePrefs,clearHistory,resultHTML,performCleanup,resetExpedition,bindResetSelection,chooseResetSections,ruinsHTML,isFindRecord};\nconst adventureDialog=new Dialog(');
 const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
-Object.assign(globalThis,cards,{reconcileDeathRecord,flushDeathSync,itemSettingsHTML,bindItemSettings,identityToolsHTML:()=>"",bindIdentityTools:()=>{},bindStigmaLinks:()=>{},stigmaLink:e=>e.title,embedStigma:async()=>{},deleteStigma:async()=>{},identityCatalog:async()=>({entries:[]}),hiddenDiscovery:async()=>{throw Error("Unexpected hidden discovery")}});
+Object.assign(globalThis,cards,{privateRecordsFolder,reconcileDeathRecord,flushDeathSync,itemSettingsHTML,bindItemSettings,identityToolsHTML:()=>"",bindIdentityTools:()=>{},bindStigmaLinks:()=>{},stigmaLink:e=>e.title,embedStigma:async()=>{},deleteStigma:async()=>{},identityCatalog:async()=>({entries:[]}),hiddenDiscovery:async()=>{throw Error("Unexpected hidden discovery")}});
 const execute=new AsyncFunction(instrument+'\nreturn launch();');
 const valdef={guide:'manual',reg:'Wild',hab:'forest',vig:'13',bush:'2',req:'0',mod:'0',orientationMode:'auto',dis:'',newCap:'8',success:'3',lootQty:'1',directQty:'1',pool:'Books'};
 const actors=[['Ari',13,10],['Boru',13,12],['Skip',15,20]].map(([name,v,ds],i)=>({name,id:'P'+i,uuid:'Actor.P'+i,hasPlayerOwner:true,system:{attributes:{vigilant:{value:v},discreet:{value:ds}}}}));
@@ -247,7 +248,7 @@ for(const [act,values,dice,expected] of [
  ['terrain',{},[['1d100',88],['1d10',2]],'Gobble Gnome'],
  ['vengeful',{},[['1d10',2]],'Gobble Gnome'],
  ['mis',{},[['1d1000',1]],'Abandoned Campsite'],
- ['habitat',{},[['1d10000',1]],'No Encounter'],
+ ['habitat',{},[['1d10000',1]],'No encounter occurred'],
  ['scene',{},[['1d8500+1500',1501],['1d4',2]],'Suggested Scenario: 2'],
  ['ruin',{},[['1d100',6],['1d6+2',7]],'Maximum Finds: 7']
 ]){
@@ -327,7 +328,7 @@ console.log('PASS: end-of-travel-day banner covers all 16 daily-event combinatio
 // A real Wraith Owl row resolves a world actor in every console draw mode.
 const owl=first('Mountain','Wraith Owl Over the Silent Camp');
 const owlActor={name:'Wraith Owl',uuid:'Actor.WraithOwl',id:'WraithOwl'};
-for(const [act,dice] of [['scene',[['1d7800+2200',owl],['1d4',3]]],['habitat',[['1d10000',owl],['1d4',3]]],['direct',[['1d10000',owl],['1d4',3]]]]){
+for(const [act,dice] of [['scene',[['1d7800+2200',owl],['1d4',3]]],['habitat',[['1d10000',owl],['1d7800+2200',owl],['1d4',3]]],['direct',[['1d7800+2200',owl],['1d4',3]]]]){
  t=await setup({values:{hab:'Mountain',pool:'Mountain'},guideActors:[owlActor],dice});
  await t.run(act);t.done();
  assert.ok(t.joined().includes('@UUID[Actor.WraithOwl]{Wraith Owl}'),act);
@@ -351,7 +352,7 @@ assert.ok(!t.content.includes("Daily Event Probabilities"));assert.ok(!t.content
 assert.ok(t.content.includes('data-act="ruin"')&&t.content.includes("Generate Ruin"));
 for(const [act,label] of [["terrain","Generate Special Terrain"],["mis","Generate Misfortune"],["vengeful","Generate Vengeful Terrain"]])assert.ok(t.content.includes('data-act="'+act+'"')&&t.content.includes(label));assert.ok(!t.content.includes("Discover Ruin"));
 assert.ok(!t.content.includes('id="guarantee"'));assert.ok(!t.content.includes('data-act="encounter"'));
-await t.run('habitat');t.done();assert.equal(t.messages.length,1);assert.ok(t.joined().includes('No Encounter'));assert.ok(!t.joined().includes('Suggested Scenario:'));
+await t.run('habitat');t.done();assert.equal(t.messages.length,1);assert.ok(t.joined().includes('No encounter occurred'));assert.ok(!t.joined().includes('Suggested Scenario:'));
 
 t=await setup({values:{hab:'Mountain'},dice:[['1d7800+2200',kotka],['1d4',4]]});
 await t.run('scene');t.done();
@@ -363,18 +364,18 @@ assert.ok(t.joined().includes('One abandons a torn pack.'));assert.ok(!t.joined(
 // scenario only when a real encounter occurs, across all eight habitats.
 for(const key of habitatKeys){
  const parts=key.split(' '),values=parts.length===2?{reg:parts[0],hab:parts[1]}:{hab:key};
- const firstScene=pools[key][1].l;
- t=await setup({values,dice:[['1d10000',firstScene],['1d4',3]]});await t.run('habitat');t.done();
+ const firstScene=pools[key][0].l,select='1d'+(10001-firstScene)+'+'+(firstScene-1);
+ t=await setup({values,dice:[['1d10000',firstScene],[select,firstScene],['1d4',3]]});await t.run('habitat');t.done();
  assert.equal(t.messages.length,1,key);assert.ok(t.joined().includes('Encounter Check'),key);
  assert.ok(t.joined().includes('Suggested Scenario: 3'),key);
  assert.ok(t.joined().includes('data-ac-suggested-scenario="3"'),key);
  assert.deepEqual(headingNumbers(t.messages[0].content),[1,2,3,4],key);
- assert.deepEqual(t.messages[0].rolls.map(r=>r.formula),['1d10000','1d4'],key);
- t=await setup({values,dice:[['1d10000',pools[key][0].u]]});await t.run('habitat');t.done();
- assert.equal(t.messages.length,1,key);assert.ok(t.joined().includes('No Encounter'),key);
+ assert.deepEqual(t.messages[0].rolls.map(r=>r.formula),['1d10000',select,'1d4'],key);
+ t=await setup({values,dice:[['1d10000',pools[key][0].l-1]]});await t.run('habitat');t.done();
+ assert.equal(t.messages.length,1,key);assert.ok(t.joined().includes('No encounter occurred'),key);
  assert.ok(!t.joined().includes('Suggested Scenario:'),key);
 }
-t=await setup({values:{hab:'Mountain',pool:'Mountain'},dice:[['1d10000',kotka],['1d4',2]]});await t.run('direct');t.done();assert.equal(t.messages.length,1);assert.ok(t.joined().includes('Suggested Scenario: 2'));
+t=await setup({values:{hab:'Mountain',pool:'Mountain'},dice:[['1d7800+2200',kotka],['1d4',2]]});await t.run('direct');t.done();assert.equal(t.messages.length,1);assert.ok(t.joined().includes('Suggested Scenario: 2'));
 // Roll-twice wrappers never receive a recommendation; each actual scene
 // receives exactly one, with duplicate table draws rejected as before.
 const twice=pools.Mountain.find(r=>/^Roll twice/i.test(r.n)).l;
@@ -384,7 +385,7 @@ await t.run('scene');t.done();assert.equal(t.messages.length,3);assert.ok(!t.mes
 assert.equal(t.messages[1].rolls.length,2);assert.deepEqual(t.messages[2].rolls.map(r=>r.total),[kotka,second,2]);assert.match(t.messages[2].content,/Reroll/);
 // Raw Roll Twice: the wrapper gets no suggestion; each distinct actual card
 // gets its own optional suggestion, and the conditioned follow-up draws remain unchanged.
-t=await setup({values:{hab:'Mountain'},dice:[['1d10000',twice],['1d7800+2200',kotka],['1d4',1],['1d7800+2200',second],['1d4',3]]});
+t=await setup({values:{hab:'Mountain'},dice:[['1d10000',twice],['1d7800+2200',twice],['1d7800+2200',kotka],['1d4',1],['1d7800+2200',second],['1d4',3]]});
 await t.run('habitat');t.done();assert.equal(t.messages.length,3);
 assert.ok(!t.messages[0].content.includes('Suggested Scenario:'));
 assert.ok(t.messages[1].content.includes('Suggested Scenario: 1'));
@@ -393,18 +394,18 @@ console.log('PASS: raw/required encounter checks in every habitat preserve proba
 // Direct encounter draws retain raw odds and add only a recommendation,
 // never recursively resolving a Roll Twice, corruption or special terrain.
 for(const key of habitatKeys){
- const scene=pools[key][1],wrapper=pools[key].find(r=>/roll twice/i.test(r.n));
- for(const [row,hasSuggestion] of [[scene,true],[pools[key][0],false],[wrapper,false]]){
-  const dice=[['1d10000',row.l],...(hasSuggestion?[['1d4',2]]:[])];
+ const scene=pools[key][0],wrapper=pools[key].find(r=>/roll twice/i.test(r.n));
+ for(const [row,hasSuggestion] of [[scene,true],[wrapper,false]]){
+  const dice=[['1d'+(10001-pools[key][0].l)+'+'+(pools[key][0].l-1),row.l],...(hasSuggestion?[['1d4',2]]:[])];
   t=await setup({values:{pool:key},dice});await t.run('direct');t.done();assert.equal(t.messages.length,1,key);
   assert.equal(t.joined().includes('Suggested Scenario: 2'),hasSuggestion,key);
  }
 }
 for(const region of ['Bright','Wild','Dark']){
- const key=region+' water',leech=first(key,'Drilling Leech Clusters'),min=pools[key][0].u+1;
+ const key=region+' water',leech=first(key,'Drilling Leech Clusters'),min=pools[key][0].l;
  for(const act of ['habitat','scene','direct']){
   const values=act==='direct'?{pool:key,reg:region==='Bright'?'Dark':'Bright',hab:'forest'}:{reg:region,hab:'water'};
-  t=await setup({values,dice:[[act==='scene'?'1d'+(10001-min)+'+'+(min-1):'1d10000',leech],['1d4',4]]});
+  t=await setup({values,dice:[...(act==='habitat'?[['1d10000',leech]]:[]),['1d'+(10001-min)+'+'+(min-1),leech],['1d4',4]]});
   await t.run(act);t.done();
   assert.equal(t.messages.length,1,act);
   assert.ok(t.joined().includes('Suggested Quantities: '+region+' Davokar Water'),act);
@@ -430,22 +431,22 @@ console.log('PASS: direct checks across eight habitats, all settlement entries, 
 // Lair explicitly rolls raw habitat and accepts No Encounter.
 const compound=first('Misfortunes / Wild','From Bad to Worse'),lair=first('Misfortunes / Wild','Lair of Evil');
 t=await setup({values:{orientationMode:'fail'},dice:[['1d1000',compound],['1d1000',compound],['1d1000',1],['1d1000',1],['1d1000',lair],['1d10000',1],['1d1000',1]]});
-await t.run('daily');t.done();assert.ok(t.joined().includes('Lair of Evil — additional raw habitat check'));assert.ok(t.joined().includes('No Encounter'));assert.equal(t.rolls.filter(x=>x[0]==='1d1000').length,6);
+await t.run('daily');t.done();assert.ok(t.joined().includes('Lair of Evil — additional raw habitat check'));assert.ok(t.joined().includes('No encounter occurred'));assert.equal(t.rolls.filter(x=>x[0]==='1d1000').length,6);
 // Lair of Evil's actual encounter uses the same optional suggestion.
-t=await setup({dice:[['1d1000',lair],['1d10000',pools['Wild forest'][1].l],['1d4',2]]});await t.run('mis');t.done();
+t=await setup({dice:[['1d1000',lair],['1d10000',pools['Wild forest'][0].l],['1d8500+1500',pools['Wild forest'][0].l],['1d4',2]]});await t.run('mis');t.done();
 assert.ok(t.joined().includes('Lair of Evil — additional raw habitat check'));assert.ok(t.joined().includes('Suggested Scenario: 2'));
 assert.equal(t.messages.length,1);
-assert.deepEqual(t.messages[0].rolls.map(r=>r.formula),['1d1000','1d10000','1d4']);
+assert.deepEqual(t.messages[0].rolls.map(r=>r.formula),['1d1000','1d10000','1d8500+1500','1d4']);
 assert.ok(t.messages[0].content.includes('@UUID[JournalEntry.Journal.JournalEntryPage.Misfortunes44]{Lair of Evil}'));
 assert.ok(t.messages[0].content.includes('The remains of many different animals'));
 assert.ok(!t.messages[0].content.includes('Explicit follow-up rolled automatically; see the following cards.'));
 t=await setup({dice:[['1d1000',lair],['1d10000',1]]});await t.run('mis');t.done();
 assert.equal(t.messages.length,1);assert.deepEqual(t.messages[0].rolls.map(r=>r.formula),['1d1000','1d10000']);
-assert.ok(t.joined().includes('No Encounter')&&t.joined().includes('1d1000 = '+lair));
-t=await setup({dice:[['1d20',20],['1d1000',lair],['1d10000',pools['Wild forest'][1].l],['1d4',3]]});
+assert.ok(t.joined().includes('No encounter occurred')&&t.joined().includes('1d1000 = '+lair));
+t=await setup({dice:[['1d20',20],['1d1000',lair],['1d10000',pools['Wild forest'][0].l],['1d8500+1500',pools['Wild forest'][0].l],['1d4',3]]});
 await t.run('orient');t.done();assert.equal(t.messages.length,1);
 assert.ok(t.joined().includes('ORIENTATION — FAILURE')&&t.joined().includes('data-ac-followup-trigger="true"'));
-assert.deepEqual(t.messages[0].rolls.map(r=>r.formula),['1d20','1d1000','1d10000','1d4']);
+assert.deepEqual(t.messages[0].rolls.map(r=>r.formula),['1d20','1d1000','1d10000','1d8500+1500','1d4']);
 t=await setup({values:{pool:'Special Terrain / Bright'},dice:[['1d100',first('Special Terrain / Bright','Vengeful Terrain')]]});
 await t.run('direct');t.done();assert.equal(t.messages.length,1);
 assert.ok(!t.joined().includes('data-ac-followup-trigger="true"'));assert.ok(t.joined().includes('Vengeful Terrain'));
@@ -465,20 +466,20 @@ const prefs={[pkey(actors[2])]:{mode:'skip',d:20,v:15}};
 // A failed manual Stationary test and automatic Day 2 check recommend a
 // scenario when the recorded site's habitat draw is nonempty, not the Travel selector.
 for(const act of ['stationary','search']){
- t=await setup({site,values:{reg:'Bright',hab:'forest',stationPC:'manual',dis:'12',success:'0'},prefs,dice:[['1d20',20],['1d10000',pools['Dark water'][1].l],['1d4',4]]});
+ t=await setup({site,values:{reg:'Bright',hab:'forest',stationPC:'manual',dis:'12',success:'0'},prefs,dice:[['1d20',20],['1d9700+300',pools['Dark water'][0].l],['1d4',4]]});
  await t.run(act);t.done();
  const m=t.messages.find(m=>m.content.includes('Suggested Scenario: 4'));
  assert.ok(m,act);assert.ok(m.content.includes('Dark water'),act);
- assert.deepEqual(m.rolls.map(r=>r.formula),['1d20','1d10000','1d4'],act);
+ assert.deepEqual(m.rolls.map(r=>r.formula),['1d20','1d9700+300','1d4'],act);
  assert.equal(t.site().day,act==='stationary'?site.day:site.day+1);
  assert.equal(t.site().remaining,site.remaining);
 }
-t=await setup({values:{reg:'Bright',hab:'forest',success:'3'},site,prefs,guideActors:[...actors,{...actors[0],name:'Fourth',id:'P3',uuid:'Actor.P3'}],dice:[['1d20',20],['1d10000',1],['1d2',2],['1d2',2],['1d2',1],['1d20',19],['1d12',1]]});
+t=await setup({values:{reg:'Bright',hab:'forest',success:'3'},site,prefs,guideActors:[...actors,{...actors[0],name:'Fourth',id:'P3',uuid:'Actor.P3'}],dice:[['1d20',20],['1d9700+300',301],['1d4',1],['1d2',2],['1d2',2],['1d2',1],['1d20',19],['1d12',1]]});
 await t.run('search');t.done();assert.equal(t.site().remaining,0);assert.equal(t.site().recovered,4);assert.equal(t.site().day,2);assert.ok(t.messages.at(-1).content.includes('3 successful Vigilant tests'));assert.ok(t.messages.at(-1).content.includes('1 find recovered'));assert.ok(t.joined().includes('Automatic Stationary Discreet Test'));assert.ok(t.joined().includes('Dark water'));assert.ok(t.joined().includes('Boru'));assert.ok(t.joined().includes('Artifact'));assert.ok(t.joined().includes('Stationary Discreet failed'));assert.ok(t.messages.some(m=>m.rolls?.length===3&&m.rolls.map(r=>r.formula).join(',')==='1d2,1d20,1d12'));
 t=await setup({site:{...site,day:0},values:{success:'2.5'}});await assert.rejects(t.run('search'),/whole number of successful/);t.done();assert.equal(t.site().day,0);
 // Two PC search tests, with first success and second failed test, skip third.
 t=await setup({site:{...site,day:0,sparse:false,region:'Wild',remaining:3,recovered:1},pcs:[['Ari',13,'auto'],['Boru',13,'auto'],['Skip',15,'skip']],dice:[['1d20',11],['1d20',9],['1d199',1],['1d20',20]]});
-await t.run('searchActors');t.done();assert.equal(t.site().remaining,2);assert.equal(t.site().day,1);assert.ok(t.joined().includes('Ari · 11 vs 13'));assert.ok(t.joined().includes('FAILED VIGILANT TESTS (1)'));assert.ok(t.joined().includes('Boru · 20 vs 13'));assert.ok(!t.joined().includes('Skip:'));assert.ok(t.messages.at(-1).content.includes('1 successful Vigilant test'));assert.ok(t.messages.at(-1).content.includes('1 find recovered'));
+await t.run('searchActors');t.done();assert.equal(t.site().remaining,2);assert.equal(t.site().day,1);assert.ok(t.joined().includes('Ari · 11 vs 13'));assert.ok(t.joined().includes('FAILED VIGILANT TESTS (1)'));assert.ok(t.joined().includes('Boru')&&t.joined().includes('20 vs 13'));assert.ok(!t.joined().includes('Skip:'));assert.ok(t.messages.at(-1).content.includes('1 successful Vigilant test'));assert.ok(t.messages.at(-1).content.includes('1 find recovered'));
 t=await setup({site,values:{newCap:'8'}});await t.run('cap');assert.equal(t.site().total,8);assert.equal(t.site().remaining,5);
 t=await setup({site,values:{newCap:'2'}});await assert.rejects(t.run('cap'),/at least 3/);assert.equal(t.site().remaining,1);
 // Every regional find-type outcome; category die retained alongside direct item roll.
@@ -578,7 +579,7 @@ await t.saveInputs();assert.ok(!Object.hasOwn(t.saved.symbaroumAdventurePreferen
 t=await setup({site:{...exhaustedSite,name:'Rune-covered <Obelisk>'},adventure:{confirmExhausted:true},confirm:true});
 await t.run('clearRuin');t.done();assert.equal(t.site(),null);assert.equal(t.messages.length,1);assert.ok(t.joined().includes('Rune-covered &lt;Obelisk&gt;'));assert.ok(t.joined().includes('>RUIN CLEARED</div>'));
 console.log('PASS: exhausted ruins survive search and cap adjustment, legacy autoClear is ignored, GM overrides reopen the site, and manual clearing posts one compact escaped card.');
-t=await setup({site:{...site,day:0},values:{stationPC:pkey(actors[0])},dice:[['1d20',11],['1d10000',1]]});await t.run('stationary');t.done();assert.ok(t.joined().includes('Ari'));assert.equal(t.site().day,0);assert.ok(t.joined().includes('STATIONARY DISCREET TEST — FAILURE'));assert.ok(t.joined().includes('Encounter check triggered.'));assert.ok(!t.joined().includes('Automatic Stationary Discreet Test'));
+t=await setup({site:{...site,day:0},values:{stationPC:pkey(actors[0])},dice:[['1d20',11],['1d9700+300',301],['1d4',1]]});await t.run('stationary');t.done();assert.ok(t.joined().includes('Ari'));assert.equal(t.site().day,0);assert.ok(t.joined().includes('STATIONARY DISCREET TEST — FAILURE'));assert.ok(t.joined().includes('Encounter triggered.'));assert.ok(!t.joined().includes('Automatic Stationary Discreet Test'));
 t=await setup({site,values:{stationPC:'manual',dis:'20'},dice:[['1d20',19]]});await t.run('stationary');t.done();assert.ok(t.joined().includes('GM Override'));assert.ok(t.joined().includes('STATIONARY DISCREET TEST — SUCCESS'));
 t=await setup({values:{lootType:'lootDebris',lootQty:'2'},dice:[['1d10',3],['1d10',9]]});await t.run('loot');t.done();assert.equal(t.messages.length,3);
 t=await setup({values:{lootType:'lootBooks',lootQty:'1'},dice:[['1d100',1]]});await t.run('loot');t.done();assert.ok(t.joined().includes('Books'));
@@ -708,14 +709,14 @@ if(process.env.AC_CAPTURE){
  process.env.AC_CAPTURE='render';
  const sk=first('Mystical Treasures','Blackened Lock Key');
  const af=first('Artifacts','Feud Crystal');
- const t=await setup({site:{name:'Ancient Watchtower',cap:'1d4',total:4,remaining:2,recovered:2,day:1,sparse:true,region:'Wild',habitat:'forest'},values:{stationPC:pkey(actors[1]),dis:'12'},pcs:[['Ari',13,'auto'],['Boru',12,'auto'],['Eira',14,'auto'],['Ragna',10,'auto'],['Soren',15,'skip']],dice:[['1d20',17],['1d10000',1527],['1d4',2],['1d20',6],['1d2',1],['1d20',15],['1d143',sk],['1d20',7],['1d2',2],['1d20',5],['1d2',1],['1d20',20],['1d12',af],['1d20',18]]});
+ const t=await setup({site:{name:'Ancient Watchtower',cap:'1d4',total:4,remaining:2,recovered:2,day:1,sparse:true,region:'Wild',habitat:'forest'},values:{stationPC:pkey(actors[1]),dis:'12'},pcs:[['Ari',13,'auto'],['Boru',12,'auto'],['Eira',14,'auto'],['Ragna',10,'auto'],['Soren',15,'skip']],dice:[['1d20',17],['1d8500+1500',1527],['1d4',2],['1d20',6],['1d2',1],['1d20',15],['1d143',sk],['1d20',7],['1d2',2],['1d20',5],['1d2',1],['1d20',20],['1d12',af],['1d20',18]]});
  await t.run('searchActors');t.done();
  const serial=messages=>messages.map(m=>({content:m.content,rolls:m.rolls?.map(x=>({formula:x.formula,total:x.total}))??[]}));
  await fs.writeFile('/tmp/ac-day2.json',JSON.stringify(serial(t.messages)));
  const v=await setup({values:{reg:'Bright'},dice:[['1d100',96],['1d10',8]]});
  await v.run('terrain');v.done();await fs.writeFile('/tmp/ac-vengeful.json',JSON.stringify(serial(v.messages)));
- const l=await setup({dice:[['1d20',20],['1d1000',lair],['1d10000',1527],['1d4',3]]});await l.run('orient');l.done();await fs.writeFile('/tmp/ac-lair.json',JSON.stringify(serial(l.messages)));
- const w=await setup({values:{hab:'water',pool:'Wild water'},dice:[['1d10000',3201],['1d4',2]]});await w.run('direct');w.done();await fs.writeFile('/tmp/ac-water.json',JSON.stringify(serial(w.messages)));
+ const l=await setup({dice:[['1d20',20],['1d1000',lair],['1d10000',1527],['1d8500+1500',1527],['1d4',3]]});await l.run('orient');l.done();await fs.writeFile('/tmp/ac-lair.json',JSON.stringify(serial(l.messages)));
+ const w=await setup({values:{hab:'water',pool:'Wild water'},dice:[['1d8700+1300',3201],['1d4',2]]});await w.run('direct');w.done();await fs.writeFile('/tmp/ac-water.json',JSON.stringify(serial(w.messages)));
  const z=await setup({values:{pool:'Settlements & Outposts'},dice:[['1d100',1],['1d4',3]]});await z.run('direct');z.done();await fs.writeFile('/tmp/ac-settlement.json',JSON.stringify(serial(z.messages)));
 
 }

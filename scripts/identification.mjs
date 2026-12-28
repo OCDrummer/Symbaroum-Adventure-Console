@@ -1,3 +1,5 @@
+import {privateRecordsFolder} from "./private-records.mjs";
+import {cardSection,bindCards} from "./cards.mjs";
 // Shared item-sheet identification UX. All association lookup and transformation runs on the active GM.
 import {escIdentity as esc,binaryItemData} from "./identity-model.mjs";
 export const IDA="symbaroum-adventure-console", IDE="symbaroum-encounter-console";
@@ -50,6 +52,13 @@ function isEligible(item){return item?.parent?.documentName==="Actor"&&["equipme
 function keyFor(item){const r=receipt(item);return r?[r.source,r.id,r.grant].join(":"):item.uuid;}
 const msg=(data)=>ChatMessage.create(data);
 function resultHTML(name,body,good=false){return '<div style="border:1px solid #796344;border-radius:4px;overflow:hidden"><div style="padding:5px;background:'+(good?"#435b45":"#705239")+';color:white;font-weight:bold">Identification — '+esc(name)+'</div><div style="padding:5px">'+body+'</div></div>';}
+export function identificationCard(q,status="pending",target=null){
+ const title=status==="success"?"Item Identified":status==="pending"?"Attempting Identification":"Identification Attempt";
+ const label=status==="success"?"Success":status==="pending"?"Pending":"Unsuccessful",color=status==="success"?"#405943":status==="pending"?"#91733e":"#85332f";
+ const actor=q.actorUuid?'<a data-ac-actor="'+esc(q.actorUuid)+'" title="Open Character Sheet: '+esc(q.actorName)+'">'+esc(q.actorName)+'</a>':esc(q.actorName??"");
+ const body=status==="success"&&target?'<div>'+actor+'</div><div style="display:flex;align-items:center;gap:5px;text-align:center"><div style="flex:1;min-width:0"><b>'+esc(q.name)+'</b></div><span>→</span><div style="flex:1;min-width:0"><a data-ident-doc="'+esc(target.uuid)+'" title="Open Identified Item"><b>'+esc(target.name)+'</b></a></div></div>':'<div><b>'+esc(q.name)+'</b></div><div>'+actor+'</div>'+(status==="pending"?'<div data-ident-controls><span hidden>Actions</span></div>':'<div>Identification revealed nothing further.</div>');
+ return '<div data-sym-root="Identification" style="border:1px solid '+color+';border-radius:4px">'+cardSection("Identification","body",'<span style="display:flex;justify-content:space-between;gap:3px"><b>'+title+'</b><b>'+label+'</b></span>',body).replace('cursor:pointer;font-weight:600;padding:3px 4px;','cursor:pointer;font-weight:700;padding:4px;background:'+color+';color:white;')+'</div>';
+}
 export function registerIdentification(recovery){
  if(globalThis[Symbol.for("symbaroum.identification.binary")])return;
  globalThis[Symbol.for("symbaroum.identification.binary")]=true;
@@ -58,7 +67,7 @@ export function registerIdentification(recovery){
  const safe=fn=>Promise.resolve().then(fn).catch(warn);
  const doc=async(create=false)=>{
   let j=list(game.journal).find(j=>j.getFlag(ns(),"identificationRequestsV2"));
-  if(!j&&create)j=await JournalEntry.create({name:"Private Identification Requests",ownership:{default:0},flags:{[ns()]:{identificationRequestsV2:true,requests:{}}}});
+  if(!j&&create)j=await JournalEntry.create({folder:(await privateRecordsFolder(ns()))?.id??null,name:"Private Identification Requests",ownership:{default:0},flags:{[ns()]:{identificationRequestsV2:true,requests:{}}}});
   if(j&&Object.entries(j.ownership??{}).some(([k,v])=>v>0&&(k==="default"||!game.users.get(k)?.isGM)))throw Error("Identification request journal is shared.");
   return j;
  };
@@ -86,7 +95,7 @@ export function registerIdentification(recovery){
   const m=choices.find(x=>x.name===cfg.method);if(!m)throw Error("Ability unavailable.");
   const mod=m.attribute?normalizedModifier(cfg.modifier):0;let r=null;
   if(m.attribute&&game.settings.get(ns(),"identificationRollMode")==="player")r=await new Roll("1d20").evaluate();
-  await msg({whisper:[...new Set([game.user.id,...gms()])],content:resultHTML(item.name,"Identification attempt submitted."),...(r?{rolls:[r]}:{}),flags:{[ns()]:{[REQ]:{itemUuid:item.uuid,actorUuid:actor.uuid,method:m.name,attribute:m.attribute?cfg.attribute:"",modifier:mod}}}});
+  await msg({whisper:[...new Set([game.user.id,...gms()])],content:identificationCard({name:item.name,actorName:actor.name,actorUuid:actor.uuid}),...(r?{rolls:[r]}:{}),flags:{[ns()]:{[REQ]:{itemUuid:item.uuid,actorUuid:actor.uuid,method:m.name,attribute:m.attribute?cfg.attribute:"",modifier:mod}}}});
  }
  async function gmTransform(item){
   const r=receipt(item),info=r?await recovery.findPhysical(r):null;
@@ -100,7 +109,7 @@ export function registerIdentification(recovery){
   let body=info?.identity&&!info.revealed?transformPreview(item,binaryItemData(info.identity,true,item),item.parent.name,previewLinks(info,item,true)):'<p>'+esc(item.name)+' — '+(info?.revealed?'already identified':'mundane; no associated identity')+'</p>';
   if(q.method==="Ask GM")body+='<p>GM discretion (no test).</p>';
   const m=list(game.messages).find(m=>m.getFlag(ns(),PENDING)?.id===q.id&&m.author?.isGM);
-  if(!m)await msg({whisper:gms(),content:resultHTML(item.name,"Identification decision pending."),flags:{[ns()]:{[PENDING]:{id:q.id}}}});
+  if(!m&&!game.messages.get(q.id))await msg({whisper:gms(),content:resultHTML(item.name,"Identification decision pending."),flags:{[ns()]:{[PENDING]:{id:q.id}}}});
   if(!popup)return;
   const ok=await foundry.applications.api.DialogV2.wait({window:{title:"Approve Identification"},content:body,render:bindPreview,buttons:[{action:"approve",label:"Approve",default:true,callback:()=>true},{action:"decline",label:"Decline",callback:()=>false}],rejectClose:false});
   if(ok!==null&&ok!==undefined)await serial(()=>decide(q.id,ok));
@@ -108,11 +117,11 @@ export function registerIdentification(recovery){
  async function decide(id,approve){
   const j=await doc(),q=structuredClone(records(j)[id]);if(!q||q.status!=="pending")return;
   const item=await locate(q);if(!isEligible(item)||!item.parent.testUserPermission(game.users.get(q.userId),"OWNER")){q.status="invalid";await write(j,q);const stale=list(game.messages).find(m=>m.author?.isGM&&m.getFlag(ns(),PENDING)?.id===id);if(stale)await stale.update({content:resultHTML(q.name,"Item removed or transferred; request closed."),["flags."+ns()+".-="+PENDING]:null});return;}
-  const info=q.receipt?await recovery.findPhysical(q.receipt):null;let finalName=item.name;
-  if(approve&&info?.identity&&!info.revealed){const copy=await recovery.transformPhysical(q.receipt,true);finalName=copy?.name??info.identity.trueItem.name;}
+  const info=q.receipt?await recovery.findPhysical(q.receipt):null;let finalName=item.name,copy=null;
+  if(approve&&info?.identity&&!info.revealed){copy=await recovery.transformPhysical(q.receipt,true);finalName=copy?.name??info.identity.trueItem.name;}
   q.status=approve?"approved":"declined";await write(j,q);
   const success=approve&&!!info?.identity&&!info.revealed;
-  await msg({whisper:[...new Set([q.userId,...gms()])],content:resultHTML(finalName,success?esc(q.actorName)+" has identified the true nature of the Item.":esc(q.actorName)+" was unable to identify any extraordinary properties.",success)});
+  const original=game.messages.get(id);if(original)await original.update({content:identificationCard(q,success?"success":"failed",copy?{name:finalName,uuid:copy.uuid}:null)});
   const card=list(game.messages).find(m=>m.author?.isGM&&m.getFlag(ns(),PENDING)?.id===id);if(card)await card.update({content:resultHTML(q.name,"Decision completed."),["flags."+ns()+".-="+PENDING]:null});
  }
  async function process(message,userId){
@@ -125,7 +134,7 @@ export function registerIdentification(recovery){
    if(m.cost!=="0"){const c=actor.system?.health?.corruption;corruptionConsequences({temp:Number(c?.temporary),perm:Number(c?.permanent),res:value(actor,"resolute")},0);if(Number(c.temporary)+Number(c.permanent)>=value(actor,"resolute"))throw Error("Abomination requires GM adjudication before another identification attempt.");}
    if(m.attribute){if(!ATTR.includes(q.attribute))throw Error("Invalid attribute.");normalizedModifier(q.modifier);value(actor,q.attribute);if(game.settings.get(ns(),"identificationRollMode")==="player"&&(!message.rolls?.[0]||message.rolls[0].formula!=="1d20"||!Number.isInteger(message.rolls[0].total)||message.rolls[0].total<1||message.rolls[0].total>20))throw Error("Missing or invalid attribute roll.");}
    const j=await doc(true),k=keyFor(item),existing=records(j)[message.id];if(existing&&existing.status!=="processing"||Object.values(records(j)).some(r=>r.id!==message.id&&r.key===k&&["pending","processing"].includes(r.status)))return;
-   const p=existing?structuredClone(existing):{id:message.id,key:k,itemUuid:item.uuid,receipt:receipt(item),userId:user.id,actorName:actor.name,name:item.name,method:m.name,status:"processing"};await write(j,p);
+   const p=existing?structuredClone(existing):{id:message.id,key:k,itemUuid:item.uuid,receipt:receipt(item),userId:user.id,actorName:actor.name,actorUuid:actor.uuid,name:item.name,method:m.name,status:"processing"};await write(j,p);
    let passed=true,detail="GM discretion",corruption=0,roll=null;
    if(m.attribute){
     if(!ATTR.includes(q.attribute))throw Error("Invalid attribute.");
@@ -153,11 +162,11 @@ export function registerIdentification(recovery){
      }
     }
    }
-   p.status=passed?"pending":"failed";await write(j,p);
-   await message.update({content:resultHTML(item.name,detail,passed)});
+   p.status=passed?"pending":"failed";p.detail=detail;await write(j,p);
+   await message.update({content:identificationCard(p,passed?"pending":"failed")});
    if(passed)open={j,p};
   });
-  if(open)approvalCard(open.j,open.p).catch(warn);
+  // Approval controls render on the original request card.
  }
  async function restore(){
   if(!primary())return;
@@ -172,6 +181,25 @@ export function registerIdentification(recovery){
   const close=header.querySelector(".close,[data-action=close]");header.insertBefore(el,close??null);
  });
  Hooks.on("createChatMessage",(m,_o,u)=>safe(()=>process(m,u)));
- Hooks.on("renderChatMessageHTML",(m,html)=>{if(!game.user.isGM||!m.author?.isGM)return;const effect=m.getFlag(ns(),COR);if(effect&&game.modules.get(IDA)?.api?.syncIdentificationCorruption){const root=html?.querySelector?html:html?.[0];if(root&&!root.querySelector("[data-review-corruption]")){const b=document.createElement("button");b.dataset.reviewCorruption="true";b.type="button";b.textContent="Review Corruption";b.onclick=()=>safe(async()=>{if(await game.modules.get(IDA).api.syncIdentificationCorruption(effect,true))await m.update({content:resultHTML("Witchsight","Corruption reviewed.",true),["flags."+ns()+".-="+COR]:null});});(root.querySelector(".message-content")??root).append(b);}return;}const q=m.getFlag(ns(),PENDING);if(!q)return;const root=html?.querySelector?html:html?.[0];if(!root||root.querySelector("[data-review-identification]"))return;const button=document.createElement("button");button.dataset.reviewIdentification="true";button.textContent="Review Identification";button.onclick=()=>safe(async()=>{const j=await doc(),p=records(j)[q.id];if(p?.status==="pending")await approvalCard(j,structuredClone(p));});(root.querySelector(".message-content")??root).append(button);});
+ Hooks.on("renderChatMessageHTML",(m,html)=>{
+  const root=html?.querySelector?html:html?.[0];if(!root)return;
+  if(m.getFlag(ns(),REQ)){
+   for(const el of root.querySelectorAll("[data-ident-doc]"))el.onclick=e=>{e.preventDefault();e.stopPropagation();safe(async()=>{const i=await fromUuid(el.dataset.identDoc);if(i&&(game.user.isGM||i.parent?.testUserPermission(game.user,"OWNER")))i.sheet?.render(true);});};
+   if(game.user.isGM)safe(async()=>{
+    const j=await doc(),q=records(j)[m.id];if(!q||q.userId!==m.author?.id)return;
+    const content=root.querySelector(".message-content")??root;
+    if(q.status==="pending"&&!root.querySelector("[data-review-identification]")){
+     const row=document.createElement("div");row.dataset.reviewIdentification="1";row.style.cssText="display:flex;gap:4px";
+     for(const [label,icon,act] of [["Review / Approve","fa-check",()=>approvalCard(j,structuredClone(q))],["Deny","fa-xmark",()=>serial(()=>decide(q.id,false))]]){
+      const b=document.createElement("button");b.type="button";b.title=label;b.style.cssText="width:auto;flex:none;padding:3px 5px";b.innerHTML='<i class="fa-solid '+icon+'"></i>';b.onclick=e=>{e.preventDefault();safe(act);};row.append(b);
+     }(root.querySelector("[data-ident-controls]")??content).append(row);
+    }
+    if(q.detail&&!root.querySelector("[data-ident-private-roll]")){const d=document.createElement("div");d.dataset.identPrivateRoll="1";d.innerHTML=cardSection("Identification","Roll details","Roll Details",q.detail);content.append(d);}
+    bindCards(root,m.id);
+   });
+   return;
+  }
+  if(!game.user.isGM||!m.author?.isGM)return;const effect=m.getFlag(ns(),COR);if(effect&&game.modules.get(IDA)?.api?.syncIdentificationCorruption){const root=html?.querySelector?html:html?.[0];if(root&&!root.querySelector("[data-review-corruption]")){const b=document.createElement("button");b.dataset.reviewCorruption="true";b.type="button";b.textContent="Review Corruption";b.onclick=()=>safe(async()=>{if(await game.modules.get(IDA).api.syncIdentificationCorruption(effect,true))await m.update({content:resultHTML("Witchsight","Corruption reviewed.",true),["flags."+ns()+".-="+COR]:null});});(root.querySelector(".message-content")??root).append(b);}return;}const q=m.getFlag(ns(),PENDING);if(!q)return;if(!root||root.querySelector("[data-review-identification]"))return;const button=document.createElement("button");button.dataset.reviewIdentification="true";button.textContent="Review Identification";button.onclick=()=>safe(async()=>{const j=await doc(),p=records(j)[q.id];if(p?.status==="pending")await approvalCard(j,structuredClone(p));});(root.querySelector(".message-content")??root).append(button);});
  Hooks.once("ready",()=>safe(restore));
 }
+

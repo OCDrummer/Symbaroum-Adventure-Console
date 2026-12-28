@@ -8,13 +8,19 @@
 flowchart LR
  A["Habitat table"] --> B["Check for Encounter: full range"]
  A --> C["Generate Encounter: no-encounter interval removed"]
- B --> D["May return No Encounter"]
+ B --> D["Clear check: no selection"]
  C --> E["Conditional probabilities: raw p / (1 - pNone)"]
 ```
 
 ## Check for Encounter versus Generate Encounter
 
-| Habitat | No encounter | Raw formula | Mandatory formula |
+A normal standalone check uses a separate 1d10000 occurrence roll; a number in the lower no-encounter interval ends the check. All other outcomes trigger a second roll on the native encounter selection table. The selection tables contain only real encounters and the Roll Twice follow-up. A failed stationary test always rolls the selection table; during normal full-day travel the regional daily-events tables already decide whether an encounter or enemy scene is triggered. Do not roll the occurrence gate again.
+
+The source rules distinguish travel encounter and enemy checks and stationary attention (Symbaroum 1e GM Guide, pp. 98–99, Tables 27–28; Adventure Pack 1, Treasure Hunts in Davokar, Random Encounters). The expanded habitat occurrence percentages and conditional mixed encounter pools below are the console's house-table design; they are not claimed to be printed core percentages. Original weights remain exactly proportional.
+
+For example, in Bright forest, a standalone check of 1000 is clear; a check of 5000 triggers a 1d7800+2200 selection. A stationary failure goes straight to 1d7800+2200, never rolling the occurrence die.
+
+| Habitat | No encounter chance | Occurrence check | Selection formula |
 | --- | --- | --- | --- |
 | Bright forest | 22.0% | 1d10000 | 1d7800+2200 |
 | Wild forest | 15.0% | 1d10000 | 1d8500+1500 |
@@ -25,7 +31,7 @@ flowchart LR
 | Mountain | 22.0% | 1d10000 | 1d7800+2200 |
 | Underworld | 12.0% | 1d10000 | 1d8800+1200 |
 
-Conditional Generate Encounter odds are obtained by dividing a raw outcome probability by (1 − raw No Encounter probability). In Dark forest, Strong or Mighty is 24% raw and 25.81% conditional on a required scene. The explicit Roll twice branch creates further conditional draws, so these figures describe the initial result only.
+Conditional Generate Encounter odds are obtained by dividing a raw outcome probability by (1 − no-encounter occurrence probability). In Dark forest, Strong or Mighty is 24% raw and 25.81% conditional on a required scene. The explicit Roll twice branch creates further conditional draws, so these figures describe the initial result only.
 
 | Habitat | None | Atmosphere | Weak | Ordinary | Challenging |
 | --- | --- | --- | --- | --- | --- |
@@ -91,3 +97,4 @@ Vengeful Terrain: Gobble Gnome 40%, Ire Sylph 30%, Hunger Fury 20%, Undine 10%. 
 | Winter Elf | 0.0% | 5.0% | 0.0% |
 
 The v1.1.22 expedition, recovery and convenience features do not change these audited source-table probabilities. Optional disposition recommendations add a separate 1d4 for suitable scenes; optional scaling is advisory only and does not change the shipped quantities.
+
