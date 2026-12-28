@@ -9,10 +9,12 @@ with sync_playwright() as pw:
     page.add_script_tag(content=source)
     encounter='<div><details data-sym-section="body"><summary><a data-ac-card="encounter">Spring Elves</a></summary><details data-sym-section="art"><summary>Artwork</summary><img src="modules/example/elf.webp"></details><details><summary>Enemy Composition</summary><p>SECRET QUANTITIES</p></details><div data-ac-suggested-scenario="1"><div>Scenario 1</div><div>ENCOUNTER</div><div>Young elves weave garlands.</div><div>ENEMY</div><div>SECRET TACTICS</div></div><div>SECRET ALTERNATE SCENE</div></details></div>'
     out=page.evaluate('(html)=>publicCard(html).content',encounter)
-    assert 'Young elves weave garlands.' in out and 'Spring Elves' in out and 'elf.webp' in out
+    assert 'Young elves weave garlands.' in out and 'Scene Description' in out and 'elf.webp' in out
+    assert 'Spring Elves' not in out, 'Do not reveal the private encounter title in a narration card'
     assert 'SECRET' not in out and 'data-ac-card' not in out
     ruin='<details data-sym-section="body"><summary><a data-ac-card="ruin">Counting House</a></summary><details><summary>Read Aloud</summary><div>Rows of grooves mark the counter.</div></details><div>Maximum finds — GM only: 7</div><details><summary>GM Guidance</summary><p>SECRET EXCAVATION</p></details></details>'
     out=page.evaluate('(html)=>publicCard(html).content',ruin)
-    assert 'Rows of grooves' in out and 'Counting House' in out and 'Maximum finds' not in out and 'SECRET' not in out
+    assert 'Rows of grooves' in out and 'Scene Description' in out and 'Maximum finds' not in out and 'SECRET' not in out
+    assert 'Counting House' not in out, 'Narration uses the agreed player-facing title'
     browser.close()
 print('Safe player projections exclude enemy details, maximum finds, GM guidance and private links.')
