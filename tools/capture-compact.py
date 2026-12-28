@@ -73,3 +73,5 @@ with sync_playwright() as pw:
 
 
 __import__('subprocess').run([__import__('sys').executable,str(root/'tools/capture-value.py')],check=True)
+
+__import__("subprocess").run([__import__("sys").executable,str(root/"tools/capture-v51.py")],check=True,cwd=root)

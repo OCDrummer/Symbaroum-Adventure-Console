@@ -98,7 +98,7 @@ All find categories use the same layout. The GM has the private journal and dist
 
 A variable-value source Item in the Items directory has an empty Cost field. Its description contains a clickable roll followed by an automatic inline roll, for example `[[/roll 1d20]] [[1d20]]`. The first roll is a reference/manual roll; the second is evaluated once on acquisition. The exact same result is copied to the owned Item's Cost field with the suffix “each.” It is not rolled a second time to calculate the cost.
 
-![Source and acquired item, illustrative browser-rendered example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.35/assets/guide/Variable_Value_Example.png)
+![Source and acquired item, illustrative browser-rendered example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.35/assets/guide/Compact_Variable_Value.png)
 
 | Field | Items directory source | Brackish's acquired Item |
 |---|---|---|

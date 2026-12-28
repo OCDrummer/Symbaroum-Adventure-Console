@@ -123,6 +123,6 @@ For direct raw draws instead, use [GM Tools → Direct Tables](Direct-Tables-and
 
 
 
-![Check for Encounter and stationary failure](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.34/assets/guide/Compact_Encounter_Occurrence.png)
+![Check for Encounter and stationary failure](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.35/assets/guide/Compact_Encounter_Occurrence.png)
 
 Every direct habitat table draw selects a real occurrence. The Roll Twice result still follows the existing two-scene procedure for automatic encounter generation, with separate scenario recommendations.

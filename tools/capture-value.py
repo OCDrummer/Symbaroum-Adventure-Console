@@ -8,7 +8,7 @@ base,owned=json.loads(subprocess.check_output(['node','--input-type=module','-e'
 def item(title,s):
  return f'<article><small>{title}</small><h2>Ancient Cook’s Skillet</h2><h3>Description</h3><div class="row"><b>Cost</b><span>{html.escape(str(s["cost"])) or "&nbsp;"}</span></div><div class="row"><b>Number</b><span>{s["number"]}</span></div><div class="description">{s["description"]}</div></article>'
 markup='''<style>body{font:15px Arial,sans-serif;margin:0;background:#e5e3d6;color:#282a20}main{display:flex;gap:14px;padding:14px;width:810px;box-sizing:border-box;align-items:stretch}article{flex:1;min-width:0;background:#f0eddf;border:1px solid #817d68;border-radius:6px;padding:12px}small{font-size:11px;text-transform:uppercase;color:#38543c;font-weight:700}h2{font-size:19px;margin:12px 0}h3{background:#405240;color:white;padding:7px;text-align:center;font-size:14px}.row{display:flex;align-items:center;gap:10px;margin:6px 0}.row b{width:45%}.row span{flex:1;border:1px solid #a6a08e;background:#fbf6e5;padding:5px;text-align:center;min-height:18px}.description{border:1px solid #a6a08e;padding:10px;margin-top:9px;background:#fbf6e5;line-height:1.45}.description p{margin:0 0 8px}</style><main>'''+item('Items Directory — source',base)+item('Brackish — acquired copy',owned)+'</main>'
-out=root/('assets/guide' if (root/'data/catalog.json').exists() else 'docs/wiki/images')/'Variable_Value_Example.png'
+out=root/('assets/guide' if (root/'data/catalog.json').exists() else 'docs/wiki/images')/'Compact_Variable_Value.png'
 with sync_playwright() as p:
  browser=p.chromium.launch(args=['--no-sandbox'],executable_path=os.environ.get('CHROMIUM_PATH'))
  page=browser.new_page(viewport={'width':840,'height':450},device_scale_factor=1)

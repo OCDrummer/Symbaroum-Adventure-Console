@@ -181,7 +181,7 @@ console.log("PASS: player and secondary GM skip startup writes; active GM instal
 const api=game.modules.get(ID).api;
 const {patchFindItemLink}=await import(new URL("scripts/item-links.mjs",base));
 assert.equal(game.journal.filter(j=>!j.getFlag(ID,"identityTemplate")).length,35);assert.equal(game.journal.filter(j=>j.getFlag(ID,"identityTemplate")).length,31); assert.equal(game.tables.length,45);
-assert.equal(game.macros.length,3); assert.equal(game.folders.length,17);
+assert.equal(game.macros.length,3); assert.equal(game.folders.length,19);assert.ok(game.folders.some(f=>f.type==="Macro"&&f.name==="Symbaroum Adventure Console"));assert.ok(game.folders.some(f=>f.type==="JournalEntry"&&f.name==="Hidden-Identity Curiosities"));
 const conditionTemplates=game.items.filter(i=>i.getFlag(ID,"conditionTemplate"));assert.equal(conditionTemplates.length,7);assert.ok(conditionTemplates.every(i=>i.name.startsWith("Condition: ")&&i.ownership.default===0),"condition references are private and distinctly named");
 assert.equal(game.journal.slice(1).filter(j=>!j.getFlag(ID,"identityTemplate")).flatMap(j=>j.pages).length,1943);
 assert.equal(game.tables.slice(1).flatMap(t=>t.results).length,2220);
