@@ -67,6 +67,8 @@ with sync_playwright() as pw:
 
  page.locator('.window-app').first.evaluate("e=>e.style.width='600px'")
  snap('orientation','Orientation')
+ assert page.locator('#expeditionDayTop').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'), 'Expedition day label clipped'
+ assert page.locator('#expeditionDayTop').bounding_box()['height'] < 36, 'Expedition day wrapped'
  page.locator('.ac-header').screenshot(path=str(out/'Compact_Time_Header.png'))
  tab('Exploration');snap('ruin','Ruins');snap('party','Search_Party');snap('station','Stationary')
  tab('GM Tools');snap('corruptionSettings','Corruption_Settings');snap('roster','Party_Roster');snap('itemsAdmin','Item_Recovery')
