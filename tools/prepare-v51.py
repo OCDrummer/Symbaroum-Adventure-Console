@@ -11,11 +11,11 @@ guides=json.loads(Path('tools/guide-v48.json').read_text())
 mapping={'01':['Getting-Started','Adventure'],'02':['Orientation-Test'],'04':['Travel-Day','Standalone-Actions','Chat-Examples'],'05':['Ruins-and-Excavation','Worked-Example-Ruin-Discovery'],'05b':['Worked-Example-Search-Day-Two'],'06':['GM-Tools','Expedition','Understanding-Time-and-Day-Counters','Item-Recovery-and-Distribution','Treasure-Generation-and-Items','Encounter-Console-Integration'],'07':['Conditions','Party-Health-and-Downtime','Diseases-and-Infestations','Corruption-and-Stigmas']}
 for k,v in guides.items():
  ident=k.split(':')[-1]
- old=v['html'].replace('v1.1.30 / PACKAGE v47','v1.1.39 · GM USER GUIDE').replace('v1.1.31 · GM USER GUIDE','v1.1.39 · GM USER GUIDE')
+ old=v['html'].replace('v1.1.30 / PACKAGE v47','v1.1.40 · GM USER GUIDE').replace('v1.1.31 · GM USER GUIDE','v1.1.40 · GM USER GUIDE')
  if ident in mapping:
   html=''.join(markdown.markdown(Path('wiki/'+n+'.md').read_text(),extensions=['tables','sane_lists']) for n in mapping[ident])
   html=re.sub(r'https://raw\.githubusercontent\.com/OCDrummer/Symbaroum-Adventure-Console/[^/]+/',root,html)
-  old='<div><p><b>v1.1.39 · GM USER GUIDE</b></p>'+html+'</div>'
+  old='<div><p><b>v1.1.40 · GM USER GUIDE</b></p>'+html+'</div>'
  v['html']=old;c['cards'][k].update(title=v['title'],html=old,guidePage=v['sort'])
 c['artwork']['moduleFiles']=sorted(set(c['artwork']['moduleFiles']+[str(x) for x in Path('assets/symbaroum/hidden-identity').glob('*.webp')]))
 c['artwork']['guideFiles']=sorted(set(c['artwork']['guideFiles']+['assets/symbaroum/hidden-identity/ring-unidentified.webp','assets/symbaroum/hidden-identity/ring-identified.webp']+[str(x) for x in Path('assets/guide/identity').glob('*.png')]+[str(x) for x in Path('assets/guide').glob('Compact_*.png')]))

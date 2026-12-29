@@ -14,7 +14,7 @@ Use Expedition Day to review and correct time counts without conflating travel, 
 If manual completion is enabled, complete the pending day using the header action before starting another. Do not resolve conditions twice for the same day.
 
 ## 2. Find and review history
-![History with source, actor and event filters](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.39/assets/guide/Compact_History.png)
+![History with source, actor and event filters](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.40/assets/guide/Compact_History.png)
 
 1. Open **History → Expedition History**. Filter by text, event type, source or PC, and page through results. Include archives to search older entries.
 2. Inspect source labels: manual draws, travel, exploration, daily resolution, one-time/on-assignment effects, and manual adjustments. Known PC associations include the portrait and character name; unassigned group results are not attributed to a random PC.

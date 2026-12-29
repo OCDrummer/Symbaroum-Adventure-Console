@@ -73,6 +73,8 @@ with sync_playwright() as pw:
  tab('Exploration');snap('ruin','Ruins');snap('party','Search_Party');snap('station','Stationary')
  tab('GM Tools');snap('corruptionSettings','Corruption_Settings');snap('roster','Party_Roster');snap('itemsAdmin','Item_Recovery')
  tab('History');snap('history','History')
+ checkbox=page.locator('#historyIncludeArchives').bounding_box();label=page.locator('label.ac-history-archives').bounding_box()
+ assert label['height'] <= 28 and checkbox['x']-label['x']<8, 'History checkbox misaligned'
  tab('Conditions');snap('partyHealth','Party_Health');snap('deathTests','Death_Tests');snap('conditions','Conditions');snap('stigmas','Stigmas')
  page.locator('.window-app').first.evaluate("e=>e.style.width='500px'");snap('deathTests','Narrow_Death_Tests')
  assert not page.evaluate('window.captureError'),page.evaluate('window.captureError')
