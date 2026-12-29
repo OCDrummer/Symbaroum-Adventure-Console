@@ -44,7 +44,7 @@ Random Finds uses the current region’s 1d20 distribution. Category-specific dr
 
 Open the compact find card to review appearance and GM-only information. The journal title opens the GM card. Click **Reveal Item** in the header; then assign or drag from the player-facing recovery card. Item descriptions are player-facing, omitting source and GM narration; artifacts have native power entries.
 
-Search rewards appear in GM Tools → Expedition History; standalone treasure does not reduce any saved ruin’s capacity. Resume an interrupted search rather than starting another search day.
+Search rewards appear in History → Expedition History; standalone treasure does not reduce any saved ruin’s capacity. Resume an interrupted search rather than starting another search day.
 
 
 ## Worked example: standalone treasure vs. a direct draw

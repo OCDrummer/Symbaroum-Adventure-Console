@@ -886,12 +886,12 @@ console.log('PASS: confirmed Clear History preserves all other expedition data, 
  t=await create();before=t.expedition();assert.equal(await t.performCleanup('resetDay'),true);
  verify(t,before,{day:0});
  t=await create();before=t.expedition();assert.equal(await t.performCleanup('resetExpedition',null,async()=>['ruins','roster']),true);
- verify(t,before,{ruins:[],activeRuin:null,undo:null,roster:null},null);
- assert.equal(t.partyActors().length,3);
+ verify(t,before,{ruins:[],activeRuin:null,undo:null},null);
+ assert.deepEqual(t.expedition().roster,before.roster);
  t=await create();before=t.expedition();assert.equal(await t.resetExpedition(['day','history','conditions']),true);
  verify(t,before,{day:0,history:[],conditions:[]});
  // Test every possible selective reset combination and ensure nothing else changes.
- const keys=['day','ruins','history','conditions','roster'];
+ const keys=['day','ruins','history','conditions','archives'];
  for(let mask=0;mask<32;mask++){
   const selected=keys.filter((_,i)=>mask&(1<<i)),set=new Set(selected);
   const t=await create();const before=t.expedition();
@@ -901,7 +901,7 @@ console.log('PASS: confirmed Clear History preserves all other expedition data, 
   if(set.has('ruins'))Object.assign(expected,{ruins:[],activeRuin:null,undo:null});
   if(set.has('history'))expected.history=[];
   if(set.has('conditions'))expected.conditions=[];
-  if(set.has('roster'))expected.roster=null;
+  if(set.has('archives')&&Object.hasOwn(before,'archivedCount'))expected.archivedCount=0;
   verify(t,before,expected,set.has('ruins')?null:active);
  }
  for(const act of ['clearFinds','clearHistory','removeRuin','clearRuins','clearRecovered','clearConditions','resetDay','resetExpedition']){
@@ -919,7 +919,7 @@ console.log('PASS: confirmed Clear History preserves all other expedition data, 
  t=await create({operationRecord:{id:'blocked',version:'1.1.18',act:'search',events:[]}});
  before=t.expedition();await assert.rejects(t.performCleanup('removeRuin','A'),/interrupted operation/);verify(t,before,{});
 }
-console.log('PASS: selective cleanup of nine find families, active/inactive ruins and undo, recovered vs active conditions, day and roster reset, all 32 reset combinations, cancel/empty/recovery locks and atomic failure protection.');
+console.log('PASS: selective cleanup of nine find families, active/inactive ruins and undo, recovered vs active conditions, day and archived-history reset (roster preserved), all 32 reset combinations, cancel/empty/recovery locks and atomic failure protection.');
 
 // Performance regression: state and delivered-card checkpoints use one atomic
 // User update, reducing server round trips while preserving recovery intent.
@@ -960,7 +960,7 @@ console.log('PASS: Select All, deselect all, mixed state, individual selection, 
 
 assert.match(source,/\.ac #expeditionDayTop\{font-size:18px!important;font-weight:800!important/);
 
-assert.match(source,/Orientation Completed — \$\{p\.fail\?'Failure · Misfortune Generated'/);
+assert.match(source,/ac-orient-fail/);assert.match(source,/p\.fail\?'Failed'/);assert.match(source,/p\.roll\+' vs '\+p\.target/);
 
 // Staged next-release condition automation: queued losses, elapsed days and recovery.
 {
@@ -1339,7 +1339,7 @@ console.log('PASS: v39 recurring rule edit is in-place; on-assignment/daily hist
 {
  const a=damageActor('Ari','V40'),u=a.uuid;
  const t=await setup({guideActors:[a],expeditionRecord:{roster:[u],health:{[u]:{mode:'console',res:13,temp:4,perm:2,tough:9,max:14}},stigmas:[]},dice:[['1d4',1],['1d68',1],['1d4',1]]});
- assert.match(t.content,/id="healthLegend"/);assert.match(t.content,/Random Stigma/);assert.match(t.content,/data-act="newCondition"/);assert.doesNotMatch(t.content,/data-act="(?:corNew|stigmaNew)"/);
+ assert.match(t.content,/id="healthLegend"/);assert.match(t.content,/Random Stigma/);assert.match(t.content,/data-act="newCondition"/);assert.match(t.content,/data-act="corNew"/);assert.match(t.content,/data-act="stigmaNew"/);assert.match(t.content,/id="corEditor" hidden/);assert.match(t.content,/id="stigmaEditor" hidden/);assert.match(t.content,/id="conditionEditor" hidden/);
  await t.recoverable('corruptionApply',{actorUuid:u,type:'temporary',direction:'add',formula:'1',test:'none',mod:0,mode:'console'});const mark=Object.values(t.expedition().stigmaSuggestions)[0];assert.equal(mark.permanent,false);
  await t.recoverable('stigmaAssign',{...mark,days:1});
  await t.recoverable('corruptionApply',{actorUuid:u,type:'temporary',direction:'add',formula:'1',test:'none',mod:0,mode:'console'});assert.equal(t.expedition().health[u].perm,4,'further gain adds official 1d4 permanent');

@@ -86,7 +86,7 @@ In Treasure Generation, select Books and enter 1d6. In this example the quantity
 
 **Treasure Generation.** The quantity die is attached once to the batch banner. Each book has its own table roll, journal title link and Reveal Item action.
 
-The new Expedition history retains result references. Use GM Tools → Expedition History to open the original recorded card or its journal via the result thumbnail; archived ruin cards and awarded Items are not deleted when the active ruin is cleared.
+The new Expedition history retains result references. Use History → Expedition History to open the original recorded card or its journal via the result thumbnail; archived ruin cards and awarded Items are not deleted when the active ruin is cleared.
 
 ## Combined Follow-ups and Regional Suggestions
 

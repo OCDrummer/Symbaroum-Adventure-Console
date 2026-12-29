@@ -8,7 +8,7 @@ except ImportError:
   def markdown(s,extensions=None): return subprocess.run(["pandoc","-f","gfm","-t","html"],input=s,text=True,capture_output=True,check=True).stdout
 catalog=Path('data/catalog.json');c=json.loads(catalog.read_text());root='modules/symbaroum-adventure-console/'
 guides=json.loads(Path('tools/guide-v48.json').read_text())
-mapping={'01':['Getting-Started','Adventure'],'02':['Orientation-Test'],'04':['Travel-Day','Standalone-Actions','Chat-Examples'],'05':['Ruins-and-Excavation','Worked-Example-Ruin-Discovery'],'05b':['Worked-Example-Search-Day-Two'],'06':['GM-Tools','Item-Recovery-and-Distribution','Treasure-Generation-and-Items','Encounter-Console-Integration'],'07':['Conditions','Party-Health-and-Downtime','Diseases-and-Infestations','Corruption-and-Stigmas']}
+mapping={'01':['Getting-Started','Adventure'],'02':['Orientation-Test'],'04':['Travel-Day','Standalone-Actions','Chat-Examples'],'05':['Ruins-and-Excavation','Worked-Example-Ruin-Discovery'],'05b':['Worked-Example-Search-Day-Two'],'06':['GM-Tools','Expedition','Understanding-Time-and-Day-Counters','Item-Recovery-and-Distribution','Treasure-Generation-and-Items','Encounter-Console-Integration'],'07':['Conditions','Party-Health-and-Downtime','Diseases-and-Infestations','Corruption-and-Stigmas']}
 for k,v in guides.items():
  ident=k.split(':')[-1]
  old=v['html'].replace('v1.1.30 / PACKAGE v47','v1.1.37 · GM USER GUIDE').replace('v1.1.31 · GM USER GUIDE','v1.1.37 · GM USER GUIDE')

@@ -10,15 +10,15 @@ The console separates the current expedition day from counters that describe wha
 |---|---|---|
 | Expedition Day | Current shared day | Increases once after a completed travel, exploration or downtime day |
 | Completed Expedition Days | Total completed travel + exploration + cumulative downtime | Increases once when a day completes |
-| Travel Days | Cumulative completed travel days | Run Full Travel Day or Daily Events Only, at completion |
-| Exploration Days | Cumulative completed ruin search days, across all ruins | Resolve Expedition Day, at completion |
+| Travel Days | Cumulative completed travel days | Resolve Travel Day or Daily Events Only, at completion |
+| Exploration Days | Cumulative completed ruin search days, across all ruins | Resolve Search Day, at completion |
 | Ruin Search Day | Search sequence for the active ruin only | Starts at 1 for each ruin; resumes when revisiting that ruin |
-| Cumulative Downtime Days | Total completed downtime days throughout the expedition | Advance Downtime Day & Resolve Conditions |
+| Cumulative Downtime Days | Total completed downtime days throughout the expedition | Advance Downtime Day |
 | Consecutive Downtime Days | Uninterrupted current downtime streak | Increases on downtime; resets to zero on completed travel or exploration |
 | Condition Day | Number of actual resolutions of that particular condition | Daily resolution or explicit Apply Now; not the expedition day |
 | Elapsed expedition days | Internal monotonic clock used for duration and recovery | Increases only on actual day completion; adjusting/resetting display counts does not rewind it |
 
-The compact header uses **Downtime Days** for cumulative downtime and **Completed** for Completed Expedition Days. Open **GM Tools → Expedition Time Management** to see the full labels and both downtime counters. Conditions shows the consecutive downtime streak.
+The compact header shows cumulative travel, exploration and downtime counts. Their sum is the completed expedition days; the current day is one greater. Open **GM Tools → Expedition Time Management** to see the full labels and both downtime counters.
 
 ![Expedition Time Management shows the separate counters.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Expedition_Day.png)
 
@@ -32,17 +32,17 @@ Imagine the party travelling from Thistle Hold, searching the Broken Watchtower 
 | 2 | Adventure — travel, discover A | 2 | 0 | 0 | 0 | — | 3 |
 | 3 | Exploration — search A | 2 | 1 | 0 | 0 | A: 1 | 4 |
 | 4 | Exploration — search A again | 2 | 2 | 0 | 0 | A: 2 | 5 |
-| 5 | Conditions — town rest | 2 | 2 | 1 | 1 | — | 6 |
-| 6 | Conditions — town rest | 2 | 2 | 2 | 2 | — | 7 |
+| 5 | Header — town rest | 2 | 2 | 1 | 1 | — | 6 |
+| 6 | Header — town rest | 2 | 2 | 2 | 2 | — | 7 |
 | 7 | Adventure — travel, discover B | 3 | 2 | 2 | 0 | — | 8 |
 | 8 | Exploration — search B | 3 | 3 | 2 | 0 | B: 1 | 9 |
 | 9 | Exploration — activate A and search | 3 | 4 | 2 | 0 | A: 3 | 10 |
-| 10 | Conditions — downtime | 3 | 4 | 3 | 1 | — | 11 |
+| 10 | Header — downtime | 3 | 4 | 3 | 1 | — | 11 |
 
 ### How the GM plays day 4
 
 1. In Exploration, activate the Broken Watchtower in **Discovered Ruins**. It retains one completed Ruin Search Day and its remaining finds.
-2. Choose search participants and station tester. Click **Resolve Expedition Day 2**.
+2. Choose search participants and station tester. Click **Resolve Search Day**.
 3. An opening card identifies Expedition Day 4 and Ruin Search Day 2. The closing card reports successes, finds recovered, remaining capacity and Next Expedition Day 5.
 4. After completion the top header says Expedition Day 5. The Day 4 chat is correct: it records the day you just played.
 
@@ -80,3 +80,13 @@ Travel, search and downtime start and end cards use contrasting colors and disti
 
 ![Start and end of travel, search and downtime](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.32/assets/guide/identity/day-boundaries.png)
 
+
+## Which button should I use?
+
+- Travel to another place: **Adventure → Resolve Travel Day**.
+- Search a ruin: **Exploration → Resolve Search Day**.
+- Spend a day resting, negotiating, waiting or working without travel/search: **Advance Downtime Day** in the header.
+
+All three complete exactly one expedition day and resolve enabled daily condition effects. A downtime day is not an automatic extra day or healing action. If manual completion is enabled, complete the pending travel or search day once in the header; do not advance downtime as well.
+
+![Shared day counter and Advance Downtime Day action](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.38/assets/guide/Compact_Time_Header.png)

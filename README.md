@@ -279,12 +279,17 @@ Open **GM Tools → Options → Actor Link Audit** and scan once. Review duplica
 - **Adventure:** numbered day banners, travel workflow, optional pending manual day completion.
 - **Exploration:** ruin management and saved sites, searches, stationary tests and finds.
 - **Conditions:** compact party health, immediate/daily diseases and infestations, independent attribute and Toughness changes, fixed/dice corruption additions and reductions, optional Resolute tests and modifiers, threshold and abomination warnings, individual stigma management.
-- **GM Tools:** centralized roster, travel/exploration/cumulative and consecutive downtime counts, optional history with confirmed clearing, archived log/export, treasure and direct tables.
+- **History:** search, review, export or selectively clear current and archived expedition records.
+- **GM Tools:** centralized roster, travel/exploration/cumulative and consecutive downtime counts, configuration, reset and maintenance.
 - 68 illustrated stigma entries (18 paraphrased published examples and 50 original) plus 50 original abomination transformations with original narration and GM guidance.
 - GM journal and wiki organized by tab and function with illustrated examples and practical walkthroughs.
 - Complete or review interrupted operations before upgrading. Back up your world. Retained data migrates; changing display day counters does not rewind elapsed condition time.
 
 See the [Wiki](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki) for instructions and examples. The release includes the companion corruption catalog workbook.
+
+## Compact expedition workflow
+
+Use **Adventure** for Orientation, travel events, treasure and direct tables; **Exploration** for a ruin search; **Conditions** for health and ongoing effects; **History** for records; **GM Tools** for configuration. The header’s **Advance Downtime Day** completes one day without generating travel or search events. It is not an extra daily step after travel or exploration.
 
 ## Included Content
 

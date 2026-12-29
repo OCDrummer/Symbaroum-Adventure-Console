@@ -67,8 +67,10 @@ with sync_playwright() as pw:
 
  page.locator('.window-app').first.evaluate("e=>e.style.width='600px'")
  snap('orientation','Orientation')
+ page.locator('.ac-header').screenshot(path=str(out/'Compact_Time_Header.png'))
  tab('Exploration');snap('ruin','Ruins');snap('party','Search_Party');snap('station','Stationary')
  tab('GM Tools');snap('corruptionSettings','Corruption_Settings');snap('roster','Party_Roster');snap('itemsAdmin','Item_Recovery')
+ tab('History');snap('history','History')
  tab('Conditions');snap('partyHealth','Party_Health');snap('deathTests','Death_Tests');snap('conditions','Conditions');snap('stigmas','Stigmas')
  page.locator('.window-app').first.evaluate("e=>e.style.width='500px'");snap('deathTests','Narrow_Death_Tests')
  assert not page.evaluate('window.captureError'),page.evaluate('window.captureError')

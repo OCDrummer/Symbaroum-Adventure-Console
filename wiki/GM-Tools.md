@@ -76,3 +76,7 @@ Death Test sound settings now have independent First Failure, Second Failure, Ch
 
 
 **If a sound does not play:** verify Foundry’s Interface audio slider and global mute, and click the row’s play button to test the selected file locally. An unavailable or unsupported file produces a warning identifying that file. This preview does not need an identification or other gameplay event, and does not affect other clients. The V13 sound playback hotfix preserves previously selected files, volume and audience settings.
+
+## Selective reset
+
+**Reset and Maintenance → Reset Expedition** lets you choose Day Counts & Orientation, Saved Ruins & Excavation Progress, Active History, Archived History, or Tracked Conditions. Nothing is selected initially. Export your expedition record first. Party roster, health, awarded items and chat remain unchanged. Linked conditions must be safely unlinked before removing their tracking records.

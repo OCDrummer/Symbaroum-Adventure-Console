@@ -20,7 +20,7 @@ This guide is organized the way you run an expedition, not by technical implemen
 2. Open GM Tools and establish the roster; verify the characters' tracking mode in Conditions.
 3. Begin a travel day using Adventure, a search day using Exploration, or a recovery day using Conditions. **Complete one type of day once**.
 4. Review the output in GM chat; open Journal artwork for narration and click Reveal Item and distribute from the recovery card when awarding treasure.
-5. Use GM Tools → Expedition History to see the persistent record of rolls, findings and effects.
+5. Use History → Expedition History to see the persistent record of rolls, findings and effects.
 
 ## New in 1.1.29
 
