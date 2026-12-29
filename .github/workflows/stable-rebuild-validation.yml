@@ -16,7 +16,7 @@ jobs:
       - name: Validate shared card and recovery behavior
         run: |
           for f in scripts/*.mjs; do node --check "$f" || exit; done
-          node --test tests/compact-cards.test.mjs tests/recovery.test.mjs
+          node --test tests/*.test.mjs
           node tests/test-actor-audit.mjs
           node tests/test-item-chat.mjs
           node tests/test-encounter-scaling.mjs
@@ -26,12 +26,14 @@ jobs:
         run: |
           python -m pip install markdown playwright openpyxl
           python -m playwright install --with-deps chromium
+          python tools/materialize-identity-art.py
           python tools/capture-compact.py
+          python tools/capture-new-release.py
       - name: Validate complete catalog and procedural flows
         if: always()
         run: |
           set -e
-          python tools/prepare-v49.py
+          python tools/prepare-v51.py
           node tests/test-release-console.mjs
           node tests/smoke.mjs
       - uses: actions/upload-artifact@v4
