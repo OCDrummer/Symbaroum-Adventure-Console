@@ -32,6 +32,7 @@ jobs:
           python tools/capture-compact.py
           python tools/capture-card-catalog.py
           python tools/capture-v51.py
+          python tools/capture-new-release.py
           python tools/prepare-v51.py
       - name: Verify module
         run: |
@@ -57,7 +58,7 @@ jobs:
           version=$(node -p 'require("./module.json").version')
           tag="v$version"
           title="Symbaroum Adventure Console $version"
-          notes="Stable Adventure Console update: separated encounter occurrence and selection, guaranteed stationary encounters, compact claim and identification workflows, retrieval, currency awards, appraisal and remembered chat cards. Includes updated illustrated GM handbook."
+          notes="Compact recovery and identification, identity-specific valuation, configured sound cues, scoped bulk reveal, persistent Death Test cards and neutral zero Adjust Finds; includes the updated illustrated GM handbook."
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" dist/* --draft --target "$(git rev-parse HEAD)" --title "$title" --notes "$notes"
           elif [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true ]; then
@@ -76,12 +77,6 @@ jobs:
           cmp dist/module.json "$verification/module.json"
           cmp "dist/$archive" "$verification/$archive"
           echo "Verified $tag as latest regular release; manifest and module archive match." >> "$GITHUB_STEP_SUMMARY"
-          legacy="v1.1.32-rc.1"
-          if gh release view "$legacy" >/dev/null 2>&1; then
-            gh release upload "$legacy" dist/module.json --clobber
-            gh release download "$legacy" --pattern module.json --dir "$verification" --clobber
-            cmp dist/module.json "$verification/module.json"
-          fi
       - name: Publish illustrated GitHub Wiki
         env:
           GH_TOKEN: ${{ github.token }}

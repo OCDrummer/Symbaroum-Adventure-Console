@@ -37,7 +37,7 @@ with sync_playwright() as pw:
  cards=re.sub(r'^import[^\n]*\n','',(root/'scripts/cards.mjs').read_text(),flags=re.M).replace('export ','')
  page.add_script_tag(content='(()=>{'+cards+';Object.assign(window,{compactCard,cardSection,cardArtwork,decorateCardHTML,cardSettingsHTML,bindCardSettings,bindCards,secondaryResult,consolePrivateRolls,cardPreferences});})()')
  settings=next(l for l in (root/'scripts/recovery.mjs').read_text().splitlines() if l.startswith('export function itemSettingsHTML')).replace('export ','')
- page.add_script_tag(content='(()=>{const AC="symbaroum-adventure-console",EC="symbaroum-encounter-console",recovery={mode:()=>"approval"};'+settings+';Object.assign(window,{itemSettingsHTML,identityToolsHTML:()=>"",bindIdentityTools:()=>{},bindItemSettings:()=>{}});})()')
+ page.add_script_tag(content='(()=>{const AC="symbaroum-adventure-console",EC="symbaroum-encounter-console",recovery={mode:()=>"approval",autoReveal:()=>false};'+settings+';Object.assign(window,{itemSettingsHTML,identityToolsHTML:()=>"",bindIdentityTools:()=>{},bindItemSettings:()=>{}});})()')
 
  entries=data['corruption']
  entries=entries if isinstance(entries,list) else next((v for v in entries.values() if isinstance(v,list) and v and 'id' in v[0]),[])
@@ -46,6 +46,10 @@ with sync_playwright() as pw:
  page.add_script_tag(content='(()=>{'+stigma+';Object.assign(window,{stigmaLink,bindStigmaLinks,embedStigma,deleteStigma});})()')
  death=(root/'scripts/death-sync.mjs').read_text().replace('export ','')
  page.add_script_tag(content='(()=>{'+death+';Object.assign(window,{reconcileDeathRecord,flushDeathSync});})()')
+ for module, names in [('sound-events.mjs','soundSettingsHTML,bindSoundSettings,playEvent'),('death-cards.mjs','deathRollMode,deathStatus,newDeathEpisode,upsertDeathCard,deathCue,DEATH_TEST_TOOLTIP,DEATH_TEST_TOOLTIP_HTML')]:
+  helper=re.sub(r'^import[^\n]*\n','',(root/'scripts'/module).read_text(),flags=re.M).replace('export ','')
+  page.add_script_tag(content='(()=>{'+helper+';Object.assign(window,{'+names+'});})()')
+ page.evaluate('window.revealBatchHTML=()=>""')
  page.add_script_tag(content=js+'\nwindow.launchConsole=launch;')
  page.evaluate('launchConsole()')
  page.wait_for_selector('.ac')

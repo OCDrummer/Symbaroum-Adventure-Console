@@ -98,7 +98,7 @@ All find categories use the same layout. The GM has the private journal and dist
 
 A variable-value source Item in the Items directory has an empty Cost field. Its description contains a clickable roll followed by an automatic inline roll, for example `[[/roll 1d20]] [[1d20]]`. The first roll is a reference/manual roll; the second is evaluated once on acquisition. The exact same result is copied to the owned Item's Cost field with the suffix “each.” It is not rolled a second time to calculate the cost.
 
-![Source and acquired item, illustrative browser-rendered example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.35/assets/guide/Compact_Variable_Value.png)
+![Source and acquired item, illustrative browser-rendered example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.36/assets/guide/Compact_Variable_Value.png)
 
 | Field | Items directory source | Brackish's acquired Item |
 |---|---|---|
@@ -116,3 +116,17 @@ The `1d20` example demonstrates the format. The Adventure Console's actual Ancie
 ## Currency and managing assigned finds
 
 The GM can award a quantity of Currency – Orteg, Currency – Shilling or Currency – Thaler. Each denomination is tracked separately in the native Equipment entries named `Currency - Orteg`, `Currency - Shilling` and `Currency - Thaler`. Existing balances are preserved; an absent entry starts at zero. An item’s appraised price is never a currency award. In GM Approval mode the player requests a quantity, and the shared claim card updates when the GM approves or denies. Use the GM **Manage Distribution** gear after assignment to review, retrieve or reassign an intact item. No gameplay effects are reversed automatically; inspect warnings and the actual inventory before confirming.
+
+
+## Automatically Reveal Finds and Reveal All Items
+
+In **GM Tools → Item Recovery & Distribution**, enable **Automatically Reveal Finds** to share future discoveries as soon as they are recovered. It is off by default and does not retroactively reveal previous discoveries.
+
+Otherwise, reveal each individual card using its share icon or use **Reveal All Items** on the GM-only end-of-day (travel, search or downtime; Day Complete if using manual completion) or resolved encounter (Completed or Abandoned) summary. The button only appears while unrevealed recovery records remain from that specific day or encounter run. Confirm the action to share those discoveries; already-shared items are skipped. On older Adventure cards without a recorded day reference, use the individual share icon instead.
+
+Both methods preserve concealed identities, GM-only roll/guidance, inventory, and distribution/identification rules. The shared setting is used by both consoles when Adventure Console is active.
+
+
+![The GM-only summary shows Reveal All Items only while discoveries remain.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.36/assets/guide/Compact_Bulk_Reveal.png)
+
+**Example:** three finds are recovered, and one has already been shared. At the end of the search day, click Reveal All Items and confirm to share the other two. It does not identify or distribute them.

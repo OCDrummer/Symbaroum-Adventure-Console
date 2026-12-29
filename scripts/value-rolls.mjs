@@ -24,11 +24,20 @@ export function realizedSystem(system,amount){
  if(!Number.isFinite(amount))throw Error("Item valuation could not be realized.");
  return {...system,cost:amount+" each",description:String(system.description).replace(priceBlock,b=>labeled(b)?b.replace(pair,(m,a,c)=>normalize(a)===f&&normalize(c)===f?"[[/roll "+a+"]] "+amount:m):b)};
 }
+// Read only the realized, labeled valuation whose numeric result agrees
+// with the native Cost field. Never mistake a power's inline roll for price.
+export function realizedValuation(system){
+ const cost=String(system?.cost??"").trim(),m=cost.match(/^(-?\d+(?:\.\d+)?) each$/i);if(!m)return null;
+ const re=new RegExp("\\[\\[\\s*/roll\\s+"+fpat+"\\s*\\]\\]\\s*(-?\\d+(?:\\.\\d+)?)","i");
+ for(const b of String(system?.description??"").matchAll(priceBlock)){
+   if(!labeled(b[0]))continue;const hit=b[0].match(re);
+   if(hit&&Number(hit[2])===Number(m[1]))return {formula:normalize(hit[1]),amount:Number(m[1])};
+ }
+ return null;
+}
 export function preserveRealized(system,existing){
- const cost=String(existing?.cost??"").trim(); if(!/^-?\d+(?:\.\d+)? each$/i.test(cost))return system;
- const old=String(existing.description??"").match(new RegExp("\\[\\[\\s*/roll\\s+"+fpat+"\\s*\\]\\]\\s*(-?\\d+(?:\\.\\d+)?)","i"));
- let desc=String(system.description??"");if(old){const value=old[0];let replaced=false;desc=desc.replace(priceBlock,b=>{if(!replaced&&labeled(b)){replaced=true;return "<p><strong>Estimated Value (thaler):</strong> "+value+"</p>";}return b;});if(!replaced)desc+="<p><strong>Estimated Value (thaler):</strong> "+value+"</p>";}
- return {...system,cost,description:desc};
+ const value=realizedValuation(existing);
+ return value&&priceFormula(system)===value.formula?realizedSystem(system,value.amount):system;
 }
 export function registerValuation(){
  if(globalThis[Symbol.for("symbaroum.valuation.v1")])return;globalThis[Symbol.for("symbaroum.valuation.v1")]=true;

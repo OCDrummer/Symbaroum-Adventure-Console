@@ -1,4 +1,4 @@
-import {preserveRealized,variableTemplate,diceValue} from "./value-rolls.mjs";
+import {variableTemplate,diceValue} from "./value-rolls.mjs";
 /** Only explicitly disclosed fields may cross from the private recovery record to an embedded Item. */
 export const DISCLOSURES = ["name","classification","artwork","powers","activation","corruption","value"];
 export const DISCLOSURE_LABELS = {name:"True name",classification:"Classification",artwork:"Identified artwork",powers:"Powers",activation:"Activation and requirements",corruption:"Corruption costs",value:"Appraised value"};
@@ -51,7 +51,7 @@ export function binaryItemData(identity,revealed=false,existing=null){
  let system=structuredClone(part.system??{...p.system,cost:String(part.value??p.system.cost??"")});
  if(!revealed){system.isArtifact=false;system.power={};if(!part.system)system.description='<p>'+escIdentity(part.description)+'</p>';}
  if(diceValue.test(String(system.cost??"").trim()))system=variableTemplate(system);
- if(existing)system=preserveRealized(system,existing.system);
+ // Existing physical item supplies state/type, never the other identity’s price.
  system.number=1;
  if(existing?.system?.state!==undefined)system.state=existing.system.state;
  return {name:part.name,img:part.img,type:identity.type??existing?.type??"equipment",system};

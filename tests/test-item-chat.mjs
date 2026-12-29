@@ -1,3 +1,4 @@
+import {playEvent} from "../scripts/sound-events.mjs";
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {itemLinkMarkup,activateChatItemDrag,patchFindItemLink,placeItemLinkInHeader} from '../scripts/item-links.mjs';
@@ -28,8 +29,8 @@ let output;
 const foundry={applications:{ux:{TextEditor:{implementation:{enrichHTML:async html=>html.replace(/@UUID\[([^\]]+)\]\{([^}]+)\}/g,(_,uuid,label)=>'<a class="content-link" data-uuid="'+uuid+'">'+label+'</a>')}}}}};
 game.modules=new Map([[NS,{api:{getItemLinkForCard:id=>id==="Artifacts:2"?markup:"",placeItemLinkInHeader,linkEncounterActors}}]]);
 const document={createElement(){return {innerHTML:"",content:{firstElementChild:null,querySelectorAll:()=>[]}}}};
-const renderer=new Function("page","game","NS","foundry","document","esc","chat","record","saveExpedition","cardArt","historySourceContext","cardThumb","findFamily","cardArtwork","decorateCardHTML",show+";return show;")(
-async()=>({uuid:"JournalEntry.J1.JournalEntryPage.P1"}),game,NS,foundry,document,String,async html=>output=html,()=>{},async()=>{},new Map(),"Manual Draw",(id,img)=>'<a data-ac-card="'+id+'"><img src="'+img+'"></a>',/^(Curiosities|Mystical Treasures|Artifacts|Books|Debris|Monster Trophies)(?:$|[ :])/,cardArtwork,decorateCardHTML);
+const renderer=new Function("page","game","NS","foundry","document","esc","chat","record","saveExpedition","cardArt","historySourceContext","cardThumb","findFamily","cardArtwork","decorateCardHTML","playEvent",show+";return show;")(
+async()=>({uuid:"JournalEntry.J1.JournalEntryPage.P1"}),game,NS,foundry,document,String,async html=>output=html,()=>{},async()=>{},new Map(),"Manual Draw",(id,img)=>'<a data-ac-card="'+id+'"><img src="'+img+'"></a>',/^(Curiosities|Mystical Treasures|Artifacts|Books|Debris|Monster Trophies)(?:$|[ :])/,cardArtwork,decorateCardHTML,playEvent);
 const catalog=JSON.parse(await fs.readFile(new URL('../data/catalog.json',import.meta.url),'utf8'));
 const card=catalog.cards["Artifacts:2"];
 await renderer("Artifacts",{n:card.title,cardId:"Artifacts:2",html:card.html},{total:2},null);

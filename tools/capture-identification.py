@@ -14,9 +14,9 @@ with sync_playwright() as pw:
  page.locator('#card').screenshot(path=str(dest/'attempt.png'))
  import base64
  imgs=['data:image/png;base64,'+base64.b64encode((root/part).read_bytes()).decode() for part in ['assets/symbaroum/mundane/e0301ab6e3a0bf894037.png','assets/symbaroum/mystical-treasures/124-squires-ring.png']]
- page.evaluate("""([a,b])=>{document.querySelector('#card').innerHTML='<h3>Approve Identification</h3>'+transformPreview({name:'Worn Steel Ring',img:a},{name:'Squire’s Ring',img:b},'Boru',{from:'Item.sample1',to:'Item.sample2',journal:'JournalEntry.example'})+'<div style="display:flex;gap:6px"><button style="flex:1">Approve</button><button style="flex:1">Decline</button></div>'}""",imgs)
+ page.evaluate("""([a,b])=>{document.querySelector('#card').innerHTML='<h3>Approve Identification</h3>'+transformPreview({name:'Worn Steel Ring',img:a},{name:'Squire’s Ring',img:b},'Boru',{from:'Item.sample1',to:'Item.sample2',toJournal:'JournalEntry.example'})+'<div style="display:flex;gap:6px"><button style="flex:1">Approve</button><button style="flex:1">Decline</button></div>'}""",imgs)
  page.locator('#card').screenshot(path=str(dest/'transform.png'))
- page.evaluate("""([a,b])=>{document.querySelector('#card').innerHTML='<h3>Conceal Identity</h3>'+transformPreview({name:'Squire’s Ring',img:b},{name:'Worn Steel Ring',img:a},'Boru',{from:'Item.sample2',to:'Item.sample1',journal:'JournalEntry.example'})+'<div style="display:flex;gap:6px"><button style="flex:1">Conceal</button><button style="flex:1">Cancel</button></div>'}""",imgs)
+ page.evaluate("""([a,b])=>{document.querySelector('#card').innerHTML='<h3>Conceal Identity</h3>'+transformPreview({name:'Squire’s Ring',img:b},{name:'Worn Steel Ring',img:a},'Boru',{from:'Item.sample2',to:'Item.sample1',fromJournal:'JournalEntry.example'})+'<div style="display:flex;gap:6px"><button style="flex:1">Conceal</button><button style="flex:1">Cancel</button></div>'}""",imgs)
  page.locator('#card').screenshot(path=str(dest/'conceal.png'))
  cards=(root/'scripts/cards.mjs').read_text()
  cards=re.sub(r'^import[^\n]*\n','',cards,flags=re.M).replace('export ','')

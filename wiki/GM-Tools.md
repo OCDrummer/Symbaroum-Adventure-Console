@@ -51,12 +51,25 @@ Under **Item Recovery & Distribution**, choose **Player rolls** or **Auto-roll**
 
 Under Corruption & Stigma Settings, the three aligned fields govern collection, assignment and Abomination handling. Confirmation and automatic reveal are separate checkboxes. Condition Resolution Settings controls daily reporting and reveal behavior.
 
-![Revised party roster](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.35/assets/guide/Compact_Party_Roster.png)
+![Revised party roster](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.36/assets/guide/Compact_Party_Roster.png)
 
-![Recovery and identification controls](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.35/assets/guide/Compact_Item_Recovery.png)
+![Recovery and identification controls](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.36/assets/guide/Compact_Item_Recovery.png)
 
 ## Item folder organization
 
 Managed Item folders are grouped beneath **Symbaroum Adventure Console**: Symbaroum Adventure Finds (with its category subfolders), Ordinary Curiosities, Unidentified Mystical Treasures, Unidentified Artifacts, Revealed Relics, Stigmas and Conditions. The updated content installers reparent existing managed folders in place, preserving folder IDs, Item UUIDs and permissions. Personal folders and actor inventory are not moved. Back up the world before upgrading; verify the hierarchy in the Items directory after a full content install or repair.
 
 Under Journals, **Symbaroum Adventure Console → Private Records** contains managed recovery, identification and history records; **Hidden-Identity Curiosities** is also a child of the console journal root. The macro launcher is in the identically named Macro folder. No unrelated folder or document is moved.
+
+## Sound Settings
+
+Each console has a compact Sound Settings section in GM Tools. Select an audio file with the folder icon, clear it with ×, choose the audience, adjust the volume, and use the play icon to preview locally. No file means no sound; **None** or 0% volume also silences the event. **Player** means the active owner of the affected character (requesting owner for identification), **GM** means active GMs, and **All Players** excludes GMs. For party-wide events choose All Players or GM; Player has no target if there is no affected character. All Players may announce otherwise private event timing; select Player or GM for private discoveries.
+
+Events: Identity Reveal, Item Received, Encounter Discovered (Adventure), Encounter Started (Encounter), Corruption Threshold Reached (Adventure), Abomination Warning (Adventure), Death Test — First Failure, Second Failure, Character Death and Recovery (Adventure), Encounter Completed (Encounter), and Rare Treasure Discovered. A death test that leaves the character still dying without an additional failure does not play a success/failure cue. Concealed curiosities never signal a rare identity. The console does not replay cues for previously saved cards or resumed encounters. Sounds play in order with a 350 ms gap after each ends, including GM-only previews. When Adventure Console is active, both consoles read the same sound preferences.
+
+Death Test sound settings now have independent First Failure, Second Failure, Character Death and Recovery events. Character Death defaults to Everyone (both players and GMs); the GM still confirms death on the original card, without replaying the sound.
+
+
+![Sound Settings: select a file, target an audience, set volume and test locally.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.36/assets/guide/Compact_Sound_Settings.png)
+
+**Example:** choose a short chime for Identity Reveal, set Player and 45%, then use the play button to preview. Choose a different cue for Item Received. Leave all other rows blank until you want them.

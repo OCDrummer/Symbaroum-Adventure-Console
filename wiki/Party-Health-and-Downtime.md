@@ -124,10 +124,26 @@ Death Tests show dying characters at zero Toughness and any eligible character t
 6. **Confirm Death** marks the character Dead without deleting the character sheet, items or history. The default notification goes privately to the affected player. A confirmed death is corrected with **Reverse Death**, not an ordinary reset. Reverse Death clears the death count but does not restore Toughness.
 
 
-![A dying PC: failure count immediately after the name, linked-sheet icon, modifier and roll controls.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.32/assets/guide/Compact_Death_Tests.png)
+![A dying PC: failure count immediately after the name, linked-sheet icon, modifier and roll controls.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.36/assets/guide/Compact_Death_Tests.png)
 
 *A dying PC: failure count immediately after the name, linked-sheet icon, modifier and roll controls.*
 
 ### When players roll on their own sheet
 
 A sheet-linked PC also uses the sheet’s native death-failure counter when the Adventure Console is closed. A player rolling on the sheet updates the count; when the GM opens the console the saved row reflects those changes. A console roll writes the same native count to the sheet. When the sheet’s Toughness returns above zero, failed death rolls clear. Review a pending death in Death Tests and confirm it rather than deleting the Actor. A console-only PC must be managed in the console.
+
+
+### Rolling from one persistent Death Test card
+
+In **GM Tools → Death Test Settings**, choose **GM Rolls** (the default) or **Player Rolls**. In **Conditions → Death Tests**, select an eligible character at zero Toughness and choose **Send to Player**. Their owner and the GM receive one compact card. The player chooses a signed modifier (default 0; retained after each roll until changed) and clicks **Roll Death Test**. The active GM resolves the roll authoritatively; if the Adventure Console is closed it opens on the GM client to process the request. The GM can also roll on the same card. Each result updates the same card with its natural roll, modifier, effective result and outcome. Native sheet rolls continue to synchronize failure counts but their unrecorded exact dice are not fabricated in card history.
+
+A third failure or natural 20 changes the card to **Death Pending**, disables rolling, notifies the GM, and plays the optional fatal cue (Everyone by default, including the GM). Only the GM can choose **Confirm Death**. Confirmation updates the same card to **Dead**, marks the roster character Dead, and preserves the complete history and inventory. It does not replay the fatal sound. Correct with **Reverse Death** in Death Tests. A natural 1 recovers 1d4 Toughness and ends the episode.
+
+In **GM Tools → Sound Settings**, choose separate files, volume and audiences for First Failure, Second Failure, Character Death and Recovery. No file means no sound; cues queue without overlap. A roll which leaves the character still dying without adding a failure is silent.
+
+Hover over the Death Test card’s ? icon, Roll Death Test button, or modifier field to see the roll ranges and natural 1/20 exceptions. The GM console Roll and Manual buttons show the same tooltip.
+
+
+![One dying character card, the retained modifier and the two-column roll-range tooltip.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.36/assets/guide/Compact_Death_Test_Card.png)
+
+![The same episode after the GM confirms the death; all roll history remains.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.36/assets/guide/Compact_Death_Confirmed.png)

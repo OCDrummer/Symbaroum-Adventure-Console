@@ -30,17 +30,23 @@ export function identificationForm(actor,item){
  return '<form data-identification style="display:grid;gap:6px"><div style="display:flex;gap:8px;align-items:center"><select name="method" style="width:46%">'+choices.map(m=>'<option value="'+esc(m.name)+'">'+esc(m.name+(m.level?" ("+cap(m.level)+")":""))+'</option>').join("")+'</select><span data-cost style="font-size:12px;color:#b58549">'+(first.cost==="0"?"No corruption":first.cost+" temporary Corruption")+'</span></div><div data-attribute-row style="display:flex;gap:4px;align-items:center"><select name="attribute" style="width:46%">'+opts+'</select><button type="button" data-mod="-1" title="Decrease attribute test modifier" style="width:24px;flex:none">−</button><input name="modifier" value="0" title="Attribute test modifier; positive helps the test" style="width:42px;flex:none;text-align:center"><button type="button" data-mod="1" title="Increase attribute test modifier" style="width:24px;flex:none">+</button></div></form>';
 }
 export function transformPreview(from,to,actor,links={}){
- const cell=(part,key)=>'<div style="flex:1;min-width:0"><b>'+(links[key]?'<a data-ident-doc="'+esc(links[key])+'" title="Open Item Sheet">'+esc(part.name)+'</a>':esc(part.name))+'</b>'+(links.journal?'<a data-ident-doc="'+esc(links.journal)+'" title="Open GM Journal" style="margin-left:4px"><i class="fa-solid fa-book-open"></i></a>':'')+'<br><img src="'+esc(part.img)+'" style="width:80px;height:80px;object-fit:contain"></div>';
+ const cell=(part,key)=>{
+  const item=links[key],journal=links[key+"Journal"];
+  const title=item?'<a data-ident-doc="'+esc(item)+'" title="Open Item Sheet: '+esc(part.name)+'">'+esc(part.name)+'</a>':esc(part.name);
+  const book=journal?'<a data-ident-doc="'+esc(journal)+'" title="Open Journal: '+esc(part.name)+'" aria-label="Open Journal: '+esc(part.name)+'" style="flex:0 0 auto;display:inline-flex;align-items:center;font-size:12px"><i class="fa-solid fa-book-open" style="margin:0"></i></a>':'';
+  return '<div style="flex:1;min-width:0"><div style="display:flex;justify-content:center;align-items:center;gap:4px;min-width:0"><b style="min-width:0;overflow-wrap:anywhere">'+title+'</b>'+book+'</div><img src="'+esc(part.img)+'" style="width:80px;height:80px;object-fit:contain"></div>';
+ };
  return '<div style="display:flex;align-items:center;gap:10px;justify-content:center;text-align:center">'+cell(from,"from")+'<span aria-hidden="true" style="font-size:24px;flex:none">→</span>'+cell(to,"to")+'</div><p style="text-align:center;margin:3px 0">'+esc(actor??"")+'</p>';
 }
-function previewLinks(info,item,revealed){
- return {from:item.uuid,to:revealed?info.trueUuid:info.ordinaryUuid,journal:info.journalUuid};
+export function previewLinks(info,item,revealed){
+ const truth=info.trueJournalUuid??info.journalUuid,ordinary=info.ordinaryJournalUuid===truth?undefined:info.ordinaryJournalUuid;
+ return {from:item.uuid,to:revealed?info.trueUuid:info.ordinaryUuid,fromJournal:revealed?ordinary:truth,toJournal:revealed?truth:ordinary};
 }
 function bindPreview(_e,app){
  const root=app.element?.querySelector?app.element:app.element?.[0];
  for(const el of root?.querySelectorAll?.("[data-ident-doc]")??[])el.onclick=async e=>{
   e.preventDefault();e.stopPropagation();if(!game.user.isGM)return;
-  try{const d=await fromUuid(el.dataset.identDoc);if(d?.documentName==="JournalEntryPage")d.parent?.sheet?.render(true,{pageId:d.id});else d?.sheet?.render(true);}catch(err){warn(err);}
+  try{const d=await fromUuid(el.dataset.identDoc),sheet=d?.documentName==="JournalEntryPage"?d.parent?.sheet:d?.sheet;if(!sheet?.render)throw Error("Linked document is unavailable.");if(d.documentName==="JournalEntryPage")await sheet.render(true,{pageId:d.id});else await sheet.render(true);}catch(err){warn(err);}
  };
 }
 
@@ -52,12 +58,51 @@ function isEligible(item){return item?.parent?.documentName==="Actor"&&["equipme
 function keyFor(item){const r=receipt(item);return r?[r.source,r.id,r.grant].join(":"):item.uuid;}
 const msg=(data)=>ChatMessage.create(data);
 function resultHTML(name,body,good=false){return '<div style="border:1px solid #796344;border-radius:4px;overflow:hidden"><div style="padding:5px;background:'+(good?"#435b45":"#705239")+';color:white;font-weight:bold">Identification — '+esc(name)+'</div><div style="padding:5px">'+body+'</div></div>';}
+// Follow the physical receipt, not the catalog template or a deleted
+// embedded Item ID. A conceal/reveal or transfer can replace that ID.
+export async function resolveIdentifiedItem({uuid,source,grant,actorUuid},user=game.user){
+ const allowed=item=>isEligible(item)&&(user?.isGM||item.parent?.testUserPermission?.(user,"OWNER"));
+ const matches=item=>{const r=receipt(item);return r?.source===source&&r?.grant===grant;};
+ let direct;try{if(uuid)direct=await fromUuid(uuid);}catch{/* stale embedded UUID */}
+ if(direct&&allowed(direct)&&(!grant||matches(direct)))return direct;
+ if(![IDA,IDE].includes(source)||!grant)return null;
+ // A targeted actor lookup is useful for synthetic tokens; otherwise scan
+ // only world actors that this viewer is entitled to open.
+ let actor;try{if(actorUuid)actor=await fromUuid(actorUuid);}catch{}
+ const actors=[...new Set([actor,...list(game.actors)].filter(Boolean))],found=[];
+ for(const a of actors){
+   if(a.documentName!=="Actor"||!user?.isGM&&!a.testUserPermission?.(user,"OWNER"))continue;
+   for(const item of list(a.items))if(allowed(item)&&matches(item)&&!found.some(x=>x.uuid===item.uuid))found.push(item);
+ }
+ return found.length===1?found[0]:null;
+}
 export function identificationCard(q,status="pending",target=null){
  const title=status==="success"?"Item Identified":status==="pending"?"Attempting Identification":"Identification Attempt";
  const label=status==="success"?"Success":status==="pending"?"Pending":"Unsuccessful",color=status==="success"?"#405943":status==="pending"?"#91733e":"#85332f";
  const actor=q.actorUuid?'<a data-ac-actor="'+esc(q.actorUuid)+'" title="Open Character Sheet: '+esc(q.actorName)+'">'+esc(q.actorName)+'</a>':esc(q.actorName??"");
- const body=status==="success"&&target?'<div>'+actor+'</div><div style="display:flex;align-items:center;gap:5px;text-align:center"><div style="flex:1;min-width:0"><b>'+esc(q.name)+'</b></div><span>→</span><div style="flex:1;min-width:0"><a data-ident-doc="'+esc(target.uuid)+'" title="Open Identified Item"><b>'+esc(target.name)+'</b></a></div></div>':'<div><b>'+esc(q.name)+'</b></div><div>'+actor+'</div>'+(status==="pending"?'<div data-ident-controls><span hidden>Actions</span></div>':'<div>Identification revealed nothing further.</div>');
+ const physical=q.receipt??target?.receipt;
+ const receiptAttrs=physical?.grant&&[IDA,IDE].includes(physical.source)?' data-ident-source="'+esc(physical.source)+'" data-ident-grant="'+esc(physical.grant)+'" data-ident-actor="'+esc(q.actorUuid??"")+'"':'';
+ const body=status==="success"&&target?'<div>'+actor+'</div><div style="display:flex;align-items:center;gap:5px;text-align:center"><div style="flex:1;min-width:0"><b>'+esc(q.name)+'</b></div><span>→</span><div style="flex:1;min-width:0"><a data-ident-doc="'+esc(target.uuid)+'"'+receiptAttrs+' title="Open Current Item Sheet: '+esc(target.name)+'" style="text-decoration:underline"><b>'+esc(target.name)+'</b></a></div></div>':'<div data-ident-title style="display:flex;align-items:center;justify-content:space-between;gap:4px"><b style="min-width:0;overflow-wrap:anywhere">'+esc(q.name)+'</b>'+(status==="pending"?'<span data-ident-controls></span>':'')+'</div><div>'+actor+'</div>'+(status==="pending"?'':'<div>Identification revealed nothing further.</div>');
  return '<div data-sym-root="Identification" style="border:1px solid '+color+';border-radius:4px">'+cardSection("Identification","body",'<span style="display:flex;justify-content:space-between;gap:3px"><b>'+title+'</b><b>'+label+'</b></span>',body).replace('cursor:pointer;font-weight:600;padding:3px 4px;','cursor:pointer;font-weight:700;padding:4px;background:'+color+';color:white;')+'</div>';
+}
+// One GM-only review trigger; the actual decision is made in the popup.
+export function mountIdentificationReview(root,action){
+ const slot=root.querySelector("[data-ident-controls]");
+ slot?.querySelector("span[hidden]")?.remove(); // older stored cards
+ if(!game.user?.isGM||root.querySelector("[data-review-identification]"))return;
+ const card=root.querySelector('[data-sym-root="Identification"]'),title=root.querySelector("[data-ident-title]")??card?.querySelector(":scope > details > div > div");
+ const target=slot??root.querySelector(".message-content")??root;
+ const css=(el,styles)=>{for(const [k,v] of Object.entries(styles))el.style.setProperty(k,v,"important");};
+ if(title&&slot){
+   if(slot.parentElement!==title)title.append(slot);
+   css(title,{"display":"flex","align-items":"center","justify-content":"space-between","gap":"4px","min-width":"0"});
+   css(slot,{"display":"inline-flex","flex":"0 0 auto","margin":"0","padding":"0"});
+ }
+ const b=document.createElement("button");b.type="button";b.dataset.reviewIdentification="1";b.title="Review Identification";b.setAttribute("aria-label","Review Identification");
+ b.innerHTML='<i class="fa-solid fa-clipboard-check"></i>';
+ css(b,{"display":"inline-flex","align-items":"center","justify-content":"center","width":"18px","min-width":"18px","max-width":"18px","height":"18px","min-height":"18px","max-height":"18px","padding":"0","margin":"0","flex":"0 0 18px","color":"inherit","background":"transparent","border":"0","box-shadow":"none","font-size":"12px","line-height":"1"});
+ css(b.querySelector("i"),{"font-size":"12px","margin":"0","line-height":"1"});
+ b.onclick=e=>{e.preventDefault();e.stopPropagation();action();};target.append(b);return b;
 }
 export function registerIdentification(recovery){
  if(globalThis[Symbol.for("symbaroum.identification.binary")])return;
@@ -118,7 +163,7 @@ export function registerIdentification(recovery){
   const j=await doc(),q=structuredClone(records(j)[id]);if(!q||q.status!=="pending")return;
   const item=await locate(q);if(!isEligible(item)||!item.parent.testUserPermission(game.users.get(q.userId),"OWNER")){q.status="invalid";await write(j,q);const stale=list(game.messages).find(m=>m.author?.isGM&&m.getFlag(ns(),PENDING)?.id===id);if(stale)await stale.update({content:resultHTML(q.name,"Item removed or transferred; request closed."),["flags."+ns()+".-="+PENDING]:null});return;}
   const info=q.receipt?await recovery.findPhysical(q.receipt):null;let finalName=item.name,copy=null;
-  if(approve&&info?.identity&&!info.revealed){copy=await recovery.transformPhysical(q.receipt,true);finalName=copy?.name??info.identity.trueItem.name;}
+  if(approve&&info?.identity&&!info.revealed){copy=await recovery.transformPhysical(q.receipt,true,{userId:q.userId});finalName=copy?.name??info.identity.trueItem.name;}
   q.status=approve?"approved":"declined";await write(j,q);
   const success=approve&&!!info?.identity&&!info.revealed;
   const original=game.messages.get(id);if(original)await original.update({content:identificationCard(q,success?"success":"failed",copy?{name:finalName,uuid:copy.uuid}:null)});
@@ -170,7 +215,14 @@ export function registerIdentification(recovery){
  }
  async function restore(){
   if(!primary())return;
-  const j=await doc();for(const q of Object.values(records(j)))if(q.status==="pending")await approvalCard(j,structuredClone(q),false);
+  const j=await doc();for(const q of Object.values(records(j))){
+   if(q.status==="pending")await approvalCard(j,structuredClone(q),false);
+   else if(q.status==="approved"&&q.receipt){
+     const m=game.messages.get(q.id);if(!m||!m.content?.includes("Item Identified")||m.content.includes("data-ident-grant="))continue;
+     const template=document.createElement("template");template.innerHTML=m.content;const link=template.content.querySelector("[data-ident-doc]");
+     if(link?.dataset.identDoc&&link.textContent.trim())await m.update({content:identificationCard(q,"success",{name:link.textContent.trim(),uuid:link.dataset.identDoc})});
+   }
+  }
   for(const m of list(game.messages))if(m.getFlag(ns(),REQ)&&(!records(j)[m.id]||records(j)[m.id].status==="processing"))await process(m,m.author?.id).catch(warn);
  }
  for(const hook of ["renderItemSheet","renderItemSheetV2","renderApplicationV2"])Hooks.on(hook,(app,html)=>{
@@ -184,22 +236,18 @@ export function registerIdentification(recovery){
  Hooks.on("renderChatMessageHTML",(m,html)=>{
   const root=html?.querySelector?html:html?.[0];if(!root)return;
   if(m.getFlag(ns(),REQ)){
-   for(const el of root.querySelectorAll("[data-ident-doc]"))el.onclick=e=>{e.preventDefault();e.stopPropagation();safe(async()=>{const i=await fromUuid(el.dataset.identDoc);if(i&&(game.user.isGM||i.parent?.testUserPermission(game.user,"OWNER")))i.sheet?.render(true);});};
+   root.querySelector("[data-ident-controls] span[hidden]")?.remove();
+   for(const el of root.querySelectorAll("[data-ident-doc]"))el.onclick=e=>{e.preventDefault();e.stopPropagation();safe(async()=>{const i=await resolveIdentifiedItem({uuid:el.dataset.identDoc,source:el.dataset.identSource,grant:el.dataset.identGrant,actorUuid:el.dataset.identActor});if(!i?.sheet?.render)throw Error("This physical item is no longer available to you.");await i.sheet.render(true);});};
    if(game.user.isGM)safe(async()=>{
     const j=await doc(),q=records(j)[m.id];if(!q||q.userId!==m.author?.id)return;
     const content=root.querySelector(".message-content")??root;
-    if(q.status==="pending"&&!root.querySelector("[data-review-identification]")){
-     const row=document.createElement("div");row.dataset.reviewIdentification="1";row.style.cssText="display:flex;gap:4px";
-     for(const [label,icon,act] of [["Review / Approve","fa-check",()=>approvalCard(j,structuredClone(q))],["Deny","fa-xmark",()=>serial(()=>decide(q.id,false))]]){
-      const b=document.createElement("button");b.type="button";b.title=label;b.style.cssText="width:auto;flex:none;padding:3px 5px";b.innerHTML='<i class="fa-solid '+icon+'"></i>';b.onclick=e=>{e.preventDefault();safe(act);};row.append(b);
-     }(root.querySelector("[data-ident-controls]")??content).append(row);
-    }
+    if(q.status==="pending")mountIdentificationReview(root,()=>safe(()=>approvalCard(j,structuredClone(q))));
     if(q.detail&&!root.querySelector("[data-ident-private-roll]")){const d=document.createElement("div");d.dataset.identPrivateRoll="1";d.innerHTML=cardSection("Identification","Roll details","Roll Details",q.detail);content.append(d);}
     bindCards(root,m.id);
    });
    return;
   }
-  if(!game.user.isGM||!m.author?.isGM)return;const effect=m.getFlag(ns(),COR);if(effect&&game.modules.get(IDA)?.api?.syncIdentificationCorruption){const root=html?.querySelector?html:html?.[0];if(root&&!root.querySelector("[data-review-corruption]")){const b=document.createElement("button");b.dataset.reviewCorruption="true";b.type="button";b.textContent="Review Corruption";b.onclick=()=>safe(async()=>{if(await game.modules.get(IDA).api.syncIdentificationCorruption(effect,true))await m.update({content:resultHTML("Witchsight","Corruption reviewed.",true),["flags."+ns()+".-="+COR]:null});});(root.querySelector(".message-content")??root).append(b);}return;}const q=m.getFlag(ns(),PENDING);if(!q)return;if(!root||root.querySelector("[data-review-identification]"))return;const button=document.createElement("button");button.dataset.reviewIdentification="true";button.textContent="Review Identification";button.onclick=()=>safe(async()=>{const j=await doc(),p=records(j)[q.id];if(p?.status==="pending")await approvalCard(j,structuredClone(p));});(root.querySelector(".message-content")??root).append(button);});
+  if(!game.user.isGM||!m.author?.isGM)return;const effect=m.getFlag(ns(),COR);if(effect&&game.modules.get(IDA)?.api?.syncIdentificationCorruption){const root=html?.querySelector?html:html?.[0];if(root&&!root.querySelector("[data-review-corruption]")){const b=document.createElement("button");b.dataset.reviewCorruption="true";b.type="button";b.textContent="Review Corruption";b.onclick=()=>safe(async()=>{if(await game.modules.get(IDA).api.syncIdentificationCorruption(effect,true))await m.update({content:resultHTML("Witchsight","Corruption reviewed.",true),["flags."+ns()+".-="+COR]:null});});(root.querySelector(".message-content")??root).append(b);}return;}const q=m.getFlag(ns(),PENDING);if(!q)return;if(!root||root.querySelector("[data-review-identification]"))return;mountIdentificationReview(root,()=>safe(async()=>{const j=await doc(),p=records(j)[q.id];if(p?.status==="pending")await approvalCard(j,structuredClone(p));}));});
  Hooks.once("ready",()=>safe(restore));
 }
 

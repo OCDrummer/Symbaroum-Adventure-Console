@@ -5,6 +5,7 @@ export async function privateRecordsFolder(ns=AC){
  const parent=await ensureConsoleFolder(ns,"JournalEntry");
  let folder=Array.from(game.folders).find(f=>f.type==="JournalEntry"&&f.getFlag?.(ns,"privateRecordsFolder"));
  if(!folder)folder=await Folder.create({name:"Private Records",type:"JournalEntry",folder:parent.id,flags:{[ns]:{privateRecordsFolder:true}}});
+ if((folder.folder?.id??folder.folder)!==parent.id)await folder.update({folder:parent.id});
  return folder;
 }
 export async function migratePrivateRecords(ns=AC){

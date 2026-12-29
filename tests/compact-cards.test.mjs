@@ -43,3 +43,18 @@ test("roll details are a collapsed footer by default",()=>{
  assert.ok(phase.indexOf("GM guidance")<phase.indexOf("Roll Details"));
  assert.equal(openState("Encounter Phase","Roll details"),false);
 });
+
+import {compactRecoveryLayout} from "../scripts/recovery.mjs";
+test("recovery header icons stay small; sole assigned-state gear stays left in the header",()=>{
+ const node=(title="",textContent="")=>({title,textContent,style:{values:{},setProperty(k,v,p){assert.equal(p,"important");this.values[k]=v;}},querySelector(){return null;},querySelectorAll(){return [];}});
+ const a=node("Open Item Journal"),b=node("Reveal True Identity"),icon=node("Open True Identity Journal"),gear=node("Manage Distribution"),name=node(),controls=node(),row=node(),label=node(),footer=node(),card=node(),root=node();
+ name.parentElement=node();controls.querySelectorAll=()=>[a,b];row.querySelectorAll=()=>[icon];row.querySelector=()=>label;footer.querySelectorAll=()=>[gear];
+ const summary=node();summary.append=el=>{el.parentElement=summary;};
+ const expected={":scope > details > summary":summary,"[data-recovery-title]":name,"[data-recovery-title-controls]":controls,"[data-recovery-identity-row]":row,"[data-recovery-controls]":footer};
+ card.querySelector=s=>expected[s];root.querySelector=()=>card;
+ compactRecoveryLayout(root);
+ assert.equal(name.parentElement.style.values.display,"flex");assert.equal(controls.style.values.display,"inline-flex");
+ for(const el of [a,b,icon]){assert.equal(el.style.values.width,"18px");assert.equal(el.style.values["max-height"],"18px");assert.equal(el.style.values.color,"inherit");}
+ assert.equal(gear.style.values["margin-inline-start"],"0");assert.equal(gear.style.values.height,"18px");assert.equal(footer.parentElement,summary);
+ assert.equal(footer.style.values.display,"flex");assert.equal(footer.style.values["justify-content"],"flex-start");
+});

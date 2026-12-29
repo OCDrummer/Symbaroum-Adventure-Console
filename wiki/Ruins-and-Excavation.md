@@ -87,7 +87,7 @@ Use Exploration → Discovered Ruins to reopen a previously saved site. Clear Ru
 
 *Ruin Details: maximum and remaining capacity.*
 
-Enter a signed change in **Adjust Finds**, then click **Apply**. For example, with four recovered out of four, enter +2 to make two finds available again. Clearing the active selection keeps the saved site; permanently removing a saved site is different.
+Enter a signed change in **Adjust Finds**, then click **Apply**. The compact field starts at 0 and resets to 0 after a successful adjustment. Applying 0 does nothing and produces no chat or history entry. For example, with four recovered out of four, enter +2 to make two finds available again. Clearing the active selection keeps the saved site; permanently removing a saved site is different.
 
 ![Earlier example of Maximum Finds Updated and Ruin Cleared confirmation cards.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_11_Ruin_Management.png)
 
@@ -162,7 +162,7 @@ The search-party method selections can be configured before a ruin is selected. 
 A ruin has 20 recovered finds out of 41, leaving 21. Enter **+1** under Adjust Finds. The preview reads **New: 22/42 left**. Apply to make one additional find available. To correct an overestimate, enter **−2**, review the preview and confirm the reduction. The maximum cannot fall below recovered finds; items already recovered remain in inventories and history.
 
 
-![Adjust Finds changes maximum and remaining finds together.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.32/assets/guide/Compact_Ruins.png)
+![Adjust Finds changes maximum and remaining finds together.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.36/assets/guide/Compact_Ruins.png)
 
 *Adjust Finds changes maximum and remaining finds together.*
 

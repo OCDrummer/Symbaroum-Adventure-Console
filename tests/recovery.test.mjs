@@ -4,7 +4,7 @@ import {recovery,registerRecovery,recoveryHTML} from "../scripts/recovery.mjs";
 const AC="symbaroum-adventure-console",EC="symbaroum-encounter-console",K="symbaroumRecoveryV1";
 const gm={id:"GM",isGM:true,active:true},p={id:"P",isGM:false,active:true},other={id:"O",isGM:false,active:true};
 const collection=xs=>({contents:xs,get:id=>xs.find(x=>x.id===id),[Symbol.iterator]:function*(){yield* xs;}});
-let count=0,mode="gm";const journals=[],messages=[],items=[],actors=[];
+let count=0,mode="gm",autoReveal=false;const journals=[],messages=[],items=[],actors=[];
 function doc(data){
  const value={id:"ID"+(++count),ownership:{default:0},flags:{},...structuredClone(data)};
  value.getFlag=(ns,k)=>value.flags?.[ns]?.[k];
@@ -15,7 +15,7 @@ const a={id:"A",uuid:"Actor.A",documentName:"Actor",name:"Elindra",isToken:false
 const nonparty={...a,id:"B",uuid:"Actor.B",name:"Other"};actors.push(a,nonparty);
 const hidden=doc({id:"Hidden",uuid:"Item.Hidden",documentName:"Item",name:"Heart of Prios",img:"icons/gem.webp",system:{number:1,description:"Secret powers"},flags:{private:{text:"secret"}}});
 const shared=doc({id:"Shared",uuid:"Item.Shared",documentName:"Item",ownership:{default:2},name:"Spoiler"});
-globalThis.game={user:gm,users:collection([gm,p,other]),actors:collection(actors),journal:collection(journals),messages:collection(messages),modules:new Map([[AC,{active:true}],[EC,{active:true}]]),settings:{get:()=>mode}};
+globalThis.game={user:gm,users:collection([gm,p,other]),actors:collection(actors),journal:collection(journals),messages:collection(messages),modules:new Map([[AC,{active:true}],[EC,{active:true}]]),settings:{get:(_ns,key)=>key==="autoRevealFinds"?autoReveal:mode}};
 globalThis.Hooks={on(){},once(){}};globalThis.foundry={utils:{randomID:()=>"R"+(++count)}};
 globalThis.fromUuid=async uuid=>[a,nonparty,hidden,shared].find(x=>x.uuid===uuid);
 const folders=[];game.folders=collection(folders);globalThis.Folder={create:async data=>{const f=doc(data);folders.push(f);return f;}};
@@ -141,4 +141,101 @@ test("variable price is realized exactly once per acquisition and source remains
  const copies=rec(AC,"variable1").grants.map(g=>items.find(i=>i.id===g.itemId));
  assert.deepEqual(copies.map(x=>x.system.cost),["17 each","9 each"]);assert.match(copies[0].system.description,/\[\[\/roll 1d20\]\] 17/);assert.equal(count,2);assert.equal(JSON.stringify(item.system),before);
  globalThis.fromUuid=original;
+});
+
+import {recoveryRevealControls} from "../scripts/recovery.mjs";
+test("reveal controls clearly distinguish sharing and identity on private, public and assigned cards",()=>{
+ const r={privateFind:true,shared:false,identity:{},disclosed:[],grants:[]};
+ assert.deepEqual(recoveryRevealControls(r,{remaining:1,whispered:true,isGM:true}),{share:true,publicStatus:false,identityLabel:"Reveal True Identity"});
+ // Native reveal may have made a card public without enabling claims in the ledger.
+ assert.equal(recoveryRevealControls(r,{remaining:1,whispered:false,isGM:true}).share,true);
+ assert.deepEqual(recoveryRevealControls({...r,shared:true},{remaining:1,isGM:true}),{share:false,publicStatus:true,identityLabel:"Reveal True Identity"});
+ assert.equal(recoveryRevealControls({...r,shared:true,grants:[{status:"assigned"}]},{remaining:0,isGM:true}).identityLabel,"Reveal True Identity");
+ assert.equal(recoveryRevealControls({...r,shared:true,grants:[]},{remaining:0,isGM:true}).identityLabel,null);
+ assert.equal(recoveryRevealControls({...r,identity:null},{remaining:1,isGM:true}).identityLabel,null);
+ assert.deepEqual(recoveryRevealControls(r,{remaining:1,isGM:false}),{share:false,publicStatus:false,identityLabel:null});
+});
+test("public reveal updates the private ledger and safely shares the ordinary item without identifying it",async()=>{
+ game.user=gm;mode="gm";
+ const identity={template:"share:test",publicItem:{name:"Tarnished Pin",img:"icons/pin.webp",description:"An ordinary pin.",value:"4"},trueItem:{name:"Secret Pin",img:"icons/secret.webp",classification:"Artifact",value:"999",powers:"Secret power"}};
+ const master=doc({uuid:"Item.ShareTest",documentName:"Item",name:"Secret Pin",system:{number:1},flags:{[AC]:{hiddenIdentity:identity}}});
+ const previous=fromUuid;globalThis.fromUuid=async uuid=>uuid===master.uuid?master:previous(uuid);
+ const m=await recovery.reveal(AC,{key:"share-discovery",uuid:master.uuid,quantity:1,privateFind:true});
+ const r=rec(AC,"share-discovery");assert.ok(m.whisper.length);assert.equal(r.shared,false);
+ await recovery.share(AC,r.id);assert.deepEqual(m.whisper,[]);assert.equal(rec(AC,"share-discovery").shared,true);
+ assert.match(m.content,/Tarnished Pin/);assert.doesNotMatch(JSON.stringify(m),/Secret Pin|Secret power|999|Item.ShareTest/);
+ await recovery.share(AC,r.id);assert.equal(rec(AC,"share-discovery").shared,true);
+});
+
+import {variableTemplate,realizedSystem} from "../scripts/value-rolls.mjs";
+import {DISCLOSURES} from "../scripts/identity-model.mjs";
+test("identity valuations are independent, including unappraised artifact and reveal/conceal round trips",async()=>{
+ game.user=gm;mode="gm";let rolls=0;globalThis.Roll=class{constructor(f){this.f=f;}async evaluate(){this.total=++rolls===1?14:rolls===2?18:27;return this;}};
+ const mundane=variableTemplate({number:1,state:"other",cost:"1d10+10",description:"<p>Fine Sand Hourglass.</p>",isArtifact:false,power:{}});
+ const artifact={number:1,state:"other",cost:"",description:"<p>True hourglass.</p><p><strong>Value (thaler):</strong> Unique item; unappraised</p>",isArtifact:true,power:{0:{name:"Stop time"}}};
+ const identity={template:"Artifacts:13",type:"equipment",publicItem:{name:"Fine Sand Hourglass",system:mundane},trueItem:{name:"Xtala’s Hourglass",classification:"Artifact",system:artifact}};
+ const master=doc({uuid:"Item.XtalaTest",documentName:"Item",name:identity.trueItem.name,system:artifact,flags:{[AC]:{hiddenIdentity:identity}}});
+ const prev=fromUuid;globalThis.fromUuid=async uuid=>uuid===master.uuid?master:prev(uuid);
+ const original=JSON.stringify(master.system);
+ await recovery.reveal(AC,{key:"xtala-value",uuid:master.uuid,quantity:2});
+ let r=rec(AC,"xtala-value");await recovery.assign(AC,r.id,a.uuid,2);r=rec(AC,"xtala-value");
+ const [g,h]=r.grants,ref={source:AC,id:r.id,grant:g.id};
+ assert.equal((await recovery.findPhysical(ref)).item.system.cost,"14 each");
+ const trueCopy=await recovery.transformPhysical(ref,true);assert.equal(trueCopy.system.cost,"");assert.match(trueCopy.system.description,/Unique item; unappraised/);assert.doesNotMatch(trueCopy.system.description,/1d10\+10|14 each/);assert.equal(rolls,2);
+ assert.equal((await recovery.findPhysical({source:AC,id:r.id,grant:h.id})).item.system.cost,"18 each");
+ assert.equal((await recovery.transformPhysical(ref,false)).system.cost,"14 each");assert.equal(rolls,2);
+ assert.equal((await recovery.transformPhysical(ref,true)).system.cost,"");assert.equal(rolls,2);assert.equal(JSON.stringify(master.system),original);
+ // A second identity with the SAME price dice still gets an independent actual roll.
+ const v={...identity,template:"variable-true",publicItem:{...identity.publicItem,system:mundane},trueItem:{...identity.trueItem,system:variableTemplate({...artifact,cost:"1d10+10"})}};
+ const priced=doc({uuid:"Item.PricedTrue",documentName:"Item",name:v.trueItem.name,system:v.trueItem.system,flags:{[AC]:{hiddenIdentity:v}}});
+ const old=fromUuid;globalThis.fromUuid=async uuid=>uuid===priced.uuid?priced:old(uuid);
+ await recovery.reveal(AC,{key:"distinct-true-price",uuid:priced.uuid});let r2=rec(AC,"distinct-true-price");
+ globalThis.Roll=class{async evaluate(){this.total=++rolls===3?11:19;return this;}};
+ await recovery.assign(AC,r2.id,a.uuid,1);r2=rec(AC,"distinct-true-price");const ref2={source:AC,id:r2.id,grant:r2.grants[0].id};
+ assert.equal((await recovery.findPhysical(ref2)).item.system.cost,"11 each");
+ assert.equal((await recovery.transformPhysical(ref2,true)).system.cost,"19 each");
+ assert.equal((await recovery.transformPhysical(ref2,false)).system.cost,"11 each");
+ assert.equal((await recovery.transformPhysical(ref2,true)).system.cost,"19 each");assert.equal(rolls,4);
+ globalThis.fromUuid=prev;
+});
+test("migration restores a proven inherited mundane price without replacing item or modifying other copies",async()=>{
+ game.user=gm;mode="gm";
+ const mundane=variableTemplate({number:1,cost:"1d10+10",description:"<p>Ordinary.</p>",isArtifact:false,power:{}});
+ const truth={number:1,cost:"",description:"<p>True.</p><p><b>Value (thaler):</b> Unique item; unappraised</p>",isArtifact:true,power:{0:{name:"Stop time"}}};
+ const identity={template:"legacy-price",type:"equipment",publicItem:{name:"Fine Sand Hourglass",system:mundane},trueItem:{name:"Xtala’s Hourglass",system:truth}};
+ const master=doc({uuid:"Item.RepairHourglass",documentName:"Item",name:identity.trueItem.name,system:truth,flags:{[AC]:{hiddenIdentity:identity}}});
+ const old=fromUuid;globalThis.fromUuid=async uuid=>uuid===master.uuid?master:old(uuid);
+ globalThis.Roll=class{async evaluate(){this.total=14;return this;}};
+ await recovery.reveal(AC,{key:"legacy-price-repair",uuid:master.uuid,quantity:2});let r=rec(AC,"legacy-price-repair");await recovery.assign(AC,r.id,a.uuid,2);r=rec(AC,"legacy-price-repair");
+ const [g,h]=r.grants,receipt={source:AC,id:r.id,grant:g.id};
+ const transformed=await recovery.transformPhysical(receipt,true),id=transformed.id;
+ // Simulate the old release overwriting the true description and cost.
+ transformed.system.cost="14 each";transformed.system.description='<p>True.</p><p><strong>Estimated Value (thaler):</strong> [[/roll 1d10+10]] 14</p>';
+ const journal=journals.find(j=>j.getFlag(AC,K)===true),record=rec(AC,"legacy-price-repair"),grant=record.grants[0];
+ grant.valuation={formula:"1d10+10",amount:14};delete grant.identityValuations;grant.fingerprint=JSON.stringify({name:transformed.name,img:transformed.img,type:transformed.type,system:transformed.toObject().system});
+ await journal.update({["flags."+AC+".recoveries."+record.id]:record});
+ const result=await recovery.repairInheritedIdentityValuations(AC);assert.equal(result.repaired,1);assert.equal(transformed.id,id);assert.equal(transformed.system.cost,"");assert.match(transformed.system.description,/Unique item; unappraised/);assert.equal(transformed.system.power[0].name,"Stop time");
+ assert.equal((await recovery.findPhysical({source:AC,id:r.id,grant:h.id})).item.system.cost,"14 each");
+ assert.equal((await recovery.repairInheritedIdentityValuations(AC)).repaired,0);globalThis.fromUuid=old;
+});
+
+test("bulk sharing is scoped, GM-only, idempotent; auto reveal applies to future finds only",async()=>{
+ game.user=gm;mode="gm";autoReveal=false;
+ const identity={template:"bulk:test",publicItem:{name:"Plain Ring",img:"icons/ring.webp",description:"Ordinary ring.",value:"3"},trueItem:{name:"Hidden Sovereign Ring",img:"icons/secret.webp",classification:"Artifact",value:"900",powers:"Private spell"}};
+ const item=doc({uuid:"Item.BulkTest",documentName:"Item",name:"Hidden Sovereign Ring",system:{number:1},flags:{[AC]:{hiddenIdentity:identity}}});
+ const prior=fromUuid;globalThis.fromUuid=async uuid=>uuid===item.uuid?item:prior(uuid);
+ const one=await recovery.reveal(AC,{key:"bulk-1",uuid:item.uuid,quantity:1,privateFind:true,batchScope:"GM:1"});
+ const two=await recovery.reveal(AC,{key:"bulk-2",uuid:item.uuid,quantity:1,privateFind:true,batchScope:"GM:1"});
+ const later=await recovery.reveal(AC,{key:"bulk-3",uuid:item.uuid,quantity:1,privateFind:true,batchScope:"GM:2"});
+ const encounter=await recovery.reveal(EC,{key:"runA:reward",uuid:item.uuid,quantity:1,privateFind:true,batchScope:"runA"});
+ assert.equal(recovery.batchCandidates(AC,"GM:1").length,2);
+ game.user=p;assert.deepEqual(recovery.batchCandidates(AC,"GM:1"),[]);await assert.rejects(recovery.shareBatch(AC,"GM:1"),/primary active GM/);
+ game.user=gm;await recovery.share(AC,rec(AC,"bulk-1").id);assert.equal(recovery.batchCandidates(AC,"GM:1").length,1);
+ assert.deepEqual(await recovery.shareBatch(AC,"GM:1"),{shared:1,failed:0});assert.deepEqual(one.whisper,[]);assert.deepEqual(two.whisper,[]);assert.ok(later.whisper.length);assert.ok(encounter.whisper.length);
+ assert.match(two.content,/Plain Ring/);assert.doesNotMatch(JSON.stringify(two),/Hidden Sovereign Ring|Private spell|Item.BulkTest/);assert.deepEqual(rec(AC,"bulk-2").disclosed,[]);
+ assert.deepEqual(await recovery.shareBatch(AC,"GM:1"),{shared:0,failed:0});
+ autoReveal=true;const future=await recovery.reveal(AC,{key:"bulk-auto",uuid:item.uuid,privateFind:true,batchScope:"GM:2"});
+ assert.ok(!future.whisper?.length);assert.ok(later.whisper.length);assert.equal(rec(AC,"bulk-auto").shared,true);assert.deepEqual(rec(AC,"bulk-auto").disclosed,[]);
+ assert.doesNotMatch(JSON.stringify(future),/Hidden Sovereign Ring|Private spell|Item.BulkTest/);
+ autoReveal=false;
 });

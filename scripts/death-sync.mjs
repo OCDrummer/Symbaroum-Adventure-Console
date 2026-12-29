@@ -1,3 +1,4 @@
+import {upsertDeathCard} from "./death-cards.mjs";
 // Reconcile the native Symbaroum death-roll counter without modifying unrelated actor fields.
 const NS="symbaroum-adventure-console", KEY="symbaroumAdventureExpeditionV1";
 const parse=v=>{try{return typeof v==="string"?JSON.parse(v):structuredClone(v??null)}catch{return null}};
@@ -16,7 +17,7 @@ export function reconcileDeathRecord(state,actor,mode="sheet"){
  if(health!==0)return {changed:false,clearNative:false};
  const failures=Math.max(0,Math.min(3,native)),pending=failures>=3;
  if(prior?.failures===failures&&!!prior.pending===pending&&!prior.recovered)return {changed:false,clearNative:false};
- state.deathTests[uuid]={failures,pending,dead:false};
+ state.deathTests[uuid]={...prior,failures,pending,dead:false,recovered:false,...(prior?.episode?{revision:(prior.revision??0)+1}:{})};
  return {changed:true,clearNative:false};
 }
 let queue=Promise.resolve();
@@ -34,9 +35,9 @@ export function registerNativeDeathSync(hasSession){
    const prefs=parse(game.user.getFlag(NS,"symbaroumAdventurePreferencesV1"))??{};
    const legacy=(state.conditions??[]).filter(c=>c.actorUuid===actor.uuid&&["Active","Recovering"].includes(c.status));
    const mode=state.health?.[actor.uuid]?.mode??((legacy.length?legacy.some(c=>c.sheetLink||c.toughnessDamage?.apply):prefs.defaultHealthMode!=="console")?"sheet":"console");
-   const result=reconcileDeathRecord(state,actor,mode);
+   const prior=state.deathTests?.[actor.uuid];const result=reconcileDeathRecord(state,actor,mode);
    if(result.clearNative)await actor.update({"system.nbrOfFailedDeathRoll":0},{adventureConsole:true});
-   if(result.changed)await game.user.setFlag(NS,KEY,JSON.stringify(state));
+   if(result.changed){await game.user.setFlag(NS,KEY,JSON.stringify(state));if(prior?.episode){const d=state.deathTests[actor.uuid]??{...prior,recovered:true,pending:false,failures:0,revision:(prior.revision??0)+1};await upsertDeathCard(actor,d,actor.system.health.toughness.value);}}
   }).catch(e=>console.warn("Adventure Console: could not synchronize Death Test state",e));
  });
 }

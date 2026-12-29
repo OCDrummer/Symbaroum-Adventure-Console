@@ -1,0 +1,103 @@
+// Shared event preferences and client-local playback queue; keep both copies identical.
+const AC="symbaroum-adventure-console", EC="symbaroum-encounter-console";
+const CONFIG="soundEvents", SIGNAL="soundEventSignal";
+export const SOUND_GAP_MS=350;
+export const EVENTS={
+ identityReveal:["Identity Reveal","Player"],
+ itemReceived:["Item Received","Player"],
+ encounterDiscovered:["Encounter Discovered","GM"],
+ encounterStarted:["Encounter Started","GM"],
+ corruptionThreshold:["Corruption Threshold Reached","Player"],
+ abomination:["Abomination Warning","Player"],
+ deathSuccess:["Death Test — Recovery","Player"],
+ deathFailure:["Death Test — First Failure","Player"],
+ deathFailure2:["Death Test — Second Failure","Player"],
+ deathFatal:["Death Test — Character Death","Everyone"],
+ encounterCompleted:["Encounter Completed","GM"],
+ rareTreasure:["Rare Treasure Discovered","GM"]
+};
+export const AUDIENCES=["Player","GM","All Players","None"];
+const audiencesFor=key=>key==="deathFatal"?[...AUDIENCES,"Everyone"]:AUDIENCES;
+const shared=globalThis[Symbol.for("symbaroum.soundEvents.v1")]??={registered:new Set(),seen:new Set(),playQueue:Promise.resolve(),sendQueue:Promise.resolve(),saveQueue:Promise.resolve()};
+globalThis[Symbol.for("symbaroum.soundEvents.v1")]=shared;
+const owner=()=>game.modules?.get(AC)?.active?AC:EC;
+const list=c=>Array.from(c?.contents??c??[]);
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+export function soundOption(key,raw={}){
+ const v=raw?.[key]??{};
+ return {path:typeof v.path==="string"?v.path.trim():"",volume:Number.isFinite(Number(v.volume))?Math.min(100,Math.max(0,Number(v.volume))):40,audience:audiencesFor(key).includes(v.audience)?v.audience:EVENTS[key]?.[1]??"None"};
+}
+function settings(){try{return game.settings.get(owner(),CONFIG)??{};}catch{return {};}}
+export function recipients(audience,users,actor=null,userId=null){
+ return list(users).filter(u=>u.active&&(audience==="Everyone"?true:audience==="GM"?u.isGM:audience==="All Players"?!u.isGM:audience==="Player"?!u.isGM&&(!userId||userId===u.id)&&!!actor?.testUserPermission?.(u,"OWNER"):false)).map(u=>u.id);
+}
+export function createPlaybackQueue(play,delay=sleep){
+ let queue=Promise.resolve();
+ return (data)=>{const task=queue.then(async()=>{try{await play(data);}finally{await delay(SOUND_GAP_MS);}});queue=task.catch(()=>{});return task;};
+}
+// Load a one-shot locally, then wait for its actual ending before the next cue.
+// The interface channel honors Foundry's own client volume/mute preferences.
+async function localPlay({path,volume}){
+ const sound=await foundry.audio.AudioHelper.play({src:path,volume:volume/100,autoplay:false,loop:false,channel:"interface"},false);
+ if(!sound?.play)throw Error("Audio did not load.");
+ await sound.load?.();
+ let timer;
+ try{
+  await new Promise((resolve,reject)=>{
+   const done=()=>{clearTimeout(timer);resolve();};
+   // Safety cap for broken or excessively long files; stop before releasing queue.
+   timer=setTimeout(()=>{try{sound.stop?.();}finally{done();}},Math.min(120000,Math.max(5000,(Number(sound.duration)||60)*1000+3000)));
+   Promise.resolve(sound.play({volume:volume/100,loop:false,onended:done})).catch(reject);
+  });
+ }finally{clearTimeout(timer);}
+}
+shared.enqueue??=createPlaybackQueue(localPlay);
+export function receiveSignal(signal){
+ if(!game.ready||!signal?.id||shared.seen.has(signal.id))return;
+ shared.seen.add(signal.id);if(shared.seen.size>256)shared.seen.delete(shared.seen.values().next().value);
+ if(!signal.recipients?.includes(game.user?.id)||!signal.path||!(signal.volume>0))return;
+ void shared.enqueue({path:signal.path,volume:signal.volume}).catch(e=>console.warn("Symbaroum sound:",e));
+}
+export function registerSoundEvents(source){
+ if(shared.registered.has(source))return;shared.registered.add(source);
+ Hooks.once("init",()=>{
+  game.settings.register(source,CONFIG,{scope:"world",config:false,type:Object,default:{}});
+  // Native GM-authorized world-setting update rather than an unauthenticated module socket.
+  // No actor/item names or hidden identities are sent. Only new updates play, never stored values on load.
+  game.settings.register(source,SIGNAL,{scope:"world",config:false,type:Object,default:{},onChange:receiveSignal});
+ });
+}
+export function playEvent(key,{actor=null,userId=null}={}){
+ try{
+  if(!EVENTS[key]||!game.user?.isGM)return Promise.resolve();
+  const config=soundOption(key,settings());
+  if(!config.path||config.volume<=0||config.audience==="None")return Promise.resolve();
+  const ids=recipients(config.audience,game.users,actor,userId);
+  if(!ids.length)return Promise.resolve();
+  const signal={id:foundry.utils.randomID(),path:config.path,volume:config.volume,recipients:ids};
+  const task=shared.sendQueue.then(()=>game.settings.set(owner(),SIGNAL,signal));
+  shared.sendQueue=task.catch(e=>console.warn("Symbaroum sound:",e));
+  return shared.sendQueue;
+ }catch(e){console.warn("Symbaroum sound:",e);return Promise.resolve();}
+}
+export function soundSettingsHTML(){
+ const saved=settings();
+ return '<div data-sym-sounds style="display:grid;gap:3px">'+Object.entries(EVENTS).map(([key,[label]])=>{
+  const v=soundOption(key,saved),title=esc(label);
+  return '<div data-sym-sound="'+key+'" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><span style="flex:0 1 155px;font-size:11px" title="'+title+'">'+title+'</span><div style="display:flex;flex:1 1 135px;min-width:90px;gap:2px;align-items:center"><input data-sound-path readonly style="min-width:0;flex:1;font-size:11px" placeholder="No File" value="'+esc(v.path)+'" title="'+esc(v.path||"No file selected; no sound plays")+'"><button type="button" data-sound-browse title="Select Sound File" aria-label="Select Sound File: '+title+'" style="flex:0 0 24px;width:24px;padding:0"><i class="fa-solid fa-folder-open"></i></button><button type="button" data-sound-clear title="Clear Sound File" aria-label="Clear Sound File: '+title+'" style="flex:0 0 22px;width:22px;padding:0"><i class="fa-solid fa-xmark"></i></button></div><select data-sound-audience title="Player = affected character owner; all players excludes GMs" aria-label="Sound Audience: '+title+'" style="width:85px;flex:0 0 85px;font-size:11px">'+audiencesFor(key).map(a=>'<option '+(a===v.audience?'selected':'')+'>'+a+'</option>').join("")+'</select><input type="range" min="0" max="100" step="1" value="'+v.volume+'" data-sound-volume title="Sound Volume" aria-label="Volume: '+title+'" style="width:60px;flex:0 0 60px"><span data-sound-percent style="font-size:11px;min-width:29px;text-align:right">'+v.volume+'%</span><button type="button" data-sound-test title="Test Sound (GM Only)" aria-label="Test Sound: '+title+'" style="width:24px;flex:0 0 24px;padding:0"><i class="fa-solid fa-play"></i></button></div>';
+ }).join("")+'</div>';
+}
+export function bindSoundSettings(root){
+ for(const row of root.querySelectorAll?.("[data-sym-sound]")??[]){
+  if(row.dataset.soundBound)continue;row.dataset.soundBound="1";
+  const key=row.dataset.symSound,path=row.querySelector("[data-sound-path]"),audience=row.querySelector("[data-sound-audience]"),volume=row.querySelector("[data-sound-volume]"),percent=row.querySelector("[data-sound-percent]");
+  const current=()=>({path:path.value,volume:Number(volume.value),audience:audience.value});
+  const save=()=>{if(!game.user?.isGM)return;const value=current();shared.saveQueue=shared.saveQueue.then(()=>game.settings.set(owner(),CONFIG,{...settings(),[key]:value})).catch(e=>ui.notifications.warn(e.message));};
+  const setPath=v=>{path.value=v;path.title=v||"No file selected; no sound plays";save();};
+  row.querySelector("[data-sound-browse]").onclick=e=>{e.preventDefault();if(!game.user?.isGM)return;const Picker=foundry.applications.apps.FilePicker.implementation??foundry.applications.apps.FilePicker;new Picker({type:"audio",current:path.value,callback:setPath}).render({force:true});};
+  row.querySelector("[data-sound-clear]").onclick=e=>{e.preventDefault();setPath("");};
+  audience.onchange=save;volume.oninput=()=>{percent.textContent=volume.value+"%";};volume.onchange=save;
+  row.querySelector("[data-sound-test]").onclick=e=>{e.preventDefault();if(!game.user?.isGM)return;const v=current();if(!v.path||v.volume<=0)return;void shared.enqueue(v).catch(err=>ui.notifications.warn("Unable to play sound: "+err.message));};
+ }
+}

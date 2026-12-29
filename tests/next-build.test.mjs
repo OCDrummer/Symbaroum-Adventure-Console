@@ -26,3 +26,10 @@ test("identification and claim status cards are spoiler-free and compact",()=>{
  for(const status of ["pending","approved","denied"])assert.match(claimHTML("Brooch","Brackish",1,status),new RegExp(status,"i"));
  assert.doesNotMatch(claimHTML("Brooch","Brackish",1,"pending"),/× 1/);
 });
+test("adjust finds starts and resets at zero, with early no-op before persistence",()=>{
+ const source=fs.readFileSync(new URL("../scripts/console.mjs",import.meta.url),"utf8");
+ assert.match(source,/id="addFinds"[^>]*value="0"[^>]*text-align:center/);
+ assert.match(source,/case 'addFinds':[^\n]*if\(n===0\)return;[^\n]*saveSite\(\);root\.querySelector\('#addFinds'\)\.value='0'/);
+ assert.match(source,/if\(act==='addFinds'&&Number\(\$\('addFinds'\)\.value\)===0\)return;\s*busy=true/);
+ assert.match(source,/ok&&n===0\?'No Change'/);
+});

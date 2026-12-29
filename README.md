@@ -224,7 +224,7 @@ This module has been tested on Foundry V13.
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.35**
+**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.36**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 
@@ -235,6 +235,14 @@ https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest/downloa
 Alternatively, download the ZIP from [Releases](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases) and extract the `symbaroum-adventure-console` folder into your Foundry User Data `Data/modules` directory.
 
 Back up your world, enable **Symbaroum — Adventure Console**, and open the world as GM. World content installs automatically; no installer macro or confirmation is required. Wait for the completion notification. Interrupted installations retry automatically and resume on the next GM load. Run the macro of the same name from the Macro Directory or hotbar. Click the same macro again to close the console, and again to reopen it with its saved preferences. The toggle waits for active operations to complete. The GM User Guide is in the module's journal folder.
+
+## Version 1.1.36 (Package v52)
+
+- Compact recovery header icons, distinct item sharing and true-identity controls, side-specific journal links, and a single identification review.
+- Independent item valuations and exact owned-item success links; no mundane price carried into an artifact.
+- Optional sound files, audiences, volume and local preview; a 350 ms gap between consecutive playback.
+- Bulk reveal of remaining discoveries from one resolved day or encounter; optional automatic reveal for future finds only.
+- One persistent player/GM Death Test card with roll history, signed modifier, compact roll-range tooltip and GM confirmation. Zero Adjust Finds is a no-op.
 
 ## Version 1.1.35 (Package v51)
 

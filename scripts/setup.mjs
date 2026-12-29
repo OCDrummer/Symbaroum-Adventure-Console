@@ -1,4 +1,5 @@
-import {ensureLauncher,organizeJournals} from "./console-organization.mjs";
+import {registerDeathCards} from "./death-cards.mjs";
+import {ensureConsoleFolder,ensureLauncher,organizeJournals} from "./console-organization.mjs";
 import {registerValuation} from "./value-rolls.mjs";
 import {migrateItemHierarchy} from "./item-hierarchy.mjs";
 import {initializeCurrency} from "./currency.mjs";
@@ -19,7 +20,7 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = globalThis.game?.modules?.get(ID)?.version || "1.1.35";
+const VERSION = globalThis.game?.modules?.get(ID)?.version || "1.1.36";
 let catalogPromise, artworkCatalogPromise, consolePoolCatalog, consolePools, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false,sessionReady=false,findIndex;
 
 function flags(values) { return {[ID]: values}; }
@@ -138,9 +139,7 @@ async function getCardForConsole(id) {
   return {cardId:id,n:card.title,html:card.html,img:card.img};
 }
 async function folder(type) {
-  const existing=game.folders.find(f=>f.type===type && flag(f,"kind")==="folder");
-  if(existing) return existing;
-  return Folder.create({name:LABEL,type,flags:flags({kind:"folder"})});
+  return ensureConsoleFolder(ID,type);
 }
 function formula(rows) {
   const lo=rows[0].l, hi=rows.at(-1).u;
@@ -460,7 +459,7 @@ async function performInstall({automatic=false}={}) {
   artworkSynced=false;
   const mf=await ensureLaunchers();
   const d=await catalogWithArtwork();
-  await migrateHabitatTables(d);await migratePrivateRecords();
+  await migrateHabitatTables(d);await organizeJournals(ID);await migratePrivateRecords();
   notify("Creating fresh Symbaroum journals. Please leave Foundry open until installation completes.");
   const jf=await folder("JournalEntry"), tf=await folder("RollTable");
   for(const [sheet,ids] of Object.entries(d.sheets)) {
@@ -525,7 +524,7 @@ async function performInstall({automatic=false}={}) {
   if(game.system?.id==="symbaroum"){
     notify("Creating 608 Symbaroum find Items. Existing Items are preserved.");
     await installFindItems({id:ID,d,pageFor});
-    await installIdentityContent();await recovery.migrateIdentities();await installStigmaItems((await catalog()).corruption??[]);
+    await installIdentityContent();await recovery.migrateIdentities();await recovery.repairInheritedIdentityValuations(ID);await installStigmaItems((await catalog()).corruption??[]);
     const linked=await syncFindItemLinks({id:ID,d});
     notify("Item links added or refreshed on "+linked.pages+" journal cards and "+linked.results+" roll table results.");
     await ensureMacro(mf,"itemMacro","Symbaroum — Import Treasure Items",`await game.modules.get("${ID}").api.importItems();`);
@@ -614,7 +613,7 @@ function automaticInstall() {
           const installed=await install({confirmed:true,automatic:true});sessionReady=!!installed;return installed;
         }
         if(old!==VERSION)await syncArtwork();
-        if(game.system?.id==="symbaroum"&&old!==VERSION){await installFindItems({id:ID,d,pageFor});await installIdentityContent();await recovery.migrateIdentities();await installStigmaItems((await catalog()).corruption??[]);}
+        if(game.system?.id==="symbaroum"&&old!==VERSION){await installFindItems({id:ID,d,pageFor});await installIdentityContent();await recovery.migrateIdentities();await recovery.repairInheritedIdentityValuations(ID);await installStigmaItems((await catalog()).corruption??[]);}
         if(game.settings.get(ID,"installedVersion")!==VERSION){
           await game.settings.set(ID,"installedVersion",VERSION);
           notify(`${LABEL}: Updated to v${VERSION}. Your existing world content is ready.`);
@@ -650,9 +649,10 @@ async function launch() {
 registerCards();
 registerValuation();
 registerIdentityContent();
+registerDeathCards(async data=>(await import("./console.mjs")).handleV38ChatAction(data));
 registerNativeDeathSync(async()=>(await import("./console.mjs")).hasConsoleSession());
 registerStigmaItems(async data=>(await import("./console.mjs")).handleV38ChatAction(data));
-registerRecovery(ID,{roster:()=>{let e=game.user.getFlag(ID,"symbaroumAdventureExpeditionV1")||{};if(typeof e==="string")try{e=JSON.parse(e)}catch{e={}};return Array.from(game.actors).filter(a=>Array.isArray(e.roster)?e.roster.includes(a.uuid):a.hasPlayerOwner||Array.from(game.users).some(u=>!u.isGM&&u.character?.id===a.id));}});
+registerRecovery(ID,{recoveryScope:()=>{let e=game.user.getFlag(ID,"symbaroumAdventureExpeditionV1")||{};if(typeof e==="string")try{e=JSON.parse(e)}catch{e={}};return game.user.id+":"+Math.max(0,Number(e.elapsedDays??e.day)||0);},roster:()=>{let e=game.user.getFlag(ID,"symbaroumAdventureExpeditionV1")||{};if(typeof e==="string")try{e=JSON.parse(e)}catch{e={}};return Array.from(game.actors).filter(a=>Array.isArray(e.roster)?e.roster.includes(a.uuid):a.hasPlayerOwner||Array.from(game.users).some(u=>!u.isGM&&u.character?.id===a.id));}});
 Hooks.once("init",()=>{
   game.settings.register(ID,"actorLinkMappings",{name:"Actor link mappings",scope:"world",config:false,type:Object,default:{},onChange:invalidateEncounterActors});
   game.settings.register(ID,"installedVersion",{name:"Installed content version",scope:"world",config:false,type:String,default:""});
