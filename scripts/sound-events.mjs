@@ -38,19 +38,29 @@ export function createPlaybackQueue(play,delay=sleep){
 }
 // Load a one-shot locally, then wait for its actual ending before the next cue.
 // The interface channel honors Foundry's own client volume/mute preferences.
-async function localPlay({path,volume}){
- const sound=await foundry.audio.AudioHelper.play({src:path,volume:volume/100,autoplay:false,loop:false,channel:"interface"},false);
- if(!sound?.play)throw Error("Audio did not load.");
- await sound.load?.();
- let timer;
+export async function localPlay({path,volume},audio=game.audio){
+ // Foundry V13 AudioHelper.play({autoplay:false, ...}) returns undefined.
+ // Create a new local Sound explicitly on the interface channel instead.
+ if(!path||!(volume>0))return;
+ if(!audio?.create)throw Error("Foundry audio is unavailable.");
+ if(audio.locked)await audio.unlock;
+ const sound=audio.create({src:path,context:audio.interface,singleton:false,preload:false,autoplay:false});
+ if(!sound?.play||!sound?.load)throw Error("Unable to create audio for "+path);
+ try{await sound.load({autoplay:false});}catch(error){throw Error("Unable to load "+path+": "+error.message);}
+ if(sound.failed||sound.loaded===false)throw Error("Unable to load "+path+"; verify the file and its permissions.");
+ let timer,element,done;
  try{
   await new Promise((resolve,reject)=>{
-   const done=()=>{clearTimeout(timer);resolve();};
-   // Safety cap for broken or excessively long files; stop before releasing queue.
-   timer=setTimeout(()=>{try{sound.stop?.();}finally{done();}},Math.min(120000,Math.max(5000,(Number(sound.duration)||60)*1000+3000)));
+   done=()=>{clearTimeout(timer);resolve();};
+   // Streamed audio also exposes a native ended event. Both paths are idempotent.
+   element=sound.element;
+   element?.addEventListener("ended",done,{once:true});
+   // Release the queue only after a stuck playback has actually stopped.
+   timer=setTimeout(async()=>{try{await sound.stop();done();}catch(error){reject(error);}},Math.min(120000,Math.max(5000,(Number(sound.duration)||60)*1000+3000)));
    Promise.resolve(sound.play({volume:volume/100,loop:false,onended:done})).catch(reject);
   });
- }finally{clearTimeout(timer);}
+ }catch(error){try{if(sound.playing)await sound.stop();}catch{}throw Error("Unable to play "+path+": "+error.message);}
+ finally{clearTimeout(timer);element?.removeEventListener("ended",done);}
 }
 shared.enqueue??=createPlaybackQueue(localPlay);
 export function receiveSignal(signal){

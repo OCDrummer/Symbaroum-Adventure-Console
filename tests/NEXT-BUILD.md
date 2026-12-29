@@ -52,3 +52,5 @@
 - Bulk Reveal: live test GM-only button on every relevant resolved day/encounter card, hide when all revealed, exact scope isolation, auto reveal default off, future-only behavior, no true identity/GM roll leaks, partial retry, screenshots.
 
 - Death Tests: verify player-owned shared persistent card (GM sends to dying actor), zero modifier default and persistent signed change, owner and revision checks, stage-specific sounds with fatal Everyone, GM-only confirmation, no repeated death sound, reset/reversal and external sheet sync. Verify with actual GM and player browsers; refresh screenshots.
+
+- V13 audio regression (1.1.37): use game.audio.create rather than static AudioHelper.play with autoplay disabled, which returns no Sound. Native interface context, explicit loading, completion callback, streamed ended event, error-path reporting and queue isolation are regression-tested. Live GM preview and multi-client playback remain part of the acceptance checklist.

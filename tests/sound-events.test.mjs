@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {EVENTS,AUDIENCES,SOUND_GAP_MS,recipients,soundOption,createPlaybackQueue,playEvent,soundSettingsHTML} from "../scripts/sound-events.mjs";
+import {EVENTS,AUDIENCES,SOUND_GAP_MS,recipients,soundOption,createPlaybackQueue,playEvent,soundSettingsHTML,localPlay} from "../scripts/sound-events.mjs";
 const users=[{id:"gm",isGM:true,active:true},{id:"p1",active:true},{id:"p2",active:true},{id:"offline",active:false}];
 const actor={testUserPermission:u=>u.id==="p1"};
 test("all twelve events, four audiences, silent defaults and clamped volume",()=>{
@@ -34,4 +34,26 @@ test("only configured successful GM event sends targeted world update; no empty 
  assert.equal(writes.length,1);assert.equal(writes[0][0],"symbaroum-adventure-console");assert.deepEqual(writes[0][2].recipients,["p1"]);
  game.user=users[1];await playEvent("itemReceived",{actor});assert.equal(writes.length,1);
  const html=soundSettingsHTML();assert.equal((html.match(/data-sym-sound="/g)||[]).length,12);assert.match(html,/data-sound-test/);assert.match(html,/data-sound-clear/);
+});
+
+test("V13 preview creates and loads a real Sound without the void-returning static helper",async()=>{
+ const channel={name:"interface"},calls=[];let finish;
+ const sound={loaded:true,failed:false,duration:1,load:async opts=>calls.push(["load",opts]),play:async opts=>{calls.push(["play",opts.volume,opts.loop]);finish=opts.onended;},stop:async()=>calls.push(["stop"])};
+ const audio={interface:channel,create:opts=>{calls.push(["create",opts]);return sound;}};
+ globalThis.foundry={audio:{AudioHelper:{play:()=>{throw Error("Static AudioHelper.play must not be used to create a Sound");}}}};
+ let completed=false;const playback=localPlay({path:"Shared-Items/Sounds/reveal.ogg",volume:40},audio).then(()=>completed=true);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(calls,[["create",{src:"Shared-Items/Sounds/reveal.ogg",context:channel,singleton:false,preload:false,autoplay:false}],["load",{autoplay:false}],["play",0.4,false]]);
+ assert.equal(completed,false);finish();await playback;assert.equal(completed,true);
+});
+test("native preview waits for the streamed audio ending and honors silence",async()=>{
+ let ended,creates=0;const audio={interface:{},create:()=>{creates++;return {loaded:true,duration:1,element:{addEventListener(type,fn){assert.equal(type,"ended");ended=fn;},removeEventListener(type,fn){assert.equal(type,"ended");assert.equal(fn,ended);}},load:async()=>{},play:async()=>{},stop:async()=>{}};}};
+ await localPlay({path:"",volume:40},audio);await localPlay({path:"cue.ogg",volume:0},audio);assert.equal(creates,0);
+ const p=localPlay({path:"cue.ogg",volume:50},audio);await new Promise(resolve=>setImmediate(resolve));ended();await p;assert.equal(creates,1);
+});
+test("native load and playback failures return a useful path-specific error",async()=>{
+ const opts={path:"missing.ogg",volume:40};
+ await assert.rejects(localPlay(opts,{interface:{},create:()=>({load:async()=>{throw Error("not found");},play(){}})}),/Unable to load missing.ogg: not found/);
+ await assert.rejects(localPlay(opts,{interface:{},create:()=>({loaded:false,failed:true,load:async()=>{},play(){}})}),/Unable to load missing.ogg/);
+ let stopped=false;await assert.rejects(localPlay(opts,{interface:{},create:()=>({loaded:true,duration:1,playing:true,load:async()=>{},play:async()=>{throw Error("decoder");},stop:async()=>{stopped=true;}})}),/Unable to play missing.ogg: decoder/);assert.equal(stopped,true);
 });
