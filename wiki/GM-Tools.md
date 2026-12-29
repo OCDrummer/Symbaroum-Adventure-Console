@@ -1,5 +1,8 @@
 # GM Tools — Configure the expedition
 
+[Home](Home.md) / GM Tools
+
+
 Configure how your campaign handles day completion, party membership, ruins, encounters, corruption, conditions and shared chat cards. Open only the section you need.
 
 ## Time and party
@@ -80,3 +83,10 @@ Death Test sound settings now have independent First Failure, Second Failure, Ch
 ## Selective reset
 
 **Reset and Maintenance → Reset Expedition** lets you choose Day Counts & Orientation, Saved Ruins & Excavation Progress, Active History, Archived History, or Tracked Conditions. Nothing is selected initially. Export your expedition record first. Party roster, health, awarded items and chat remain unchanged. Linked conditions must be safely unlinked before removing their tracking records.
+
+---
+
+[← Previous: Corruption and Stigmas](Corruption-and-Stigmas.md) · [Next: Currency →](Currency.md)
+
+- [Currency](Currency.md)
+- [Content Maintenance](Content-Maintenance.md)

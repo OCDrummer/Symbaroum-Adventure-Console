@@ -1,5 +1,8 @@
 # Probability: Habitats and Hazards
 
+[Home](Home.md) / Probability Habitats and Hazards
+
+
 [Home](Home) · [Getting Started](Getting-Started) · [Probability Reference](Probability-Orientation-and-Daily-Events)
 
 ## Logic Flow

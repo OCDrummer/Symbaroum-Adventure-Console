@@ -1,5 +1,8 @@
 # Probability: Excavation and Treasure
 
+[Home](Home.md) / Probability Excavation and Treasure
+
+
 [Home](Home) · [Getting Started](Getting-Started) · [Probability Reference](Probability-Orientation-and-Daily-Events)
 
 ## Logic Flow

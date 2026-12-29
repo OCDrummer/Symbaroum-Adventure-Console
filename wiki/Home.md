@@ -51,3 +51,5 @@ Start at [Conditions](Conditions) for the revised compact dashboard, [Party Heal
 
 Start with [GM Tools → Options → Actor Link Audit](Actor-Link-Audit). See [Understanding Chat Cards](Chat-Examples) for rerolls, multiple dangers and expedition day examples.
 
+- [Currency](Currency.md)
+- [Content Maintenance](Content-Maintenance.md)

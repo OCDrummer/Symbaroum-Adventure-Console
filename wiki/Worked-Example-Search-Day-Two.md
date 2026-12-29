@@ -1,5 +1,8 @@
 # Worked Example: Day 2 and Awarding Finds
 
+[Home](Home.md) / Worked Example Search Day Two
+
+
 [Exploration overview](Exploration) · [Home](Home) · [Getting Started](Getting-Started) · [Probability Reference](Probability-Orientation-and-Daily-Events)
 
 These worked sequences use earlier chat captures for the same underlying rolls; v39 adds expedition-day context, thumbnails and shared controls. See the [current v43 search-day example](Exploration#typical-gm-workflow).
@@ -75,4 +78,6 @@ To perform a separate stationary check, select the participating PC or GM target
 
 **Chat 10.** MANUAL STATIONARY DISCREET — SUCCESS appears on the green header; Boru passes with a roll of 7 against Discreet 12. A failed manual test guarantees an encounter with the Manual Stationary Discreet Test context, regardless of the current search day. If an encounter occurs, its card includes an optional Suggested Scenario.
 
+---
 
+[← Previous: Worked Example Ruin Discovery](Worked-Example-Ruin-Discovery.md) · [Next: Conditions →](Conditions.md)

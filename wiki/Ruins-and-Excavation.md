@@ -1,5 +1,8 @@
 # Exploration — Manage and Search Ruins
 
+[Home](Home.md) / Ruins and Excavation
+
+
 [Exploration overview](Exploration)
 
 ## What this section does
@@ -178,3 +181,7 @@ A ruin has 20 recovered finds out of 41, leaving 21. Enter **+1** under Adjust F
 
 
 **Last search.** The active green ruin row shows search days, recovered/maximum, remaining inventory and the count from the most recent completed search on the second line. “Last search: 0 Finds” means a search completed without recovering anything; a dash indicates no recorded search yet. Adjust Finds changes the maximum/remaining stock, not the last search count. Example: 10/10 recovered, no finds left, Last search: 3 Finds. Add 1 to the cap; it becomes 10/11 recovered, 1 find left, Last search: 3 Finds.
+
+---
+
+[← Previous: Exploration](Exploration.md) · [Next: Worked Example Ruin Discovery →](Worked-Example-Ruin-Discovery.md)

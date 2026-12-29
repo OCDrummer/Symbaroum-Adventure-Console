@@ -3,7 +3,8 @@ import {ensureConsoleFolder} from "./console-organization.mjs";
 import {priceFormula,variableTemplate,realizedSystem,realizedValuation,preserveRealized,diceValue} from "./value-rolls.mjs";
 import {cardSection,bindCards} from "./cards.mjs";
 import {privateRecordsFolder} from "./private-records.mjs";
-import {DENOMS,denomination,currencyMaster,changeCurrency} from "./currency.mjs";
+import {partyCurrencyDialog,validateCurrencyPlan} from "./party-currency.mjs";
+import {DENOMS,denomination,currencyMaster,changeCurrency,currencyEntry} from "./currency.mjs";
 import {registerIdentification} from "./identification.mjs";
 import {binaryItemData,DISCLOSURES,DISCLOSURE_LABELS,normalizeDisclosure,mergeDisclosure,projection,hiddenItemData,identityUpdate} from "./identity-model.mjs";
 /** Shared by both consoles. Private records are authoritative; chat never carries a source UUID.
@@ -627,11 +628,25 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
 
  const source=data?.symbaroumSourceReward;if(source&&adapters.has(source.source)){withError(async()=>{auth();const spec=await adapter(source.source).sourceReward?.(source.uuid);if(!spec)throw Error("That reward is not available in the current encounter phase.");recipient(source.source,actor.uuid,game.user);let r=findRecord(source.source,spec.key);if(!r){const ok=await foundry.applications.api.DialogV2.confirm({window:{title:"Reveal and assign reward?"},content:"<p>Recover this reward and assign one copy to "+esc(actor.name)+"?</p>",rejectClose:false});if(!ok)return;await reveal(source.source,spec);r=findRecord(source.source,spec.key);}if(!r)throw Error("Recovery unavailable.");const max=available(r);if(!max)throw Error("Reward already distributed.");const sel=await choose("Assign Reward",[actor],max,actor.uuid);if(sel)await assign(source.source,r.id,actor.uuid,sel.quantity);});return false;}
  const r=data?.symbaroumRecoveryV2??data?.symbaroumRecovery;if(!r||!adapters.has(r.source))return;withError(async()=>{if(!game.user.isGM&&mode()==="gm")throw Error("Only the GM can distribute items.");if(!game.user.isGM&&!actor.isOwner)throw Error("You must own that character.");const sel=await choose("Distribute Item",[actor],Math.max(1,Math.min(100000,Number(r.max)||1)),actor.uuid);if(sel)await request(r.source,r.id,sel.uuid,sel.quantity);});return false;}
- async function awardCurrency(source){
-   auth();const actors=roster(source);
-   const result=await foundry.applications.api.DialogV2.wait({window:{title:"Award Currency"},content:'<form><div style="display:flex;gap:4px"><select name="currency">'+DENOMS.map(d=>'<option>'+d+'</option>').join("")+'</select><input type="number" name="amount" min="1" max="100000" value="1"></div><p>Reveal a currency award to claim or assign. Existing equipment balance is updated.</p></form>',buttons:[{action:"award",label:"Create Award",default:true,callback:(_e,b)=>({d:b.form.elements.currency.value,n:Number(b.form.elements.amount.value)})},{action:"cancel",label:"Cancel",callback:()=>null}],rejectClose:false});
-   if(!result)return;const master=await currencyMaster(result.d);if(!validQty(result.n,100000))throw Error("Enter a positive whole amount.");
-   return reveal(source,{uuid:master.uuid,key:foundry.utils.randomID(),quantity:result.n,context:"Currency",privateFind:true,currency:true});
+ async function awardCurrency(source,mode="award"){
+   auth();const actors=roster(source),plan=await partyCurrencyDialog(actors,mode);if(!plan)return;
+   const id=foundry.utils.randomID();
+   const outcomes=[];
+   if(mode==="remove"){
+     // Recheck every allocation against current balances before the first removal.
+     const balances={};for(const row of plan.rows){const actor=recipient(source,row.uuid,game.user);balances[row.uuid]={};for(const d of DENOMS)balances[row.uuid][d]=Number((await currencyEntry(actor,d)).system.number);}
+     validateCurrencyPlan(plan,balances);
+     for(const row of plan.rows)for(const d of DENOMS){const n=row.amounts[d];if(!n)continue;try{await changeCurrency(recipient(source,row.uuid,game.user),d,-n,id+"-"+row.uuid.replaceAll(".","-")+"-"+d);outcomes.push(esc(row.name)+": −"+n+" "+d);}catch(e){outcomes.push(esc(row.name)+": "+esc(d)+" not removed — "+esc(e.message));}}
+   }else{
+     for(const d of DENOMS){const total=plan.totals[d];if(!total)continue;
+       const key=id+"-"+d;
+       try{const master=await currencyMaster(d,source);await reveal(source,{uuid:master.uuid,key,quantity:total,context:"Currency",privateFind:true,currency:true});const r=findRecord(source,key);if(!r)throw Error("Award record unavailable");
+       for(const row of plan.rows){const n=row.amounts[d];if(!n)continue;try{await assign(source,r.id,row.uuid,n);outcomes.push(esc(row.name)+": +"+n+" "+d);}catch(e){outcomes.push(esc(row.name)+": "+esc(d)+" needs review on recovery card — "+esc(e.message));break;}}
+       const current=findRecord(source,key);outcomes.push(esc(d)+": "+available(current??r)+" undistributed.");
+       }catch(e){outcomes.push(esc(d)+": "+esc(e.message)+" — review recovery history before retrying.");}
+     }
+   }
+   await ChatMessage.create({whisper:gmWhisper(),content:"<h3>"+(mode==="remove"?"Currency Removed":"Currency Award Summary")+"</h3>"+outcomes.map(x=>"<div>"+x+"</div>").join("")});
  }
  function register(source,a){
    adapters.set(source,a);

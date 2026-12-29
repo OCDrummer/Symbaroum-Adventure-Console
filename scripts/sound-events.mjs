@@ -16,6 +16,8 @@ export const EVENTS={
  encounterCompleted:["Encounter Completed","GM"],
  rareTreasure:["Rare Treasure Discovered","GM"]
 };
+const sharedKeys=["identityReveal","itemReceived","rareTreasure"];
+export const supportedSoundEvents=source=>source===AC?[...sharedKeys,"encounterDiscovered","corruptionThreshold","abomination","deathSuccess","deathFailure","deathFailure2","deathFatal"]:source===EC?[...sharedKeys,"encounterStarted","encounterCompleted"]:Object.keys(EVENTS);
 export const AUDIENCES=["Player","GM","All Players","None"];
 const audiencesFor=key=>key==="deathFatal"?[...AUDIENCES,"Everyone"]:AUDIENCES;
 const shared=globalThis[Symbol.for("symbaroum.soundEvents.v1")]??={registered:new Set(),seen:new Set(),playQueue:Promise.resolve(),sendQueue:Promise.resolve(),saveQueue:Promise.resolve()};
@@ -28,7 +30,14 @@ export function soundOption(key,raw={}){
  const v=raw?.[key]??{};
  return {path:typeof v.path==="string"?v.path.trim():"",volume:Number.isFinite(Number(v.volume))?Math.min(100,Math.max(0,Number(v.volume))):40,audience:audiencesFor(key).includes(v.audience)?v.audience:EVENTS[key]?.[1]??"None"};
 }
-function settings(){try{return game.settings.get(owner(),CONFIG)??{};}catch{return {};}}
+function stored(id){try{return game.settings.get(id,CONFIG)??{};}catch{return {};}}
+function settings(){
+ if(game.modules?.get(AC)?.active&&game.modules?.get(EC)?.active){
+  // AC is the shared authority; preserve EC-only and previously unset values.
+  return {...stored(EC),...stored(AC)};
+ }
+ return stored(owner());
+}
 export function recipients(audience,users,actor=null,userId=null){
  return list(users).filter(u=>u.active&&(audience==="Everyone"?true:audience==="GM"?u.isGM:audience==="All Players"?!u.isGM:audience==="Player"?!u.isGM&&(!userId||userId===u.id)&&!!actor?.testUserPermission?.(u,"OWNER"):false)).map(u=>u.id);
 }
@@ -91,9 +100,9 @@ export function playEvent(key,{actor=null,userId=null}={}){
   return shared.sendQueue;
  }catch(e){console.warn("Symbaroum sound:",e);return Promise.resolve();}
 }
-export function soundSettingsHTML(){
+export function soundSettingsHTML(source){
  const saved=settings();
- return '<div data-sym-sounds style="display:grid;gap:3px">'+Object.entries(EVENTS).map(([key,[label]])=>{
+ return '<div data-sym-sounds style="display:grid;gap:3px">'+Object.entries(EVENTS).filter(([key])=>supportedSoundEvents(source).includes(key)).map(([key,[label]])=>{
   const v=soundOption(key,saved),title=esc(label);
   return '<div data-sym-sound="'+key+'" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><span style="flex:0 1 155px;font-size:11px" title="'+title+'">'+title+'</span><div style="display:flex;flex:1 1 135px;min-width:90px;gap:2px;align-items:center"><input data-sound-path readonly style="min-width:0;flex:1;font-size:11px" placeholder="No File" value="'+esc(v.path)+'" title="'+esc(v.path||"No file selected; no sound plays")+'"><button type="button" data-sound-browse title="Select Sound File" aria-label="Select Sound File: '+title+'" style="flex:0 0 24px;width:24px;padding:0"><i class="fa-solid fa-folder-open"></i></button><button type="button" data-sound-clear title="Clear Sound File" aria-label="Clear Sound File: '+title+'" style="flex:0 0 22px;width:22px;padding:0"><i class="fa-solid fa-xmark"></i></button></div><select data-sound-audience title="Player = affected character owner; all players excludes GMs" aria-label="Sound Audience: '+title+'" style="width:85px;flex:0 0 85px;font-size:11px">'+audiencesFor(key).map(a=>'<option '+(a===v.audience?'selected':'')+'>'+a+'</option>').join("")+'</select><input type="range" min="0" max="100" step="1" value="'+v.volume+'" data-sound-volume title="Sound Volume" aria-label="Volume: '+title+'" style="width:60px;flex:0 0 60px"><span data-sound-percent style="font-size:11px;min-width:29px;text-align:right">'+v.volume+'%</span><button type="button" data-sound-test title="Test Sound (GM Only)" aria-label="Test Sound: '+title+'" style="width:24px;flex:0 0 24px;padding:0"><i class="fa-solid fa-play"></i></button></div>';
  }).join("")+'</div>';
@@ -103,7 +112,13 @@ export function bindSoundSettings(root){
   if(row.dataset.soundBound)continue;row.dataset.soundBound="1";
   const key=row.dataset.symSound,path=row.querySelector("[data-sound-path]"),audience=row.querySelector("[data-sound-audience]"),volume=row.querySelector("[data-sound-volume]"),percent=row.querySelector("[data-sound-percent]");
   const current=()=>({path:path.value,volume:Number(volume.value),audience:audience.value});
-  const save=()=>{if(!game.user?.isGM)return;const value=current();shared.saveQueue=shared.saveQueue.then(()=>game.settings.set(owner(),CONFIG,{...settings(),[key]:value})).catch(e=>ui.notifications.warn(e.message));};
+  const save=()=>{if(!game.user?.isGM)return;const value=current();shared.saveQueue=shared.saveQueue.then(async()=>{
+    const target=owner();await game.settings.set(target,CONFIG,{...stored(target),[key]:value});
+    // Preserve the shared event configuration if the companion is later disabled.
+    if(sharedKeys.includes(key)&&game.modules?.get(AC)?.active&&game.modules?.get(EC)?.active){
+      const other=target===AC?EC:AC;await game.settings.set(other,CONFIG,{...stored(other),[key]:value});
+    }
+  }).catch(e=>ui.notifications.warn(e.message));};
   const setPath=v=>{path.value=v;path.title=v||"No file selected; no sound plays";save();};
   row.querySelector("[data-sound-browse]").onclick=e=>{e.preventDefault();if(!game.user?.isGM)return;const Picker=foundry.applications.apps.FilePicker.implementation??foundry.applications.apps.FilePicker;new Picker({type:"audio",current:path.value,callback:setPath}).render({force:true});};
   row.querySelector("[data-sound-clear]").onclick=e=>{e.preventDefault();setPath("");};

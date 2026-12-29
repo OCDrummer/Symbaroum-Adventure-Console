@@ -1,5 +1,8 @@
 # Conditions — Party health, corruption and recovery
 
+[Home](Home.md) / Conditions
+
+
 ![Party health overview](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.30/assets/guide/V47_Party_Health.png)
 
 Select a character in Party Health Overview. The chain indicates Sheet Linked or Console Only. The pause symbol means that PC is not participating in expedition activities; hover to see their status. Not Searching is different: it excludes a PC from excavation only.
@@ -31,3 +34,6 @@ Choose the condition and character, enter the test and loss settings, then apply
 
 See [Diseases and Infestations](Diseases-and-Infestations), [Party Health and Downtime](Party-Health-and-Downtime), and [Corruption and Stigmas](Corruption-and-Stigmas).
 
+---
+
+[← Previous: Worked Example Search Day Two](Worked-Example-Search-Day-Two.md) · [Next: Party Health and Downtime →](Party-Health-and-Downtime.md)

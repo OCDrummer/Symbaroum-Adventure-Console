@@ -1,5 +1,8 @@
 # Conditions — Daily Resolution and Party Health
 
+[Home](Home.md) / Party Health and Downtime
+
+
 [Conditions overview](Conditions)
 
 ## What these sections do
@@ -147,3 +150,7 @@ Hover over the Death Test card’s ? icon, Roll Death Test button, or modifier f
 ![One dying character card, the retained modifier and the two-column roll-range tooltip.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.36/assets/guide/Compact_Death_Test_Card.png)
 
 ![The same episode after the GM confirms the death; all roll history remains.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.36/assets/guide/Compact_Death_Confirmed.png)
+
+---
+
+[← Previous: Conditions](Conditions.md) · [Next: Diseases and Infestations →](Diseases-and-Infestations.md)

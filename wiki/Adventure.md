@@ -1,5 +1,8 @@
 # Adventure
 
+[Home](Home.md) / Adventure
+
+
 [Home](Home) · [Getting Started](Getting-Started)
 
 ## Overview
@@ -49,3 +52,6 @@ The global **Region and Habitat** selector is above the four tabs and applies ac
 
 See [time terminology and examples](Understanding-Time-and-Day-Counters).
 
+---
+
+[← Previous: Getting Started](Getting-Started.md) · [Next: Orientation Test →](Orientation-Test.md)

@@ -1,5 +1,8 @@
 # Worked Example: Ruin Discovery and Day 1
 
+[Home](Home.md) / Worked Example Ruin Discovery
+
+
 [Exploration overview](Exploration) · [Home](Home) · [Getting Started](Getting-Started) · [Probability Reference](Probability-Orientation-and-Daily-Events)
 
 These worked sequences use earlier chat captures for the same underlying rolls; v39 adds expedition-day context, thumbnails and shared controls. See the [current v43 search-day example](Exploration#typical-gm-workflow).
@@ -43,4 +46,6 @@ Click the colored card header to reveal the illustration, appearance, GM-only re
 
 **Chat 3.** The player Item shares the card’s appearance and image, but omits the GM-only read-aloud, source section and source-journal link.
 
+---
 
+[← Previous: Ruins and Excavation](Ruins-and-Excavation.md) · [Next: Worked Example Search Day Two →](Worked-Example-Search-Day-Two.md)

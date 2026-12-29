@@ -1,5 +1,8 @@
 # Exploration — Search a tracked ruin
 
+[Home](Home.md) / Exploration
+
+
 ![Discovered ruins and active site progress](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.30/assets/guide/V47_Ruins.png)
 
 1. From Adventure, generate a ruin. Select it in Exploration if another site is active.
@@ -20,3 +23,6 @@ For example, a site has 6 finds left of 8. Enter 2 next to Add Finds. The green 
 
 See [Ruins and Excavation](Ruins-and-Excavation) and [Search Day Two](Worked-Example-Search-Day-Two).
 
+---
+
+[← Previous: Standalone Actions](Standalone-Actions.md) · [Next: Ruins and Excavation →](Ruins-and-Excavation.md)

@@ -1,5 +1,8 @@
 # GM Tools — Party Roster, Treasure, Direct Tables and Options
 
+[Home](Home.md) / Direct Tables and Options
+
+
 [GM Tools overview](GM-Tools)
 
 ## What these sections do

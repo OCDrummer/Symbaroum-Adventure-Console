@@ -1,5 +1,8 @@
 # Conditions — Diseases and Infestations
 
+[Home](Home.md) / Diseases and Infestations
+
+
 [Conditions overview](Conditions) · [Party Health](Party-Health-and-Downtime)
 
 ## What this section does
@@ -106,3 +109,7 @@ Clearing **Automatically Resolve Daily Conditions** is not a cure and does not m
 ### Assign from a card or the Items directory
 
 As GM, drag a condition name from a compatible chat card, or a condition reference from the Conditions folder in Items, onto a party member’s sheet. The console opens **Conditions → Diseases and Infestations** with that PC and condition selected. Review the duration, treatment, attribute or Toughness effects, and choose assignment. Cancelling applies nothing. The condition is tracked here rather than adding an extra inventory trait. If a PC has multiple conditions, expand the PC group, then each condition to inspect details; select Edit to populate the shared form.
+
+---
+
+[← Previous: Party Health and Downtime](Party-Health-and-Downtime.md) · [Next: Corruption and Stigmas →](Corruption-and-Stigmas.md)

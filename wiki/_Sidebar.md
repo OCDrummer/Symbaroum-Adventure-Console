@@ -32,3 +32,5 @@
 
 - [Item Recovery and Distribution](Item-Recovery-and-Distribution)
 
+- [Currency](Currency.md)
+- [Content Maintenance](Content-Maintenance.md)

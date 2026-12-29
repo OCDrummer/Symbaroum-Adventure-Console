@@ -1,5 +1,8 @@
 # GM Chat Examples — result reference
 
+[Home](Home.md) / Chat Examples
+
+
 ## Understanding Chat Cards
 
 Read the heading first. Click a card header to expand it. On combined cards, expand the parent for the sequence and individual headings for narration and mechanics. Use the journal links to inspect the source. These resolution messages are GM whispers. Read only the narrative aloud.
@@ -139,3 +142,6 @@ Travel, search and downtime start and end cards use contrasting colors and disti
 
 ![Start and end of travel, search and downtime](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.32/assets/guide/identity/day-boundaries.png)
 
+---
+
+[← Previous: Encounter Console Integration](Encounter-Console-Integration.md)

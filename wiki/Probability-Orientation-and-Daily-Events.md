@@ -1,5 +1,8 @@
 # Probability: Orientation and Daily Events
 
+[Home](Home.md) / Probability Orientation and Daily Events
+
+
 [Home](Home) · [Getting Started](Getting-Started) · [Probability Reference](Probability-Orientation-and-Daily-Events)
 
 ## Logic Flow

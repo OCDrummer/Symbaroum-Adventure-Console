@@ -1,5 +1,8 @@
 # Conditions — Corruption Management and Active Stigmas
 
+[Home](Home.md) / Corruption and Stigmas
+
+
 [Conditions overview](Conditions) · [Party Health](Party-Health-and-Downtime)
 
 ## What these sections do
@@ -141,3 +144,7 @@ The Stigmas folder contains native Symbaroum Trait Items with **No Levels** chec
 ![GM settings for stigma collection, assignment and transformation.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.32/assets/guide/Compact_Corruption_Settings.png)
 
 *GM settings for stigma collection, assignment and transformation.*
+
+---
+
+[← Previous: Diseases and Infestations](Diseases-and-Infestations.md) · [Next: GM Tools →](GM-Tools.md)

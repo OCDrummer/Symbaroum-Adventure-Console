@@ -1,5 +1,8 @@
 # Understanding Time and Day Counters
 
+[Home](Home.md) / Understanding Time and Day Counters
+
+
 [Home](Home) · [Adventure](Adventure) · [Exploration](Exploration) · [Conditions](Conditions) · [GM Tools](GM-Tools)
 
 ## What the clocks mean
@@ -90,3 +93,7 @@ Travel, search and downtime start and end cards use contrasting colors and disti
 All three complete exactly one expedition day and resolve enabled daily condition effects. A downtime day is not an automatic extra day or healing action. If manual completion is enabled, complete the pending travel or search day once in the header; do not advance downtime as well.
 
 ![Shared day counter and Advance Downtime Day action](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.40/assets/guide/Compact_Time_Header.png)
+
+---
+
+[← Previous: Treasure Generation and Items](Treasure-Generation-and-Items.md) · [Next: Encounter Console Integration →](Encounter-Console-Integration.md)

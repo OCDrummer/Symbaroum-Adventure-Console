@@ -1,5 +1,25 @@
 # Symbaroum Adventure & Encounter Consoles
 
+**Development candidate 1.1.41 (not published).**
+
+**Current public release: [1.1.40](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest)** · Foundry VTT 13 · Symbaroum 1e
+
+### Install in Foundry VTT
+
+Copy the manifest URL (use the copy control on the code block):
+
+```text
+https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest/download/module.json
+```
+
+In Foundry Setup, choose **Add-on Modules → Install Module**, paste the URL and install. Back up your world before upgrading. Enable the module in your Symbaroum world and open it as GM.
+
+**Important — Allow Installation to Complete**
+
+Content installation may take a little time. Keep Foundry VTT open and allow the process to finish without interruption.
+
+**Wait until Foundry displays the installation completion messages before using the console.**
+
 ### Integrated GM tools for Symbaroum 1e and Foundry VTT v13
 
 The **Symbaroum Adventure Console** and **Symbaroum Encounter Console** are complementary modules designed to streamline game preparation, automate complex game mechanics, reduce administrative overhead, and provide Game Masters with more time to focus on storytelling and player engagement. Both can operate independently or together.
@@ -336,3 +356,5 @@ Package v42 adds the standalone **Actor Link Audit**, unified Discovered Ruins, 
 - Restore custom hotbar launchers and organize managed documents without replacing UUIDs.
 - Remember chat-card expansion states automatically and keep private dice out of player chat.
 - Keep expedition and party roster synchronized across both consoles.
+
+Development guide additions: [Currency](wiki/Currency.md) · [Content Maintenance](wiki/Content-Maintenance.md). These pages describe the pending candidate, not the current public release.

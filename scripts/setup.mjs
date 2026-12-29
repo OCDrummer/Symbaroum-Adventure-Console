@@ -1,6 +1,7 @@
+import {contentField,reviewContentFields,recordCurrentFields} from "./content-updates.mjs";
 import {registerDeathCards} from "./death-cards.mjs";
 import {ensureConsoleFolder,ensureLauncher,organizeJournals} from "./console-organization.mjs";
-import {registerValuation} from "./value-rolls.mjs";
+import {registerValuation,variableTemplate} from "./value-rolls.mjs";
 import {migrateItemHierarchy} from "./item-hierarchy.mjs";
 import {initializeCurrency} from "./currency.mjs";
 import {migratePrivateRecords} from "./private-records.mjs";
@@ -13,14 +14,14 @@ import {openActorAudit,actorAuditStatus} from "./actor-audit.mjs";
 import {decorateEncounterScaling,scalingConfig,activateScaledQuantityRolls} from "./encounter-scaling.mjs";
 import {linkEncounterActors, countEncounterActorMatches, activateChatActorDrag, invalidateEncounterActors, getEncounterActorRevision} from "./actor-links.mjs";
 import {patchFindAppearance} from "./find-appearance.mjs";
-import {sanitizeExistingFindItems} from "./player-item-text.mjs";
-import {itemIndex, itemLinkMarkup, placeItemLinkInHeader, syncFindItemLinks, activateChatItemDrag} from "./item-links.mjs";
+import {sanitizeExistingFindItems,loadFindItemCatalog,sanitizeFindDescription} from "./player-item-text.mjs";
+import {itemIndex, itemLinkMarkup, placeItemLinkInHeader, syncFindItemLinks, patchFindItemLink, activateChatItemDrag} from "./item-links.mjs";
 import {installFindItems, syncFindItemImages} from "./items.mjs";
 const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = globalThis.game?.modules?.get(ID)?.version || "1.1.40";
+const VERSION = globalThis.game?.modules?.get(ID)?.version || "1.1.41";
 let catalogPromise, artworkCatalogPromise, consolePoolCatalog, consolePools, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false,sessionReady=false,findIndex;
 
 function flags(values) { return {[ID]: values}; }
@@ -155,6 +156,36 @@ function linkedCard(card, rowName, page) {
   if(!headerTitle.test(card.html)) return `<div><p><b>${link}</b></p>${card.html}</div>`;
   return card.html.replace(headerTitle,(_,head,tail)=>head+link+tail);
 }
+async function contentPlan(){
+ const d=await catalogWithArtwork(),fields=[],missing=[];indexDocuments();
+ const baseline=game.settings.get(ID,"contentBaseline")??{};
+ const add=(doc,category,name,values)=>{if(!doc){missing.push(name);return;}for(const [path,next] of Object.entries(values))fields.push(contentField(doc,path,next,category,name,baseline));};
+ const items=itemIndex(ID);
+ for(const [id,c] of Object.entries(d.cards)){
+  const page=pages.get(id);
+  if(c.guidePage)continue; // managed manual has its own update mechanism
+  const html=patchFindItemLink(patchFindAppearance(c.html,c),items.get(id));
+  add(page,"Journals",c.title,{name:c.title,"text.content":html});
+ }
+ for(const [key,rows] of Object.entries(d.pools)){
+  const table=tables.get(key);add(table,"Roll Tables",key,{formula:formula(rows),replacement:true});if(!table)continue;
+  for(const row of rows){const page=pages.get(row.cardId),result=Array.from(table.results).find(r=>flag(r,"row")===String(row.l)&&flag(r,"cardId")===row.cardId);if(!page||!result){missing.push(key+" · "+row.n);continue;}
+   const c=d.cards[row.cardId],description=patchFindItemLink(patchFindAppearance(linkedCard(c,row.n,page),c),items.get(row.cardId));add(result,"Roll Tables",key+" · "+row.n,{name:row.n,range:[row.l,row.u],weight:row.u-row.l+1,description});
+  }
+ }
+ if(game.system?.id==="symbaroum"){
+  const catalogItems=(await loadFindItemCatalog(ID)).items;
+  for(const [id,spec] of Object.entries(catalogItems)){
+   const item=items.get(id);if(!item||item.type!==spec.type){missing.push(spec.name??id);continue;}
+   const sys=variableTemplate(structuredClone(spec.system));sys.description=sanitizeFindDescription(sys.description,id);
+   const values={name:spec.name??d.cards[id].title};for(const [k,v] of Object.entries(sys))if(!["number","state"].includes(k))values["system."+k]=v;
+   add(item,"Items & Powers",item.name,values);
+  }
+  for(const e of d.corruption??[]){if(e.kind!=="stigma")continue;const item=Array.from(game.items).find(i=>flag(i,"stigmaTemplate")===e.id);add(item,"Stigmas & Conditions",e.title,{name:"Stigma: "+e.title,"system.description":e.description});}
+ }
+ return {fields,missing};
+}
+async function reviewContent(validateOnly=false){gmOnly();const p=await contentPlan();return reviewContentFields(p.fields,{validateOnly,missing:p.missing});}
 async function createBatches(parent, type, values) {
   // Limit individual writes to avoid large websocket messages.
   for(let i=0;i<values.length;i+=30) await parent.createEmbeddedDocuments(type,values.slice(i,i+30));
@@ -531,6 +562,8 @@ async function performInstall({automatic=false}={}) {
   } else ui.notifications.warn("Find Items were not created because this world is not using the Symbaroum system.");
   await ensureMacro(mf,"installMacro","Symbaroum — Install Missing Content",`await game.modules.get("${ID}").api.install();`);
   if(missingContent(d))throw new Error("Some managed content is still missing; the installation can resume automatically on reload.");
+  await initializeCurrency();
+  const managed=await contentPlan();await recordCurrentFields(managed.fields);
   await game.settings.set(ID,"installedVersion",VERSION);
   artworkSynced=true;
   notify(`Symbaroum installed: ${pages.size} journal pages and ${tables.size} roll tables. Open the Symbaroum Adventure Console macro.`);
@@ -655,6 +688,7 @@ registerStigmaItems(async data=>(await import("./console.mjs")).handleV38ChatAct
 registerRecovery(ID,{recoveryScope:()=>{let e=game.user.getFlag(ID,"symbaroumAdventureExpeditionV1")||{};if(typeof e==="string")try{e=JSON.parse(e)}catch{e={}};return game.user.id+":"+Math.max(0,Number(e.elapsedDays??e.day)||0);},roster:()=>{let e=game.user.getFlag(ID,"symbaroumAdventureExpeditionV1")||{};if(typeof e==="string")try{e=JSON.parse(e)}catch{e={}};return Array.from(game.actors).filter(a=>Array.isArray(e.roster)?e.roster.includes(a.uuid):a.hasPlayerOwner||Array.from(game.users).some(u=>!u.isGM&&u.character?.id===a.id));}});
 Hooks.once("init",()=>{
   game.settings.register(ID,"actorLinkMappings",{name:"Actor link mappings",scope:"world",config:false,type:Object,default:{},onChange:invalidateEncounterActors});
+  game.settings.register(ID,"contentBaseline",{scope:"world",config:false,type:Object,default:{}});
   game.settings.register(ID,"installedVersion",{name:"Installed content version",scope:"world",config:false,type:String,default:""});
 });
 Hooks.on("renderChatMessageHTML",(_message,html)=>{if(game.user.isGM)activateChatItemDrag(ID,html);activateChatActorDrag(html);activateScaledQuantityRolls(ID,_message,html);
@@ -685,7 +719,7 @@ Hooks.on("updateActor",(_actor,changes)=>{if(changes&&"name" in changes)invalida
 Hooks.once("ready",async()=>{
   invalidateEncounterActors();
   sessionReady=false;findIndex=undefined;
-  game.modules.get(ID).api={install,importItems,launch,openPartyRoster:async()=>{if(!sessionReady&&primaryGM())await automaticInstall();return (await import("./console.mjs")).openPartyRoster();},pageFor,tableFor,getPoolsForConsole,getCorruptionCatalog,getCardForConsole,getItemLinkForCard,syncIdentificationCorruption:async(effect,open)=>(await import("./console.mjs")).syncIdentificationCorruption(effect,open),placeItemLinkInHeader,linkEncounterActors,countEncounterActorMatches,getEncounterActorRevision,decorateEncounterScaling,scalingConfig,openActorAudit,actorAuditStatus};
+  game.modules.get(ID).api={install,importItems,launch,reviewContent,openPartyRoster:async()=>{if(!sessionReady&&primaryGM())await automaticInstall();return (await import("./console.mjs")).openPartyRoster();},pageFor,tableFor,getPoolsForConsole,getCorruptionCatalog,getCardForConsole,getItemLinkForCard,syncIdentificationCorruption:async(effect,open)=>(await import("./console.mjs")).syncIdentificationCorruption(effect,open),placeItemLinkInHeader,linkEncounterActors,countEncounterActorMatches,getEncounterActorRevision,decorateEncounterScaling,scalingConfig,openActorAudit,actorAuditStatus};
   await automaticInstall();
   await initializeCurrency();
 });

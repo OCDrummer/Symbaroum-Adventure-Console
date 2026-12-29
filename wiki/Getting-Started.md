@@ -1,5 +1,14 @@
 # Getting Started
 
+[Home](Home.md) / Getting Started
+
+
+**Important — Allow Installation to Complete**
+
+Content installation may take a little time. Keep Foundry VTT open and allow the process to finish without interruption.
+
+**Wait until Foundry displays the installation completion messages before using the console.**
+
 ## Install and open the console
 
 1. Back up your Foundry world and finish or carefully discard any interrupted operation before upgrading.
@@ -54,3 +63,7 @@ See [Encounter Console Integration](Encounter-Console-Integration) for how saved
 ### Updating from an earlier release candidate
 
 If Foundry lists an older version as current, update to **1.1.37** from Setup → Add-on Modules → Update. If the old result remains cached, restart Foundry, then open Install Module and paste the current manifest URL shown above. The same module ID is retained, so you do not need to remove your world documents or reset your console data. Back up your world before updating.
+
+---
+
+[Next: Adventure →](Adventure.md)

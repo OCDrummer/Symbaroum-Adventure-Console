@@ -1,5 +1,8 @@
 # Adventure — Resolve a Travel Day
 
+[Home](Home.md) / Travel Day
+
+
 [Adventure overview](Adventure) · [Orientation setup](Orientation-Test)
 
 ## What this section does
@@ -103,3 +106,6 @@ Travel, search and downtime start and end cards use contrasting colors and disti
 
 ![Start and end of travel, search and downtime](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.32/assets/guide/identity/day-boundaries.png)
 
+---
+
+[← Previous: Orientation Test](Orientation-Test.md) · [Next: Standalone Actions →](Standalone-Actions.md)

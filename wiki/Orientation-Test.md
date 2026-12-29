@@ -1,5 +1,8 @@
 # Adventure — Region, Guide and Orientation
 
+[Home](Home.md) / Orientation Test
+
+
 [Adventure overview](Adventure)
 
 ## What this section does
@@ -96,3 +99,7 @@ Next: [Resolve a Travel Day](Travel-Day).
 ## Recorded Orientation
 
 After rolling, the Orientation Test section header shows the result on the right, for example **Passed · 8 vs 12**. A muted green background indicates success; a muted red one indicates failure. A manual result has no invented die value. Click the small reset icon only if you need to clear the recorded result; it does not undo an already resolved misfortune. **Resolve Travel Day** reuses a recorded Orientation.
+
+---
+
+[← Previous: Adventure](Adventure.md) · [Next: Travel Day →](Travel-Day.md)

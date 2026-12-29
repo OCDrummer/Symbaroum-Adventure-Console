@@ -1,5 +1,8 @@
 # Encounter Console Integration
 
+[Home](Home.md) / Encounter Console Integration
+
+
 [Home](Home) · [GM Tools](GM-Tools) · [Understanding Time and Day Counters](Understanding-Time-and-Day-Counters)
 
 The two modules have different jobs: **Adventure Console** manages travel, exploration, downtime, the party and its conditions. **Encounter Console** runs longer stories with narrative phases, objectives, events, actors, rewards and encounter history. Either module works independently. Encounter Console 1.1.1 or later can read the Adventure Console saved expedition context.
@@ -58,4 +61,6 @@ A completed travel or exploration day has the same elapsed-day effect. If manual
 
 Integration does not copy Actors, duplicate loot, run encounters automatically or transfer condition tracking. It reads primary-GM saved state, rather than polling either window. The Adventure Console remains responsible for its party-health and daily condition rules. When connected, use Adventure Console to advance days; do not separately advance the same elapsed day in the companion.
 
+---
 
+[← Previous: Understanding Time and Day Counters](Understanding-Time-and-Day-Counters.md) · [Next: Chat Examples →](Chat-Examples.md)

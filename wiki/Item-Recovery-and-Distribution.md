@@ -1,5 +1,8 @@
 # Recover, distribute and identify Items
 
+[Home](Home.md) / Item Recovery and Distribution
+
+
 A concealed magical find enters play as an ordinary object. Its real powers, value and identity are not part of the player's Item until the GM confirms identification.
 
 ## Discover and distribute
@@ -130,3 +133,7 @@ Both methods preserve concealed identities, GM-only roll/guidance, inventory, an
 ![The GM-only summary shows Reveal All Items only while discoveries remain.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.36/assets/guide/Compact_Bulk_Reveal.png)
 
 **Example:** three finds are recovered, and one has already been shared. At the end of the search day, click Reveal All Items and confirm to share the other two. It does not identify or distribute them.
+
+---
+
+[← Previous: Content Maintenance](Content-Maintenance.md) · [Next: Treasure Generation and Items →](Treasure-Generation-and-Items.md)
