@@ -8,8 +8,8 @@ target.parent.mkdir(exist_ok=True,parents=True)
 def js(name):
  s=(root/'scripts'/name).read_text()
  return re.sub(r'^import[^\n]*\n','',s,flags=re.M).replace('export {validQty,privateDoc};','').replace('export ','')
-source='(()=>{'+js('cards.mjs')+';window.cardSection=cardSection;})();\nfunction registerIdentification(){}\n'+js('recovery.mjs')
-css='''*{box-sizing:border-box}body{font:13px Arial;margin:0;padding:12px;background:#dfdbd0;color:#302b24;width:700px}h1{font-size:16px;margin:0 0 10px}h2{margin:10px 0 5px;font-size:13px}section{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}article{min-width:0;padding:6px;background:#f5f1e7;border:1px solid #a39f94;border-radius:4px}button{border:1px solid #8b887f;border-radius:3px;background:#f6f2e8;color:#302b24;min-height:24px}i.fa-user-plus:before{content:"＋♙"}i.fa-book-open:before{content:"▤"}i.fa-eye:before{content:"◉"}i.fa-gear:before{content:"⚙"}i.fa-share:before{content:"↗"}summary{cursor:pointer}i{font-style:normal}'''
+source='(()=>{'+js('cards.mjs')+';window.cardSection=cardSection;})();\nfunction registerIdentification(){}\nfunction registerSoundEvents(){}\n'+js('recovery.mjs')
+css='''*{box-sizing:border-box}body{font:13px Arial;margin:0;padding:12px;background:#dfdbd0;color:#302b24;width:700px}h1{font-size:16px;margin:0 0 10px}h2{margin:10px 0 5px;font-size:13px}section{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}article{min-width:0;padding:6px;background:#f5f1e7;border:1px solid #a39f94;border-radius:4px}button{border:1px solid #8b887f;border-radius:3px;background:#f6f2e8;color:#302b24;min-height:24px}i.fa-user-plus:before{content:"＋♙"}i.fa-book-open:before{content:"▤"}i.fa-eye:before{content:"◉"}i.fa-gear:before{content:"⚙"}i.fa-share-nodes:before{content:"↗"}summary{cursor:pointer}i{font-style:normal}'''
 with sync_playwright() as p:
  b=p.chromium.launch(args=['--no-sandbox'],executable_path=os.environ.get('CHROMIUM_PATH'))
  page=b.new_page(viewport={'width':700,'height':1000},device_scale_factor=1.5)

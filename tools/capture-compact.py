@@ -44,7 +44,7 @@ with sync_playwright() as pw:
  page.evaluate("""entries=>{game.items=entries.filter(e=>e.kind==='stigma').map(e=>({uuid:'Item.'+e.id,name:'Stigma: '+e.title,getFlag:(n,k)=>k==='stigmaTemplate'?e.id:null}))}""",entries)
  stigma=(root/'scripts/stigma-items.mjs').read_text().replace('export ','')
  page.add_script_tag(content='(()=>{'+stigma+';Object.assign(window,{stigmaLink,bindStigmaLinks,embedStigma,deleteStigma});})()')
- death=(root/'scripts/death-sync.mjs').read_text().replace('export ','')
+ death=re.sub(r'^import[^\n]*\n','',(root/'scripts/death-sync.mjs').read_text(),flags=re.M).replace('export ','')
  page.add_script_tag(content='(()=>{'+death+';Object.assign(window,{reconcileDeathRecord,flushDeathSync});})()')
  for module, names in [('sound-events.mjs','soundSettingsHTML,bindSoundSettings,playEvent'),('death-cards.mjs','deathRollMode,deathStatus,newDeathEpisode,upsertDeathCard,deathCue,DEATH_TEST_TOOLTIP,DEATH_TEST_TOOLTIP_HTML')]:
   helper=re.sub(r'^import[^\n]*\n','',(root/'scripts'/module).read_text(),flags=re.M).replace('export ','')
