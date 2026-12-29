@@ -1,6 +1,6 @@
-# December 29, 2026 release candidate — NOT FOR PUBLICATION
+# December 29, 2026 release verification and known limitations
 
-Public manifests and main branch remain unchanged. Candidate contains currency allocation, duplicate package policy / conflict protections, maintenance, scoped sound settings, native actor metadata, and draft navigation/installation guide updates. These changes require further review before stable publication.
+This regular release, explicitly authorized by the maintainer for hands-on testing, contains currency allocation, duplicate package policy / conflict protections, maintenance, scoped sound settings, native actor metadata, and draft navigation/installation guide updates. The remaining limitations below are intentionally disclosed for hands-on testing.
 
 | Check | Result | Evidence |
 |---|---|---|
@@ -15,6 +15,6 @@ Public manifests and main branch remain unchanged. Candidate contains currency a
 | Single encounter import duplicate behavior | NOT COMPLETE | Batch path updated; single editor path retains prior behavior |
 | Full cross-console compactness and actual interface screenshot refresh | NOT COMPLETE | Documentation text/navigation updated; no new live Foundry screenshots |
 | Unified EC Content Updates categories and AC all content types | NOT COMPLETE | Reviewed actor rebuild and partial catalog field review exist; full unified coverage remains incomplete |
-| Publication and native Github Wiki sync | NOT RUN | Deliberately withheld pending completion and review |
+| Publication and native GitHub Wiki sync | CI verification | Verify GitHub Actions outcome and release assets |
 
-Do not dispatch the stable publication workflow from this candidate until remaining checks are addressed. Automated test success does not establish live Foundry compatibility.
+The maintainer explicitly authorized regular public release to permit testing despite these disclosed limitations. Automated test success does not establish live Foundry compatibility. Back up the Foundry world before upgrading.

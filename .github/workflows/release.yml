@@ -58,7 +58,7 @@ jobs:
           version=$(node -p 'require("./module.json").version')
           tag="v$version"
           title="Symbaroum Adventure Console $version"
-          notes="Final compact alignment for the header and History checkbox. Compact Adventure Console: five tabs including History, a shared Advance Downtime Day action, inline recorded orientation, compact condition editors and selective reset. Existing expedition records and sound settings are preserved. Refreshed illustrated GM Guide, README and Wiki. Back up your world before updating. Automated validation is not a live Foundry world test."
+          notes="Currency planning and receipt-aware currency repair, managed content validation and update review, scoped sound settings, revised documentation and navigation. Public release authorized for testing. Automated checks pass; live Foundry migration, interrupted currency transaction recovery, single-encounter duplicate handling and complete maintenance coverage remain unverified/incomplete. Back up before upgrading. See docs/RELEASE-CANDIDATE-2026-12-29.md for regression status."
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" dist/* --draft --target "$(git rev-parse HEAD)" --title "$title" --notes "$notes"
           elif [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true ]; then
@@ -89,6 +89,9 @@ jobs:
           auth="AUTHORIZATION: basic $credential"
           git -c "http.https://github.com/.extraheader=$auth" clone "https://github.com/$GITHUB_REPOSITORY.wiki.git" "$wiki_dir"
           cp wiki/*.md "$wiki_dir/"
+          for page in "$wiki_dir"/*.md; do
+            sed -E -i 's/\]\(([A-Za-z0-9_-]+)\.md\)/](\1)/g' "$page"
+          done
           git -C "$wiki_dir" config user.name "github-actions[bot]"
           git -C "$wiki_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C "$wiki_dir" add .

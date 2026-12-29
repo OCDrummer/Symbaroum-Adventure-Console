@@ -1,8 +1,6 @@
 # Symbaroum Adventure & Encounter Consoles
 
-**Development candidate 1.1.41 (not published).**
-
-**Current public release: [1.1.40](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest)** · Foundry VTT 13 · Symbaroum 1e
+**Current public release: [1.1.41](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest)** · Foundry VTT 13 · Symbaroum 1e
 
 ### Install in Foundry VTT
 
@@ -19,6 +17,9 @@ In Foundry Setup, choose **Add-on Modules → Install Module**, paste the URL an
 Content installation may take a little time. Keep Foundry VTT open and allow the process to finish without interruption.
 
 **Wait until Foundry displays the installation completion messages before using the console.**
+
+
+**Testing note:** Automated regression checks and package verification pass. Live Foundry VTT v13 migration, currency recovery after interrupted transactions, the single-encounter editor duplicate path, and full maintenance coverage require further testing. Use a backed-up test world. See the [release verification report](docs/RELEASE-CANDIDATE-2026-12-29.md).
 
 ### Integrated GM tools for Symbaroum 1e and Foundry VTT v13
 
@@ -244,7 +245,7 @@ This module has been tested on Foundry V13.
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.40**
+**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.41**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 
@@ -255,6 +256,13 @@ https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest/downloa
 Alternatively, download the ZIP from [Releases](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases) and extract the `symbaroum-adventure-console` folder into your Foundry User Data `Data/modules` directory.
 
 Back up your world, enable **Symbaroum — Adventure Console**, and open the world as GM. World content installs automatically; no installer macro or confirmation is required. Wait for the completion notification. Interrupted installations retry automatically and resume on the next GM load. Run the macro of the same name from the Macro Directory or hotbar. Click the same macro again to close the console, and again to reopen it with its saved preferences. The toggle waits for active operations to complete. The GM User Guide is in the module's journal folder.
+
+## Version 1.1.41 (Package v57)
+
+- Add compact currency planning, award/removal controls and receipt-aware repair.
+- Add managed content review and validation; legacy mismatches require a GM review.
+- Scope sound settings to supported events, with shared settings when integrated.
+- Refresh installation information, guide navigation and walkthrough text.
 
 ## Version 1.1.40 (Package v56)
 
@@ -357,4 +365,4 @@ Package v42 adds the standalone **Actor Link Audit**, unified Discovered Ruins, 
 - Remember chat-card expansion states automatically and keep private dice out of player chat.
 - Keep expedition and party roster synchronized across both consoles.
 
-Development guide additions: [Currency](wiki/Currency.md) · [Content Maintenance](wiki/Content-Maintenance.md). These pages describe the pending candidate, not the current public release.
+Additional GM guide topics: [Currency](wiki/Currency.md) · [Content Maintenance](wiki/Content-Maintenance.md).

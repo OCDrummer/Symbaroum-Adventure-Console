@@ -1,6 +1,6 @@
 # Symbaroum Adventure Console: GM Handbook
 
-**For Version 1.1.37 · Foundry VTT 13**
+**For Version 1.1.41 · Foundry VTT 13**
 
 This guide is organized the way you run an expedition, not by technical implementation. Use it during play: choose a tab, follow the steps, and compare your output with the example GM chat cards. The module's reference journals provide additional encounter narration and rules guidance.
 
