@@ -224,7 +224,7 @@ This module has been tested on Foundry V13.
 
 ## Installation
 
-**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.37**
+**Foundry VTT 13** • **Symbaroum game system** • **Module version 1.1.38**
 
 From Foundry's Setup screen, select **Add-on Modules → Install Module** and enter this manifest URL:
 
@@ -235,6 +235,13 @@ https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest/downloa
 Alternatively, download the ZIP from [Releases](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases) and extract the `symbaroum-adventure-console` folder into your Foundry User Data `Data/modules` directory.
 
 Back up your world, enable **Symbaroum — Adventure Console**, and open the world as GM. World content installs automatically; no installer macro or confirmation is required. Wait for the completion notification. Interrupted installations retry automatically and resume on the next GM load. Run the macro of the same name from the Macro Directory or hotbar. Click the same macro again to close the console, and again to reopen it with its saved preferences. The toggle waits for active operations to complete. The GM User Guide is in the module's journal folder.
+
+## Version 1.1.38 (Package v54)
+
+- Five compact tabs: Adventure, Exploration, Conditions, History and GM Tools; standalone treasure and table rolls remain in Adventure.
+- A single shared Advance Downtime Day action, concise orientation result in the section header and independent history/archive reset choices.
+- Condition, corruption and stigma assignment forms open only when needed. Existing expedition data, chat, sound settings and actor inventory are preserved.
+- Refreshed GM User Guide, Wiki and walkthroughs explain time, daily effects, recorded results and history. Automated regression tests and screenshots use representative data; verify installed system behavior in a backed-up world.
 
 ## Version 1.1.37 (Package v53)
 

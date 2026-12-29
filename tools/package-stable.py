@@ -3,7 +3,7 @@ from pathlib import Path
 manifest=Path('module.json').read_bytes();module=json.loads(manifest)
 dist=Path('dist');dist.mkdir(exist_ok=True)
 adv=module['id']=='symbaroum-adventure-console';tag='v'+module['version']
-name='Symbaroum_Adventure_Console_v53.zip' if adv else 'symbaroum-encounter-console.zip'
+name='Symbaroum_Adventure_Console_v54.zip' if adv else 'symbaroum-encounter-console.zip'
 assert re.fullmatch(r'v\d+\.\d+\.\d+',tag)
 assert module['manifest']==module['url']+'/releases/latest/download/module.json'
 assert module['download']==module['url']+'/releases/download/'+tag+'/'+name
@@ -28,7 +28,7 @@ with zipfile.ZipFile(dist/name) as z:
  else:
   for i in range(1,len(data['entries'])+1):assert f'assets/identity-mundane/{i:04d}.webp' in names
 wiki=Path('wiki' if adv else 'docs/wiki')
-wiki_name='Symbaroum_Adventure_Console_Wiki_v53.zip' if adv else 'Symbaroum-Encounter-Console-Wiki.zip'
+wiki_name='Symbaroum_Adventure_Console_Wiki_v54.zip' if adv else 'Symbaroum-Encounter-Console-Wiki.zip'
 for p in wiki.glob('*.md'):
  md=p.read_text()
  if adv:

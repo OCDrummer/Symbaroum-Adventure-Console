@@ -58,7 +58,7 @@ jobs:
           version=$(node -p 'require("./module.json").version')
           tag="v$version"
           title="Symbaroum Adventure Console $version"
-          notes="Audio playback hotfix for Foundry V13: native Sound creation, reliable local previews and queued event sounds, improved file errors. Existing sound settings and world data are retained. Updated GM handbook and Wiki."
+          notes="Compact Adventure Console: five tabs including History, a shared Advance Downtime Day action, inline recorded orientation, compact condition editors and selective reset. Existing expedition records and sound settings are preserved. Refreshed illustrated GM Guide, README and Wiki. Back up your world before updating. Automated validation is not a live Foundry world test."
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" dist/* --draft --target "$(git rev-parse HEAD)" --title "$title" --notes "$notes"
           elif [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true ]; then
