@@ -141,7 +141,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
    const identity=item.getFlag(source,"hiddenIdentity")??item.getFlag(AC,"hiddenIdentity")??item.getFlag(EC,"hiddenIdentity");
    const future=identity&&!identity.publicItem?.system?doc.getFlag(source,"identityFuture")?.[identity.template]??[]:[];
    const r={id:foundry.utils.randomID(),key:spec.key,source,batchScope:spec.batchScope??adapter(source).recoveryScope?.()??null,uuid:item.uuid,name:identity?.publicItem?.name??item.name,img:safeImg(identity?.publicItem?.img??item.img),description:identity?null:(String(item.system?.description??"").match(/<p>\s*<strong>Appearance:\s*<\/strong>\s*([\s\S]*?)<\/p>/i)?.[1]??String(spec.description??"")).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim(),context:identity?"Curiosity":String(spec.context??""),category:String(spec.category??(item.system?.isArtifact?"Artifact":spec.context??"Item")),gmResult:String(spec.gmResult??"")+((spec.rolls??[]).length?'<details><summary>Roll details</summary>'+spec.rolls.map(roll=>esc(roll.formula??"Roll")+" = "+esc(roll.total??"—")).join(" · ")+"</details>":""),contextName:String(spec.contextName??""),powers:identity?"":Object.values(item.system?.power??{}).map(p=>"<p><b>"+esc(p.name)+"</b> "+esc(String(p.description??"").replace(/<[^>]+>/g," "))+"</p>").join(""),ordinary:(!identity&&(/^(Curiosities):/.test(item.getFlag(source,"cardId")??"")||item.getFlag(source,"identityRole")==="ordinary")),value:identity?undefined:priceFormula(item.system)||item.system?.cost||spec.value||"GM adjudicates",discoverer:String(spec.discoverer??""),quantity,grants:[],requests:{},messageId:null,currency:denomination(item.name)??null,privateFind:!!spec.privateFind,shared:!spec.privateFind||autoReveal(),...(identity?{identity:structuredClone(identity),disclosed:normalizeDisclosure(future)}:{})};
-   await save(doc,r);const message=await refresh(doc,r);refreshBatchButtons();if(!spec.deferDiscoverySound)void playEvent(rareReward(r,item)?"rareTreasure":"findDiscovered",{actor:spec.discovererActor??null,gmOnly:!!identity});return message;
+   await save(doc,r);const message=await refresh(doc,r);refreshBatchButtons();if(!spec.deferDiscoverySound)void playEvent(rareReward(r,item)?"rareTreasure":"findDiscovered",{source,actor:spec.discovererActor??null,gmOnly:!!identity});return message;
  });}
  function findRecord(source,key){
    if(!game.user?.isGM)return null;
@@ -176,7 +176,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
      const whisper=list(game.users).filter(u=>u.isGM||actor.testUserPermission?.(u,"OWNER")).map(u=>u.id);
      await ChatMessage.create({whisper,content:receiptHTML(actor,item,g),flags:{[r.source]:{itemReceipt:{key,grant:g.id,actorUuid:actor.uuid}}}});
    }
-   if(!g.receiptNotices.includes(key)){g.receiptNotices.push(key);await save(doc,r);if(sound)void playEvent(receiptCue(rareReward(r,item),rareVisible(r,g,item)),{actor});}
+   if(!g.receiptNotices.includes(key)){g.receiptNotices.push(key);await save(doc,r);if(sound)void playEvent(receiptCue(rareReward(r,item),rareVisible(r,g,item)),{source:r.source,actor});}
  }
  async function concealMessages(r,g,actor,item){
    // Exact grant IDs survive copy replacement and transfer. No fuzzy name matching.
@@ -444,7 +444,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
    if(!created)throw Error("Replacement not created; original retained.");
    try{await actor.deleteEmbeddedDocuments("Item",[item.id]);}catch(e){await actor.deleteEmbeddedDocuments("Item",[created.id]);throw e;}
    g.itemId=created.id;g.fingerprint=fingerprint(created);g.actorUuid=actor.uuid;g.actorName=actor.name;g.disclosed=revealed?[...DISCLOSURES]:[];
-   if(!revealed&&r.quantity===g.quantity)r.disclosed=[];await save(doc,r);if(revealed)void playEvent("identityReveal",{actor,userId});else await concealMessages(r,g,actor,created);if(r.messageId&&game.messages.get(r.messageId))await refresh(doc,r);if(!revealed)await refreshClaims(r);return created;
+   if(!revealed&&r.quantity===g.quantity)r.disclosed=[];await save(doc,r);if(revealed)void playEvent("identityReveal",{source:r.source,actor,userId});else await concealMessages(r,g,actor,created);if(r.messageId&&game.messages.get(r.messageId))await refresh(doc,r);if(!revealed)await refreshClaims(r);return created;
  });}
  async function migrateIdentities(){
   auth();let reset=0,review=0;
@@ -582,8 +582,8 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
  if(available(r)<1)return;const revealing=r.disclosed?.length!==DISCLOSURES.length,target=binaryItemData(r.identity,revealing),current=binaryItemData(r.identity,!revealing);
   const yes=await foundry.applications.api.DialogV2.confirm({window:{title:revealing?"Reveal Identity":"Conceal Identity"},content:'<div style="display:flex;align-items:center;gap:8px;text-align:center"><b style="flex:1">'+esc(current.name)+'</b><i class="fa-solid fa-arrow-right"></i><b style="flex:1">'+esc(target.name)+'</b></div>',rejectClose:false});if(!yes)return;
   await serial(async()=>{const {doc,r}=await lookup(source,id);if(available(r)<1||((r.disclosed?.length===DISCLOSURES.length)===revealing))return;
-   if(available(r)>1){r.quantity--;await save(doc,r);await refresh(doc,r);const one={...r,id:foundry.utils.randomID(),key:foundry.utils.randomID(),quantity:1,grants:[],requests:{},messageId:null,disclosed:revealing?[...DISCLOSURES]:[]};await save(doc,one);if(revealing)void playEvent("identityReveal");await refresh(doc,one);return;}
-   r.disclosed=revealing?[...DISCLOSURES]:[];r.resolvedValue=null;await save(doc,r);if(revealing)void playEvent("identityReveal");await refresh(doc,r);
+   if(available(r)>1){r.quantity--;await save(doc,r);await refresh(doc,r);const one={...r,id:foundry.utils.randomID(),key:foundry.utils.randomID(),quantity:1,grants:[],requests:{},messageId:null,disclosed:revealing?[...DISCLOSURES]:[]};await save(doc,one);if(revealing)void playEvent("identityReveal",{source:r.source});await refresh(doc,one);return;}
+   r.disclosed=revealing?[...DISCLOSURES]:[];r.resolvedValue=null;await save(doc,r);if(revealing)void playEvent("identityReveal",{source:r.source});await refresh(doc,r);
   });
  }
  function bind(message,html){

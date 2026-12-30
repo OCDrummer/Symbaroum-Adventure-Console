@@ -53,7 +53,7 @@ Imagine the party travelling from Thistle Hold, searching the Broken Watchtower 
 
 ### How conditions fit into this story
 
-After day 4 resolves, assign Arastor a tracked condition with **Track — Resolve Each Day** before day 5 begins. If automatic condition resolution is enabled and the condition remains active, it resolves on expedition days 5, 6, 7 and 8 (Condition Days 1, 2, 3 and 4 respectively). A condition can advance during travel, exploration or downtime. **Apply Now** can resolve a selected condition independently without advancing expedition time.
+After day 4 resolves, assign Arastor a tracked condition with **Track — Starting Next Day** before day 5 begins. If automatic condition resolution is enabled and the condition remains active, it resolves on expedition days 5, 6, 7 and 8 (Condition Days 1, 2, 3 and 4 respectively). A condition can advance during travel, exploration or downtime. **Apply Now** can resolve a selected condition independently without advancing expedition time.
 
 A temporary stigma with one elapsed day of duration expires at the next completed expedition day, regardless of whether that was travel, exploration or downtime. Scene-end temporary corruption clearing is not a day advancement.
 

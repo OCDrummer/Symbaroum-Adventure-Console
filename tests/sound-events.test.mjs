@@ -61,3 +61,13 @@ test("native load and playback failures return a useful path-specific error",asy
 test("ordinary and rare discovery cues are exclusive, receipt cues do not leak hidden identities",()=>{assert.equal(discoveryCue(0,true),null);assert.equal(discoveryCue(3,false),'findDiscovered');assert.equal(discoveryCue(3,true),'rareTreasure');assert.equal(receiptCue(true,false),'itemReceived');assert.equal(receiptCue(true,true),'rareTreasureReceived');assert.equal(receiptCue(false,true),'itemReceived');assert.ok(supportedSoundEvents('symbaroum-adventure-console').includes('deathRequired'));assert.ok(!supportedSoundEvents('symbaroum-encounter-console').includes('deathRequired'));});
 
 test("concealed discovery cannot be sent to players even when configured for them",async()=>{let writes=[];globalThis.foundry={utils:{randomID:()=>"rare"}};const config={rareTreasure:{path:"rare.ogg",audience:"All Players",volume:50}};globalThis.game={user:users[0],users,modules:new Map([["symbaroum-adventure-console",{active:true}]]),settings:{get:()=>config,set:async(...args)=>writes.push(args)}};await playEvent("rareTreasure",{gmOnly:true});assert.equal(writes.length,0);config.rareTreasure.audience="GM";await playEvent("rareTreasure",{gmOnly:true});assert.equal(writes.length,1);assert.deepEqual(writes[0][2].recipients,["gm"]);});
+test("linked and standalone sound sources use correct settings namespace",async()=>{
+ const AC="symbaroum-adventure-console",EC="symbaroum-encounter-console";
+ let integrated=false,writes=[];
+ const ac={itemReceived:{path:"ac.ogg",volume:40,audience:"GM"}},ec={itemReceived:{path:"ec.ogg",volume:50,audience:"GM"}};
+ globalThis.game={user:users[0],users,modules:new Map([[AC,{active:true}],[EC,{active:true,api:{integrationStatus:()=>integrated?"Integrated":"Standalone"}}]]),settings:{get:(ns)=>ns===AC?ac:ec,set:async(...args)=>writes.push(args)}};
+ globalThis.foundry={utils:{randomID:()=>String(writes.length+1)}};
+ await playEvent("itemReceived",{source:AC});await playEvent("itemReceived",{source:EC});
+ assert.deepEqual(writes.map(x=>[x[0],x[2].path]),[[AC,"ac.ogg"],[EC,"ec.ogg"]]);
+ integrated=true;await playEvent("itemReceived",{source:EC});assert.deepEqual([writes[2][0],writes[2][2].path],[AC,"ac.ogg"]);
+});

@@ -139,3 +139,7 @@ Both methods preserve concealed identities, GM-only roll/guidance, inventory, an
 [← Previous: Content Maintenance](Content-Maintenance.md) · [Next: Treasure Generation and Items →](Treasure-Generation-and-Items.md)
 
 See [Party, discoveries and item ownership](Party-Discovery-and-Ownership.md) for current receipt sounds, reassignment, identification, and reversal.
+
+### Valuation conventions
+
+Variable-price source Items show paired inline rolls in the description and retain blank Cost; the awarded copy writes the result to Cost, with each where applicable. A unique unappraised artifact is explicitly labeled rather than assigned a misleading mundane price. Conditional trophy prices remain separate (good/poor). Original appraisals are GM estimates, not official prices.

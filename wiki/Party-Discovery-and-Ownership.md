@@ -1,5 +1,7 @@
 # Party, discoveries and item ownership — walkthrough
 
+[Home](Home.md) / Party Discovery and Ownership
+
 ## 1. Build the roster
 
 Both consoles accept persistent world Actors, regardless of player ownership or character type. Open **GM Tools → Party Roster**, search for a world Actor or a current-scene token name, or drag an Actor or scene Token into the drop area. A synthetic/unlinked scene token resolves to its underlying world Actor. Duplicate adds are prevented. A token need not be on the map.
@@ -33,7 +35,7 @@ Configure **GM Tools → Sound Settings**: select the audio file, audience, volu
 | Already revealed mystical treasure or artifact assigned | Rare Treasure Received |
 | Hidden identity successfully revealed | Identity Reveal |
 
-The Adventure search-day cue is emitted on day completion, including manual completion mode. It is not replayed for each individual find. Encounter rewards use discovery cues when revealed through recovery; they do not advance an Adventure search day. Use a private GM audience for discovery cues. With both modules enabled, common sound preferences are shared; module-specific event lists remain separate.
+The Adventure search-day cue is emitted on day completion, including manual completion mode. It is not replayed for each individual find. Encounter rewards use discovery cues when revealed through recovery; they do not advance an Adventure search day. Use a private GM audience for discovery cues. When both modules are linked, common sound preferences are shared; module-specific event lists remain separate.
 
 ## 3. Receipt and identification
 
@@ -51,3 +53,11 @@ Reversal targets recorded physical grants, not items with matching names. If car
 ## 4. Practical verification
 
 Try a disposable world first. With GM plus two player clients, use a world NPC without a token, add and remove the excluded actor, toggle integration, assign and transfer ordinary and disguised rare finds, then reveal and reverse one. Check the inventory on the persistent Actor and compare the two player chat feeds. Verify actual audio with the intended clients unmuted and file permissions available.
+
+## Compact party selection example
+
+Type an Actor name or UUID in **Find and Add Character**, then choose Add (or press Enter for a unique match). Alternatively drag the Actor or a scene Token directly onto the textbox. The token resolves to its persistent Actor; duplicates are not added. The GM can still manually include an excluded Actor.
+
+Open the separate **Automatic Party Exclusions** section. Enter an exact Actor name or drop the Actor/token directly in the smaller textbox. Press + to add a typed name, or × on its own row to remove it. Example names: Party, Pack Mule, and Camp Guard. Exclusions apply only to automatic party selection. Saved party rosters are unaffected. In linked mode either console edits the same list; manual roster membership is managed in Adventure Console. On disconnect Encounter Console retains its last roster and can manage it independently.
+
+![Automatic Party Exclusions example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.43/assets/guide/Compact_Automatic_Party_Exclusions.png)

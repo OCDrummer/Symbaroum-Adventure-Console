@@ -44,7 +44,7 @@ At or above Resolute, the single pronounced red warning supersedes the ordinary 
 
 ## Worked example: one-time corruption below the threshold
 
-Boru has Resolute 13, temporary 1 and permanent 1. Select Character: Boru; Corruption: temporary; Change: add; Amount or Dice: 1; On Assignment: Apply Immediately (one time); Test: No Test. Enter Source / Notes (for example, Relic exposure) and click **Apply / Schedule Corruption**. Temporary 1 → 2, permanent stays 1. Total 3 is below threshold 7, so this is an ordinary result rather than a threshold warning.
+Boru has Resolute 13, temporary 1 and permanent 1. Select Character: Boru; Corruption: temporary; Change: add; Amount or Dice: 1; On Assignment: Apply Immediately — Once Only; Test: No Test. Enter Source / Notes (for example, Relic exposure) and click **Apply / Schedule Corruption**. Temporary 1 → 2, permanent stays 1. Total 3 is below threshold 7, so this is an ordinary result rather than a threshold warning.
 
 ![Current v43 ordinary corruption card: source, fixed amount, test method and before/after temporary/permanent values.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/wiki-v43/Corruption_Ordinary_Chat.png)
 
@@ -53,7 +53,7 @@ Boru has Resolute 13, temporary 1 and permanent 1. Select Character: Boru; Corru
 
 ## Worked example: scheduled change with or without a test
 
-To impose a corrupting environment, select Track — Resolve Each Day and amount 1, temporary Add, No Test. Save. Nothing is applied just by creating the schedule. At the next completed day it runs once. Select that row later to edit, pause, resume, apply now or remove.
+To impose a corrupting environment, select Track — Starting Next Day and amount 1, temporary Add, No Test. Save. Nothing is applied just by creating the schedule. At the next completed day it runs once. Select that row later to edit, pause, resume, apply now or remove.
 
 For a recovery rule, select Subtract, 1d4, Permanent or Temporary, **Resolute — On Success**, and enter the appropriate signed modifier. A result of 16 against Resolute 13 + 2 = 15 fails and does not subtract anything; a roll of 12 succeeds, and a hypothetical amount roll of 3 reduces the selected type by up to 3, bounded at zero. An **On Failure** rule instead applies its configured change when the test fails.
 
@@ -127,7 +127,7 @@ The Stigmas folder contains native Symbaroum Trait Items with **No Levels** chec
 
 ## Walkthrough — recurring corruption and stigma assignment
 
-1. Open **Conditions → Corruption Management** and select Fenya. Choose Temporary, Add, a formula such as 1d4, and Track — Resolve Each Day. The optional Resolute test determines whether the change applies. Save the recurring rule.
+1. Open **Conditions → Corruption Management** and select Fenya. Choose Temporary, Add, a formula such as 1d4, and Track — Starting Next Day. The optional Resolute test determines whether the change applies. Save the recurring rule.
 2. Complete an expedition day. If the addition crosses Fenya’s corruption threshold, the prominent GM warning shows the old and new values, the threshold, and the consequences. Fenya’s player receives a private threshold notification, without the hidden stigma name.
 3. In approval mode, click Assign This Stigma or Choose Another. The Adventure Console comes to the foreground, opens Conditions and scrolls to Active Stigmas. Review the prefilled character and proposed stigma; choose another with the searchable Stigma field or dice button.
 4. Choose Temporary or Permanent. Temporary marks recover after one elapsed expedition day by default. Enable Override Recovery to set a different number of days with the counter. Permanent marks recover when permanent corruption falls below the threshold unless manual recovery is selected. Set Reveal to Player if the mark should be disclosed immediately.
@@ -148,3 +148,13 @@ The Stigmas folder contains native Symbaroum Trait Items with **No Levels** chec
 ---
 
 [← Previous: Diseases and Infestations](Diseases-and-Infestations.md) · [Next: GM Tools →](GM-Tools.md)
+
+## Timing at assignment
+
+| On Assignment | Effect |
+|---|---|
+| Track — Starting Next Day | Record now; resolve at the next daily resolution. |
+| Apply Immediately — Once Only | Apply now; do not create a daily record. |
+| Apply Immediately and Track Daily | Apply now, then once per subsequent completed expedition day. |
+
+Use the on-screen test and amount/dice fields; no automatic duplicate application on assignment.

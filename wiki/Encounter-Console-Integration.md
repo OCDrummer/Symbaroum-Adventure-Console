@@ -66,3 +66,7 @@ Integration does not copy Actors, duplicate loot, run encounters automatically o
 [← Previous: Understanding Time and Day Counters](Understanding-Time-and-Day-Counters.md) · [Next: Chat Examples →](Chat-Examples.md)
 
 Standalone Encounter membership and name exclusions are restored after unlinking. Use [Party, discoveries and item ownership](Party-Discovery-and-Ownership.md) for the current roster example.
+
+## Header and connection example
+
+The link icon beside the expedition day shows Integrated or Standalone (hover for the explanation); click it to reach Integration controls. The Encounter Console Advance Day button is present only in standalone mode. Adventure Console's Advance Downtime Day remains available regardless of integration. Connection status and party roster status are separate. Roster comparison uses membership and statuses rather than row ordering. A missing/inactive companion has no integration controls. If the companion is available, **Open Encounter Console** is an independent launcher even when integration is unchecked.

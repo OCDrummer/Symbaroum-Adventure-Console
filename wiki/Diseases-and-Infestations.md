@@ -14,7 +14,7 @@ Use it for a disease, parasite, infestation or custom lingering ailment acquired
 2. With no existing row selected, choose the character and infection type in the shared form. If editing, use **Cancel Edit** to return to a blank form. The portrait opens the Actor sheet. The tracking indicator follows **Party Health → Edit Character Stats** rather than a separate checkbox.
 3. Choose the test attribute/modifier. An established infection is already contracted; an exposure test determines whether a new infection occurs. Ordinary disease exposure uses Strong; Spite Sickness uses Cunning. Adjudicate other exposure rules from the relevant encounter, then establish the condition.
 4. Configure **Affects Attribute** and/or **Affects Toughness**. The latter expands its independent settings. Built-in infections preserve their progression and recovery rules; Other permits custom amounts and triggers. A number such as 2 is fixed; 1d4 or 1d4+1 is rolled. Failed Test is the default for attribute loss; Every Active Day is an explicitly chosen custom effect, not the normal disease rule.
-5. Choose **Track — Resolve Each Day**, **Apply Immediately (one time)**, or **Apply Now and Track Daily**. Add notes and click **Add Condition**.
+5. Choose **Track — Starting Next Day**, **Apply Immediately — Once Only**, or **Apply Immediately and Track Daily**. Add notes and click **Add Condition**.
    
 **Example:** a custom fever tests Strong with −2, loses 1 Strong on failure and 1d4 Toughness on failure. A failed test and Toughness roll of 3 changes Strong 12 → 11 and Toughness 14 → 11. Both are stored in the PC's selected tracking source. The daily settings apply only once per completed day.
 
@@ -32,7 +32,7 @@ The daily resolution switch controls automatic progression; with it off, select 
 ## Worked examples
 
 ### A. Established disease with daily progression
-Arastor already contracted a disease in play. Choose established infection, the appropriate type, **Track — Resolve Each Day**, then Add Condition. No extra exposure roll is requested. A scheduled assignment does not itself apply another day's loss. At completion of the next eligible travel, search or downtime day, the console resolves the built-in tests and progression. Built-in rules govern tests/recovery; use Other for custom amounts and triggers.
+Arastor already contracted a disease in play. Choose established infection, the appropriate type, **Track — Starting Next Day**, then Add Condition. No extra exposure roll is requested. A scheduled assignment does not itself apply another day's loss. At completion of the next eligible travel, search or downtime day, the console resolves the built-in tests and progression. Built-in rules govern tests/recovery; use Other for custom amounts and triggers.
 
 ### B. Custom condition with attribute loss and Toughness damage
 
@@ -44,7 +44,7 @@ The captured example below uses Arastor, Other, Strong test, both Affects Attrib
 
 
 ### C. Apply immediately without completing the day
-Select a tracked record, then **Apply Now** if a specific incident warrants another resolution, or choose Apply Immediately (one time) when assigning a single effect. This resolves only that record, not the entire party or the global expedition clock. For a scheduled entry the next daily resolution still occurs normally.
+Select a tracked record, then **Apply Now** if a specific incident warrants another resolution, or choose Apply Immediately — Once Only when assigning a single effect. This resolves only that record, not the entire party or the global expedition clock. For a scheduled entry the next daily resolution still occurs normally.
 
 ![Current v43: selected condition applied now, with actual test and damage reported.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/wiki-v43/Condition_Immediate_Chat.png)
 
@@ -73,9 +73,9 @@ Click a tracked row to edit it. **Save Changes** preserves that record; **Cancel
 
 | On Assignment | Failed-test trigger | Unconditional trigger |
 |---|---|---|
-| Track — Resolve Each Day | Failed Daily Test | Every Active Day |
-| Apply Immediately (one time) | Failed Test | Always |
-| Apply Now and Track Daily | Each Failed Test | Every Resolution |
+| Track — Starting Next Day | Failed Daily Test | Every Active Day |
+| Apply Immediately — Once Only | Failed Test | Always |
+| Apply Immediately and Track Daily | Each Failed Test | Every Resolution |
 
 The wording changes for both attribute and Toughness loss so it is clear how often it applies. Official disease-specific progression still uses its prescribed tests rather than the custom loss trigger.
 

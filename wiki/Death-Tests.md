@@ -1,5 +1,7 @@
 # Death tests — GM and player walkthrough
 
+[Home](Home.md) / Death Tests
+
 Open **Conditions → Death Tests**. A character at zero Toughness is listed. The GM chooses when to roll (including during combat rounds); day-start reminders do not roll automatically. The compact table has aligned Character, Failures (three skulls), Modifier, Roll and reset columns. Red skulls indicate recorded failures.
 
 | Character | Failures | Modifier | Roll |

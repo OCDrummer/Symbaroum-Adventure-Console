@@ -22,7 +22,7 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = globalThis.game?.modules?.get(ID)?.version || "1.1.42";
+const VERSION = globalThis.game?.modules?.get(ID)?.version || "1.1.43";
 let catalogPromise, artworkCatalogPromise, consolePoolCatalog, consolePools, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false,sessionReady=false,findIndex;
 
 function flags(values) { return {[ID]: values}; }
@@ -720,7 +720,7 @@ Hooks.on("updateActor",(_actor,changes)=>{if(changes&&"name" in changes)invalida
 Hooks.once("ready",async()=>{
   invalidateEncounterActors();
   sessionReady=false;findIndex=undefined;
-  game.modules.get(ID).api={install,importItems,launch,reviewContent,openPartyRoster:async()=>{if(!sessionReady&&primaryGM())await automaticInstall();return (await import("./console.mjs")).openPartyRoster();},pageFor,tableFor,getPoolsForConsole,getCorruptionCatalog,getCardForConsole,getItemLinkForCard,syncIdentificationCorruption:async(effect,open)=>(await import("./console.mjs")).syncIdentificationCorruption(effect,open),placeItemLinkInHeader,linkEncounterActors,countEncounterActorMatches,getEncounterActorRevision,decorateEncounterScaling,scalingConfig,openActorAudit,actorAuditStatus};
+  game.modules.get(ID).api={install,importItems,launch,reviewContent,editAutomaticExclusion:async(name,remove)=>(await import("./console.mjs")).editAutomaticExclusion(name,remove),openPartyRoster:async()=>{if(!sessionReady&&primaryGM())await automaticInstall();return (await import("./console.mjs")).openPartyRoster();},pageFor,tableFor,getPoolsForConsole,getCorruptionCatalog,getCardForConsole,getItemLinkForCard,syncIdentificationCorruption:async(effect,open)=>(await import("./console.mjs")).syncIdentificationCorruption(effect,open),placeItemLinkInHeader,linkEncounterActors,countEncounterActorMatches,getEncounterActorRevision,decorateEncounterScaling,scalingConfig,openActorAudit,actorAuditStatus};
   await automaticInstall();
   await initializeCurrency();
 });
