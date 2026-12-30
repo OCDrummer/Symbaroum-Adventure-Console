@@ -34,3 +34,7 @@
 
 - [Currency](Currency.md)
 - [Content Maintenance](Content-Maintenance.md)
+
+## Feedback
+- [Bug Reports & Suggestions](https://github.com/OCDrummer/Symbaroum-Adventure-Console/issues)
+- [Submit feedback](https://github.com/OCDrummer/Symbaroum-Adventure-Console/issues/new)

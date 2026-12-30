@@ -56,3 +56,13 @@ Start with [GM Tools → Options → Actor Link Audit](Actor-Link-Audit). See [U
 
 - [Party, discoveries and item ownership](Party-Discovery-and-Ownership.md)
 - [Death tests — GM and player walkthrough](Death-Tests.md)
+
+## Bug Reports & Suggestions
+
+Feedback is welcome! If you encounter a problem, have an idea for a new feature, or see an opportunity to improve the workflow, please use the GitHub Issues page for this module.
+
+- [Report a bug](https://github.com/OCDrummer/Symbaroum-Adventure-Console/issues/new?title=Bug%3A%20)
+- [Suggest an improvement](https://github.com/OCDrummer/Symbaroum-Adventure-Console/issues/new?title=Suggestion%3A%20)
+- [Browse existing reports and suggestions](https://github.com/OCDrummer/Symbaroum-Adventure-Console/issues)
+
+For bug reports, include your module, Foundry VTT and Symbaroum system versions, whether integration is enabled, steps to reproduce, expected and actual results, and relevant screenshots or error messages. For suggestions, describe what you would like to change and how it would help your game. Please check existing issues before posting, and remove sensitive or private campaign information from attachments.
