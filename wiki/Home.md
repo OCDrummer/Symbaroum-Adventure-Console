@@ -61,8 +61,8 @@ Start with [GM Tools → Options → Actor Link Audit](Actor-Link-Audit). See [U
 
 Feedback is welcome! If you encounter a problem, have an idea for a new feature, or see an opportunity to improve the workflow, please use the GitHub Issues page for this module.
 
-- [Report a bug](https://github.com/OCDrummer/Symbaroum-Adventure-Console/issues/new?title=Bug%3A%20)
-- [Suggest an improvement](https://github.com/OCDrummer/Symbaroum-Adventure-Console/issues/new?title=Suggestion%3A%20)
-- [Browse existing reports and suggestions](https://github.com/OCDrummer/Symbaroum-Adventure-Console/issues)
+- [Report a bug](https://github.com/OCDrummer/Symbaroum-Adventure-Console/issues/new?template=bug_report.md)
+- [Request a feature](https://github.com/OCDrummer/Symbaroum-Adventure-Console/issues/new?template=feature_request.md)
+- [Browse bug reports](https://github.com/OCDrummer/Symbaroum-Adventure-Console/issues?q=is%3Aissue%20label%3Abug) · [Browse feature requests](https://github.com/OCDrummer/Symbaroum-Adventure-Console/issues?q=is%3Aissue%20label%3Aenhancement)
 
 For bug reports, include your module, Foundry VTT and Symbaroum system versions, whether integration is enabled, steps to reproduce, expected and actual results, and relevant screenshots or error messages. For suggestions, describe what you would like to change and how it would help your game. Please check existing issues before posting, and remove sensitive or private campaign information from attachments.

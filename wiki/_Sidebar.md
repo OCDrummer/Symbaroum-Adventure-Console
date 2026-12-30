@@ -37,4 +37,5 @@
 
 ## Feedback
 - [Bug Reports & Suggestions](https://github.com/OCDrummer/Symbaroum-Adventure-Console/issues)
-- [Submit feedback](https://github.com/OCDrummer/Symbaroum-Adventure-Console/issues/new)
+- [Report a bug](https://github.com/OCDrummer/Symbaroum-Adventure-Console/issues/new?template=bug_report.md)
+- [Request a feature](https://github.com/OCDrummer/Symbaroum-Adventure-Console/issues/new?template=feature_request.md)
