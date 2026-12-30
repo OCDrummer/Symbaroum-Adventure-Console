@@ -15,9 +15,9 @@ with sync_playwright() as p:
  page.set_content('<style>'+css+'</style><section id="main"></section>')
  page.add_script_tag(content='window.game={user:{id:"gm",isGM:true},modules:new Map([["symbaroum-adventure-console",{active:true}]]),settings:{get:()=>({identityReveal:{path:"sounds/reveal.ogg",volume:45,audience:"Player"},deathFatal:{path:"sounds/death.ogg",volume:60,audience:"Everyone"}})}};')
  page.add_script_tag(content='(()=>{'+js('sound-events.mjs')+';window.soundSettingsHTML=soundSettingsHTML;})()')
- page.evaluate('document.querySelector("#main").innerHTML="<h2>Sound Settings</h2>"+soundSettingsHTML()')
+ page.evaluate('document.querySelector("#main").innerHTML="<h2>Sound Settings</h2>"+soundSettingsHTML("symbaroum-adventure-console")')
  page.locator('#main').screenshot(path=str(out/('Compact_Sound_Settings.png' if adv else 'v117-sound-settings.png')))
- assert page.locator('[data-sym-sound]').count()==12
+ assert page.locator('[data-sym-sound]').count()==15
  page.add_script_tag(content=js('cards.mjs'))
  page.add_script_tag(content='(()=>{'+js('recovery.mjs').replace('{validQty,privateDoc};','')+';window.recovery=recovery;window.revealBatchHTML=revealBatchHTML;})()')
  page.set_viewport_size({'width':360,'height':850})
@@ -27,7 +27,7 @@ with sync_playwright() as p:
  if adv:
   page.add_script_tag(content='(()=>{'+js('death-cards.mjs')+';window.deathCardHTML=deathCardHTML;window.DEATH_TEST_TOOLTIP_HTML=DEATH_TEST_TOOLTIP_HTML;window.registerDeathCards=registerDeathCards;})()')
   page.set_viewport_size({'width':360,'height':850})
-  page.evaluate('''()=>{const actor={uuid:"Actor.a",name:"Arastor"};const d={failures:2,modifier:-2,rolls:[{n:17,mod:-2,outcome:"1/3 failures"},{n:6,mod:-2,outcome:"Still dying"},{n:15,mod:-2,outcome:"2/3 failures"}]};window.d=d;window.actor=actor;window.fn={};window.Hooks={once(){},on(k,f){fn[k]=f}};registerDeathCards(()=>{});const root=document.querySelector("#main");root.innerHTML=deathCardHTML(actor,d,0);fn.renderChatMessageHTML({author:{isGM:true},getFlag:()=>({status:"Dying",modifier:-2,actorUuid:actor.uuid,playerRolls:true,revision:3})},root);root.querySelectorAll("details").forEach(x=>x.open=true);const tip=document.createElement("div");tip.style="background:#292b25;color:#fff;border-radius:4px;padding:7px;margin:6px 0 0 auto;width:fit-content";tip.innerHTML=DEATH_TEST_TOOLTIP_HTML;root.append(tip);}''')
+  page.evaluate('''()=>{const actor={uuid:"Actor.a",name:"Arastor"};const d={failures:2,modifier:-2,rolls:[{n:17,mod:-2,outcome:"1/3 failures"},{n:6,mod:-2,outcome:"Still dying"},{n:15,mod:-2,outcome:"2/3 failures"}]};window.d=d;window.actor=actor;window.fn={};window.Hooks={once(){},on(k,f){fn[k]=f}};registerDeathCards(()=>{});const root=document.querySelector("#main");root.innerHTML=deathCardHTML(actor,d,0);fn.renderChatMessageHTML({author:{isGM:true},getFlag:()=>({status:"Dying",requestPending:true,modifier:-2,actorUuid:actor.uuid,playerRolls:true,revision:3})},root);root.querySelectorAll("details").forEach(x=>x.open=true);const tip=document.createElement("div");tip.style="background:#292b25;color:#fff;border-radius:4px;padding:7px;margin:6px 0 0 auto;width:fit-content";tip.innerHTML=DEATH_TEST_TOOLTIP_HTML;root.append(tip);}''')
   page.locator('#main').screenshot(path=str(out/'Compact_Death_Test_Card.png'))
   page.evaluate('''()=>{const root=document.querySelector("#main");root.innerHTML=deathCardHTML(actor,{...d,failures:3,dead:true,rolls:[...d.rolls,{n:20,mod:-2,outcome:"Death pending"}]},0);root.querySelectorAll("details").forEach(x=>x.open=true);}''')
   page.locator('#main').screenshot(path=str(out/'Compact_Death_Confirmed.png'))

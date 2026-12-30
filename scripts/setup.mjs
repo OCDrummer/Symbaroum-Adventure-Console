@@ -1,3 +1,4 @@
+import {automaticActors,worldActors} from "./roster.mjs";
 import {contentField,reviewContentFields,recordCurrentFields} from "./content-updates.mjs";
 import {registerDeathCards} from "./death-cards.mjs";
 import {ensureConsoleFolder,ensureLauncher,organizeJournals} from "./console-organization.mjs";
@@ -21,7 +22,7 @@ const ID = "symbaroum-adventure-console";
 const LABEL = "Symbaroum Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = globalThis.game?.modules?.get(ID)?.version || "1.1.41";
+const VERSION = globalThis.game?.modules?.get(ID)?.version || "1.1.42";
 let catalogPromise, artworkCatalogPromise, consolePoolCatalog, consolePools, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false,sessionReady=false,findIndex;
 
 function flags(values) { return {[ID]: values}; }
@@ -685,7 +686,7 @@ registerIdentityContent();
 registerDeathCards(async data=>(await import("./console.mjs")).handleV38ChatAction(data));
 registerNativeDeathSync(async()=>(await import("./console.mjs")).hasConsoleSession());
 registerStigmaItems(async data=>(await import("./console.mjs")).handleV38ChatAction(data));
-registerRecovery(ID,{recoveryScope:()=>{let e=game.user.getFlag(ID,"symbaroumAdventureExpeditionV1")||{};if(typeof e==="string")try{e=JSON.parse(e)}catch{e={}};return game.user.id+":"+Math.max(0,Number(e.elapsedDays??e.day)||0);},roster:()=>{let e=game.user.getFlag(ID,"symbaroumAdventureExpeditionV1")||{};if(typeof e==="string")try{e=JSON.parse(e)}catch{e={}};return Array.from(game.actors).filter(a=>Array.isArray(e.roster)?e.roster.includes(a.uuid):a.hasPlayerOwner||Array.from(game.users).some(u=>!u.isGM&&u.character?.id===a.id));}});
+registerRecovery(ID,{recoveryScope:()=>{let e=game.user.getFlag(ID,"symbaroumAdventureExpeditionV1")||{};if(typeof e==="string")try{e=JSON.parse(e)}catch{e={}};return game.user.id+":"+Math.max(0,Number(e.elapsedDays??e.day)||0);},roster:()=>{let e=game.user.getFlag(ID,"symbaroumAdventureExpeditionV1")||{};if(typeof e==="string")try{e=JSON.parse(e)}catch{e={}};return Array.isArray(e.roster)?worldActors(game.actors).filter(a=>e.roster.includes(a.uuid)):automaticActors(game.actors,Array.from(game.users).filter(u=>!u.isGM&&u.character).map(u=>u.character.id),e.autoExclusions??[]);}});
 Hooks.once("init",()=>{
   game.settings.register(ID,"actorLinkMappings",{name:"Actor link mappings",scope:"world",config:false,type:Object,default:{},onChange:invalidateEncounterActors});
   game.settings.register(ID,"contentBaseline",{scope:"world",config:false,type:Object,default:{}});
@@ -724,3 +725,5 @@ Hooks.once("ready",async()=>{
   await initializeCurrency();
 });
 
+
+Hooks.on("renderChatMessageHTML",(m,html)=>{if(!game.user?.isGM||!m.author?.isGM)return;const root=html?.querySelector?html:html?.[0];for(const el of root?.querySelectorAll("[data-ac-death-open]")??[])el.onclick=async()=>{try{await (await import("./console.mjs")).handleV38ChatAction({deathOpen:el.dataset.acDeathOpen});}catch(e){ui.notifications.warn(e.message);}};});

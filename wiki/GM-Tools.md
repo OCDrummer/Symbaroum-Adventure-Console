@@ -68,9 +68,9 @@ Under Journals, **Symbaroum Adventure Console → Private Records** contains man
 
 Each console has a compact Sound Settings section in GM Tools. Select an audio file with the folder icon, clear it with ×, choose the audience, adjust the volume, and use the play icon to preview locally. No file means no sound; **None** or 0% volume also silences the event. **Player** means the active owner of the affected character (requesting owner for identification), **GM** means active GMs, and **All Players** excludes GMs. For party-wide events choose All Players or GM; Player has no target if there is no affected character. All Players may announce otherwise private event timing; select Player or GM for private discoveries.
 
-Events: Identity Reveal, Item Received, Encounter Discovered (Adventure), Encounter Started (Encounter), Corruption Threshold Reached (Adventure), Abomination Warning (Adventure), Death Test — First Failure, Second Failure, Character Death and Recovery (Adventure), Encounter Completed (Encounter), and Rare Treasure Discovered. A death test that leaves the character still dying without an additional failure does not play a success/failure cue. Concealed curiosities never signal a rare identity. The console does not replay cues for previously saved cards or resumed encounters. Sounds play in order with a 350 ms gap after each ends, including GM-only previews. When Adventure Console is active, both consoles read the same sound preferences.
+Events and routing: see [Party, discoveries and item ownership](Party-Discovery-and-Ownership.md). Adventure additionally supports Ruin Discovered, Encounter Discovered, corruption and abomination, Death Tests Required, Death Test Requested, First Failure, Second Failure, Recovery and Character Death.
 
-Death Test sound settings now have independent First Failure, Second Failure, Character Death and Recovery events. Character Death defaults to Everyone (both players and GMs); the GM still confirms death on the original card, without replaying the sound.
+The fatal cue plays on GM-confirmed death; a dying result without an additional failure is silent.
 
 
 ![Sound Settings: select a file, target an audience, set volume and test locally.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.37/assets/guide/Compact_Sound_Settings.png)
@@ -90,3 +90,9 @@ Death Test sound settings now have independent First Failure, Second Failure, Ch
 
 - [Currency](Currency.md)
 - [Content Maintenance](Content-Maintenance.md)
+
+## Current roster and sound workflow
+
+See [Party, discoveries and item ownership](Party-Discovery-and-Ownership.md) for exact exclusion settings, standalone roster editing, token/actor mapping, receipt and discovery sounds.
+
+See [Death tests — GM and player walkthrough](Death-Tests.md) for rolling, recovery, reset, start-of-day warnings and audio. Reset and Maintenance uses one row of four buttons; hover for scope. Encounter Settings retains the scaling-mode dropdown and compact party-size override, with a 1d4 optional NPC disposition suggestion for suitable social encounters.

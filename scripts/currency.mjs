@@ -4,7 +4,7 @@ const EC="symbaroum-encounter-console";
 export const DENOMS=["Orteg","Shilling","Thaler"];
 export const denomination=name=>DENOMS.find(d=>name==="Currency - "+d);
 const list=c=>Array.from(c?.contents??c??[]);
-export const isPC=a=>!a?.isToken&&["player","character","pc"].includes(String(a?.type).toLowerCase())&&a.name!=="Party";
+export const isPC=a=>!a?.isToken&&["player","character","pc"].includes(String(a?.type).toLowerCase());
 const shared=globalThis[Symbol.for("symbaroum.currency.queue.v2")]??={queue:Promise.resolve()};
 globalThis[Symbol.for("symbaroum.currency.queue.v2")]=shared;
 export function currencySerial(fn){const task=shared.queue.then(fn);shared.queue=task.catch(()=>{});return task;}
@@ -18,7 +18,7 @@ export async function currencyMaster(d,source=owner()){
  return item;
 }
 export async function currencyEntry(actor,d){
- if(!isPC(actor))throw Error("Currency is awarded to player characters.");
+ if(!actor||actor.isToken||!/^Actor\.[^.]+$/.test(actor.uuid??"")||typeof actor.createEmbeddedDocuments!=="function")throw Error("Currency requires a persistent world Actor with an inventory.");
  const name="Currency - "+d;
  const entries=list(actor.items).filter(i=>i.name===name&&i.type==="equipment");
  if(entries.length>1)return reconcileCurrencyEntries(actor,entries);

@@ -53,3 +53,6 @@ Start with [GM Tools → Options → Actor Link Audit](Actor-Link-Audit). See [U
 
 - [Currency](Currency.md)
 - [Content Maintenance](Content-Maintenance.md)
+
+- [Party, discoveries and item ownership](Party-Discovery-and-Ownership.md)
+- [Death tests — GM and player walkthrough](Death-Tests.md)

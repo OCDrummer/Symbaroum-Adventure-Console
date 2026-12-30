@@ -97,3 +97,20 @@ All three complete exactly one expedition day and resolve enabled daily conditio
 ---
 
 [← Previous: Treasure Generation and Items](Treasure-Generation-and-Items.md) · [Next: Encounter Console Integration →](Encounter-Console-Integration.md)
+
+## Worked example — progression of expedition and ruin time
+
+A **search day** describes excavation at one specific ruin. A completed search day advances **one exploration day** in the overall expedition totals; exploration days count across ruins. Travel and downtime advance the shared expedition day, but not the exploration or ruin-search counters. Changing the active ruin does not reset the previous site's progress. The following illustrative itinerary shows why:
+
+| Expedition day played | Action | Travel total | Exploration total | Downtime total | Site A searches | Site B searches | Next day |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | Travel; discover Site A (17 finds) | 1 | 0 | 0 | 0 | 0 | 2 |
+| 2 | Search A; 3 finds, 14 left | 1 | 1 | 0 | 1 | 0 | 3 |
+| 3 | Search A; 2 finds, 12 left; rare item included | 1 | 2 | 0 | 2 | 0 | 4 |
+| 4 | Downtime | 1 | 2 | 1 | 2 | 0 | 5 |
+| 5 | Travel; discover B | 2 | 2 | 1 | 2 | 0 | 6 |
+| 6 | Search B; no finds | 2 | 3 | 1 | 2 | 1 | 7 |
+| 7 | Return/select A; travel | 3 | 3 | 1 | 2 | 1 | 8 |
+| 8 | Search A; 1 ordinary find, 11 left | 3 | 4 | 1 | 3 | 1 | 9 |
+
+Discovering a ruin doesn't spend its first search day. Day 2 triggers the ordinary discovery sound once; day 3 triggers the rare sound instead; day 6 is silent; day 8 triggers the ordinary sound once. At day start, dying characters are listed separately, with a GM reminder cue. Daily effects resolve once when the day completes. Manually adding/subtracting finds or editing the displayed counters is a correction, not an additional search day.

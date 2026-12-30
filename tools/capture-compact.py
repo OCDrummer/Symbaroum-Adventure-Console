@@ -46,7 +46,7 @@ with sync_playwright() as pw:
  page.add_script_tag(content='(()=>{'+stigma+';Object.assign(window,{stigmaLink,bindStigmaLinks,embedStigma,deleteStigma});})()')
  death=re.sub(r'^import[^\n]*\n','',(root/'scripts/death-sync.mjs').read_text(),flags=re.M).replace('export ','')
  page.add_script_tag(content='(()=>{'+death+';Object.assign(window,{reconcileDeathRecord,flushDeathSync});})()')
- for module, names in [('sound-events.mjs','soundSettingsHTML,bindSoundSettings,playEvent'),('death-cards.mjs','deathRollMode,deathStatus,newDeathEpisode,upsertDeathCard,deathCue,DEATH_TEST_TOOLTIP,DEATH_TEST_TOOLTIP_HTML')]:
+ for module, names in [('roster.mjs','automaticActors,sortRoster,rosterMatches,droppedWorldActor,exclusionEdit,rosterPreview,previewHTML'),('sound-events.mjs','soundSettingsHTML,bindSoundSettings,playEvent,discoveryCue'),('death-cards.mjs','deathRollMode,recoveryRollMode,deleteDeathCards,deathStatus,newDeathEpisode,upsertDeathCard,deathCue,DEATH_TEST_TOOLTIP,DEATH_TEST_TOOLTIP_HTML')]:
   helper=re.sub(r'^import[^\n]*\n','',(root/'scripts'/module).read_text(),flags=re.M).replace('export ','')
   page.add_script_tag(content='(()=>{'+helper+';Object.assign(window,{'+names+'});})()')
  page.evaluate('window.revealBatchHTML=()=>""')

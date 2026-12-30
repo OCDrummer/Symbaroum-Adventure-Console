@@ -1,7 +1,7 @@
-import {registerSoundEvents,playEvent} from "./sound-events.mjs";
+import {registerSoundEvents,playEvent,receiptCue} from "./sound-events.mjs";
 import {ensureConsoleFolder} from "./console-organization.mjs";
 import {priceFormula,variableTemplate,realizedSystem,realizedValuation,preserveRealized,diceValue} from "./value-rolls.mjs";
-import {cardSection,bindCards} from "./cards.mjs";
+import {compactCard,cardSection,bindCards} from "./cards.mjs";
 import {privateRecordsFolder} from "./private-records.mjs";
 import {partyCurrencyDialog,validateCurrencyPlan} from "./party-currency.mjs";
 import {DENOMS,denomination,currencyMaster,changeCurrency,currencyEntry} from "./currency.mjs";
@@ -18,6 +18,8 @@ const primary=()=>list(game.users).filter(u=>u.active&&u.isGM).sort((a,b)=>a.id.
 const activeGM=()=>list(game.users).some(u=>u.active&&u.isGM);
 const auth=()=>{if(!game.user.isGM||!primary())throw Error("The primary active GM must perform this action.");};
 const privateDoc=d=>!!d?.ownership&&Object.entries(d.ownership).every(([k,v])=>!v||k!=="default"&&game.users.get(k)?.isGM);
+export const rareReward=(r,item)=>!!r.identity||/mystical treasure|artifact/i.test(String(r.category??r.context??""))||!!item?.system?.isArtifact;
+export const rareVisible=(r,g,item)=>rareReward(r,item)&&(!r.identity||g.disclosed?.length===DISCLOSURES.length);
 const validQty=(n,max)=>Number.isSafeInteger(n)&&n>0&&n<=max;
 const safeImg=p=>typeof p==="string"&&/^(modules|worlds|systems|icons)\/[a-zA-Z0-9_./ -]+$/.test(p)&&!p.includes("..")?p:"";
 const name=a=>a?.name||"Unknown character";
@@ -139,7 +141,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
    const identity=item.getFlag(source,"hiddenIdentity")??item.getFlag(AC,"hiddenIdentity")??item.getFlag(EC,"hiddenIdentity");
    const future=identity&&!identity.publicItem?.system?doc.getFlag(source,"identityFuture")?.[identity.template]??[]:[];
    const r={id:foundry.utils.randomID(),key:spec.key,source,batchScope:spec.batchScope??adapter(source).recoveryScope?.()??null,uuid:item.uuid,name:identity?.publicItem?.name??item.name,img:safeImg(identity?.publicItem?.img??item.img),description:identity?null:(String(item.system?.description??"").match(/<p>\s*<strong>Appearance:\s*<\/strong>\s*([\s\S]*?)<\/p>/i)?.[1]??String(spec.description??"")).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim(),context:identity?"Curiosity":String(spec.context??""),category:String(spec.category??(item.system?.isArtifact?"Artifact":spec.context??"Item")),gmResult:String(spec.gmResult??"")+((spec.rolls??[]).length?'<details><summary>Roll details</summary>'+spec.rolls.map(roll=>esc(roll.formula??"Roll")+" = "+esc(roll.total??"—")).join(" · ")+"</details>":""),contextName:String(spec.contextName??""),powers:identity?"":Object.values(item.system?.power??{}).map(p=>"<p><b>"+esc(p.name)+"</b> "+esc(String(p.description??"").replace(/<[^>]+>/g," "))+"</p>").join(""),ordinary:(!identity&&(/^(Curiosities):/.test(item.getFlag(source,"cardId")??"")||item.getFlag(source,"identityRole")==="ordinary")),value:identity?undefined:priceFormula(item.system)||item.system?.cost||spec.value||"GM adjudicates",discoverer:String(spec.discoverer??""),quantity,grants:[],requests:{},messageId:null,currency:denomination(item.name)??null,privateFind:!!spec.privateFind,shared:!spec.privateFind||autoReveal(),...(identity?{identity:structuredClone(identity),disclosed:normalizeDisclosure(future)}:{})};
-   await save(doc,r);const message=await refresh(doc,r);refreshBatchButtons();if(!identity&&(/artifact|mystical treasure/i.test(r.category)||item.system?.isArtifact))void playEvent("rareTreasure",{actor:spec.discovererActor??null});return message;
+   await save(doc,r);const message=await refresh(doc,r);refreshBatchButtons();if(!spec.deferDiscoverySound)void playEvent(rareReward(r,item)?"rareTreasure":"findDiscovered",{actor:spec.discovererActor??null,gmOnly:!!identity});return message;
  });}
  function findRecord(source,key){
    if(!game.user?.isGM)return null;
@@ -160,13 +162,47 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
  }
  function roster(source){return adapter(source).roster().filter(a=>a?.documentName==="Actor"&&!a.isToken);}
  function recipient(source,uuid,user){const actor=roster(source).find(a=>a.uuid===uuid);if(!actor||(!user.isGM&&!actor.testUserPermission(user,"OWNER")))throw Error("Recipient must be an owned character in the party roster.");return actor;}
+ function receiptHTML(actor,item,g){
+   const link='<a class="content-link" data-uuid="'+esc(item.uuid)+'" data-type="Item">'+esc(item.name)+'</a>';
+   const actorLink='<a class="content-link" data-uuid="'+esc(actor.uuid)+'" data-type="Actor">'+esc(actor.name)+'</a>';
+   const art=safeImg(item.img),cost=String(item.system?.cost??"").trim();
+   return compactCard("Item Received","Item Received",'<div style="display:flex;gap:5px;align-items:center">'+(art?'<a class="content-link" data-uuid="'+esc(item.uuid)+'"><img src="'+esc(art)+'" style="width:36px;height:36px;object-fit:cover"></a>':'')+'<div><b>'+link+'</b><div>'+actorLink+' · × '+g.quantity+(cost?' · '+esc(cost)+' thaler':'')+'</div></div></div>',{color:"#315a43"});
+ }
+ async function notifyReceipt(doc,r,g,actor,item,nonce=g.id,{sound=true}={}){
+   if(!item?.uuid)return;
+   const key=String(nonce),old=list(game.messages).find(m=>m.author?.isGM&&m.getFlag?.(r.source,"itemReceipt")?.key===key);
+   g.receiptNotices??=[];
+   if(!old&&!g.receiptNotices.includes(key)){
+     const whisper=list(game.users).filter(u=>u.isGM||actor.testUserPermission?.(u,"OWNER")).map(u=>u.id);
+     await ChatMessage.create({whisper,content:receiptHTML(actor,item,g),flags:{[r.source]:{itemReceipt:{key,grant:g.id,actorUuid:actor.uuid}}}});
+   }
+   if(!g.receiptNotices.includes(key)){g.receiptNotices.push(key);await save(doc,r);if(sound)void playEvent(receiptCue(rareReward(r,item),rareVisible(r,g,item)),{actor});}
+ }
+ async function concealMessages(r,g,actor,item){
+   // Exact grant IDs survive copy replacement and transfer. No fuzzy name matching.
+   for(const j of list(game.journal))for(const ns of [AC,EC]){
+     if(!j.getFlag?.(ns,"identificationRequestsV2")||!privateDoc(j))continue;
+     for(const q of Object.values(j.getFlag(ns,"requests")??{})){
+       if(q.receipt?.source!==r.source||q.receipt?.grant!==g.id)continue;
+       const m=game.messages.get(q.id);if(m)try{await m.delete();}catch(e){if(game.messages.get(m.id))throw e;}
+       for(const m of list(game.messages))if(m.getFlag?.(ns,"identificationPending")?.id===q.id)try{await m.delete();}catch(e){if(game.messages.get(m.id))throw e;}
+       if(["pending","processing"].includes(q.status))await j.update({["flags."+ns+".requests."+q.id+".status"]:"invalid"});
+     }
+   }
+   for(const m of list(game.messages)){
+     const mark=m.getFlag?.(r.source,"identityNotice");
+     if(mark?.grant===g.id&&m.author?.isGM){try{await m.delete();}catch(e){if(game.messages.get(m.id))throw e;}}
+     const notice=m.getFlag?.(r.source,"itemReceipt");
+     if(notice?.grant===g.id&&m.author?.isGM){const oldActor=await fromUuid(notice.actorUuid);if(oldActor?.uuid===actor.uuid)await m.update({content:receiptHTML(actor,item,g)});else await m.update({content:compactCard("Item Received","Item Received",'<b>'+esc(item.name)+'</b><div>'+esc(oldActor?.name??"Previous recipient")+' · × '+g.quantity+'</div>',{color:"#315a43"})});}
+   }
+ }
  async function grant(doc,r,actor,quantity,requestId){
    if(!validQty(quantity,available(r)))throw Error("Not enough items remaining.");
    if(r.grants.some(g=>pendingTransfer(g)))throw Error("A transfer needs GM recovery. Retry it before distributing more.");
    const item=await fromUuid(r.uuid);if(item?.documentName!=="Item"||item.parent||!privateDoc(item)&&!r.currency)throw Error("Hidden source Item is missing or shared.");
    const grants=Array.from({length:r.identity?quantity:1},()=>({id:foundry.utils.randomID(),actorUuid:actor.uuid,actorName:actor.name,actorImg:safeImg(actor.img),quantity:r.identity?1:quantity,status:"pending",requestId:requestId??null,...(r.identity?{disclosed:normalizeDisclosure(r.disclosed)}:{})}));r.grants.push(...grants);
    await save(doc,r);
-   try{for(const g of grants)await finish(doc,r,g,actor,item);void playEvent("itemReceived",{actor});}catch(e){try{await refresh(doc,r);}catch{}throw e;}
+   try{for(const g of grants)await finish(doc,r,g,actor,item,{sound:g===grants[0]});}catch(e){try{await refresh(doc,r);}catch{}throw e;}
  }
  async function realizeGrant(doc,r,g,system,revealed,{acquisition=false}={}){
    const formula=priceFormula(system);if(!formula||String(system.cost??"").trim())return system;
@@ -191,19 +227,19 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
    const formula=priceFormula(binaryItemData(r.identity,revealed).system),current=realizedValuation(item.system);
    if(current&&current.formula===formula){(g.identityValuations??={})[role]??=current;}
  }
- async function finish(doc,r,g,actor,item){
+ async function finish(doc,r,g,actor,item,{sound=true}={}){
    // A persistent intent and receipt avoid duplicate creation on retry after a failed update.
    if(r.currency){
      const entry=await changeCurrency(actor,r.currency,g.quantity,g.id);
      g.itemId=entry.id;g.status="assigned";
      if(g.requestId&&r.requests[g.requestId])r.requests[g.requestId].status="approved";
-     await save(doc,r);await refresh(doc,r);await refreshClaims(r);return;
+     await save(doc,r);await refresh(doc,r);await refreshClaims(r);await notifyReceipt(doc,r,g,actor,entry,g.id,{sound});return;
    }
    let copies=list(actor.items).filter(i=>i.getFlag(r.source,KEY)?.grant===g.id);
    if(!copies.length){
      const data=r.identity?(r.identity.publicItem?.system?binaryItemData(r.identity,g.disclosed?.length===DISCLOSURES.length):hiddenItemData(r.identity,g.disclosed,g.quantity,{})):item.toObject();
      for(const k of ["_id","id","uuid","documentName","folder","ownership","_stats","sort","pack","flags"])delete data[k];
-     data.flags={[r.source]:{[KEY]:{recovery:r.id,grant:g.id}}};
+     data.flags={[r.source]:{[KEY]:{recovery:r.id,grant:g.id},...(rareVisible(r,g,item)?{publicIdentified:true}:{})}};
      data.system={...data.system,number:g.quantity};
      if(diceValue.test(String(data.system.cost??"").trim()))data.system=variableTemplate(data.system);
      data.system=await realizeGrant(doc,r,g,data.system,g.disclosed?.length===DISCLOSURES.length,{acquisition:true});
@@ -212,10 +248,10 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
    }
    g.itemId=copies[0].id;g.fingerprint=fingerprint(copies[0]);g.status="assigned";if(g.requestId&&r.requests[g.requestId]&&!r.grants.some(x=>x.requestId===g.requestId&&x.status==="pending"))r.requests[g.requestId].status="approved";
    if(available(r)===0){for(const [rid,q] of Object.entries(r.requests))if(q.status==="pending"&&rid!==g.requestId){q.status="denied";const card=list(game.messages).find(m=>m.getFlag(r.source,"recoveryApproval")?.request===rid);if(card)await card.update({content:claimHTML(r.name,q.actorName,q.quantity,"denied"),["flags."+r.source+".-=recoveryApproval"]:null});}}
-   await save(doc,r);await refresh(doc,r);await refreshClaims(r);
+   await save(doc,r);await refresh(doc,r);await refreshClaims(r);await notifyReceipt(doc,r,g,actor,copies[0],g.id,{sound});
  }
  async function assign(source,id,uuid,quantity){return serial(async()=>{auth();const {doc,r}=await lookup(source,id);await grant(doc,r,recipient(source,uuid,game.user),quantity);});}
- async function retry(source,id){return serial(async()=>{const {doc,r}=await lookup(source,id),g=r.grants.find(pendingTransfer);if(!g)return refresh(doc,r);if(g.undoIntent)return completeUndo(doc,r,g);if(g.moveIntent)return completeMove(doc,r,g);const actor=await fromUuid(g.actorUuid),item=await fromUuid(r.uuid);if(!actor||!item||!privateDoc(item)&&!r.currency)throw Error("Missing recipient or protected source; resolve manually.");await finish(doc,r,g,actor,item);void playEvent("itemReceived",{actor});});}
+ async function retry(source,id){return serial(async()=>{const {doc,r}=await lookup(source,id),g=r.grants.find(pendingTransfer);if(!g)return refresh(doc,r);if(g.undoIntent)return completeUndo(doc,r,g);if(g.moveIntent)return completeMove(doc,r,g);const actor=await fromUuid(g.actorUuid),item=await fromUuid(r.uuid);if(!actor||!item||!privateDoc(item)&&!r.currency)throw Error("Missing recipient or protected source; resolve manually.");await finish(doc,r,g,actor,item);});}
  async function completeUndo(doc,r,g){
    const actor=await fromUuid(g.actorUuid);if(!actor)throw Error("Original recipient missing; correct manually.");
    const intent=g.undoIntent,qty=intent.quantity??g.quantity;
@@ -266,9 +302,9 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
    let copy=copies[0];if(copy&&fingerprint(copy)!==intent.fingerprint)throw Error("New item changed; correct manually.");
    if(!copy){const data=original[0].toObject();for(const k of ["_id","folder","ownership","_stats","sort","pack"])delete data[k];[copy]=await dest.createEmbeddedDocuments("Item",[data],{renderSheet:false});if(!copy)throw Error("Item not created; retry transfer.");}
    if(original.length)await from.deleteEmbeddedDocuments("Item",[original[0].id]);
-   g.actorUuid=dest.uuid;g.actorName=dest.name;g.actorImg=safeImg(dest.img);g.itemId=copy.id;g.fingerprint=fingerprint(copy);if(intent.transferred)g.transferred=true;delete g.moveIntent;await save(doc,r);void playEvent("itemReceived",{actor:dest});await refresh(doc,r);
+   g.actorUuid=dest.uuid;g.actorName=dest.name;g.actorImg=safeImg(dest.img);g.itemId=copy.id;g.fingerprint=fingerprint(copy);if(intent.transferred)g.transferred=true;delete g.moveIntent;await save(doc,r);await notifyReceipt(doc,r,g,dest,copy,intent.id??copy.id);await refresh(doc,r);
  }
- async function reassign(source,id,grantId,uuid,quantity=null){const {r:initial}=await lookup(source,id);const original=initial.grants.find(g=>g.id===grantId&&g.status==="assigned");if(!original)throw Error("Assignment unavailable.");if(original.actorUuid===uuid)return;if(initial.currency||quantity!=null&&quantity<original.quantity){const qty=quantity??original.quantity;await undo(source,id,grantId,qty);return assign(source,id,uuid,qty);}return serial(async()=>{auth();const {doc,r}=await lookup(source,id),g=r.grants.find(g=>g.id===grantId&&g.status==="assigned");if(!g)throw Error("Assignment unavailable.");if(g.moveIntent)return completeMove(doc,r,g);if(r.grants.some(pendingTransfer))throw Error("Resolve the pending transfer first.");const at=locateGrant(r,g),dest=recipient(source,uuid,game.user);if(!at||Number(at.item.system?.number)!==g.quantity||g.fingerprint&&g.fingerprint!==fingerprint(at.item))throw Error("Item was moved, consumed or changed. Reassign unavailable; adjust manually.");if(at.actor.uuid===dest.uuid)return;g.moveIntent={dest:dest.uuid,fingerprint:fingerprint(at.item)};await save(doc,r);try{return await completeMove(doc,r,g);}catch(e){await refresh(doc,r);throw e;}});}
+ async function reassign(source,id,grantId,uuid,quantity=null){const {r:initial}=await lookup(source,id);const original=initial.grants.find(g=>g.id===grantId&&g.status==="assigned");if(!original)throw Error("Assignment unavailable.");if(original.actorUuid===uuid)return;if(initial.currency||quantity!=null&&quantity<original.quantity){const qty=quantity??original.quantity;await undo(source,id,grantId,qty);return assign(source,id,uuid,qty);}return serial(async()=>{auth();const {doc,r}=await lookup(source,id),g=r.grants.find(g=>g.id===grantId&&g.status==="assigned");if(!g)throw Error("Assignment unavailable.");if(g.moveIntent)return completeMove(doc,r,g);if(r.grants.some(pendingTransfer))throw Error("Resolve the pending transfer first.");const at=locateGrant(r,g),dest=recipient(source,uuid,game.user);if(!at||Number(at.item.system?.number)!==g.quantity||g.fingerprint&&g.fingerprint!==fingerprint(at.item))throw Error("Item was moved, consumed or changed. Reassign unavailable; adjust manually.");if(at.actor.uuid===dest.uuid)return;g.moveIntent={id:foundry.utils.randomID(),dest:dest.uuid,fingerprint:fingerprint(at.item)};await save(doc,r);try{return await completeMove(doc,r,g);}catch(e){await refresh(doc,r);throw e;}});}
  async function choose(title,actors,max=1,fixed=null){
    if(!actors.length)throw Error("No eligible characters.");
    const content='<form style="display:flex;gap:5px;align-items:center"><label style="flex:1">Character <select name="actor">'+actors.map(a=>'<option value="'+esc(a.uuid)+'">'+esc(a.name)+'</option>').join("")+'</select></label>'+ (max>1?'<div style="display:flex;align-items:center;gap:3px"><button type="button" data-qty="-1">−</button><input name="quantity" type="number" min="1" max="'+max+'" value="1" style="width:55px"><button type="button" data-qty="1">+</button></div>':"")+'</form>';
@@ -401,14 +437,14 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
  async function transformPhysical(receipt,revealed,{userId=null}={}){return serial(async()=>{
    const {doc,r}=await lookup(receipt.source,receipt.id),g=r.grants.find(g=>g.id===receipt.grant&&g.status==="assigned"),at=g&&locateGrant(r,g);
    if(!r.identity||!at)throw Error("Item missing or duplicated.");
-   const {actor,item}=at;if((g.disclosed?.length===DISCLOSURES.length)===revealed)return item;
+   const {actor,item}=at;if((g.disclosed?.length===DISCLOSURES.length)===revealed){if(!revealed)await concealMessages(r,g,actor,item);return item;}
    rememberIdentityValue(r,g,item);
-   const data=binaryItemData(r.identity,revealed,item);data.system=await realizeGrant(doc,r,g,data.system,revealed);await save(doc,r);data.flags={[r.source]:{[KEY]:{recovery:r.id,grant:g.id}}};
+   const data=binaryItemData(r.identity,revealed,item);data.system=await realizeGrant(doc,r,g,data.system,revealed);await save(doc,r);data.flags={[r.source]:{[KEY]:{recovery:r.id,grant:g.id},...(revealed?{publicIdentified:true}:{})}};
    const [created]=await actor.createEmbeddedDocuments("Item",[data],{renderSheet:false});
    if(!created)throw Error("Replacement not created; original retained.");
    try{await actor.deleteEmbeddedDocuments("Item",[item.id]);}catch(e){await actor.deleteEmbeddedDocuments("Item",[created.id]);throw e;}
    g.itemId=created.id;g.fingerprint=fingerprint(created);g.actorUuid=actor.uuid;g.actorName=actor.name;g.disclosed=revealed?[...DISCLOSURES]:[];
-   await save(doc,r);if(revealed)void playEvent("identityReveal",{actor,userId});await refresh(doc,r);return created;
+   if(!revealed&&r.quantity===g.quantity)r.disclosed=[];await save(doc,r);if(revealed)void playEvent("identityReveal",{actor,userId});else await concealMessages(r,g,actor,created);if(r.messageId&&game.messages.get(r.messageId))await refresh(doc,r);if(!revealed)await refreshClaims(r);return created;
  });}
  async function migrateIdentities(){
   auth();let reset=0,review=0;
@@ -541,7 +577,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
   if(which===null||which===undefined)return;
   if(which){const g=assigned.find(x=>x.id===which),info=g&&await findPhysical({source,id,grant:g.id});if(!info)return;const target=binaryItemData(r.identity,!info.revealed,info.item);
    const yes=await foundry.applications.api.DialogV2.confirm({window:{title:"Reveal or Conceal Identity"},content:"<p>"+esc(info.item.name)+" → "+esc(target.name)+" · "+esc(g.actorName)+"</p>",rejectClose:false});
-   if(yes){const copy=await transformPhysical({source,id,grant:g.id},!info.revealed);await publishIdentity(source,id,g.id,!info.revealed);copy?.sheet?.render(true);}return;}
+   if(yes){const copy=await transformPhysical({source,id,grant:g.id},!info.revealed);if(!info.revealed)await publishIdentity(source,id,g.id,true);copy?.sheet?.render(true);}return;}
  }
  if(available(r)<1)return;const revealing=r.disclosed?.length!==DISCLOSURES.length,target=binaryItemData(r.identity,revealing),current=binaryItemData(r.identity,!revealing);
   const yes=await foundry.applications.api.DialogV2.confirm({window:{title:revealing?"Reveal Identity":"Conceal Identity"},content:'<div style="display:flex;align-items:center;gap:8px;text-align:center"><b style="flex:1">'+esc(current.name)+'</b><i class="fa-solid fa-arrow-right"></i><b style="flex:1">'+esc(target.name)+'</b></div>',rejectClose:false});if(!yes)return;

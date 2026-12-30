@@ -113,44 +113,35 @@ For an accidental transformation, see [Corruption and Stigmas — GM correction]
 
 Click the PC portrait to open the sheet. Select a row for Edit Stats or Clear PC's Corruption. Clear Party Corruption clears only temporary corruption for the party. With zero Toughness, use the separate Death Tests section.
 
-### Death Tests
+# Death tests — GM and player walkthrough
 
-Death Tests show dying characters at zero Toughness and any eligible character the GM explicitly selects. Each row shows the name, failure count, linkage icon, modifier and actions. For a GM-entered manual result, choose the character, enter a natural d20 result and a signed modifier; if the character is currently above zero Toughness, the dialog explains that the manual test will first set it to zero. Natural 1 restores 1d4 Toughness and clears the failures; natural 20 requires GM death confirmation. Other results use the modified total. For a linked Symbaroum character, the native failed-death-roll count is used and updated. Reset clears the death record and failure counter without restoring Toughness.
+Open **Conditions → Death Tests**. A character at zero Toughness is listed. The GM chooses when to roll (including during combat rounds); day-start reminders do not roll automatically. The compact table has aligned Character, Failures (three skulls), Modifier, Roll and reset columns. Red skulls indicate recorded failures.
 
-## Walkthrough — Death Tests during a dangerous expedition
+| Character | Failures | Modifier | Roll |
+|---|---|---:|---|
+| Brackish | ☠︎ ○ ○ | +2 | GM Roll / PC Roll |
+| Test | ○ ○ ○ | 0 | GM Roll / PC Roll |
 
-1. Arastor reaches zero Toughness after a wound or condition. Open **Conditions → Death Tests**. The dying PC appears automatically; healthy PCs stay out of the list. The 1/3 count immediately beside the name means one failed death roll has been recorded. A chain icon means the console reads and updates the linked character sheet; a broken chain means console-only tracking.
-2. Choose **Roll** to roll a d20, or **Manual** to enter the actual d20 result from a roll made elsewhere. Do not roll against Resolute. For a GM-adjudicated modifier use the − and + controls. A negative modifier helps and a positive modifier worsens the result; the console uses natural 1 and 20 before applying any modifier. This optional modifier is a house-rule aid, not a default rule requirement.
-3. A natural 1 restores **1d4 Toughness** (capped at maximum), clears the fail count and ends Death Tests. Results 2–10 leave the character dying without adding a failure. Results 11–19 add one failure. A natural 20, or three failures, requires the GM to confirm death. For modified results other than natural 1/20, the effective result remains in the 2–19 range.
-4. If using the optional PC selector, choosing a standing character does not change Toughness. Initiating a test asks the GM to confirm that Toughness will be set to zero. Cancel leaves the character unchanged.
-5. A linked character’s native failed-death-roll count is used to synchronize the skulls on their sheet. Clear the count with the reset icon (hover for the tooltip) when correcting a mistake. **Reset does not heal**: a PC at zero Toughness remains incapacitated. Heal normally or roll a natural 1 to recover.
-6. **Confirm Death** marks the character Dead without deleting the character sheet, items or history. The default notification goes privately to the affected player. A confirmed death is corrected with **Reverse Death**, not an ordinary reset. Reverse Death clears the death count but does not restore Toughness.
+- **GM Roll:** resolve the d20 now using the shown signed modifier.
+- **PC Roll:** send the authorized character's active player owner a fresh private status card and popup with skulls, current Toughness, the GM-selected modifier and Roll 1d20. If dismissed, the current card can still be used. Only the GM or an eligible matching owner can resolve it. The roll is processed by the authoritative GM.
+- Each newly prompted roll replaces prior tracked death cards for that actor. Missing/deleted old messages are harmless. The current result card updates and keeps roll history.
+- **Recovery Rolls** in GM Tools → Death Test Settings determines whether a successful death test automatically prompts the player for the separate recovery roll or leaves it for the GM. The current card has one **Roll 1d4** button. The GM or the eligible character owner can resolve it; only the current pending revision is accepted.
+- **Reset** (curved-arrow icon) clears failure count and tracked cards, not Toughness. The actor still has zero Toughness until healed. A confirmed death has a separate Reverse Death correction; inventory and history are not erased.
 
+| Natural d20 / effective result | Outcome | Cue |
+|---|---|---|
+| Natural 1 | Success; clear failures; recovery 1d4 pending | Death Test — Recovery |
+| 2–10 | Still dying; no new failure | None |
+| 11–19 (first failure) | One red skull | Death Test — First Failure |
+| 11–19 (second failure) | Two red skulls | Death Test — Second Failure |
+| Natural 20 or third failure | Death pending; only GM can confirm | Character Death on GM confirmation |
+| Roll 1d4 after recovery | Restore up to maximum Toughness; clear failures | Death Test — Recovery again |
 
-![A dying PC: failure count immediately after the name, linked-sheet icon, modifier and roll controls.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.36/assets/guide/Compact_Death_Tests.png)
+Natural 1 and 20 override the modifier. Other modified results are clamped between 2 and 19. For sheet-linked tracking the native sheet failure counter is synchronized.
 
-*A dying PC: failure count immediately after the name, linked-sheet icon, modifier and roll controls.*
+**Illustrative progression:** Brackish has zero Toughness. The GM prompts a PC Roll at +2; a natural 9 becomes 11 and adds a skull. On the next combat round the GM prompts another roll; previously tracked card is removed and the new card shows one skull. A natural 1 clears the failures and changes the card to Healing Pending. The authorized owner or GM rolls 1d4; a 3 restores three Toughness (unless capped). Each roll is resolved once. A failed death test that merely leaves the character dying without adding a failure is silent.
 
-### When players roll on their own sheet
+**Start of a day:** if one or more roster actors are dying, the Start of Travel/Search/Downtime Day GM card names each one and includes their Death Test action. The GM-only Death Tests Required cue plays once for the expedition day. A death test requested during combat uses the optional Death Test Requested cue for its player. These reminders are independent of when the GM adjudicates the death test. End-of-day warnings do not initiate death rolls.
 
-A sheet-linked PC also uses the sheet’s native death-failure counter when the Adventure Console is closed. A player rolling on the sheet updates the count; when the GM opens the console the saved row reflects those changes. A console roll writes the same native count to the sheet. When the sheet’s Toughness returns above zero, failed death rolls clear. Review a pending death in Death Tests and confirm it rather than deleting the Actor. A console-only PC must be managed in the console.
+**Live verification:** use separate GM/owner/non-owner clients to try stale cards, double-clicks, dismissed popups, healing, deleted prior messages, reset, native sheet sync and actual audio.
 
-
-### Rolling from one persistent Death Test card
-
-In **GM Tools → Death Test Settings**, choose **GM Rolls** (the default) or **Player Rolls**. In **Conditions → Death Tests**, select an eligible character at zero Toughness and choose **Send to Player**. Their owner and the GM receive one compact card. The player chooses a signed modifier (default 0; retained after each roll until changed) and clicks **Roll Death Test**. The active GM resolves the roll authoritatively; if the Adventure Console is closed it opens on the GM client to process the request. The GM can also roll on the same card. Each result updates the same card with its natural roll, modifier, effective result and outcome. Native sheet rolls continue to synchronize failure counts but their unrecorded exact dice are not fabricated in card history.
-
-A third failure or natural 20 changes the card to **Death Pending**, disables rolling, notifies the GM, and plays the optional fatal cue (Everyone by default, including the GM). Only the GM can choose **Confirm Death**. Confirmation updates the same card to **Dead**, marks the roster character Dead, and preserves the complete history and inventory. It does not replay the fatal sound. Correct with **Reverse Death** in Death Tests. A natural 1 recovers 1d4 Toughness and ends the episode.
-
-In **GM Tools → Sound Settings**, choose separate files, volume and audiences for First Failure, Second Failure, Character Death and Recovery. No file means no sound; cues queue without overlap. A roll which leaves the character still dying without adding a failure is silent.
-
-Hover over the Death Test card’s ? icon, Roll Death Test button, or modifier field to see the roll ranges and natural 1/20 exceptions. The GM console Roll and Manual buttons show the same tooltip.
-
-
-![One dying character card, the retained modifier and the two-column roll-range tooltip.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.36/assets/guide/Compact_Death_Test_Card.png)
-
-![The same episode after the GM confirms the death; all roll history remains.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.36/assets/guide/Compact_Death_Confirmed.png)
-
----
-
-[← Previous: Conditions](Conditions.md) · [Next: Diseases and Infestations →](Diseases-and-Infestations.md)

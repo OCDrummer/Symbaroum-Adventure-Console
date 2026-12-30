@@ -74,7 +74,7 @@ Witchsight applies its temporary corruption even when the attribute test fails o
 
 Use **Items → Ordinary Curiosities** for a genuinely mundane copy, **Unidentified Artifacts** or **Unidentified Mystical Treasures** for a concealed copy, and the revealed source in the appropriate treasure folder for an identified copy. Do not change the source folders' Item ownership to make player access possible.
 
-Transfer an existing tracked Item between character sheets with the GM or an owner of both characters. Transfers preserve the physical identity rather than generating a new copy. Give Items stored on the Party Actor to a PC before attempting identification.
+Transfer an existing tracked Item between character sheets with the GM or an owner of both characters. Transfers preserve the physical identity rather than generating a new copy. A world actor named Party has the same roster and reward behavior as other actors when manually included.
 
 For older campaign Items, inspect the Item on the character sheet. If its previous identity record cannot be resolved uniquely, review it manually rather than guessing a hidden identity. Artifact binding is separate and remains unchanged.
 
@@ -137,3 +137,5 @@ Both methods preserve concealed identities, GM-only roll/guidance, inventory, an
 ---
 
 [← Previous: Content Maintenance](Content-Maintenance.md) · [Next: Treasure Generation and Items →](Treasure-Generation-and-Items.md)
+
+See [Party, discoveries and item ownership](Party-Discovery-and-Ownership.md) for current receipt sounds, reassignment, identification, and reversal.

@@ -64,3 +64,5 @@ Integration does not copy Actors, duplicate loot, run encounters automatically o
 ---
 
 [← Previous: Understanding Time and Day Counters](Understanding-Time-and-Day-Counters.md) · [Next: Chat Examples →](Chat-Examples.md)
+
+Standalone Encounter membership and name exclusions are restored after unlinking. Use [Party, discoveries and item ownership](Party-Discovery-and-Ownership.md) for the current roster example.

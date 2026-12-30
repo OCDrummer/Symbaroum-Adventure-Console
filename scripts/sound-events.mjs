@@ -5,6 +5,11 @@ export const SOUND_GAP_MS=350;
 export const EVENTS={
  identityReveal:["Identity Reveal","Player"],
  itemReceived:["Item Received","Player"],
+ rareTreasureReceived:["Rare Treasure Received","Player"],
+ findDiscovered:["Find Discovered","GM"],
+ ruinDiscovered:["Ruin Discovered","GM"],
+ deathRequired:["Death Tests Required","GM"],
+ deathRequested:["Death Test Requested","Player"],
  encounterDiscovered:["Encounter Discovered","GM"],
  encounterStarted:["Encounter Started","GM"],
  corruptionThreshold:["Corruption Threshold Reached","Player"],
@@ -16,8 +21,8 @@ export const EVENTS={
  encounterCompleted:["Encounter Completed","GM"],
  rareTreasure:["Rare Treasure Discovered","GM"]
 };
-const sharedKeys=["identityReveal","itemReceived","rareTreasure"];
-export const supportedSoundEvents=source=>source===AC?[...sharedKeys,"encounterDiscovered","corruptionThreshold","abomination","deathSuccess","deathFailure","deathFailure2","deathFatal"]:source===EC?[...sharedKeys,"encounterStarted","encounterCompleted"]:Object.keys(EVENTS);
+const sharedKeys=["identityReveal","itemReceived","rareTreasureReceived","findDiscovered","rareTreasure"];
+export const supportedSoundEvents=source=>source===AC?[...sharedKeys,"encounterDiscovered","ruinDiscovered","deathRequired","deathRequested","corruptionThreshold","abomination","deathSuccess","deathFailure","deathFailure2","deathFatal"]:source===EC?[...sharedKeys,"encounterStarted","encounterCompleted"]:Object.keys(EVENTS);
 export const AUDIENCES=["Player","GM","All Players","None"];
 const audiencesFor=key=>key==="deathFatal"?[...AUDIENCES,"Everyone"]:AUDIENCES;
 const shared=globalThis[Symbol.for("symbaroum.soundEvents.v1")]??={registered:new Set(),seen:new Set(),playQueue:Promise.resolve(),sendQueue:Promise.resolve(),saveQueue:Promise.resolve()};
@@ -87,12 +92,12 @@ export function registerSoundEvents(source){
   game.settings.register(source,SIGNAL,{scope:"world",config:false,type:Object,default:{},onChange:receiveSignal});
  });
 }
-export function playEvent(key,{actor=null,userId=null}={}){
+export function playEvent(key,{actor=null,userId=null,gmOnly=false}={}){
  try{
   if(!EVENTS[key]||!game.user?.isGM)return Promise.resolve();
   const config=soundOption(key,settings());
   if(!config.path||config.volume<=0||config.audience==="None")return Promise.resolve();
-  const ids=recipients(config.audience,game.users,actor,userId);
+  const ids=recipients(config.audience,game.users,actor,userId).filter(id=>!gmOnly||list(game.users).find(u=>u.id===id)?.isGM);
   if(!ids.length)return Promise.resolve();
   const signal={id:foundry.utils.randomID(),path:config.path,volume:config.volume,recipients:ids};
   const task=shared.sendQueue.then(()=>game.settings.set(owner(),SIGNAL,signal));
@@ -126,3 +131,6 @@ export function bindSoundSettings(root){
   row.querySelector("[data-sound-test]").onclick=e=>{e.preventDefault();if(!game.user?.isGM)return;const v=current();if(!v.path||v.volume<=0)return;void shared.enqueue(v).catch(err=>ui.notifications.warn("Unable to play sound: "+err.message));};
  }
 }
+
+export const discoveryCue=(count,rare)=>count>0?(rare?"rareTreasure":"findDiscovered"):null;
+export const receiptCue=(rare,revealed)=>rare&&revealed?"rareTreasureReceived":"itemReceived";

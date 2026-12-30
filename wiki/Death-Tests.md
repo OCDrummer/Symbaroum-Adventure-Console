@@ -1,0 +1,31 @@
+# Death tests — GM and player walkthrough
+
+Open **Conditions → Death Tests**. A character at zero Toughness is listed. The GM chooses when to roll (including during combat rounds); day-start reminders do not roll automatically. The compact table has aligned Character, Failures (three skulls), Modifier, Roll and reset columns. Red skulls indicate recorded failures.
+
+| Character | Failures | Modifier | Roll |
+|---|---|---:|---|
+| Brackish | ☠︎ ○ ○ | +2 | GM Roll / PC Roll |
+| Test | ○ ○ ○ | 0 | GM Roll / PC Roll |
+
+- **GM Roll:** resolve the d20 now using the shown signed modifier.
+- **PC Roll:** send the authorized character's active player owner a fresh private status card and popup with skulls, current Toughness, the GM-selected modifier and Roll 1d20. If dismissed, the current card can still be used. Only the GM or an eligible matching owner can resolve it. The roll is processed by the authoritative GM.
+- Each newly prompted roll replaces prior tracked death cards for that actor. Missing/deleted old messages are harmless. The current result card updates and keeps roll history.
+- **Recovery Rolls** in GM Tools → Death Test Settings determines whether a successful death test automatically prompts the player for the separate recovery roll or leaves it for the GM. The current card has one **Roll 1d4** button. The GM or the eligible character owner can resolve it; only the current pending revision is accepted.
+- **Reset** (curved-arrow icon) clears failure count and tracked cards, not Toughness. The actor still has zero Toughness until healed. A confirmed death has a separate Reverse Death correction; inventory and history are not erased.
+
+| Natural d20 / effective result | Outcome | Cue |
+|---|---|---|
+| Natural 1 | Success; clear failures; recovery 1d4 pending | Death Test — Recovery |
+| 2–10 | Still dying; no new failure | None |
+| 11–19 (first failure) | One red skull | Death Test — First Failure |
+| 11–19 (second failure) | Two red skulls | Death Test — Second Failure |
+| Natural 20 or third failure | Death pending; only GM can confirm | Character Death on GM confirmation |
+| Roll 1d4 after recovery | Restore up to maximum Toughness; clear failures | Death Test — Recovery again |
+
+Natural 1 and 20 override the modifier. Other modified results are clamped between 2 and 19. For sheet-linked tracking the native sheet failure counter is synchronized.
+
+**Illustrative progression:** Brackish has zero Toughness. The GM prompts a PC Roll at +2; a natural 9 becomes 11 and adds a skull. On the next combat round the GM prompts another roll; previously tracked card is removed and the new card shows one skull. A natural 1 clears the failures and changes the card to Healing Pending. The authorized owner or GM rolls 1d4; a 3 restores three Toughness (unless capped). Each roll is resolved once. A failed death test that merely leaves the character dying without adding a failure is silent.
+
+**Start of a day:** if one or more roster actors are dying, the Start of Travel/Search/Downtime Day GM card names each one and includes their Death Test action. The GM-only Death Tests Required cue plays once for the expedition day. A death test requested during combat uses the optional Death Test Requested cue for its player. These reminders are independent of when the GM adjudicates the death test. End-of-day warnings do not initiate death rolls.
+
+**Live verification:** use separate GM/owner/non-owner clients to try stale cards, double-clicks, dismissed popups, healing, deleted prior messages, reset, native sheet sync and actual audio.

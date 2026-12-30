@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {EVENTS,AUDIENCES,SOUND_GAP_MS,recipients,soundOption,createPlaybackQueue,playEvent,soundSettingsHTML,localPlay} from "../scripts/sound-events.mjs";
+import {EVENTS,discoveryCue,receiptCue,supportedSoundEvents,AUDIENCES,SOUND_GAP_MS,recipients,soundOption,createPlaybackQueue,playEvent,soundSettingsHTML,localPlay} from "../scripts/sound-events.mjs";
 const users=[{id:"gm",isGM:true,active:true},{id:"p1",active:true},{id:"p2",active:true},{id:"offline",active:false}];
 const actor={testUserPermission:u=>u.id==="p1"};
-test("all twelve events, four audiences, silent defaults and clamped volume",()=>{
- assert.equal(Object.keys(EVENTS).length,12);
+test("all seventeen events, four audiences, silent defaults and clamped volume",()=>{
+ assert.equal(Object.keys(EVENTS).length,17);
  assert.deepEqual(AUDIENCES,["Player","GM","All Players","None"]);
  for(const key of Object.keys(EVENTS))assert.equal(soundOption(key).path,"");
  assert.equal(soundOption("itemReceived",{itemReceived:{volume:500}}).volume,100);
@@ -33,7 +33,7 @@ test("only configured successful GM event sends targeted world update; no empty 
  config.itemReceived.volume=50;await playEvent("itemReceived",{actor});
  assert.equal(writes.length,1);assert.equal(writes[0][0],"symbaroum-adventure-console");assert.deepEqual(writes[0][2].recipients,["p1"]);
  game.user=users[1];await playEvent("itemReceived",{actor});assert.equal(writes.length,1);
- const html=soundSettingsHTML();assert.equal((html.match(/data-sym-sound="/g)||[]).length,12);assert.match(html,/data-sound-test/);assert.match(html,/data-sound-clear/);
+ const html=soundSettingsHTML();assert.equal((html.match(/data-sym-sound="/g)||[]).length,17);assert.match(html,/data-sound-test/);assert.match(html,/data-sound-clear/);
 });
 
 test("V13 preview creates and loads a real Sound without the void-returning static helper",async()=>{
@@ -57,3 +57,7 @@ test("native load and playback failures return a useful path-specific error",asy
  await assert.rejects(localPlay(opts,{interface:{},create:()=>({loaded:false,failed:true,load:async()=>{},play(){}})}),/Unable to load missing.ogg/);
  let stopped=false;await assert.rejects(localPlay(opts,{interface:{},create:()=>({loaded:true,duration:1,playing:true,load:async()=>{},play:async()=>{throw Error("decoder");},stop:async()=>{stopped=true;}})}),/Unable to play missing.ogg: decoder/);assert.equal(stopped,true);
 });
+
+test("ordinary and rare discovery cues are exclusive, receipt cues do not leak hidden identities",()=>{assert.equal(discoveryCue(0,true),null);assert.equal(discoveryCue(3,false),'findDiscovered');assert.equal(discoveryCue(3,true),'rareTreasure');assert.equal(receiptCue(true,false),'itemReceived');assert.equal(receiptCue(true,true),'rareTreasureReceived');assert.equal(receiptCue(false,true),'itemReceived');assert.ok(supportedSoundEvents('symbaroum-adventure-console').includes('deathRequired'));assert.ok(!supportedSoundEvents('symbaroum-encounter-console').includes('deathRequired'));});
+
+test("concealed discovery cannot be sent to players even when configured for them",async()=>{let writes=[];globalThis.foundry={utils:{randomID:()=>"rare"}};const config={rareTreasure:{path:"rare.ogg",audience:"All Players",volume:50}};globalThis.game={user:users[0],users,modules:new Map([["symbaroum-adventure-console",{active:true}]]),settings:{get:()=>config,set:async(...args)=>writes.push(args)}};await playEvent("rareTreasure",{gmOnly:true});assert.equal(writes.length,0);config.rareTreasure.audience="GM";await playEvent("rareTreasure",{gmOnly:true});assert.equal(writes.length,1);assert.deepEqual(writes[0][2].recipients,["gm"]);});

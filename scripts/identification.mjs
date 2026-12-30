@@ -123,10 +123,11 @@ export function registerIdentification(recovery){
   return fromUuid(q.itemUuid);
  };
  async function prompt(item){
-  if(!isEligible(item)||item.parent.name==="Party"&&!game.user.isGM)throw Error("Transfer the Item to a character sheet before identifying it.");
+  if(!isEligible(item))throw Error("Transfer the Item to a character sheet before identifying it.");
   const actor=item.parent;
   if(game.user.isGM)return gmTransform(item);
   if(!actor.isOwner)throw Error("You must own this character.");
+  if([IDA,IDE].some(ns=>item.getFlag?.(ns,"publicIdentified"))||item.system?.isArtifact){await foundry.applications.api.DialogV2.wait({window:{title:"Item Identification"},content:"<b>"+esc(item.name)+"</b><p>This item has already been identified.</p>",buttons:[{action:"ok",label:"OK"}],rejectClose:false});return;}
   const choices=methods(actor);
   const cfg=await foundry.applications.api.DialogV2.wait({window:{title:"Attempt Identification — "+item.name},position:{width:440},content:identificationForm(actor,item),buttons:[{action:"roll",label:game.settings.get(ns(),"identificationRollMode")==="auto"?"Submit":"Roll / Request",default:true,callback:(_e,b)=>({method:b.form.elements.method.value,attribute:b.form.elements.attribute.value,modifier:b.form.elements.modifier.value})},{action:"cancel",label:"Cancel",callback:()=>null}],render:(_e,app)=>{
     const root=app.element?.querySelector?app.element:app.element?.[0],method=root.querySelector('[name="method"]'),attribute=root.querySelector('[name="attribute"]'),mod=root.querySelector('[name="modifier"]');
@@ -146,7 +147,7 @@ export function registerIdentification(recovery){
   const r=receipt(item),info=r?await recovery.findPhysical(r):null;
   if(!info?.identity){await foundry.applications.api.DialogV2.wait({window:{title:"Item Identification"},content:"<p>"+esc(item.name)+" is mundane. No hidden identity is associated.</p>",buttons:[{action:"ok",label:"OK"}],rejectClose:false});return;}
   const revealed=!info.revealed,target=binaryItemData(info.identity,revealed,item),ok=await foundry.applications.api.DialogV2.confirm({window:{title:revealed?"Reveal Identity":"Conceal Identity"},content:transformPreview(item,target,item.parent.name,previewLinks(info,item,revealed)),render:bindPreview,yes:{label:revealed?"Reveal":"Conceal"},no:{label:"Cancel"},rejectClose:false});
-  if(ok){const newItem=await recovery.transformPhysical(r,revealed);await msg({whisper:gms(),content:resultHTML(target.name,esc(item.parent.name)+(revealed?" — identity revealed.":" — identity concealed."),true)});newItem?.sheet?.render(true);}
+  if(ok){const newItem=await recovery.transformPhysical(r,revealed);if(revealed)await msg({whisper:gms(),content:resultHTML(target.name,esc(item.parent.name)+" — identity revealed.",true),flags:{[r.source]:{identityNotice:{grant:r.grant}}}});newItem?.sheet?.render(true);}
  }
  async function approvalCard(j,q,popup=true){
   const item=await locate(q);if(!item){q.status="invalid";await write(j,q);const stale=list(game.messages).find(m=>m.author?.isGM&&m.getFlag(ns(),PENDING)?.id===q.id);if(stale)await stale.update({content:resultHTML(q.name,"Item no longer in inventory; request closed."),["flags."+ns()+".-="+PENDING]:null});return;}
@@ -161,7 +162,7 @@ export function registerIdentification(recovery){
  }
  async function decide(id,approve){
   const j=await doc(),q=structuredClone(records(j)[id]);if(!q||q.status!=="pending")return;
-  const item=await locate(q);if(!isEligible(item)||!item.parent.testUserPermission(game.users.get(q.userId),"OWNER")){q.status="invalid";await write(j,q);const stale=list(game.messages).find(m=>m.author?.isGM&&m.getFlag(ns(),PENDING)?.id===id);if(stale)await stale.update({content:resultHTML(q.name,"Item removed or transferred; request closed."),["flags."+ns()+".-="+PENDING]:null});return;}
+  const item=await locate(q);if(!isEligible(item)||item.parent.uuid!==q.actorUuid||!item.parent.testUserPermission(game.users.get(q.userId),"OWNER")){q.status="invalid";await write(j,q);const stale=list(game.messages).find(m=>m.author?.isGM&&m.getFlag(ns(),PENDING)?.id===id);if(stale)await stale.update({content:resultHTML(q.name,"Item removed or transferred; request closed."),["flags."+ns()+".-="+PENDING]:null});return;}
   const info=q.receipt?await recovery.findPhysical(q.receipt):null;let finalName=item.name,copy=null;
   if(approve&&info?.identity&&!info.revealed){copy=await recovery.transformPhysical(q.receipt,true,{userId:q.userId});finalName=copy?.name??info.identity.trueItem.name;}
   q.status=approve?"approved":"declined";await write(j,q);
@@ -174,11 +175,11 @@ export function registerIdentification(recovery){
   const q=message.getFlag(ns(),REQ),user=game.users.get(userId);if(!q||!user||user.isGM||message.author?.id!==user.id)return;
   let open=null;
   await serial(async()=>{
-   const item=await fromUuid(q.itemUuid);if(!isEligible(item)||item.parent.uuid!==q.actorUuid||item.parent.name==="Party"||!item.parent.testUserPermission(user,"OWNER"))throw Error("Identification request is not from an owned character Item.");
+   const item=await fromUuid(q.itemUuid);if(!isEligible(item)||item.parent.uuid!==q.actorUuid||!item.parent.testUserPermission(user,"OWNER"))throw Error("Identification request is not from an owned character Item.");
    const actor=item.parent,m=methods(actor).find(x=>x.name===q.method);if(!m)throw Error("Identification ability unavailable.");
    if(m.cost!=="0"){const c=actor.system?.health?.corruption;corruptionConsequences({temp:Number(c?.temporary),perm:Number(c?.permanent),res:value(actor,"resolute")},0);if(Number(c.temporary)+Number(c.permanent)>=value(actor,"resolute"))throw Error("Abomination requires GM adjudication before another identification attempt.");}
    if(m.attribute){if(!ATTR.includes(q.attribute))throw Error("Invalid attribute.");normalizedModifier(q.modifier);value(actor,q.attribute);if(game.settings.get(ns(),"identificationRollMode")==="player"&&(!message.rolls?.[0]||message.rolls[0].formula!=="1d20"||!Number.isInteger(message.rolls[0].total)||message.rolls[0].total<1||message.rolls[0].total>20))throw Error("Missing or invalid attribute roll.");}
-   const j=await doc(true),k=keyFor(item),existing=records(j)[message.id];if(existing&&existing.status!=="processing"||Object.values(records(j)).some(r=>r.id!==message.id&&r.key===k&&["pending","processing"].includes(r.status)))return;
+   const j=await doc(true),k=keyFor(item),existing=records(j)[message.id];if(existing&&existing.status!=="processing"||Object.values(records(j)).some(r=>r.id!==message.id&&r.key===k&&r.actorUuid===actor.uuid&&["pending","processing"].includes(r.status)))return;
    const p=existing?structuredClone(existing):{id:message.id,key:k,itemUuid:item.uuid,receipt:receipt(item),userId:user.id,actorName:actor.name,actorUuid:actor.uuid,name:item.name,method:m.name,status:"processing"};await write(j,p);
    let passed=true,detail="GM discretion",corruption=0,roll=null;
    if(m.attribute){

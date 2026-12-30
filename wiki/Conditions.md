@@ -15,18 +15,7 @@ The corruption bar shows temporary and permanent corruption and the threshold ma
 
 ## Death Tests
 
-![Death Tests for a character at zero Toughness](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.30/assets/guide/V47_Death_Tests.png)
-
-A PC with zero Toughness is incapacitated and excluded from guide and search roles. Open Death Tests, then Roll or enter a manual d20 result for that PC.
-
-| d20 result | Effect |
-|---|---|
-| 1 | Revive with 1d4 Toughness. |
-| 2–10 | Still dying; no additional failure. |
-| 11–19 | Add one failure. Three failures require GM confirmation of death. |
-| 20 | GM confirmation of death required. |
-
-The failure count stays with that character between rolls and sessions. Reset clears the recorded Death Tests without restoring Toughness. Death Tests are not rolled automatically on an expedition day; make them at the appropriate point in combat.
+See the [current Death Tests walkthrough](Death-Tests.md) for compact skulls, GM Roll and PC Roll, the owner popup, recovery, reset, and sounds.
 
 ## Conditions and downtime
 

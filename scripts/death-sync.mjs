@@ -1,3 +1,4 @@
+import {automaticActors} from "./roster.mjs";
 import {upsertDeathCard} from "./death-cards.mjs";
 // Reconcile the native Symbaroum death-roll counter without modifying unrelated actor fields.
 const NS="symbaroum-adventure-console", KEY="symbaroumAdventureExpeditionV1";
@@ -30,14 +31,14 @@ export function registerNativeDeathSync(hasSession){
   queue=queue.catch(()=>{}).then(async()=>{
    if(await hasSession()||game.user.getFlag(NS,"symbaroumAdventureOperationV1"))return;
    const state=parse(game.user.getFlag(NS,KEY));if(!state)return;
-   const inParty=Array.isArray(state.roster)?state.roster.includes(actor.uuid):actor.hasPlayerOwner||Array.from(game.users??[]).some(u=>!u.isGM&&u.character?.id===actor.id);
+   const inParty=Array.isArray(state.roster)?state.roster.includes(actor.uuid):automaticActors(game.actors??[actor],Array.from(game.users??[]).filter(u=>!u.isGM&&u.character).map(u=>u.character.id),state.autoExclusions??[]).some(a=>a.uuid===actor.uuid);
    if(!inParty)return;
    const prefs=parse(game.user.getFlag(NS,"symbaroumAdventurePreferencesV1"))??{};
    const legacy=(state.conditions??[]).filter(c=>c.actorUuid===actor.uuid&&["Active","Recovering"].includes(c.status));
    const mode=state.health?.[actor.uuid]?.mode??((legacy.length?legacy.some(c=>c.sheetLink||c.toughnessDamage?.apply):prefs.defaultHealthMode!=="console")?"sheet":"console");
    const prior=state.deathTests?.[actor.uuid];const result=reconcileDeathRecord(state,actor,mode);
    if(result.clearNative)await actor.update({"system.nbrOfFailedDeathRoll":0},{adventureConsole:true});
-   if(result.changed){await game.user.setFlag(NS,KEY,JSON.stringify(state));if(prior?.episode){const d=state.deathTests[actor.uuid]??{...prior,recovered:true,pending:false,failures:0,revision:(prior.revision??0)+1};await upsertDeathCard(actor,d,actor.system.health.toughness.value);}}
+   if(result.changed){await game.user.setFlag(NS,KEY,JSON.stringify(state));if(prior?.episode){const d=state.deathTests[actor.uuid]??{...prior,recovered:true,healingPending:false,requestPending:false,pending:false,failures:0,revision:(prior.revision??0)+1};await upsertDeathCard(actor,d,actor.system.health.toughness.value);}}
   }).catch(e=>console.warn("Adventure Console: could not synchronize Death Test state",e));
  });
 }
