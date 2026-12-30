@@ -30,7 +30,7 @@ Disabling history asks for confirmation, then clears active and archived records
 
 ## Worked example: travel to town and recover
 
-The party has three travel days, two exploration days and four downtime days: nine completed days; expedition day 10 is next. If you have been in the current town for two days, set consecutive downtime to 2, not 4. In this example, **Adjust Day Counts** corrects the displayed counts without executing effects. **Advance Downtime Day** in the header counts as a downtime day and executes eligible effects.
+The party has three travel days, two exploration days and four downtime days: nine completed days; expedition day 10 is next. If you have been in the current town for two days, set consecutive downtime to 2, not 4. In this example, **Adjust Day Counts** corrects the displayed counts without executing effects. **Advance to Downtime Day** in the header counts as a downtime day and executes eligible effects.
 
 ![When time actually advances, eligible conditions can produce these cards. Adjusting counters alone does not rerun conditions.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/wiki-v43/Downtime_Chat.png)
 

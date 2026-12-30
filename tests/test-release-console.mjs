@@ -4,7 +4,7 @@ import * as cards from "../scripts/cards.mjs";
 import {privateRecordsFolder} from "../scripts/private-records.mjs";
 import * as deathCards from "../scripts/death-cards.mjs";
 import * as sounds from "../scripts/sound-events.mjs";
-import {recovery,revealBatchHTML,itemSettingsHTML,bindItemSettings} from "../scripts/recovery.mjs";
+import {recovery,revealBatchHTML,itemSettingsHTML,bindItemSettings,currencySettingsHTML,bindCurrencySettings} from "../scripts/recovery.mjs";
 import {decorateEncounterScaling,scalingConfig} from "../scripts/encounter-scaling.mjs";
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -127,7 +127,7 @@ const pools=Object.fromEntries(Object.entries(d.pools).map(([k,rs])=>[k,rs.map(r
 // Stubs are limited to Foundry services and the HTML template boundary.
 const instrument=source.replace(/^import[^\n]*\n/gm,"").replace('export function editAutomaticExclusion','function editAutomaticExclusion').replace('export const hasConsoleSession=','const hasConsoleSession=').replace('export async function syncIdentificationCorruption','async function syncIdentificationCorruption').replace('export async function handleV38ChatAction','async function handleV38ChatAction').replace('export async function openPartyRoster','async function openPartyRoster').replace('export async function launch(){','async function launch(){').replace('const adventureDialog=new Dialog(', 'return {conditionsHTML,conditionActions:id=>{editingCondition=id;return selectedConditionActions();},run,setToughnessDamage:(id,config)=>{const c=expedition.conditions.find(c=>c.id===id);c.toughnessDamage=parseToughnessDamage(config.mode,config.formula,config.apply,config.actorUuid);if(config.actorUuid)c.actorUuid=config.actorUuid;return saveExpedition();},archiveHistory,completeHistory,rosterSearchHTML,parseToughnessDamage,getSite:()=>structuredClone(site),ruinCard,content,readPrefs,savePrefs,persistGuide,syncAutomaticGuide,changeGuide,currentOrientation,invalidateOrientation,requiredBushcraftLabel,runRecoverable,activateSite,undoRuin,resolveCondition,reconcileDiscardedSheetSteps,queueLoss:(id,loss)=>queueConditionLoss(expedition.conditions.find(c=>c.id===id),loss),clearLoss:id=>clearConditionLoss(expedition.conditions.find(c=>c.id===id)),getExpedition:()=>structuredClone(expedition),getInterrupted:()=>structuredClone(interrupted),rosterHTML,partyActors,savePrefs,clearHistory,resultHTML,performCleanup,resetExpedition,bindResetSelection,chooseResetSections,ruinsHTML,isFindRecord};\nconst adventureDialog=new Dialog(');
 const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
-Object.assign(globalThis,roster,cards,deathCards,sounds,{dispatchSound:sounds.playEvent,recovery,revealBatchHTML,privateRecordsFolder,reconcileDeathRecord,flushDeathSync,itemSettingsHTML,bindItemSettings,identityToolsHTML:()=>"",bindIdentityTools:()=>{},bindStigmaLinks:()=>{},stigmaLink:e=>e.title,embedStigma:async()=>{},deleteStigma:async()=>{},identityCatalog:async()=>({entries:[]}),hiddenDiscovery:async()=>{throw Error("Unexpected hidden discovery")}});
+Object.assign(globalThis,roster,cards,deathCards,sounds,{dispatchSound:sounds.playEvent,recovery,revealBatchHTML,privateRecordsFolder,reconcileDeathRecord,flushDeathSync,itemSettingsHTML,bindItemSettings,currencySettingsHTML,bindCurrencySettings,identityToolsHTML:()=>"",bindIdentityTools:()=>{},bindStigmaLinks:()=>{},stigmaLink:e=>e.title,embedStigma:async()=>{},deleteStigma:async()=>{},identityCatalog:async()=>({entries:[]}),hiddenDiscovery:async()=>{throw Error("Unexpected hidden discovery")}});
 const execute=new AsyncFunction(instrument+'\nreturn launch();');
 const valdef={guide:'manual',reg:'Wild',hab:'forest',vig:'13',bush:'2',req:'0',mod:'0',orientationMode:'auto',dis:'',newCap:'8',success:'3',lootQty:'1',directQty:'1',pool:'Books'};
 const actors=[['Ari',13,10],['Boru',13,12],['Skip',15,20]].map(([name,v,ds],i)=>({name,id:'P'+i,uuid:'Actor.P'+i,hasPlayerOwner:true,system:{attributes:{vigilant:{value:v},discreet:{value:ds}}}}));
@@ -251,7 +251,7 @@ for(const [act,values,dice,expected] of [
  ['terrain',{},[['1d100',88],['1d10',2]],'Gobble Gnome'],
  ['vengeful',{},[['1d10',2]],'Gobble Gnome'],
  ['mis',{},[['1d1000',1]],'Abandoned Campsite'],
- ['habitat',{},[['1d10000',1]],'No encounter occurred'],
+ ['habitat',{},[['1d100',100]],'No encounter occurred'],
  ['scene',{},[['1d8500+1500',1501],['1d4',2]],'Suggested Scenario: 2'],
  ['ruin',{},[['1d100',6],['1d6+2',7]],'Maximum Finds: 7']
 ]){
@@ -331,7 +331,7 @@ console.log('PASS: end-of-travel-day banner covers all 16 daily-event combinatio
 // A real Wraith Owl row resolves a world actor in every console draw mode.
 const owl=first('Mountain','Wraith Owl Over the Silent Camp');
 const owlActor={name:'Wraith Owl',uuid:'Actor.WraithOwl',id:'WraithOwl'};
-for(const [act,dice] of [['scene',[['1d7800+2200',owl],['1d4',3]]],['habitat',[['1d10000',owl],['1d7800+2200',owl],['1d4',3]]],['direct',[['1d7800+2200',owl],['1d4',3]]]]){
+for(const [act,dice] of [['scene',[['1d7800+2200',owl],['1d4',3]]],['habitat',[['1d100',1],['1d7800+2200',owl],['1d4',3]]],['direct',[['1d7800+2200',owl],['1d4',3]]]]){
  t=await setup({values:{hab:'Mountain',pool:'Mountain'},guideActors:[owlActor],dice});
  await t.run(act);t.done();
  assert.ok(t.joined().includes('@UUID[Actor.WraithOwl]{Wraith Owl}'),act);
@@ -348,7 +348,7 @@ console.log('PASS: required, raw and direct World Actor links, missing actor fal
 const kotka=first('Mountain','Kotka at the Shattered Shrine');
 // The old guarantee checkbox preference must not change the new independent
 // actions. The ordinary check can still return No Encounter.
-t=await setup({values:{hab:'Mountain'},adventure:{guarantee:true},dice:[['1d10000',1]]});
+t=await setup({values:{hab:'Mountain'},adventure:{guarantee:true},dice:[['1d100',100]]});
 assert.ok(t.content.includes('data-act="habitat"')&&t.content.includes('Check for Encounter'));
 assert.ok(t.content.includes('data-act="scene"')&&t.content.includes('Generate Encounter'));
 assert.ok(!t.content.includes("Daily Event Probabilities"));assert.ok(!t.content.includes('id="probTable"'));
@@ -363,18 +363,18 @@ assert.equal(t.messages.length,1);assert.deepEqual(t.messages[0].rolls.map(r=>r.
 assert.ok(t.joined().includes('Suggested Scenario: 4'));assert.ok(t.joined().includes('data-ac-suggested-scenario="4"'));
 assert.deepEqual(headingNumbers(t.messages[0].content),[1,2,3,4]);assert.ok(t.joined().includes('A narrow path passes behind the ruins.'));
 assert.ok(t.joined().includes('One abandons a torn pack.'));assert.ok(!t.joined().includes(': paired scenario '));
-// Ordinary encounter checks retain the raw probabilities and recommend a
+// Ordinary encounter checks retain the configured occurrence probabilities and recommend a
 // scenario only when a real encounter occurs, across all eight habitats.
 for(const key of habitatKeys){
  const parts=key.split(' '),values=parts.length===2?{reg:parts[0],hab:parts[1]}:{hab:key};
  const firstScene=pools[key][0].l,select='1d'+(10001-firstScene)+'+'+(firstScene-1);
- t=await setup({values,dice:[['1d10000',firstScene],[select,firstScene],['1d4',3]]});await t.run('habitat');t.done();
+ t=await setup({values,dice:[['1d100',1],[select,firstScene],['1d4',3]]});await t.run('habitat');t.done();
  assert.equal(t.messages.length,1,key);assert.ok(t.joined().includes('Encounter Check'),key);
  assert.ok(t.joined().includes('Suggested Scenario: 3'),key);
  assert.ok(t.joined().includes('data-ac-suggested-scenario="3"'),key);
  assert.deepEqual(headingNumbers(t.messages[0].content),[1,2,3,4],key);
- assert.deepEqual(t.messages[0].rolls.map(r=>r.formula),['1d10000',select,'1d4'],key);
- t=await setup({values,dice:[['1d10000',pools[key][0].l-1]]});await t.run('habitat');t.done();
+ assert.deepEqual(t.messages[0].rolls.map(r=>r.formula),['1d100',select,'1d4'],key);
+ t=await setup({values,dice:[['1d100',100]]});await t.run('habitat');t.done();
  assert.equal(t.messages.length,1,key);assert.ok(t.joined().includes('No encounter occurred'),key);
  assert.ok(!t.joined().includes('Suggested Scenario:'),key);
 }
@@ -388,12 +388,12 @@ await t.run('scene');t.done();assert.equal(t.messages.length,3);assert.ok(!t.mes
 assert.equal(t.messages[1].rolls.length,2);assert.deepEqual(t.messages[2].rolls.map(r=>r.total),[kotka,second,2]);assert.match(t.messages[2].content,/Reroll/);
 // Raw Roll Twice: the wrapper gets no suggestion; each distinct actual card
 // gets its own optional suggestion, and the conditioned follow-up draws remain unchanged.
-t=await setup({values:{hab:'Mountain'},dice:[['1d10000',twice],['1d7800+2200',twice],['1d7800+2200',kotka],['1d4',1],['1d7800+2200',second],['1d4',3]]});
+t=await setup({values:{hab:'Mountain'},dice:[['1d100',1],['1d7800+2200',twice],['1d7800+2200',kotka],['1d4',1],['1d7800+2200',second],['1d4',3]]});
 await t.run('habitat');t.done();assert.equal(t.messages.length,3);
 assert.ok(!t.messages[0].content.includes('Suggested Scenario:'));
 assert.ok(t.messages[1].content.includes('Suggested Scenario: 1'));
 assert.ok(t.messages[2].content.includes('Suggested Scenario: 3'));
-console.log('PASS: raw/required encounter checks in every habitat preserve probabilities and attach a suggestion to each actual scene, including Roll Twice. No Encounter and Roll Twice wrappers do not receive suggestions.');
+console.log('PASS: configured/required encounter checks in every habitat preserve conditional weights and attach a suggestion to each actual scene, including Roll Twice. No Encounter and Roll Twice wrappers do not receive suggestions.');
 // Direct encounter draws retain raw odds and add only a recommendation,
 // never recursively resolving a Roll Twice, corruption or special terrain.
 for(const key of habitatKeys){
@@ -408,7 +408,7 @@ for(const region of ['Bright','Wild','Dark']){
  const key=region+' water',leech=first(key,'Drilling Leech Clusters'),min=pools[key][0].l;
  for(const act of ['habitat','scene','direct']){
   const values=act==='direct'?{pool:key,reg:region==='Bright'?'Dark':'Bright',hab:'forest'}:{reg:region,hab:'water'};
-  t=await setup({values,dice:[...(act==='habitat'?[['1d10000',leech]]:[]),['1d'+(10001-min)+'+'+(min-1),leech],['1d4',4]]});
+  t=await setup({values,dice:[...(act==='habitat'?[['1d100',1]]:[]),['1d'+(10001-min)+'+'+(min-1),leech],['1d4',4]]});
   await t.run(act);t.done();
   assert.equal(t.messages.length,1,act);
   assert.ok(t.joined().includes('Suggested Quantities: '+region+' Davokar Water'),act);
@@ -1007,7 +1007,7 @@ assert.match(source,/ac-orient-fail/);assert.match(source,/p\.fail\?'Failed'/);a
   const a=await setup({expeditionRecord:{...record,conditions:[{...weak,pendingLoss:0},other]},failChatAt,failAfterChat:true});
   await assert.rejects(a.recoverable('advanceDay'),/Injected chat failure/);
   const b=await setup({adventure:a.saved.symbaroumAdventurePreferencesV1,expeditionRecord:a.saved.symbaroumAdventureExpeditionV1,operationRecord:a.saved.symbaroumAdventureOperationV1,operationBaseRecord:a.saved.symbaroumAdventureOperationBaseV1,priorMessages:a.messages});
-  await b.recoverable('resume');b.done();assert.equal(b.expedition().day,5);assert.equal(b.expedition().conditions[0].day,3);assert.equal(b.expedition().conditions[1].day,2);assert.equal(b.messages.filter(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).length,1);
+  await b.recoverable('resume');b.done();assert.equal(b.expedition().day,5);assert.equal(b.expedition().conditions[0].day,3);assert.equal(b.expedition().conditions[1].day,2);assert.equal(b.messages.filter(m=>!m.content.includes("DOWNTIME DAY")).length,1);
  }
 }
 console.log('PASS: queued zero loss stays pending, survives relaunch, advances only on elapsed days, auto/manual modes and interrupted condition resolution.');
@@ -1082,7 +1082,7 @@ for(const interruption of ['actor','chat']){
  const re=await setup({guideActors:[a],expeditionRecord:t.saved.symbaroumAdventureExpeditionV1,operationRecord:t.saved.symbaroumAdventureOperationV1,operationBaseRecord:t.saved.symbaroumAdventureOperationBaseV1,priorMessages:t.messages});
  await re.recoverable('resume');re.done();
  assert.equal(ownedEffects(a).length,2);assert.equal(a.system.attributes.strong.total,10);assert.equal(a.writes.filter(([op])=>op==='create').length,2);
- assert.equal(re.messages.filter(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).length,1);assert.deepEqual(re.expedition().conditions.map(c=>c.day),[1,1]);
+ assert.equal(re.messages.filter(m=>!m.content.includes("DOWNTIME DAY")).length,1);assert.deepEqual(re.expedition().conditions.map(c=>c.day),[1,1]);
 }
 console.log('PASS: condition sheet opt-in, persistent new-condition default, unrelated modifiers, Strong/Cunning, stacked diseases, cleanup protection, link/unlink, recovery and uncertain Actor/chat delivery.');
 
@@ -1123,7 +1123,7 @@ console.log('PASS: interrupted condition effect reconciles to saved progress on 
  await t.recoverable('advanceDay');
  assert.equal(t.expedition().conditions[0].sheetLink,undefined);
  assert.equal(t.expedition().conditions[0].actorUuid,a.uuid);
- assert.match(t.messages.findLast(m=>!m.content.includes('DOWNTIME — EXPEDITION DAY')).content,/@UUID\[Actor\.SheetA\]\{Ari\}/);
+ assert.match(t.messages.findLast(m=>!m.content.includes('DOWNTIME DAY')).content,/@UUID\[Actor\.SheetA\]\{Ari\}/);
  t.done();
 }
 {
@@ -1137,12 +1137,12 @@ console.log('PASS: interrupted condition effect reconciles to saved progress on 
  const unique=sheetActor('Boru','BoruA');unique.img='worlds/test/boru.webp';
  const t=await setup({guideActors:[a,b,unique],expeditionRecord:{conditions:records}});
  await t.recoverable('advanceDay');t.done();
- assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).content,/@UUID\[Actor\.BoruA\]\{Boru\}/);
- assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).content,/src="icons\/svg\/mystery-man\.svg"/);
+ assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME DAY")).content,/@UUID\[Actor\.BoruA\]\{Boru\}/);
+ assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME DAY")).content,/src="icons\/svg\/mystery-man\.svg"/);
  
  
  
- assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).content,/@UUID\[Actor\.SheetB\]\{Ari\}/);
+ assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME DAY")).content,/@UUID\[Actor\.SheetB\]\{Ari\}/);
  assert.deepEqual(t.expedition().conditions.map(c=>c.actorUuid),[unique.uuid,undefined,'Actor.Deleted',b.uuid]);
  assert.equal(a.writes.length+b.writes.length+unique.writes.length,0);
 }
@@ -1187,14 +1187,14 @@ console.log('PASS: full Actor UUID labels and guidance; portrait and native link
  const conditions=[disease('strong','Strong Disease',10),disease('spite','Spite Sickness',11),disease('recover','Weak Disease',10,{score:9,status:'Recovering'}),disease('critical','Strong Disease',10,{score:1})];
  const t=await setup({expeditionRecord:{conditions},dice:[['1d20',10],['1d20',11],['1d20',12],['1d20',20]]});
  await t.recoverable('advanceDay');t.done();
- assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).content,/Unavoidable Loss: 1/);
- assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).content,/Roll 1: 10[\s\S]*?✓ Success/);
- assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).content,/Cunning Test · Target 11/);
- assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).content,/Restore 1 attribute point/);
- assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).content,/Recovered/);
+ assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME DAY")).content,/Unavoidable Loss: 1/);
+ assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME DAY")).content,/Roll 1: 10[\s\S]*?✓ Success/);
+ assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME DAY")).content,/Cunning Test · Target 11/);
+ assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME DAY")).content,/Restore 1 attribute point/);
+ assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME DAY")).content,/Recovered/);
  
- assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).content,/Calculated loss: 2 \(limited by remaining attribute\)/);
- assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).content,/GM Adjudication/);
+ assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME DAY")).content,/Calculated loss: 2 \(limited by remaining attribute\)/);
+ assert.match(t.messages.find(m=>!m.content.includes("DOWNTIME DAY")).content,/GM Adjudication/);
 }
 console.log('PASS: actual automatic dice and targets, manual zero override and reset, Strong Disease unavoidable loss, Spite Sickness Cunning tests, recovery and bounded loss at zero.');
 
@@ -1230,7 +1230,7 @@ function damageActor(name='Ari',uuid='WoundA',current=12,max=15){
  assert.equal(t.expedition().conditions[0].day,1);
  await t.setToughnessDamage('parasite',{mode:'fixed',formula:'2',apply:false});
  await t.recoverable('conditionDay','parasite');assert.equal(a.system.health.toughness.value,9);
- assert.match(t.messages.findLast(m=>!m.content.includes('DOWNTIME — EXPEDITION DAY')).content,/Console-only Toughness updated/);
+ assert.match(t.messages.findLast(m=>!m.content.includes('DOWNTIME DAY')).content,/Console-only Toughness updated/);
  await t.recoverable('conditionRecover','parasite');assert.equal(a.system.health.toughness.value,9);
  if(process.env.AC_CAPTURE)await fs.writeFile('/tmp/ac-condition-v36.html',t.messages[0].content);
 }
@@ -1257,7 +1257,7 @@ for(const failAt of ['actor','chat']){
  const t=await setup({guideActors:[a],expeditionRecord:{conditions:[c]},dice:[['1d4',3]],failChatAt:failAt==='chat'?1:null,failAfterChat:true});
  await assert.rejects(t.recoverable('advanceDay'),/Injected/);assert.equal(a.system.health.toughness.value,9);
  const re=await setup({guideActors:[a],expeditionRecord:t.saved.symbaroumAdventureExpeditionV1,operationRecord:t.saved.symbaroumAdventureOperationV1,operationBaseRecord:t.saved.symbaroumAdventureOperationBaseV1,priorMessages:t.messages});
- await re.recoverable('resume');re.done();assert.equal(a.system.health.toughness.value,9);assert.equal(a.woundWrites,1);assert.equal(re.messages.filter(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).length,1);assert.equal(re.expedition().conditions[0].day,1);
+ await re.recoverable('resume');re.done();assert.equal(a.system.health.toughness.value,9);assert.equal(a.woundWrites,1);assert.equal(re.messages.filter(m=>!m.content.includes("DOWNTIME DAY")).length,1);assert.equal(re.expedition().conditions[0].day,1);
  assert.ok(t.flagWrites.some(w=>w.key==='symbaroumAdventureOperationBaseV1'&&w.atomic));
 }
 console.log('PASS: optional fixed/rolled Toughness damage, independent sheet opt-in, no damage during recovery, zero Toughness adjudication, atomic damage receipts and exactly-once replay.');
@@ -1292,7 +1292,7 @@ console.log('PASS: optional fixed/rolled Toughness damage, independent sheet opt
  const e=t.expedition().history.findLast(x=>x.kind==='condition');assert.equal(e.kind,'condition');assert.equal(e.detail.attribute.roll,2);assert.equal(e.detail.toughness.actual,2);
  assert.equal(t.parseToughnessDamage(null,'2').mode,'fixed');assert.equal(t.parseToughnessDamage(null,'1d4+1').mode,'roll');
  const suspended=await setup({guideActors:[a],expeditionRecord:{...t.expedition(),roster:[]}});
- await suspended.recoverable('advanceDay');assert.equal(suspended.expedition().conditions[0].day,1);assert.equal(suspended.messages.filter(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).length,0);
+ await suspended.recoverable('advanceDay');assert.equal(suspended.expedition().conditions[0].day,1);assert.equal(suspended.messages.filter(m=>!m.content.includes("DOWNTIME DAY")).length,0);
 }
 console.log('PASS: v37 archive failure and retry, 501-record migration, export dedupe, combined custom effects, expression inference, history and off-roster suspension.');
 
@@ -1309,7 +1309,7 @@ console.log('PASS: v37 archive failure and retry, 501-record migration, export d
  await t.recoverable('advanceDay');assert.equal(t.expedition().dayCounts.downtime,1);assert.equal(t.expedition().dayCounts.consecutive,1);assert.equal(t.expedition().stigmas[0].healed,true);
  const b=await setup({guideActors:[a],expeditionRecord:{roster:[u],health:{[u]:{mode:'console',res:13,temp:5,perm:6,tough:9,max:14}}},dice:[['1d4',2],['1d50',1]]});
  await b.recoverable('corruptionApply',{actorUuid:u,type:'permanent',direction:'add',formula:'1',test:'none',mod:0,mode:'console'});b.done();
- assert.equal(b.messages.filter(m=>!m.content.includes("DOWNTIME — EXPEDITION DAY")).length,1);assert.match(b.joined(),/ABOMINATION THRESHOLD REACHED/);assert.equal(b.expedition().partyStatus[u],'Abomination');
+ assert.equal(b.messages.filter(m=>!m.content.includes("DOWNTIME DAY")).length,1);assert.match(b.joined(),/ABOMINATION THRESHOLD REACHED/);assert.equal(b.expedition().partyStatus[u],'Abomination');
 }
 {
  const a=damageActor('Ari','CorruptionB'),u=a.uuid;
@@ -1434,3 +1434,10 @@ console.log('PASS: v45 persisted integration day/location/roster contract and ex
  const b=await setup({guideActors:[a],expeditionRecord:t.expedition()});await b.recoverable('deathTest',{uuid:u,manual:20,mod:-20,initiate:true});assert.equal(a.system.nbrOfFailedDeathRoll,3);assert.equal(b.expedition().deathTests[u].pending,true);b.done();
 }
 console.log('PASS: Death Tests initiate at zero, apply signed modifiers, respect natural 1 and 20, and synchronize native skulls.');
+
+for(const [chance,die,trigger] of [[0,1,false],[100,100,true],[20,20,true],[20,21,false]]){
+ const a=await setup({values:{reg:"Bright",hab:"forest"},adventure:{occurrence:{"Bright forest":chance}},dice:[["1d100",die],...(trigger?[["1d7800+2200",pools["Bright forest"][0].l],["1d4",3]]:[])]});
+ await a.run("habitat");a.done();assert.equal(a.joined().includes("No encounter occurred"),!trigger);
+ assert.equal(a.expedition().day,0);
+}
+console.log("PASS: standalone chance boundaries 0, 100, exact threshold; no expedition advance.");

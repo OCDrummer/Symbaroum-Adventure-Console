@@ -37,7 +37,7 @@ with sync_playwright() as pw:
  cards=re.sub(r'^import[^\n]*\n','',(root/'scripts/cards.mjs').read_text(),flags=re.M).replace('export ','')
  page.add_script_tag(content='(()=>{'+cards+';Object.assign(window,{compactCard,cardSection,cardArtwork,decorateCardHTML,cardSettingsHTML,bindCardSettings,bindCards,secondaryResult,consolePrivateRolls,cardPreferences});})()')
  settings=next(l for l in (root/'scripts/recovery.mjs').read_text().splitlines() if l.startswith('export function itemSettingsHTML')).replace('export ','')
- page.add_script_tag(content='(()=>{const AC="symbaroum-adventure-console",EC="symbaroum-encounter-console",recovery={mode:()=>"approval",autoReveal:()=>false};'+settings+';Object.assign(window,{itemSettingsHTML,identityToolsHTML:()=>"",bindIdentityTools:()=>{},bindItemSettings:()=>{}});})()')
+ page.add_script_tag(content='(()=>{const AC="symbaroum-adventure-console",EC="symbaroum-encounter-console",recovery={mode:()=>"approval",autoReveal:()=>false};'+settings+';Object.assign(window,{itemSettingsHTML,identityToolsHTML:()=>"",bindIdentityTools:()=>{},bindItemSettings:()=>{},currencySettingsHTML:()=>"<details><summary>Award / Remove Currency</summary></details>",bindCurrencySettings:()=>{}});})()')
 
  entries=data['corruption']
  entries=entries if isinstance(entries,list) else next((v for v in entries.values() if isinstance(v,list) and v and 'id' in v[0]),[])

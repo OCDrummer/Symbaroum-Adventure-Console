@@ -38,7 +38,7 @@ Search the table name, choose fixed or dice quantity (0–100), then draw. Ruin 
 
 ### Worked example: roll directly on Books
 
-Search Tables for Books, choose Books from the table selector, type 2, then click **Draw Selected Table**. The batch identifies this as a Direct Table Draw rather than the Treasure procedure. Each numbered result is independent; it does not consume site cap or advance time.
+Choose Books from the table selector (type the first letters to jump to it), type 2, then click **Draw Selected Table**. The batch identifies this as a Direct Table Draw rather than the Treasure procedure. Each numbered result is independent; it does not consume site cap or advance time.
 
 ![Current v43 direct table draw: Books quantity 2 and two results.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/wiki-v43/Direct_Draw_Chat.png)
 

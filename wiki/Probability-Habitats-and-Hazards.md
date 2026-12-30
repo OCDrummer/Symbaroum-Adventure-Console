@@ -9,7 +9,7 @@
 
 ```mermaid
 flowchart LR
- A["Habitat table"] --> B["Check for Encounter: full range"]
+ A["Habitat table"] --> B["Check for Encounter: 1d100 vs GM chance"]
  A --> C["Generate Encounter: no-encounter interval removed"]
  B --> D["Clear check: no selection"]
  C --> E["Conditional probabilities: raw p / (1 - pNone)"]
@@ -17,22 +17,21 @@ flowchart LR
 
 ## Check for Encounter versus Generate Encounter
 
-A normal standalone check uses a separate 1d10000 occurrence roll; a number in the lower no-encounter interval ends the check. All other outcomes trigger a second roll on the native encounter selection table. The selection tables contain only real encounters and the Roll Twice follow-up. A failed stationary test always rolls the selection table; during normal full-day travel the regional daily-events tables already decide whether an encounter or enemy scene is triggered. Do not roll the occurrence gate again.
+Open **GM Tools → Encounter Settings → Encounter Occurrence Chance** to edit whole percentages. The values persist in the GM's saved world preferences. Restore Defaults deliberately restores the house-rule values.
 
-The source rules distinguish travel encounter and enemy checks and stationary attention (Symbaroum 1e GM Guide, pp. 98–99, Tables 27–28; Adventure Pack 1, Treasure Hunts in Davokar, Random Encounters). The expanded habitat occurrence percentages and conditional mixed encounter pools below are the console's house-table design; they are not claimed to be printed core percentages. Original weights remain exactly proportional.
+| Region | Forest / general | Water |
+|---|---:|---:|
+| Bright Davokar | 20% | 25% |
+| Wild Davokar | 35% | 40% |
+| Dark Davokar | 50% | 55% |
+| Mountain | 30% | — |
+| Underworld | 45% | — |
 
-For example, in Bright forest, a standalone check of 1000 is clear; a check of 5000 triggers a 1d7800+2200 selection. A stationary failure goes straight to 1d7800+2200, never rolling the occurrence die.
+**Check for Encounter** rolls 1d100. At or below the selected chance, draw one conditional habitat result. At 0% it never occurs; at 100% it always occurs. A Bright Davokar Forest check of 20 triggers the existing 1d7800+2200 selection; a roll of 21 is clear. The selection excludes the original no-encounter interval and preserves relative encounter weights. These editable defaults are optional house rules, not printed book percentages.
 
-| Habitat | No encounter chance | Occurrence check | Selection formula |
-| --- | --- | --- | --- |
-| Bright forest | 22.0% | 1d10000 | 1d7800+2200 |
-| Wild forest | 15.0% | 1d10000 | 1d8500+1500 |
-| Dark forest | 7.0% | 1d10000 | 1d9300+700 |
-| Bright water | 18.0% | 1d10000 | 1d8200+1800 |
-| Wild water | 13.0% | 1d10000 | 1d8700+1300 |
-| Dark water | 3.0% | 1d10000 | 1d9700+300 |
-| Mountain | 22.0% | 1d10000 | 1d7800+2200 |
-| Underworld | 12.0% | 1d10000 | 1d8800+1200 |
+**Generate Encounter** always selects a scene without an occurrence check. A GM can ask a PC for a separate Discreet test and use Generate Encounter if appropriate. Full-day travel, the failed Stationary Discreet test and specific procedural misfortune checks keep their existing logic; they do not use the standalone override. Standalone checks and draws do not advance time.
+
+The raw percentages in the following tables describe the original source pools, not the new standalone occurrence chance.
 
 Conditional Generate Encounter odds are obtained by dividing a raw outcome probability by (1 − no-encounter occurrence probability). In Dark forest, Strong or Mighty is 24% raw and 25.81% conditional on a required scene. The explicit Roll twice branch creates further conditional draws, so these figures describe the initial result only.
 

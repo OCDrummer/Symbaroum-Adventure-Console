@@ -11,7 +11,7 @@ Use Daily Condition Resolution when a whole day elapses outside travel or explor
 ![Daily Condition Resolution at the top of Conditions](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Daily_Conditions.png)
 
 1. Open **Conditions**. Check the current expedition day and consecutive downtime.
-2. Click **Advance Downtime Day** when the party has spent a day resting, recovering or remaining in town. The internal elapsed-day counter advances once, and eligible daily conditions, corruption and stigma expiry resolve.
+2. Click **Advance to Downtime Day** when the party has spent a day resting, recovering or remaining in town. The internal elapsed-day counter advances once, and eligible daily conditions, corruption and stigma expiry resolve.
 3. Review the compact GM chat and **[History → Expedition History](Expedition)**. If you generated a travel/search day but did not complete it, complete it using the header action first. Do not resolve a second day for the same events.
 
 Travel and exploration days use their respective tabs. Neither advancing a day nor recovering from disease automatically clears temporary corruption.
@@ -48,7 +48,7 @@ See [Diseases and Infestations](Diseases-and-Infestations), [Corruption and Stig
 
 ## Worked example: recover from a day of travel in town
 
-Assume the party is resting for two days. On day 1, click **Advance Downtime Day** once. Active conditions, recurring corruption and stigma expiry run automatically as applicable; on the second day, click once again. Do not separately advance the same time using GM Tools.
+Assume the party is resting for two days. On day 1, click **Advance to Downtime Day** once. Active conditions, recurring corruption and stigma expiry run automatically as applicable; on the second day, click once again. Do not separately advance the same time using GM Tools.
 
 ![Current v43: an elapsed day produces compact disease/attribute and Toughness resolution chat for eligible tracked records.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/wiki-v43/Downtime_Chat.png)
 

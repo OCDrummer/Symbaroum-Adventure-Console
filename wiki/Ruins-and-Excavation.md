@@ -22,7 +22,7 @@ Track a site discovered in Adventure or drawn directly, decide who searches and 
 - Remaining = maximum minus recovered finds. Each recovered result, including debris, consumes one slot.
 - A successful Vigilant test can yield no find because of the sparse check or because the site is exhausted. The summary separates those successful tests from physically recovered finds. Roll PC Tests still resolves participating tests when capacity runs out mid-day; Enter Successes uses the entered count and stops generating finds once the cap is reached.
 - Automatic stationary checks start on Day 2 only when the preference is enabled. A manual stationary test is independent and does not advance the search day. A failure can generate an encounter but does not itself use a find slot.
-- A site with zero remaining is retained. **Explore** still opens it so the GM can increase maximum finds; **Resolve Expedition Day** is disabled until finds are available.
+- A site with zero remaining is retained. **Explore** still opens it so the GM can increase maximum finds; **Resolve Travel Day** is disabled until finds are available.
 
 ## Logic Flow
 
@@ -116,7 +116,7 @@ Click **Roll PC Tests**; choose automatic/manual outcomes for each named PC or N
 
 *Stationary Discreet Test: choose the tester or manual target.*
 
-Select Automatic or choose a PC/GM target. Enable automatic checks for search day 2 onward; use **Manual Stationary Discreet Test** for an additional check without advancing the site/global day. Failure triggers a raw encounter check, not guaranteed enemies.
+Select Automatic or choose a PC/GM target. Enable automatic checks for search day 2 onward; use **Manual Stationary Discreet Test** for an additional check without advancing the site/global day. Failure triggers a guaranteed conditional encounter selection; the result need not be hostile.
 
 ![Earlier example: failed stationary test and resulting encounter.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_04_Stationary_Encounter.png)
 
@@ -129,7 +129,7 @@ Select Automatic or choose a PC/GM target. Enable automatic checks for search da
 
 ### 4. Resolve Expedition Day — complete the action
 
-Press **Resolve Expedition Day** only when ready to search. Read the opening and closing cards. Distinguish passed tests, recovered finds and remaining cap; apply the encounter narration as desired. With manual completion, resolve the pending day once you finish playing out the scene.
+Press **Resolve Travel Day** only when ready to search. Read the opening and closing cards. Distinguish passed tests, recovered finds and remaining cap; apply the encounter narration as desired. With manual completion, resolve the pending day once you finish playing out the scene.
 
 ![Current v43 search-day chat example: start, find and end summary.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/wiki-v43/Search_Day_Chat.png)
 
@@ -185,3 +185,17 @@ A ruin has 20 recovered finds out of 41, leaving 21. Enter **+1** under Adjust F
 ---
 
 [← Previous: Exploration](Exploration.md) · [Next: Worked Example Ruin Discovery →](Worked-Example-Ruin-Discovery.md)
+
+
+## Day labels and historical find totals
+
+The header gives the activity-specific day; the first body line gives the overall Expedition Day. For a ruin named **Temple in a Ravine**, these may differ:
+
+| Card | First body line | Other information |
+|---|---|---|
+| END OF SEARCH DAY — 1 | Temple in a Ravine · Expedition Day 3 | 3 successful Vigilant tests · 3 finds recovered · 4 finds left |
+| START OF SEARCH DAY — 2 | Temple in a Ravine · Expedition Day 4 | Bright Davokar · Forest · 7 PCs searching |
+| END OF TRAVEL DAY — 2 | Expedition Day 2 | Orientation; Misfortune immediately after a failure; daily events |
+| END OF DOWNTIME DAY — 1 | Expedition Day 5 | Consecutive downtime and daily effects |
+
+At the end of Search Day 1, the GM-only category totals might read **2 Curiosities**, **1 Debris**, each on its own line. Nonzero categories only (including Mystical Treasures and Artifacts). Totals record what was originally found and do not change when items are revealed, identified, claimed or distributed. The live Reveal All Items control reflects remaining unrevealed discoveries separately. Stationary failure is shown before corruption, health and condition notices; significant daily losses or recoveries are summarized at the bottom. Detailed test cards remain separate. The primary button names always show the upcoming local search, cumulative travel or cumulative downtime day.

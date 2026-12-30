@@ -39,7 +39,7 @@ A corruption sequence avoids duplicate dangers and a second Virulent Corruption 
 
 ```mermaid
 flowchart TD
- A{"Standalone Action"} -->|Check for Encounter| B["Occurrence check (1d10000)"]
+ A{"Standalone Action"} -->|Check for Encounter| B["Occurrence check (1d100 vs GM chance)"]
  B --> C{"Check clear?"}
  C -->|Yes| N["No scene; stop"]
  C -->|No| D["Present scene"]

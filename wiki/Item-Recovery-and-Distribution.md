@@ -143,3 +143,16 @@ See [Party, discoveries and item ownership](Party-Discovery-and-Ownership.md) fo
 ### Valuation conventions
 
 Variable-price source Items show paired inline rolls in the description and retain blank Cost; the awarded copy writes the result to Cost, with each where applicable. A unique unappraised artifact is explicitly labeled rather than assigned a misleading mundane price. Conditional trophy prices remain separate (good/poor). Original appraisals are GM estimates, not official prices.
+
+
+## Claim and receipt examples
+
+**Reveal Item** shares the discovery, without identifying it. **Reveal True Identity** makes the identified name, artwork, powers and appraisal visible before claiming. For example:
+
+| State | Pending / approved claim | Physical item received |
+|---|---|---|
+| Concealed | Weathered Decorative Object | Weathered Decorative Object |
+| Revealed before claim | Minor Hymnal to Prios | Minor Hymnal to Prios |
+| Concealed after a pending claim | Weathered Decorative Object | Weathered Decorative Object if approved now |
+
+The GM and requesting player see the same claim. Approval/denial removes the decision controls. One item valued at 181 is shown as **× 1 · 181 Thaler**; multiple copies with the same unit value use **181 Thaler each**. Variable-price source templates stay unchanged, and each independent acquisition receives its own valuation. Assignment and receipt sounds never disclose hidden rarity.

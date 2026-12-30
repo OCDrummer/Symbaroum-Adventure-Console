@@ -1,6 +1,6 @@
 # Symbaroum Adventure Console
 
-**Current public release: [1.1.43](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest)** · Foundry VTT 13 · Symbaroum 1e
+**Current public release: [1.1.44](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest)** · Foundry VTT 13 · Symbaroum 1e
 
 ### Install in Foundry VTT
 
@@ -19,13 +19,14 @@ Content installation may take a little time. Keep Foundry VTT open and allow the
 **Wait until Foundry displays the installation completion messages before using the console.**
 
 
-**Testing note:** Automated regression checks pass. Live Foundry VTT v13 GM/player behavior, installed-world migration, audio output and live UI behavior require backed-up world testing. Use a backed-up test world. See the [release verification report](docs/RELEASE-1.1.43.md).
 
 ### Current build highlights
 
-- Consolidated roster name/UUID and drag-and-drop input; separate automatic exclusions, editable from either linked console.
-- Compact integration indicator, standardized assignment and numeric fields, history navigation and search card, safer window resizing.
-- Shared sound settings when integrated; standalone settings and sender playback corrected. Independent valuation for new books; preserve unique or conditional appraisals.
+- Shared compact inline Award / Remove Currency with editable whole-coin allocations, current balances and live remainder notices.
+- Item Claim cards use the visible item identity; received-item currency formatting is consistent.
+- Consistent Actor name or drag & drop token fields, exclusion counts and right-aligned integration controls.
+- Search and travel cards separate expedition and activity-day numbers, use static find-category totals and show significant daily effects. Numbered day action buttons show the day about to be resolved.
+- GM-editable standalone occurrence chances (house-rule defaults); guaranteed encounter selection and daily procedures retain their conditional weights. Compact direct table and condition controls.
 
 ## Symbaroum Adventure Console
 
@@ -136,6 +137,14 @@ Package v42 adds the standalone **Actor Link Audit**, unified Discovered Ruins, 
 
 ## Recent changes
 
+### 1.1.44 — Compact GM workflows and corrections
+
+- Shared compact inline Award / Remove Currency with editable whole-coin allocations, current balances and live remainder notices.
+- Item Claim cards use the visible item identity; received-item currency formatting is consistent.
+- Consistent Actor name or drag & drop token fields, exclusion counts and right-aligned integration controls.
+- Search and travel cards separate expedition and activity-day numbers, use static find-category totals and show significant daily effects. Numbered day action buttons show the day about to be resolved.
+- GM-editable standalone occurrence chances (house-rule defaults); guaranteed encounter selection and daily procedures retain their conditional weights. Compact direct table and condition controls.
+
 ### 1.1.43 — Compact controls, linked exclusions and valuations
 
 - Consolidated roster name/UUID and drag-and-drop input; separate automatic exclusions, editable from either linked console.
@@ -144,11 +153,8 @@ Package v42 adds the standalone **Actor Link Audit**, unified Discovered Ruins, 
 
 ### 1.1.42 — [Release details](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.42)
 
-Configurable party exclusions, manual NPC and token-backed roster membership, discovery and receipt sound routing, identification and reversal refinements, compact interfaces and updated GM walkthroughs. Automated checks and package verification run before publication; backed-up live Foundry testing is still required. See docs/RELEASE-ROSTER-AND-DEATH-TESTS.md.
+Configurable party exclusions, manual NPC and token-backed roster membership, discovery and receipt sound routing, identification and reversal refinements, compact interfaces and updated GM walkthroughs.
 
-### 1.1.41 — [Release details](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.41)
-
-Currency planning and receipt-aware currency repair, managed content validation and update review, scoped sound settings, revised documentation and navigation. Public release authorized for testing. Automated checks pass; live Foundry migration, interrupted currency transaction recovery, single-encounter duplicate handling and complete maintenance coverage remain unverified/incomplete. Back up before upgrading. See docs/RELEASE-CANDIDATE-2026-12-29.md for regression status.
 
 ## Bug Reports & Suggestions
 

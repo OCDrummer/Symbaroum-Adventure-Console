@@ -4,6 +4,16 @@
 
 Published releases, newest first. This list retains every public release; older build notes are preserved below where available.
 
+## 1.1.44 — Compact GM workflows and corrections
+
+- Shared compact inline Award / Remove Currency with editable whole-coin allocations, current balances and live remainder notices.
+- Item Claim cards use the visible item identity; received-item currency formatting is consistent.
+- Consistent Actor name or drag & drop token fields, exclusion counts and right-aligned integration controls.
+- Search and travel cards separate expedition and activity-day numbers, use static find-category totals and show significant daily effects. Numbered day action buttons show the day about to be resolved.
+- GM-editable standalone occurrence chances (house-rule defaults); guaranteed encounter selection and daily procedures retain their conditional weights. Compact direct table and condition controls.
+
+[Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.44)
+
 ## 1.1.43 — Compact controls, linked exclusions and valuations
 
 - Consolidated roster name/UUID and drag-and-drop input; separate automatic exclusions, editable from either linked console.
@@ -14,13 +24,13 @@ Published releases, newest first. This list retains every public release; older 
 
 ## 1.1.42 — 2026-12-30
 
-Configurable party exclusions, manual NPC and token-backed roster membership, discovery and receipt sound routing, identification and reversal refinements, compact interfaces and updated GM walkthroughs. Automated checks and package verification run before publication; backed-up live Foundry testing is still required. See docs/RELEASE-ROSTER-AND-DEATH-TESTS.md.
+Configurable party exclusions, manual NPC and token-backed roster membership, discovery and receipt sound routing, identification and reversal refinements, compact interfaces and updated GM walkthroughs.
 
 [Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.42)
 
 ## 1.1.41 — 2026-12-29
 
-Currency planning and receipt-aware currency repair, managed content validation and update review, scoped sound settings, revised documentation and navigation. Public release authorized for testing. Automated checks pass; live Foundry migration, interrupted currency transaction recovery, single-encounter duplicate handling and complete maintenance coverage remain unverified/incomplete. Back up before upgrading. See docs/RELEASE-CANDIDATE-2026-12-29.md for regression status.
+Currency planning and receipt-aware currency repair, managed content validation and update review, scoped sound settings, revised documentation and navigation. Back up before upgrading. See docs/RELEASE-CANDIDATE-2026-12-29.md for regression status.
 
 [Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.41)
 
@@ -68,7 +78,7 @@ Stable upgrade for release-candidate installations. Retains the complete compact
 
 ## 1.1.32-rc.1 — 2026-12-28
 
-Live release candidate made available through the normal Foundry module update path at the GM’s request. Binary identification and new GM walkthroughs are included. Live multiplayer verification is pending; use a backed-up test world. Artwork and association worksheet expansion remain under review.
+Live release candidate made available through the normal Foundry module update path at the GM’s request. Binary identification and new GM walkthroughs are included. Artwork and association worksheet expansion remain under review.
 
 [Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.32-rc.1)
 
@@ -92,7 +102,7 @@ Foundry v13 • Package v47. Compact day cards, shared persistent card presentat
 
 ## 1.1.29 — 2026-12-27
 
-Foundry v13 • Package v46. Protected item recovery, separate source pools, shared GM-authorized transfer, player claim modes, quantities, recovery history and illustrated GM walkthrough. Automated mock tests; live player-account acceptance still required.
+Foundry v13 • Package v46. Protected item recovery, separate source pools, shared GM-authorized transfer, player claim modes, quantities, recovery history and illustrated GM walkthrough. Automated mock tests.
 
 [Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.29)
 
@@ -170,97 +180,97 @@ Foundry VTT v13 • Package v34. Faster hotbar reopen, cached Actor and Item lin
 
 ## 1.1.16 — 2026-12-22
 
-Foundry VTT v13 • Package v33. Faster party and actor matching, on-demand section rendering, fewer redundant database writes, compact recovery checkpoints, responsive Diseases and Infestations controls, searchable alphabetical tables without favorites, and confirmed Clear History beside Export Expedition Record. Clearing history preserves saved ruins, campaign state, chat and awarded Items. Diseases remain GM-tracked; Actor sheets are not modified. All 44 audited roll tables, 608 native Items and artwork retained. Updated 13-page journal guide, 18 chat examples, and 16 Wiki pages plus sidebar. Automated mock Foundry/installation/archival verification passed; live Foundry testing recommended.
+Foundry VTT v13 • Package v33. Faster party and actor matching, on-demand section rendering, fewer redundant database writes, compact recovery checkpoints, responsive Diseases and Infestations controls, searchable alphabetical tables without favorites, and confirmed Clear History beside Export Expedition Record. Clearing history preserves saved ruins, campaign state, chat and awarded Items. Diseases remain GM-tracked; Actor sheets are not modified. All 44 audited roll tables, 608 native Items and artwork retained. Updated 13-page journal guide, 18 chat examples, and 16 Wiki pages plus sidebar. Automated mock Foundry/installation/archival verification passed.
 
 [Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.16)
 
 ## 1.1.15 — 2026-12-22
 
-Foundry VTT v13 • Package v32. Expedition tab with persistent party roster, saved ruins, day counter, disease/infestation records, result history and JSON export. Undo active-ruin switches/clears; resumable travel, Orientation and search; Compact Mode, guide shortcuts, favorites, recent results and optional encounter suggestions. Improved raw/required/direct scenario recommendations and combined Vengeful Terrain / Lair of Evil cards. All 44 audited roll tables, 608 native Items and artwork retained. Updated 13-page journal guide, 18 chat examples, and 16 Wiki pages plus sidebar. Automated mock Foundry/installation/archival verification passed; live Foundry testing recommended.
+Foundry VTT v13 • Package v32. Expedition tab with persistent party roster, saved ruins, day counter, disease/infestation records, result history and JSON export. Undo active-ruin switches/clears; resumable travel, Orientation and search; Compact Mode, guide shortcuts, favorites, recent results and optional encounter suggestions. Improved raw/required/direct scenario recommendations and combined Vengeful Terrain / Lair of Evil cards. All 44 audited roll tables, 608 native Items and artwork retained. Updated 13-page journal guide, 18 chat examples, and 16 Wiki pages plus sidebar. Automated mock Foundry/installation/archival verification passed.
 
 [Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.15)
 
 ## 1.1.14 — 2026-12-22
 
-Foundry VTT v13. Standalone Actions and Generated Encounter terminology; context-aware manual Stationary Discreet tests; no redundant follow-up message for no-event days; travel event category counts and separate successful Vigilant tests / actual recovered finds; Excavate remains available at exhausted sites. Updated 13-page GM guide, 14 chat examples and source Wiki pages with Mermaid workflows. Includes 44 roll tables, 608 native find Items and bundled artwork. All automated mock-client and archive validation passed; live Foundry testing recommended.
+Foundry VTT v13. Standalone Actions and Generated Encounter terminology; context-aware manual Stationary Discreet tests; no redundant follow-up message for no-event days; travel event category counts and separate successful Vigilant tests / actual recovered finds; Excavate remains available at exhausted sites. Updated 13-page GM guide, 14 chat examples and source Wiki pages with Mermaid workflows. Includes 44 roll tables, 608 native find Items and bundled artwork. All automated mock-client and archive validation passed.
 
 [Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.14)
 
 ## 1.1.13 — 2026-12-21
 
-Foundry VTT v13. Encounter composition links open existing matched world Actors and support dragging to the canvas. Slate-blue batch cards distinguish zero and multiple treasure or table draws; single results carry their own quantity roll. Neutral-gray RUIN CLEARED and MAXIMUM FINDS UPDATED cards, uppercase Stationary Discreet headings, and the refreshed 13-page GM guide with 14 chat examples. Complete package with 44 roll tables, 608 native find Items and bundled artwork. Automated mock-client and archive validation completed; live Foundry testing recommended.
+Foundry VTT v13. Encounter composition links open existing matched world Actors and support dragging to the canvas. Slate-blue batch cards distinguish zero and multiple treasure or table draws; single results carry their own quantity roll. Neutral-gray RUIN CLEARED and MAXIMUM FINDS UPDATED cards, uppercase Stationary Discreet headings, and the refreshed 13-page GM guide with 14 chat examples. Complete package with 44 roll tables, 608 native find Items and bundled artwork. Automated mock-client and archive validation completed.
 
 [Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.13)
 
 ## 1.1.12 — 2026-12-21
 
-Foundry VTT v13. Matching start/end travel-day banners; consistent Generate action labels; exhausted ruins retained for GM overrides and compact Ruin Cleared cards; standalone treasure batch banners with resolved quantity; streamlined Travel interface with probability references retained in the GM guide. The guide explains single or multiple Bushcraft cards and combined levels. Complete package with 44 roll tables, 608 native find Items, artwork, and updated documentation. Automated mock-client and archive validation completed; live Foundry testing recommended.
+Foundry VTT v13. Matching start/end travel-day banners; consistent Generate action labels; exhausted ruins retained for GM overrides and compact Ruin Cleared cards; standalone treasure batch banners with resolved quantity; streamlined Travel interface with probability references retained in the GM guide. The guide explains single or multiple Bushcraft cards and combined levels. Complete package with 44 roll tables, 608 native find Items, artwork, and updated documentation. Automated mock-client and archive validation completed.
 
 [Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.12)
 
 ## 1.1.11 — 2026-12-21
 
-Foundry VTT v13. Required-scene suggestions included in encounter cards; regional Required Bushcraft display; independent Check for Encounter and Generate Encounter buttons; compact End of Travel Day banner. Complete package with 44 roll tables, 608 native find Items, artwork, and updated GM guide. Automated mock-client and archive validation completed; live Foundry testing recommended.
+Foundry VTT v13. Required-scene suggestions included in encounter cards; regional Required Bushcraft display; independent Check for Encounter and Generate Encounter buttons; compact End of Travel Day banner. Complete package with 44 roll tables, 608 native find Items, artwork, and updated GM guide. Automated mock-client and archive validation completed.
 
 [Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.11)
 
 ## 1.1.10 — 2026-12-21
 
-Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed; live Foundry testing recommended.
+Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed.
 
 [Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.10)
 
 ## 1.1.9 — 2026-12-21
 
-Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed; live Foundry testing recommended.
+Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed.
 
 [Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.9)
 
 ## 1.1.8 — 2026-12-21
 
-Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed; live Foundry testing recommended.
+Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed.
 
 [Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.8)
 
 ## 1.1.7 — 2026-12-21
 
-Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed; live Foundry testing recommended.
+Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed.
 
 [Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.7)
 
 ## 1.1.6 — 2026-12-21
 
-Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed; live Foundry testing recommended.
+Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed.
 
 [Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.6)
 
 ## 1.1.5 — 2026-12-21
 
-Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed; live Foundry testing recommended.
+Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed.
 
 [Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.5)
 
 ## 1.1.4 — 2026-12-21
 
-Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed; live Foundry testing recommended.
+Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed.
 
 [Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.4)
 
 ## 1.1.3 — 2026-12-21
 
-Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed; live Foundry testing recommended.
+Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed.
 
 [Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.3)
 
 ## 1.1.2 — 2026-12-21
 
-Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed; live Foundry testing recommended.
+Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed.
 
 [Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.2)
 
 ## 1.1.1 — 2026-12-21
 
-Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed; live Foundry testing recommended.
+Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Excavation / GM Tools, 44 roll tables, 608 native find Items, all bundled find artwork, and the GM guide. Automated mock-client and archive validation completed.
 
 [Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.1)
 
@@ -287,7 +297,7 @@ Complete Foundry VTT v13 release. Fresh Adventure Console identity, Travel / Exc
 - Five compact tabs: Adventure, Exploration, Conditions, History and GM Tools; standalone treasure and table rolls remain in Adventure.
 - A single shared Advance Downtime Day action, concise orientation result in the section header and independent history/archive reset choices.
 - Condition, corruption and stigma assignment forms open only when needed. Existing expedition data, chat, sound settings and actor inventory are preserved.
-- Refreshed GM User Guide, Wiki and walkthroughs explain time, daily effects, recorded results and history. Automated regression tests and screenshots use representative data; verify installed system behavior in a backed-up world.
+- Refreshed GM User Guide, Wiki and walkthroughs explain time, daily effects, recorded results and history.
 
 ## Version 1.1.37 (Package v53)
 

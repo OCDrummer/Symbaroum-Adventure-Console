@@ -56,8 +56,13 @@ Try a disposable world first. With GM plus two player clients, use a world NPC w
 
 ## Compact party selection example
 
-Type an Actor name or UUID in **Find and Add Character**, then choose Add (or press Enter for a unique match). Alternatively drag the Actor or a scene Token directly onto the textbox. The token resolves to its persistent Actor; duplicates are not added. The GM can still manually include an excluded Actor.
+Type an Actor name or drag & drop token in **Find and Add Character**, then choose Add (or press Enter for a unique match). Alternatively drag the Actor or a scene Token directly onto the textbox. The token resolves to its persistent Actor; duplicates are not added. The GM can still manually include an excluded Actor.
 
 Open the separate **Automatic Party Exclusions** section. Enter an exact Actor name or drop the Actor/token directly in the smaller textbox. Press + to add a typed name, or × on its own row to remove it. Example names: Party, Pack Mule, and Camp Guard. Exclusions apply only to automatic party selection. Saved party rosters are unaffected. In linked mode either console edits the same list; manual roster membership is managed in Adventure Console. On disconnect Encounter Console retains its last roster and can manage it independently.
 
 ![Automatic Party Exclusions example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.43/assets/guide/Compact_Automatic_Party_Exclusions.png)
+
+
+### Compact actor entry
+
+Both Party Roster and Automatic Party Exclusions use **Actor name or drag & drop token**. A directory Actor can also be dropped directly. Scene tokens resolve to their persistent Actor; exclusions use exact Actor names. For example, a header of **2 Excluded** with Party and Test listed underneath means only automatic selection ignores those names. An explicitly saved member remains in the roster. When integrated, either module can edit the same exclusion list.

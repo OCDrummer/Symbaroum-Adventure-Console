@@ -1,19 +1,23 @@
 # Award and Remove Currency
 
-[Home](Home.md) / Currency
+[Home](Home.md) / [GM Tools](GM-Tools.md) / Currency
 
+In **GM Tools → Item Recovery & Distribution**, expand **Award / Remove Currency**. The shared inline planner is identical in both modules; there is no recipient dropdown or opening dialog.
 
-In **GM Tools**, select **Award Currency** or **Remove Currency**. The console uses separate native currency entries for Thaler, Shilling and Orteg. It does not convert denominations or treat an estimated item's value as cash.
+1. Choose Award or Remove. Enter whole amounts in Thaler, Shilling and Orteg using the compact editable fields and −/+ buttons.
+2. Select one character, individual characters, or the whole party using the header checkbox. The character row shows their current coin balances beside their name. **Party Distribution — N Selected** updates as you select members.
+3. Select **Equal Split** or edit individual allocations or percentages. A single selected recipient has 100%. Unselected rows are disabled. The allocated and remaining totals line up beneath the denomination columns.
+4. Reconcile the highlighted remaining amount with the −/+ controls. It disappears when the amounts are fully allocated. **Review Distribution** opens the final confirmation only. No inventory changes occur until confirmation.
 
-1. Enter whole totals by denomination.
-2. Select one character, several characters, or the whole party. Choose Equal Split to distribute integer amounts, or enter amounts/percentages individually.
-3. Check the remaining amounts and review. Confirm the actual distribution. For awards, undistributed coins remain available through the recovery ledger. For removals, allocate the full amount; insufficient balances are rejected.
-4. Check the GM summary and recipients' sheets.
+| Award | Recipients | Equal split | Remainder | GM option |
+|---|---:|---:|---:|---|
+| 9 Thaler | 10 | 0 each | 9 Thaler | Allocate individual coins to selected PCs. |
+| 10 Thaler | 9 | 1 each | 1 Thaler | Click + beside any checked PC's Thaler field. |
+| 11 Thaler | 3 | 3 each | 2 Thaler | Add 1 to two PCs, or retain the remainder. |
+| 20 Thaler | 1 | 20 | 0 | Single recipient, 100%. |
 
-Example: 11 Thaler divided equally between three PCs awards 3 each and leaves 2 in the recovery ledger. Allocate the remaining coins manually if appropriate. Do not repeat an award simply because a player has not opened their sheet; inspect the recovery card and balances first.
+For Awards, unallocated money can remain in the recovery ledger. For Removals, allocate the full amount; insufficient balances are rejected and checked again before applying changes. No automatic denomination conversion; appraisals do not create cash. Existing currency entries are reused; missing entries are created when needed. Inspect the GM summary and recipient sheets before repeating any operation.
 
-Currency entries are checked during setup, repair and use. Back up before repairing a world containing custom currency items. Only the exact managed currency names are reconciled.
-
----
+![Inline currency distribution example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.44/assets/guide/Compact_Inline_Currency.png)
 
 [← Previous: GM Tools](GM-Tools.md) · [Next: Content Maintenance →](Content-Maintenance.md)

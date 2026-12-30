@@ -41,7 +41,7 @@ A day starts with the next expedition-day number. For example, after eight compl
 
 ## 4. Worked Example — Advance a Day While the Encounter is Suspended
 
-Suspend an extended encounter on Day 9 and close its window. In Adventure Console, complete **Advance Downtime Day**. Adventure Console records one completed day and resolves its configured daily effects. When you reopen Encounter Console, its current expedition day is 10; eligible suspended-day events and deadlines have caught up. Resume the encounter without losing objectives, notes or the current phase.
+Suspend an extended encounter on Day 9 and close its window. In Adventure Console, complete **Advance to Downtime Day**. Adventure Console records one completed day and resolves its configured daily effects. When you reopen Encounter Console, its current expedition day is 10; eligible suspended-day events and deadlines have caught up. Resume the encounter without losing objectives, notes or the current phase.
 
 A completed travel or exploration day has the same elapsed-day effect. If manual day completion is enabled in Adventure Console, the day does not count until you complete it. Rolling a standalone table, generating a find, using End of Scene, switching phases, or advancing local encounter minutes does not advance the expedition day.
 
@@ -69,4 +69,4 @@ Standalone Encounter membership and name exclusions are restored after unlinking
 
 ## Header and connection example
 
-The link icon beside the expedition day shows Integrated or Standalone (hover for the explanation); click it to reach Integration controls. The Encounter Console Advance Day button is present only in standalone mode. Adventure Console's Advance Downtime Day remains available regardless of integration. Connection status and party roster status are separate. Roster comparison uses membership and statuses rather than row ordering. A missing/inactive companion has no integration controls. If the companion is available, **Open Encounter Console** is an independent launcher even when integration is unchecked.
+The link icon on the right of the expedition header shows Integrated or Standalone (hover for the explanation); click it to reach Integration controls. The Encounter Console Advance Day button is present only in standalone mode. Adventure Console's Advance to Downtime Day remains available regardless of integration. Connection status and party roster status are separate. Roster comparison uses membership and statuses rather than row ordering. A missing/inactive companion has no integration controls. If the companion is available, **Open Encounter Console** is an independent launcher even when integration is unchecked.

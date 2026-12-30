@@ -25,6 +25,7 @@ jobs:
           python tools/import-association-worksheet.py 'docs/Symbaroum Adventure Item Identity Associations.xlsx' --check
           python tools/materialize-identity-art.py
           python tools/rebalance-habitats.py
+          python tools/audit-next-catalog.py
           node tools/format-value-data.mjs
           python -m playwright install --with-deps chromium
           python tools/capture-identification.py
@@ -33,6 +34,7 @@ jobs:
           python tools/capture-card-catalog.py
           python tools/capture-v51.py
           python tools/capture-new-release.py
+          python tools/capture-inline-currency.py
           python tools/prepare-v51.py
       - name: Verify module
         run: |
@@ -58,7 +60,7 @@ jobs:
           version=$(node -p 'require("./module.json").version')
           tag="v$version"
           title="Symbaroum Adventure Console $version"
-          notes="Compact party entry and synchronized exclusions, connection indicator, UI and sound fixes, item appraisal audit and refreshed documentation. See docs/RELEASE-1.1.43.md for verification and live-world testing limitations."
+          notes="Compact daily cards, standalone occurrence preferences, inline currency and corrected claim identity."
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" dist/* --draft --target "$(git rev-parse HEAD)" --title "$title" --notes "$notes"
           elif [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true ]; then

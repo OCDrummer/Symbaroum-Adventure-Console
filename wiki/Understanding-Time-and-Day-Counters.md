@@ -16,7 +16,7 @@ The console separates the current expedition day from counters that describe wha
 | Travel Days | Cumulative completed travel days | Resolve Travel Day or Daily Events Only, at completion |
 | Exploration Days | Cumulative completed ruin search days, across all ruins | Resolve Search Day, at completion |
 | Ruin Search Day | Search sequence for the active ruin only | Starts at 1 for each ruin; resumes when revisiting that ruin |
-| Cumulative Downtime Days | Total completed downtime days throughout the expedition | Advance Downtime Day |
+| Cumulative Downtime Days | Total completed downtime days throughout the expedition | Advance to Downtime Day |
 | Consecutive Downtime Days | Uninterrupted current downtime streak | Increases on downtime; resets to zero on completed travel or exploration |
 | Condition Day | Number of actual resolutions of that particular condition | Daily resolution or explicit Apply Now; not the expedition day |
 | Elapsed expedition days | Internal monotonic clock used for duration and recovery | Increases only on actual day completion; adjusting/resetting display counts does not rewind it |
@@ -88,11 +88,11 @@ Travel, search and downtime start and end cards use contrasting colors and disti
 
 - Travel to another place: **Adventure → Resolve Travel Day**.
 - Search a ruin: **Exploration → Resolve Search Day**.
-- Spend a day resting, negotiating, waiting or working without travel/search: **Advance Downtime Day** in the header.
+- Spend a day resting, negotiating, waiting or working without travel/search: **Advance to Downtime Day** in the header.
 
 All three complete exactly one expedition day and resolve enabled daily condition effects. A downtime day is not an automatic extra day or healing action. If manual completion is enabled, complete the pending travel or search day once in the header; do not advance downtime as well.
 
-![Shared day counter and Advance Downtime Day action](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.40/assets/guide/Compact_Time_Header.png)
+![Shared day counter and Advance to Downtime Day action](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.40/assets/guide/Compact_Time_Header.png)
 
 ---
 
@@ -114,3 +114,17 @@ A **search day** describes excavation at one specific ruin. A completed search d
 | 8 | Search A; 1 ordinary find, 11 left | 3 | 4 | 1 | 3 | 1 | 9 |
 
 Discovering a ruin doesn't spend its first search day. Day 2 triggers the ordinary discovery sound once; day 3 triggers the rare sound instead; day 6 is silent; day 8 triggers the ordinary sound once. At day start, dying characters are listed separately, with a GM reminder cue. Daily effects resolve once when the day completes. Manually adding/subtracting finds or editing the displayed counters is a correction, not an additional search day.
+
+
+## Day labels and historical find totals
+
+The header gives the activity-specific day; the first body line gives the overall Expedition Day. For a ruin named **Temple in a Ravine**, these may differ:
+
+| Card | First body line | Other information |
+|---|---|---|
+| END OF SEARCH DAY — 1 | Temple in a Ravine · Expedition Day 3 | 3 successful Vigilant tests · 3 finds recovered · 4 finds left |
+| START OF SEARCH DAY — 2 | Temple in a Ravine · Expedition Day 4 | Bright Davokar · Forest · 7 PCs searching |
+| END OF TRAVEL DAY — 2 | Expedition Day 2 | Orientation; Misfortune immediately after a failure; daily events |
+| END OF DOWNTIME DAY — 1 | Expedition Day 5 | Consecutive downtime and daily effects |
+
+At the end of Search Day 1, the GM-only category totals might read **2 Curiosities**, **1 Debris**, each on its own line. Nonzero categories only (including Mystical Treasures and Artifacts). Totals record what was originally found and do not change when items are revealed, identified, claimed or distributed. The live Reveal All Items control reflects remaining unrevealed discoveries separately. Stationary failure is shown before corruption, health and condition notices; significant daily losses or recoveries are summarized at the bottom. Detailed test cards remain separate. The primary button names always show the upcoming local search, cumulative travel or cumulative downtime day.
