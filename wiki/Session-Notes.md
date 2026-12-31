@@ -4,7 +4,7 @@
 
 Open **History → Session Notes**. The section sits above the mechanical history and is collapsed until opened. The right side shows the current journal's entry count; the question mark opens this guide.
 
-![Expanded Session Notes — sample GM-only notes rendered from the console](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Session_Notes.png)
+![Expanded Session Notes — sample GM-only notes rendered from the console](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.47/assets/guide/Compact_Session_Notes.png)
 
 1. Select **+ Add Note** and type one or more lines. Save Note records the current expedition day, real-world creation date and exact time.
 2. Notes are newest first. Hover over the date for the creation time and last-edited timestamp. The pencil edits the existing note without changing its original date or expedition day.
@@ -13,7 +13,7 @@ Open **History → Session Notes**. The section sits above the mechanical histor
 
 | Example | Meaning |
 |---|---|
-| Expedition Day 13 · Dec 30, 2026 | In-game day when the note was created; real-world calendar date |
+| Expedition Day 13 · Dec 30, 2026 · 8:15 PM | In-game day when the note was created; real-world calendar date |
 | The party suspects a hidden chamber. | First line of a note |
 | Ask the keeper about it next session. | The same note's second line |
 

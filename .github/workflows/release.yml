@@ -64,7 +64,7 @@ jobs:
           version=$(node -p 'require("./module.json").version')
           tag="v$version"
           title="Symbaroum Adventure Console $version"
-          notes="Unified console design, shared expedition time, timestamped Session Notes and active-encounter navigation."
+          notes="Compact workflows and stigma management. Corruption Management counts all tracked rules, regardless of scheduling. Updated manuals, wiki and walkthroughs."
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" dist/* --draft --target "$(git rev-parse HEAD)" --title "$title" --notes "$notes"
           elif [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true ]; then

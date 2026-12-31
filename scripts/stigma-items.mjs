@@ -40,7 +40,7 @@ export function bindStigmaLinks(root){
  }
 }
 export function registerStigmaItems(handle){
- Hooks.on("renderChatMessageHTML",(_m,html)=>{const root=html?.[0]??html;bindStigmaLinks(root);if(!game.user.isGM)return;for(const el of root.querySelectorAll?.("[data-ac-condition-type]")??[]){el.addEventListener("dragstart",e=>{e.stopPropagation();e.dataTransfer?.setData("text/plain",JSON.stringify({type:"Item",symbaroumCondition:el.dataset.acConditionType}));});}});
+ Hooks.on("renderChatMessageHTML",(_m,html)=>{const root=html?.[0]??html;bindStigmaLinks(root);if(!game.user.isGM){for(const el of root?.querySelectorAll?.("[data-ac-stigma-status],[data-ac-stigma-reveal],[data-ac-stigma-assign]")??[])el.remove();return;}if(!_m.author?.isGM)return;for(const el of root?.querySelectorAll?.('[data-ac-stigma-reveal],[data-ac-stigma-assign]')??[]){el.onclick=e=>{e.preventDefault();e.stopPropagation();Promise.resolve(handle(el.dataset.acStigmaReveal?{stigmaReveal:el.dataset.acStigmaReveal}:{stigmaAssign:el.dataset.acStigmaAssign})).catch(err=>ui.notifications.warn(err.message));};}for(const el of root.querySelectorAll?.("[data-ac-condition-type]")??[]){el.addEventListener("dragstart",e=>{e.stopPropagation();e.dataTransfer?.setData("text/plain",JSON.stringify({type:"Item",symbaroumCondition:el.dataset.acConditionType}));});}});
  Hooks.on("dropActorSheetData",(actor,_sheet,data)=>{
   if(!game.user.isGM||data?.type!=="Item")return;
   const master=collection(game.items).find(x=>x.uuid===data.uuid),id=flag(master,"stigmaTemplate"),condition=flag(master,"conditionTemplate")??data.symbaroumCondition;

@@ -19,6 +19,7 @@ with sync_playwright() as p:
  page=b.new_page(viewport={'width':640,'height':470},timezone_id='America/Los_Angeles')
  page.set_content('<style>'+css+base+'</style><main class="'+('sym-adventure-console ac' if ac else 'sec-root')+'">'+html+'</main>')
  assert page.locator('.sym-note').count()==3
+ assert __import__('re').search(r'\d{1,2}:\d{2}', page.locator('.sym-note-head span').first.inner_text())
  assert page.locator('.sym-note-text').first.inner_text().count('\n')==1
  assert page.locator('.sym-note-head span').first.get_attribute('title').startswith('Created:')
  assert page.locator('main').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')

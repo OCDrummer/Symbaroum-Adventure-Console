@@ -60,7 +60,7 @@ Type an Actor name or drag & drop token in **Find and Add Character**, then choo
 
 Open the separate **Automatic Party Exclusions** section. Enter an exact Actor name or drop the Actor/token directly in the smaller textbox. Press + to add a typed name, or × on its own row to remove it. Example names: Party, Pack Mule, and Camp Guard. Exclusions apply only to automatic party selection. Saved party rosters are unaffected. In linked mode either console edits the same list; manual roster membership is managed in Adventure Console. On disconnect Encounter Console retains its last roster and can manage it independently.
 
-![Automatic Party Exclusions example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Automatic_Party_Exclusions.png)
+![Automatic Party Exclusions example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.47/assets/guide/Compact_Automatic_Party_Exclusions.png)
 
 
 ### Compact actor entry

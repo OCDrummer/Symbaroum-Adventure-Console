@@ -102,7 +102,7 @@ Choose **Reveal to Player** to notify the affected player privately and show the
 Clearing **Automatically Resolve Daily Conditions** is not a cure and does not make conditions permanent. It only pauses automatic progression. Existing effects remain active. Select the condition and use **Apply Now** when you want to advance it manually, or use **Mark Recovered** when the condition actually ends.
 
 
-![Grouped conditions for a PC and the shared condition editor.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Conditions.png)
+![Grouped conditions for a PC and the shared condition editor.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.47/assets/guide/Compact_Conditions.png)
 
 *Grouped conditions for a PC and the shared condition editor.*
 

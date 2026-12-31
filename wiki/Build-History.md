@@ -4,6 +4,13 @@
 
 Published releases, newest first. This list retains every public release; older build notes are preserved below where available.
 
+## 1.1.47 — Compact workflows and stigma management
+
+- Consistent compact Expedition Context, currency table alignment, and Session Notes with creation date and time.
+- GM or PC death-test initiation from positive Toughness uses an explicit compact GM confirmation before setting Toughness to zero. PC requests require an active eligible owner.
+- Stigmas reveal on assignment by default (saved preferences are retained); the GM can keep them hidden, then reveal with the eye control. Revealed assignments create a native Stigma: Name item. Direct removal, compact controls and aligned journal icons.
+- Corruption Management counts all tracked rules, regardless of scheduling. Updated manuals, wiki and walkthroughs.
+
 ## 1.1.46 — Unified interface and shared timekeeping
 
 - Shared compact visual standard, right-aligned counts, installed-version indicator, contextual help and per-user window persistence.

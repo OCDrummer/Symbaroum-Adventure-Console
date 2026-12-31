@@ -145,3 +145,4 @@ Natural 1 and 20 override the modifier. Other modified results are clamped betwe
 
 **Live verification:** use separate GM/owner/non-owner clients to try stale cards, double-clicks, dismissed popups, healing, deleted prior messages, reset, native sheet sync and actual audio.
 
+To initiate a death test for a character who is not already at zero Toughness, add the character and select GM Roll or PC Roll. Confirm the compact GM prompt before Toughness is changed. See [Death Tests](Death-Tests.md).

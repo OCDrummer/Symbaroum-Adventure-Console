@@ -159,3 +159,8 @@ The header gives the activity-specific day; the first body line gives the overal
 | END OF DOWNTIME DAY — 1 | Expedition Day 5 | Consecutive downtime and daily effects |
 
 At the end of Site Search Day 1, the GM-only category totals might read **2 Curiosities**, **1 Debris**, each on its own line. Nonzero categories only (including Mystical Treasures and Artifacts). Totals record what was originally found and do not change when items are revealed, identified, claimed or distributed. The live Reveal All Items control reflects remaining unrevealed discoveries separately. Stationary failure is shown before corruption, health and condition notices; significant daily losses or recoveries are summarized at the bottom. Detailed test cards remain separate. The primary button names always show the upcoming local search, cumulative travel or cumulative downtime day.
+
+## Death test and stigma cards
+When Toughness is positive, initiating either death-test roll first opens a compact GM-only confirmation. The player receives the normal roll card only after the GM has confirmed zero Toughness. See [Death Tests](Death-Tests.md).
+
+A suggested stigma has an Assign icon. A normal revealed assignment sends the acquired card to the character's owners and GM; a deliberately hidden assignment sends only the GM card with the eye control. See [Corruption and Stigmas](Corruption-and-Stigmas.md) for the full card sequence.

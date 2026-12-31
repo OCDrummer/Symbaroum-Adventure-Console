@@ -111,6 +111,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
    return openRecoveryJournal(r,item,options);
  }
  function records(doc,source){return doc.getFlag(source,"recoveries")||{};}
+ function recoveryActivity(r,text,key){if(r.source!==EC||!r.batchScope)return;const activity=r.activity??=[];if(key&&activity.some(x=>x.key===key))return;activity.push({text,key:key??null,day:adapter(r.source).activityDay?.()??null,at:Date.now()});}
  async function save(doc,r){await doc.update({["flags."+r.source+".recoveries."+r.id]:r});}
  async function lookup(source,id){if(!/^[A-Za-z0-9]+$/.test(id))throw Error("Invalid recovery.");const doc=await store(source),r=records(doc,source)[id];if(!r)throw Error("Recovery not found.");return {doc,r:structuredClone(r)};}
  const pendingTransfer=g=>g.status==="pending"||!!g.moveIntent||!!g.undoIntent;
@@ -232,7 +233,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
    // A persistent intent and receipt avoid duplicate creation on retry after a failed update.
    if(r.currency){
      const entry=await changeCurrency(actor,r.currency,g.quantity,g.id);
-     g.itemId=entry.id;g.status="assigned";
+     g.itemId=entry.id;g.status="assigned";recoveryActivity(r,actor.name+" Received "+g.quantity+" "+r.currency,"grant:"+g.id);
      if(g.requestId&&r.requests[g.requestId])r.requests[g.requestId].status="approved";
      await save(doc,r);await refresh(doc,r);await refreshClaims(r);await notifyReceipt(doc,r,g,actor,entry,g.id,{sound});return;
    }
@@ -247,7 +248,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
      copies=await actor.createEmbeddedDocuments("Item",[data],{renderSheet:false});
      if(!copies?.length)throw Error("Item not created. Retry the pending transfer.");
    }
-   g.itemId=copies[0].id;g.fingerprint=fingerprint(copies[0]);g.status="assigned";if(g.requestId&&r.requests[g.requestId]&&!r.grants.some(x=>x.requestId===g.requestId&&x.status==="pending"))r.requests[g.requestId].status="approved";
+   g.itemId=copies[0].id;g.fingerprint=fingerprint(copies[0]);g.status="assigned";recoveryActivity(r,actor.name+" Received "+copies[0].name+" × "+g.quantity,"grant:"+g.id);if(g.requestId&&r.requests[g.requestId]&&!r.grants.some(x=>x.requestId===g.requestId&&x.status==="pending"))r.requests[g.requestId].status="approved";
    if(available(r)===0){for(const [rid,q] of Object.entries(r.requests))if(q.status==="pending"&&rid!==g.requestId){q.status="denied";const card=list(game.messages).find(m=>m.getFlag(r.source,"recoveryApproval")?.request===rid);if(card)await card.update({content:claimHTML(claimName(r,q),q.actorName,q.quantity,"denied"),["flags."+r.source+".-=recoveryApproval"]:null});}}
    await save(doc,r);await refresh(doc,r);await refreshClaims(r);await notifyReceipt(doc,r,g,actor,copies[0],g.id,{sound});
  }
@@ -387,7 +388,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
        if(next.length===old.length)continue;
        await location.item.update(identityUpdate(t.identity,next,location.item,old));
        g.disclosed=next;g.actorUuid=location.actor.uuid;g.actorName=location.actor.name;g.itemId=location.item.id;
-       const p=projection(t.identity,next);
+       const p=projection(t.identity,next);recoveryActivity(t,"Item Identified — "+p.name+" · "+location.actor.name);
        const recipients=list(game.users).filter(u=>u.isGM||location.actor.testUserPermission(u,"OWNER")).map(u=>u.id);
        await save(doc,t);
        await ChatMessage.create({whisper:recipients,content:'<div style="border:1px solid #675477;padding:6px"><b>Item Identified — '+esc(p.name)+'</b><p>'+esc(location.actor.name)+'</p>'+p.description+'</div>'});
@@ -444,7 +445,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
    const [created]=await actor.createEmbeddedDocuments("Item",[data],{renderSheet:false});
    if(!created)throw Error("Replacement not created; original retained.");
    try{await actor.deleteEmbeddedDocuments("Item",[item.id]);}catch(e){await actor.deleteEmbeddedDocuments("Item",[created.id]);throw e;}
-   g.itemId=created.id;g.fingerprint=fingerprint(created);g.actorUuid=actor.uuid;g.actorName=actor.name;g.disclosed=revealed?[...DISCLOSURES]:[];
+   g.itemId=created.id;g.fingerprint=fingerprint(created);g.actorUuid=actor.uuid;g.actorName=actor.name;g.disclosed=revealed?[...DISCLOSURES]:[];recoveryActivity(r,(revealed?"Identity Revealed — ":"Identity Concealed — ")+created.name+" · "+actor.name);
    if(!revealed&&r.quantity===g.quantity)r.disclosed=[];await save(doc,r);if(revealed)void playEvent("identityReveal",{source:r.source,actor,userId});else await concealMessages(r,g,actor,created);if(r.messageId&&game.messages.get(r.messageId))await refresh(doc,r);await refreshClaims(r);return created;
  });}
  async function migrateIdentities(){
@@ -583,8 +584,8 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
  if(available(r)<1)return;const revealing=r.disclosed?.length!==DISCLOSURES.length,target=binaryItemData(r.identity,revealing),current=binaryItemData(r.identity,!revealing);
   const yes=await foundry.applications.api.DialogV2.confirm({window:{title:revealing?"Reveal Identity":"Conceal Identity"},content:'<div style="display:flex;align-items:center;gap:8px;text-align:center"><b style="flex:1">'+esc(current.name)+'</b><i class="fa-solid fa-arrow-right"></i><b style="flex:1">'+esc(target.name)+'</b></div>',rejectClose:false});if(!yes)return;
   await serial(async()=>{const {doc,r}=await lookup(source,id);if(available(r)<1||((r.disclosed?.length===DISCLOSURES.length)===revealing))return;
-   if(available(r)>1){r.quantity--;await save(doc,r);await refresh(doc,r);const one={...r,id:foundry.utils.randomID(),key:foundry.utils.randomID(),quantity:1,grants:[],requests:{},messageId:null,disclosed:revealing?[...DISCLOSURES]:[]};await save(doc,one);if(revealing)void playEvent("identityReveal",{source:r.source});await refresh(doc,one);return;}
-   r.disclosed=revealing?[...DISCLOSURES]:[];r.resolvedValue=null;await save(doc,r);if(revealing)void playEvent("identityReveal",{source:r.source});await refresh(doc,r);await refreshClaims(r);
+   if(available(r)>1){r.quantity--;await save(doc,r);await refresh(doc,r);const one={...r,id:foundry.utils.randomID(),key:foundry.utils.randomID(),quantity:1,grants:[],requests:{},activity:[],messageId:null,disclosed:revealing?[...DISCLOSURES]:[]};recoveryActivity(one,(revealing?"Identity Revealed — ":"Identity Concealed — ")+target.name);await save(doc,one);if(revealing)void playEvent("identityReveal",{source:r.source});await refresh(doc,one);return;}
+   r.disclosed=revealing?[...DISCLOSURES]:[];recoveryActivity(r,(revealing?"Identity Revealed — ":"Identity Concealed — ")+target.name);r.resolvedValue=null;await save(doc,r);if(revealing)void playEvent("identityReveal",{source:r.source});await refresh(doc,r);await refreshClaims(r);
   });
  }
  function bind(message,html){

@@ -8,7 +8,7 @@
 ## What these sections do
 Use Expedition Day to review and correct time counts without conflating travel, exploration and downtime; use Expedition History for the single audit trail of events and effect changes. This is where the GM returns to chat or journal cards instead of maintaining duplicate recent-results sections.
 ## 1. View or reset day counts
-![Expedition counters and reset controls](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Expedition_Time.png)
+![Expedition counters and reset controls](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.47/assets/guide/Compact_Expedition_Time.png)
 
 1. Open **GM Tools → Expedition Time Management**. Travel days, search days, cumulative downtime and consecutive downtime have separate counts.
 2. Complete travel in Adventure, search in Exploration and downtime using the header action. The consecutive downtime counter resets when travel or exploration completes. Cumulative downtime remains until explicitly changed/reset.
@@ -17,7 +17,7 @@ Use Expedition Day to review and correct time counts without conflating travel, 
 If manual completion is enabled, complete the pending day using the header action before starting another. Do not resolve conditions twice for the same day.
 
 ## 2. Find and review history
-![History with source, actor and event filters](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_History.png)
+![History with source, actor and event filters](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.47/assets/guide/Compact_History.png)
 
 1. Open **History → Expedition History**. Filter by text, event type, source or PC, and page through results. Include archives to search older entries.
 2. Inspect source labels: manual draws, travel, exploration, daily resolution, one-time/on-assignment effects, and manual adjustments. Known PC associations include the portrait and character name; unassigned group results are not attributed to a random PC.

@@ -4,7 +4,7 @@
 
 The GM-only **Pending Actions** section is above the tabs, below Region and Habitat / Expedition Context. Expand it to see **Awaiting GM** and **Awaiting Players**. Each group and category remembers its collapsed state on this client. The amber header indicates outstanding actions; a neutral header shows 0 Pending when nothing needs attention.
 
-![Example of the expanded Pending Actions section, rendered from the console interface](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Pending_Actions.png)
+![Example of the expanded Pending Actions section, rendered from the console interface](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.47/assets/guide/Compact_Pending_Actions.png)
 
 | Awaiting GM — 3 | Controls |
 |---|---|

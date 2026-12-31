@@ -23,7 +23,7 @@ The console separates the current expedition day from counters that describe wha
 
 The compact header shows cumulative travel, search and downtime counts. Their sum is the completed expedition days; the current day is one greater. Open **GM Tools → Expedition Time Management** to see the full labels and both downtime counters.
 
-![Expedition Time Management shows the separate counters.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Expedition_Time.png)
+![Expedition Time Management shows the separate counters.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.47/assets/guide/Compact_Expedition_Time.png)
 
 ## A continuous ten-day expedition
 
@@ -49,7 +49,7 @@ Imagine the party travelling from Thistle Hold, searching the Broken Watchtower 
 3. An opening card identifies Expedition Day 4 and Site Search Day 2. The closing card reports successes, finds recovered, remaining capacity and Next Expedition Day 5.
 4. After completion the top header says Expedition Day 5. The Day 4 chat is correct: it records the day you just played.
 
-![Example search bookends identify both the shared expedition day and site-local search day.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/identity/day-boundaries.png)
+![Example search bookends identify both the shared expedition day and site-local search day.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.47/assets/guide/identity/day-boundaries.png)
 
 ### How conditions fit into this story
 
@@ -92,7 +92,7 @@ Travel, search and downtime start and end cards use contrasting colors and disti
 
 All three complete exactly one expedition day and resolve enabled daily condition effects. A downtime day is not an automatic extra day or healing action. If manual completion is enabled, complete the pending travel or search day once in the header; do not advance downtime as well.
 
-![Shared day counter and Advance to Downtime Day action](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Time_Header.png)
+![Shared day counter and Advance to Downtime Day action](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.47/assets/guide/Compact_Time_Header.png)
 
 ---
 

@@ -4,7 +4,7 @@
 
 Both consoles use the same compact section style, bold tabs, standard help controls and right-aligned section counts or status. Ordinary counts are neutral; synchronized/validated states are green; outstanding work is amber. Unavailable operations are visibly disabled; hover for an explanation. Each console remembers its own last tab, collapsible sections and window geometry per user on the current client. Move or resize the window to save its position; on a smaller screen the saved size and position are clamped to the usable viewport.
 
-![Current compact header and GM Tools — browser-rendered example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Unified_Header.png)
+![Current compact header and GM Tools — browser-rendered example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.47/assets/guide/Compact_Unified_Header.png)
 
 ## The three day counters
 
@@ -23,6 +23,8 @@ Both linked consoles display the same counts. Either **Advance to Downtime Day N
 
 When linked and an encounter is Active, the Adventure Console displays a single clickable title directly below Pending Actions. The right side shows Phase N of M; hover to read the current phase name. Select the title to open the Encounter Console's Active Encounter tab. It disappears when suspended, completed, abandoned or disconnected.
 
-![Active encounter and identical cumulative counts — sample data](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Active_Encounter.png)
+![Active encounter and identical cumulative counts — sample data](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.47/assets/guide/Compact_Active_Encounter.png)
 
 See [Pending Actions](Pending-Actions.md), [Session Notes](Session-Notes.md) and [GM Tools](GM-Tools.md).
+
+Both consoles use the compact **Expedition Context** section: Region and Habitat selectors are editable in Adventure Console and locked to the synchronized values in linked Encounter Console. The collapsed header shows the context and party count; the expanded section contains the selectors. Session Notes show expedition day, real-world date and local creation time.

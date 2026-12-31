@@ -68,9 +68,9 @@ A configuration edit/pause/removal is logged, if enabled, and does not necessari
 
 Under **Active Stigmas**, select the character and a catalog mark in the form. Set Temporary duration (one day by default) or Permanent. Use Override Default Recovery to customise the duration or manual-only permanent recovery. Save. The separate manual assignment card carries the mark, portrait/art, and description.
 
-![Current v43 Stigma Acquired card from a deliberate manual assignment.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/wiki-v43/Stigma_Assign_Chat.png)
+![Historical example: Stigma Acquired card from a deliberate manual assignment.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/wiki-v43/Stigma_Assign_Chat.png)
 
-*Current v43 Stigma Acquired card from a deliberate manual assignment.*
+*Historical example: Stigma Acquired card from a deliberate manual assignment.*
 
 
 Click the selected stigma row to use **Heal** once the GM has determined that it has recovered. This removes the active mark, **not** corruption points. **Delete** corrects a mistaken assignment; it is distinct from healing and may appear only in the log.
@@ -101,7 +101,7 @@ Temporary recovery is processed after one elapsed expedition day by default, not
 
 *Permanent stigma recovery shows before and after corruption and the threshold.*
 
-**Editing:** Click a stigma row to load its settings. Save Changes and Cancel Edit sit side by side; Heal and Delete operate only on the selected stigma. No top Assign Stigma button is needed. The dice icon changes the preview without applying the record. PC portraits open sheets and stigma artwork opens journals.
+**Editing:** Click a stigma row to load its settings. Save Changes and Cancel Edit sit side by side; Heal and Delete operate only on the selected stigma. Use the compact + Assign Stigma button to start a new assignment. The dice icon changes the preview without applying the record. PC portraits open sheets and stigma artwork opens journals.
 ![Selected stigma editor with its shared actions](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Stigma_Editing.png)
 
 *Selected stigma editor with its shared actions.*
@@ -129,19 +129,19 @@ The Stigmas folder contains native Symbaroum Trait Items with **No Levels** chec
 
 1. Open **Conditions → Corruption Management** and select Fenya. Choose Temporary, Add, a formula such as 1d4, and Track — Starting Next Day. The optional Resolute test determines whether the change applies. Save the recurring rule.
 2. Complete an expedition day. If the addition crosses Fenya’s corruption threshold, the prominent GM warning shows the old and new values, the threshold, and the consequences. Fenya’s player receives a private threshold notification, without the hidden stigma name.
-3. In approval mode, click Assign This Stigma or Choose Another. The Adventure Console comes to the foreground, opens Conditions and scrolls to Active Stigmas. Review the prefilled character and proposed stigma; choose another with the searchable Stigma field or dice button.
-4. Choose Temporary or Permanent. Temporary marks recover after one elapsed expedition day by default. Enable Override Recovery to set a different number of days with the counter. Permanent marks recover when permanent corruption falls below the threshold unless manual recovery is selected. Set Reveal to Player if the mark should be disclosed immediately.
-5. Click Assign Stigma. A hidden stigma stays in the GM’s console until revealed; the player receives a generic acquired notice. Choosing Reveal to Player adds the native **Stigma: [Name]** item to the linked character where applicable. The separate journal icon opens the detailed reference.
-6. The active list groups stigmas by character. Select a row to edit the existing record; Heal records recovery and Delete corrects a mistaken assignment. When a mark ends, the player is notified privately as well as the GM. The native assigned stigma is removed without affecting unrelated items.
+3. In approval mode, click the Assign This Stigma (person-plus) icon or Choose Another. The Adventure Console comes to the foreground, opens Conditions and scrolls to Active Stigmas. Review the prefilled character and proposed stigma; choose another with the searchable Stigma field or dice button.
+4. Choose Temporary or Permanent. Temporary marks recover after one elapsed expedition day by default. Enable Override Recovery to set a different number of days with the counter. Permanent marks recover when permanent corruption falls below the threshold unless manual recovery is selected. Reveal to Player is enabled by default on new settings; uncheck it only when discovery should occur later. Existing GM preferences are preserved.
+5. Click Assign Stigma. A revealed stigma immediately creates the native **Stigma: [Name]** item on the character and sends the acquired card to the GM and the character’s owners. A hidden stigma stays GM-only with no native item or acquired notification to the player; click the eye icon in its private card to reveal and create the item later. The separate journal icon opens the detailed reference.
+6. The active list groups stigmas by character. Select a row to edit the existing record; Heal records recovery and Delete corrects a mistaken assignment. The trash icon on an expanded stigma row also removes it after confirmation. When a mark ends, the player is notified privately as well as the GM. The native assigned stigma is removed without affecting unrelated items.
 7. In Corruption Management, subtracting more than the tracked temporary or permanent amount stops at zero; nothing spills into the other corruption type. For example subtracting 1d4 with a result of 4 from 2 temporary corruption leaves temporary corruption 0 and permanent corruption unchanged. A recurring subtraction remains scheduled.
 
 
-![Grouped active stigmas, searchable selection and duration controls.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Stigmas.png)
+![Grouped active stigmas, searchable selection and duration controls.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.47/assets/guide/Compact_Stigmas.png)
 
 *Grouped active stigmas, searchable selection and duration controls.*
 
 
-![GM settings for stigma collection, assignment and transformation.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Corruption_Settings.png)
+![GM settings for stigma collection, assignment and transformation.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.47/assets/guide/Compact_Corruption_Settings.png)
 
 *GM settings for stigma collection, assignment and transformation.*
 
@@ -158,3 +158,14 @@ The Stigmas folder contains native Symbaroum Trait Items with **No Levels** chec
 | Apply Immediately and Track Daily | Apply now, then once per subsequent completed expedition day. |
 
 Use the on-screen test and amount/dice fields; no automatic duplicate application on assignment.
+
+## Stigma card sequence
+| Step | GM | Player |
+|---|---|---|
+| Suggested stigma | Private suggestion with person-plus Assign icon and option to choose another | No stigma identity shown |
+| Assign with Reveal to Player checked | Acquired card; character item created | Acquired card and native **Stigma: [Name]** |
+| Assign with Reveal to Player unchecked | Private Acquired card with crossed-eye reveal control | No acquired card or item |
+| Later click eye | Reveal recorded; eye updates | Revealed card and native item |
+| Remove | Confirm with trash icon; associated item removed | Revealed item removed, unrelated items preserved |
+
+Corruption Management displays the total number of **Tracked** rules. This includes rules scheduled to start on a subsequent day, as well as daily recurring rules. A once-only application is not a tracked rule.

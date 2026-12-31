@@ -2,7 +2,7 @@
 .sym-adventure-console.ac,.sec-root{font-family:inherit;line-height:1.25;color:#302f28}
 .sec-root{gap:4px;font-size:13px}
 .symbaroum-encounter-console .window-content{padding:6px;background:linear-gradient(120deg,#e4e1d6d9,#deddd1dd),url("../../../ui/parchment.jpg");color:#302f28}
-.sec-root h2{font-size:18px;font-weight:800;line-height:1.2;min-width:0;flex:1}
+.sec-root h2{font-size:18px;font-weight:800;line-height:1.2;min-width:0;flex:none}.sec-root>.line:first-child>h2{flex:1 1 auto}
 .sym-adventure-console.ac .ac-header,.sec-root>.line:first-child{gap:5px;flex-wrap:wrap}
 .sym-adventure-console.ac .ac-tabs,.sec-root nav{gap:5px;margin-bottom:3px}
 .sym-adventure-console.ac .ac-tabs button,.sec-root nav button{font-size:12px!important;font-weight:700;flex:1 1 0;min-width:0;min-height:27px;height:auto;white-space:normal}
@@ -32,3 +32,34 @@
 .sym-note-text{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}
 
 .sec-root details[data-section]>summary .sec-help,.sym-adventure-console.ac .ac-section>summary .ac-help{margin-left:auto!important}.sec-root details[data-section]>summary:has(.sym-section-status,.context-summary) .sec-help,.sym-adventure-console.ac .ac-section>summary:has(.ac-summary) .ac-help{margin-left:1px!important}
+
+/* Shared compact layout refinements */
+.sym-adventure-console.ac details.ac-section,.sec-root details[data-section],.pa-root,.sym-session-notes{margin:2px 0!important;flex:none;box-sizing:border-box}
+.sym-adventure-console.ac .ac-section>summary,.sec-root details[data-section]>summary,.pa-root>summary,.sym-session-notes>summary{box-sizing:border-box!important;min-height:28px!important;padding:3px 6px!important;line-height:20px!important;font-size:12px!important;gap:5px!important;align-items:center!important}
+.sec-root details[data-section="current-phase"]>summary{background:#31583e!important;color:#fff!important}
+.sec-root details[data-section="current-phase"]>summary .sec-help{color:#302f28}
+.sec-root .sym-context-fields,.sym-adventure-console.ac [data-section="location"] .ac-body>.ac-grid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+.sym-context-fields select{width:100%;min-width:0}.sym-context-fields select:disabled{opacity:.65}
+.sym-currency-header{display:inline-flex;align-items:center;vertical-align:middle;gap:3px;line-height:1.15}
+.sym-currency-header input{margin:0!important;flex:none;vertical-align:middle}
+[data-currency-panel] th{vertical-align:middle!important}
+[data-currency-panel] th img{vertical-align:middle}
+[data-currency-panel] .sym-currency-review{display:flex;justify-content:center;margin:4px 0}
+[data-currency-panel] .sym-currency-review button{width:auto!important;min-width:150px;background:#31583e!important;color:white!important;font-weight:700}
+.sec-root .sec-encounter-master{flex:none}
+.sec-encounter-master>summary>span:first-child{min-width:0;flex:1}
+.sec-encounter-master>summary .sym-section-status{white-space:nowrap}
+.sec-encounter-master>summary .section-controls{margin-left:0;flex:none}
+.sec-encounter-master>summary .section-controls button{width:24px;min-width:24px;min-height:21px;padding:0}
+.sec-root .sym-tracker{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.sym-tracker b{min-width:80px}.sym-tracker button{min-width:22px}
+.sym-tracker-status{font-weight:600;font-size:11px}
+.sec-activity-log{max-height:270px;overflow:auto}
+.sec-activity-row{display:flex;gap:6px;font-size:11px;line-height:1.3;padding:1px 0}
+.sec-activity-row time{flex:0 0 100px;color:#64675d}
+.sym-adventure-console.ac .ac-stigma-checks{display:flex!important;align-items:flex-end;justify-content:flex-start;gap:8px;flex-wrap:wrap;padding-bottom:4px}
+.sym-adventure-console.ac .ac-stigma-checks label{display:inline-flex!important;align-items:center;gap:4px;white-space:nowrap}
+.sym-adventure-console.ac #stigmaEditor .ac-editor-actions{margin-top:4px}
+.sym-adventure-console.ac .ac-inline-journal{display:inline-flex!important;align-items:center;justify-content:center;width:16px!important;min-width:16px!important;height:16px!important;min-height:16px!important;padding:0!important;margin:0 2px!important;vertical-align:middle;background:transparent!important;border:0!important;box-shadow:none!important}
+.sym-adventure-console.ac .ac-stigma-row .ac-stigma-duration{margin-left:auto}
+.sym-adventure-console.ac .ac-stigma-row .ac-icon{flex:none}

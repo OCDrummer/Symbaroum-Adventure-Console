@@ -131,7 +131,7 @@ Select Automatic or choose a PC/GM target. Enable automatic checks for search da
 
 Press **Resolve Travel Day** only when ready to search. Read the opening and closing cards. Distinguish passed tests, recovered finds and remaining cap; apply the encounter narration as desired. With manual completion, resolve the pending day once you finish playing out the scene.
 
-![Earlier search-day chat example (current bookend labels are shown in the updated time guide): start, find and end summary.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/identity/day-boundaries.png)
+![Earlier search-day chat example (current bookend labels are shown in the updated time guide): start, find and end summary.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.47/assets/guide/identity/day-boundaries.png)
 
 *Earlier search-day chat example (current bookend labels are shown in the updated time guide): start, find and end summary.*
 
@@ -165,17 +165,17 @@ The search-party method selections can be configured before a ruin is selected. 
 A ruin has 20 recovered finds out of 41, leaving 21. Enter **+1** under Adjust Finds. The preview reads **New: 22/42 left**. Apply to make one additional find available. To correct an overestimate, enter **−2**, review the preview and confirm the reduction. The maximum cannot fall below recovered finds; items already recovered remain in inventories and history.
 
 
-![Adjust Finds changes maximum and remaining finds together.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Ruins.png)
+![Adjust Finds changes maximum and remaining finds together.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.47/assets/guide/Compact_Ruins.png)
 
 *Adjust Finds changes maximum and remaining finds together.*
 
 
-![Choose participating PCs and search method; enable Sparse with Treasure where applicable.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Search_Party.png)
+![Choose participating PCs and search method; enable Sparse with Treasure where applicable.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.47/assets/guide/Compact_Search_Party.png)
 
 *Choose participating PCs and search method; enable Sparse with Treasure where applicable.*
 
 
-![Select the stationary tester and enable automatic tests in this section.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Stationary.png)
+![Select the stationary tester and enable automatic tests in this section.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.47/assets/guide/Compact_Stationary.png)
 
 *Select the stationary tester and enable automatic tests in this section.*
 

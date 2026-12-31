@@ -26,3 +26,5 @@ See [Diseases and Infestations](Diseases-and-Infestations), [Party Health and Do
 ---
 
 [← Previous: Worked Example Search Day Two](Worked-Example-Search-Day-Two.md) · [Next: Party Health and Downtime →](Party-Health-and-Downtime.md)
+
+For the compact GM confirmation before initiating a death test, see [Death Tests](Death-Tests.md). The **Tracked** counter in Corruption Management covers all tracked schedules. Stigma assignment normally reveals the associated native item immediately; the GM may explicitly keep it hidden for later revelation. See [Corruption and Stigmas](Corruption-and-Stigmas.md).

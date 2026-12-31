@@ -1,6 +1,6 @@
 # Symbaroum Adventure Console
 
-**Current public release: [1.1.46](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest)** · Foundry VTT 13 · Symbaroum 1e
+**Current public release: [1.1.47](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest)** · Foundry VTT 13 · Symbaroum 1e
 
 ### Install in Foundry VTT
 
@@ -22,11 +22,11 @@ Content installation may take a little time. Keep Foundry VTT open and allow the
 
 ### Current build highlights
 
-- Unified compact visual styling, right-aligned section counts and installed version, contextual help, persistent tabs, sections and window geometry.
-- Both consoles display synchronized cumulative Travel, Search and Downtime Days when linked; either downtime button delegates to the existing Adventure Console day-resolution procedure.
-- Timestamped, multiline GM-only Session Notes in History, shared when integrated and archived on expedition reset.
-- Click the active encounter title in Adventure Console to open its current phase. Pending Actions and existing safeguards remain in place.
-- [Unified interface and time walkthrough](wiki/Unified-Interface-and-Time.md) · [Session Notes](wiki/Session-Notes.md)
+- Consistent compact Expedition Context, currency table alignment, and Session Notes with creation date and time.
+- GM or PC death-test initiation from positive Toughness uses an explicit compact GM confirmation before setting Toughness to zero. PC requests require an active eligible owner.
+- Stigmas reveal on assignment by default (saved preferences are retained); the GM can keep them hidden, then reveal with the eye control. Revealed assignments create a native Stigma: Name item. Direct removal, compact controls and aligned journal icons.
+- Corruption Management counts all tracked rules, regardless of scheduling. Updated manuals, wiki and walkthroughs.
+
 
 ## Symbaroum Adventure Console
 
@@ -137,6 +137,13 @@ Package v42 adds the standalone **Actor Link Audit**, unified Discovered Ruins, 
 
 ## Recent changes
 
+### 1.1.47 — Compact workflows and stigma management
+
+- Consistent compact Expedition Context, currency table alignment, and Session Notes with creation date and time.
+- GM or PC death-test initiation from positive Toughness uses an explicit compact GM confirmation before setting Toughness to zero. PC requests require an active eligible owner.
+- Stigmas reveal on assignment by default (saved preferences are retained); the GM can keep them hidden, then reveal with the eye control. Revealed assignments create a native Stigma: Name item. Direct removal, compact controls and aligned journal icons.
+- Corruption Management counts all tracked rules, regardless of scheduling. Updated manuals, wiki and walkthroughs.
+
 ### 1.1.46 — Unified Interface and Time
 
 - Shared interface, integrated downtime resolution, cumulative Search Days, persistent windows, timestamped Session Notes, active encounter link and updated guides.
@@ -146,14 +153,6 @@ Package v42 adds the standalone **Actor Link Audit**, unified Discovered Ruins, 
 - Shared GM-only action queue, compact collapsible groups, integrated/standalone counts, private reminders and day-advance protection.
 - Persistent item claims, identification approvals and optional deferred rolls; death-test actions and direct User Manual access.
 - [Pending Actions walkthrough](wiki/Pending-Actions.md).
-
-### 1.1.44 — Compact GM workflows and corrections
-
-- Shared compact inline Award / Remove Currency with editable whole-coin allocations, current balances and live remainder notices.
-- Item Claim cards use the visible item identity; received-item currency formatting is consistent.
-- Consistent Actor name or drag & drop token fields, exclusion counts and right-aligned integration controls.
-- Search and travel cards separate expedition and activity-day numbers, use static find-category totals and show significant daily effects. Numbered day action buttons show the day about to be resolved.
-- GM-editable standalone occurrence chances (house-rule defaults); guaranteed encounter selection and daily procedures retain their conditional weights. Compact direct table and condition controls.
 
 ## Bug Reports & Suggestions
 
