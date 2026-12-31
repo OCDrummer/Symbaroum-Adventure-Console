@@ -12,6 +12,7 @@ with sync_playwright() as pw:
  page=b.new_page(viewport={'width':680,'height':720},device_scale_factor=1.5)
  with tempfile.TemporaryDirectory() as tmp:
   f=Path(tmp)/'cards.html';f.write_text('<style>'+css+'</style><main></main>');page.goto(f.as_uri())
+  page.add_script_tag(content='(()=>{'+js('pending-actions.mjs')+';Object.assign(window,{registerPendingProvider,privateJournal,pendingPrimary:primary});})()')
   page.add_script_tag(content=js('cards.mjs'))
   page.add_script_tag(content='(()=>{const esc=escapeHTML;'+js('identification.mjs')+';window.identificationCard=identificationCard;})()')
   page.add_script_tag(content='(()=>{'+js('recovery.mjs')+';window.recoveryHTML=recoveryHTML;window.claimHTML=claimHTML;window.recovery=recovery;})()')

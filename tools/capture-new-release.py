@@ -17,7 +17,8 @@ with sync_playwright() as p:
  page.add_script_tag(content='(()=>{'+js('sound-events.mjs')+';window.soundSettingsHTML=soundSettingsHTML;})()')
  page.evaluate('document.querySelector("#main").innerHTML="<h2>Sound Settings</h2>"+soundSettingsHTML("symbaroum-adventure-console")')
  page.locator('#main').screenshot(path=str(out/('Compact_Sound_Settings.png' if adv else 'v117-sound-settings.png')))
- assert page.locator('[data-sym-sound]').count()==15
+ assert page.locator('[data-sym-sound]').count()==16
+ page.add_script_tag(content='(()=>{'+js('pending-actions.mjs')+';Object.assign(window,{registerPendingProvider,privateJournal,pendingPrimary:primary});})()')
  page.add_script_tag(content=js('cards.mjs'))
  page.add_script_tag(content='(()=>{'+js('recovery.mjs').replace('{validQty,privateDoc};','')+';window.recovery=recovery;window.revealBatchHTML=revealBatchHTML;})()')
  page.set_viewport_size({'width':360,'height':850})
