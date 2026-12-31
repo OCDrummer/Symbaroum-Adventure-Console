@@ -69,7 +69,10 @@ Standalone Encounter membership and name exclusions are restored after unlinking
 
 ## Header and connection example
 
-The link icon on the right of the expedition header shows Integrated or Standalone (hover for the explanation); click it to reach Integration controls. The Encounter Console Advance Day button is present only in standalone mode. Adventure Console's Advance to Downtime Day remains available regardless of integration. Connection status and party roster status are separate. Roster comparison uses membership and statuses rather than row ordering. A missing/inactive companion has no integration controls. If the companion is available, **Open Encounter Console** is an independent launcher even when integration is unchecked.
+The link icon on the right of the expedition header shows Integrated or Standalone (hover for the explanation); click it to reach Integration controls. Both headers show Advance to Downtime Day N. While linked, either button invokes the Adventure Console procedure; the Encounter Console does not maintain a second clock. Both controls are unavailable during resolution. Connection status and party roster status are separate. Roster comparison uses membership and statuses rather than row ordering. A missing/inactive companion has no integration controls. If the companion is available, **Open Encounter Console** is an independent launcher even when integration is unchecked.
 
 
 See [Pending Actions](Pending-Actions.md) for outstanding requests, contextual controls, private reminders and day-advance protection.
+
+
+See [Unified Console Interface and Time](Unified-Interface-and-Time.md) for synchronized controls, current counters and interface conventions; [Session Notes](Session-Notes.md) for timestamped GM notes.

@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 data=json.loads((root/'data/catalog.json').read_text()) if (root/'data/catalog.json').exists() else {'pools':{},'cards':{},'corruption':json.loads((root/'data/corruption.json').read_text())}
 pools={k:[{**r,'html':data['cards'][r['cardId']]['html'],'img':data['cards'][r['cardId']].get('img')} for r in v] for k,v in data['pools'].items()}
-js=re.sub(r'^import[^\n]*\n','',(root/'scripts/console.mjs').read_text(),flags=re.M).replace('export function editAutomaticExclusion','function editAutomaticExclusion').replace('export async function syncIdentificationCorruption','async function syncIdentificationCorruption').replace('export async function handleV38ChatAction','async function handleV38ChatAction').replace('export const hasConsoleSession','const hasConsoleSession').replace('export async function openPartyRoster','async function openPartyRoster').replace('export async function launch','async function launch')
+js=re.sub(r'^import[^\n]*\n','',(root/'scripts/console.mjs').read_text(),flags=re.M).replace('export ','').replace('export function editAutomaticExclusion','function editAutomaticExclusion').replace('export async function syncIdentificationCorruption','async function syncIdentificationCorruption').replace('export async function handleV38ChatAction','async function handleV38ChatAction').replace('export const hasConsoleSession','const hasConsoleSession').replace('export async function openPartyRoster','async function openPartyRoster').replace('export async function launch','async function launch')
 with sync_playwright() as pw:
  browser=pw.chromium.launch(args=['--no-sandbox'],executable_path=__import__('os').environ.get('CHROMIUM_PATH'))
  page=browser.new_page(viewport={'width':850,'height':1500},device_scale_factor=1)
@@ -52,6 +52,10 @@ with sync_playwright() as pw:
  page.evaluate('window.revealBatchHTML=()=>"";window.dispatchSound=window.playEvent;window.Hooks??={on(){},off(){}}')
  pending=re.sub(r'^import[^\n]*\n','',(root/'scripts/pending-actions.mjs').read_text(),flags=re.M).replace('export ','')
  page.add_script_tag(content='(()=>{'+pending+';Object.assign(window,{pendingMount,bindPendingActions,guardDay,refreshPending,expandPending});})()')
+ for module,names in [('unified-ui.mjs','UI_AC,UI_EC,dayBusy,withDayLock,dayTicketValid,rememberWindow,readUI,writeUI,activeEncounterHTML,installedVersion,unavailableReason'),('session-notes.mjs','notesMount,bindSessionNotes,archiveSessionNotes,refreshSessionNotes')]:
+  helper=re.sub(r'^import[^\n]*\n','',(root/'scripts'/module).read_text(),flags=re.M).replace('export ','')
+  page.add_script_tag(content='(()=>{'+helper+';Object.assign(window,{'+names+'});})()')
+ page.add_style_tag(content=(root/'styles/unified-console.css').read_text())
  page.add_script_tag(content=js+'\nwindow.launchConsole=launch;')
  page.evaluate('launchConsole()')
  page.wait_for_selector('.ac')
@@ -68,6 +72,16 @@ with sync_playwright() as pw:
   el.screenshot(path=str(out/('Compact_'+name+'.png')))
 
  page.locator('.window-app').first.evaluate("e=>e.style.width='600px'")
+ page.evaluate("""()=>{game.modules.get('symbaroum-adventure-console').version='1.1.46';game.modules.set('symbaroum-encounter-console',{active:true,api:{integrationStatus:()=>'Integrated',getActiveEncounter:()=>({title:'The Bells Without Tongues',phase:2,total:5,phaseName:'The Breath of Stone'})}});}""")
+ tab('GM Tools')
+ # capture header and status rows in actual console with integration mock enabled
+ page.locator('.ac').screenshot(path=str(out/'Compact_Unified_Header.png'))
+ assert page.locator('#activeEncounterIndicator').is_visible()
+ page.locator('#activeEncounterIndicator').screenshot(path=str(out/'Compact_Active_Encounter.png'))
+ snap('expedition','Expedition_Time')
+ page.evaluate("""()=>{game.modules.delete('symbaroum-encounter-console');}""")
+ tab('Adventure')
+
  snap('orientation','Orientation')
  assert page.locator('#expeditionDayTop').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'), 'Expedition day label clipped'
  assert page.locator('#expeditionDayTop').bounding_box()['height'] < 36, 'Expedition day wrapped'

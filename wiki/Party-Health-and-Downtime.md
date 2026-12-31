@@ -14,7 +14,7 @@ Use Daily Condition Resolution when a whole day elapses outside travel or explor
 2. Click **Advance to Downtime Day** when the party has spent a day resting, recovering or remaining in town. The internal elapsed-day counter advances once, and eligible daily conditions, corruption and stigma expiry resolve.
 3. Review the compact GM chat and **[History → Expedition History](Expedition)**. If you generated a travel/search day but did not complete it, complete it using the header action first. Do not resolve a second day for the same events.
 
-Travel and exploration days use their respective tabs. Neither advancing a day nor recovering from disease automatically clears temporary corruption.
+Travel and search days use their respective tabs. Neither advancing a day nor recovering from disease automatically clears temporary corruption.
 
 ## 2. Select and manage a PC
 ![Compact dashboard with side-by-side Toughness and Corruption, mixed tracking modes and a selected PC](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Party_Health.png)

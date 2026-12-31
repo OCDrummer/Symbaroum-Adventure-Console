@@ -8,16 +8,16 @@
 ## What these sections do
 Use Expedition Day to review and correct time counts without conflating travel, exploration and downtime; use Expedition History for the single audit trail of events and effect changes. This is where the GM returns to chat or journal cards instead of maintaining duplicate recent-results sections.
 ## 1. View or reset day counts
-![Expedition counters and reset controls](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Expedition_Day.png)
+![Expedition counters and reset controls](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Expedition_Time.png)
 
-1. Open **GM Tools → Expedition Time Management**. Travel days, exploration days, cumulative downtime and consecutive downtime have separate counts.
+1. Open **GM Tools → Expedition Time Management**. Travel days, search days, cumulative downtime and consecutive downtime have separate counts.
 2. Complete travel in Adventure, search in Exploration and downtime using the header action. The consecutive downtime counter resets when travel or exploration completes. Cumulative downtime remains until explicitly changed/reset.
 3. Edit display counts without resolving conditions or rewinding internal elapsed time. Example: 3 travel + 2 exploration + 4 downtime = 9 completed days; the next day is 10. Set counts to zero for a new expedition; use selective Reset Expedition for broader clearing.
 
 If manual completion is enabled, complete the pending day using the header action before starting another. Do not resolve conditions twice for the same day.
 
 ## 2. Find and review history
-![History with source, actor and event filters](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.40/assets/guide/Compact_History.png)
+![History with source, actor and event filters](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_History.png)
 
 1. Open **History → Expedition History**. Filter by text, event type, source or PC, and page through results. Include archives to search older entries.
 2. Inspect source labels: manual draws, travel, exploration, daily resolution, one-time/on-assignment effects, and manual adjustments. Known PC associations include the portrait and character name; unassigned group results are not attributed to a random PC.
@@ -30,7 +30,7 @@ Disabling history asks for confirmation, then clears active and archived records
 
 ## Worked example: travel to town and recover
 
-The party has three travel days, two exploration days and four downtime days: nine completed days; expedition day 10 is next. If you have been in the current town for two days, set consecutive downtime to 2, not 4. In this example, **Adjust Day Counts** corrects the displayed counts without executing effects. **Advance to Downtime Day** in the header counts as a downtime day and executes eligible effects.
+The party has three travel days, two search days and four downtime days: nine completed days; expedition day 10 is next. If you have been in the current town for two days, set consecutive downtime to 2, not 4. In this example, **Adjust Day Counts** corrects the displayed counts without executing effects. **Advance to Downtime Day** in the header counts as a downtime day and executes eligible effects.
 
 ![When time actually advances, eligible conditions can produce these cards. Adjusting counters alone does not rerun conditions.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/wiki-v43/Downtime_Chat.png)
 
@@ -66,3 +66,6 @@ See [Encounter Console Integration](Encounter-Console-Integration) for how saved
 ## History tab
 
 Open **History** to find previous travel, search, downtime and condition records. Filter by event, character or source; include archived records when needed. Export the expedition record before clearing active history or archives. Older entries automatically archive into private GM journals.
+
+
+See [Unified Console Interface and Time](Unified-Interface-and-Time.md) for synchronized controls, current counters and interface conventions; [Session Notes](Session-Notes.md) for timestamped GM notes.

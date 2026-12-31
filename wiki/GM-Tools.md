@@ -54,9 +54,9 @@ Under **Item Recovery & Distribution**, choose **Player rolls** or **Auto-roll**
 
 Under Corruption & Stigma Settings, the three aligned fields govern collection, assignment and Abomination handling. Confirmation and automatic reveal are separate checkboxes. Condition Resolution Settings controls daily reporting and reveal behavior.
 
-![Revised party roster](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.36/assets/guide/Compact_Party_Roster.png)
+![Revised party roster](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Party_Roster.png)
 
-![Recovery and identification controls](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.36/assets/guide/Compact_Item_Recovery.png)
+![Recovery and identification controls](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Item_Recovery.png)
 
 ## Item folder organization
 
@@ -73,7 +73,7 @@ Events and routing: see [Party, discoveries and item ownership](Party-Discovery-
 The fatal cue plays on GM-confirmed death; a dying result without an additional failure is silent.
 
 
-![Sound Settings: select a file, target an audience, set volume and test locally.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.37/assets/guide/Compact_Sound_Settings.png)
+![Sound Settings: select a file, target an audience, set volume and test locally.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Sound_Settings.png)
 
 **Example:** choose a short chime for Identity Reveal, set Player and 45%, then use the play button to preview. Choose a different cue for Item Received. Leave all other rows blank until you want them.
 
@@ -99,3 +99,10 @@ See [Death tests — GM and player walkthrough](Death-Tests.md) for rolling, rec
 
 
 See [Pending Actions](Pending-Actions.md) for outstanding requests, contextual controls, private reminders and day-advance protection.
+
+
+See [Unified Console Interface and Time](Unified-Interface-and-Time.md) for synchronized controls, current counters and interface conventions; [Session Notes](Session-Notes.md) for timestamped GM notes.
+
+**Help and Documentation** displays the installed module version on the right, even when collapsed. Each question mark opens its relevant manual chapter.
+
+When Reset Expedition includes Day Counts & Orientation, the current GM-only Session Notes journal is archived, not deleted. Adjust Day Counts and Reset All Day Counts are display corrections and leave notes in place.

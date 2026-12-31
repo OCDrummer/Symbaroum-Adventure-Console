@@ -94,14 +94,14 @@ In free-claim mode, the first valid request to reach the GM receives the availab
 
 All find categories use the same layout. The GM has the private journal and distribution controls; players have only the safe appearance, current estimated value and permitted claim controls. Expand the artwork or powers when needed. For a hidden identity, the player sees an ordinary curiosity until identification is approved. The status at the top right changes for everyone when a copy is claimed, reassigned or returned.
 
-![GM and player recovery card examples for all find categories](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.32/assets/guide/Compact_Recovery_Cards.png)
+![GM and player recovery card examples for all find categories](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Recovery_Cards.png)
 
 
 ## Variable value — source versus acquired copy
 
 A variable-value source Item in the Items directory has an empty Cost field. Its description contains a clickable roll followed by an automatic inline roll, for example `[[/roll 1d20]] [[1d20]]`. The first roll is a reference/manual roll; the second is evaluated once on acquisition. The exact same result is copied to the owned Item's Cost field with the suffix “each.” It is not rolled a second time to calculate the cost.
 
-![Source and acquired item, illustrative browser-rendered example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.36/assets/guide/Compact_Variable_Value.png)
+![Source and acquired item, illustrative browser-rendered example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Variable_Value.png)
 
 | Field | Items directory source | Brackish's acquired Item |
 |---|---|---|
@@ -130,7 +130,7 @@ Otherwise, reveal each individual card using its share icon or use **Reveal All 
 Both methods preserve concealed identities, GM-only roll/guidance, inventory, and distribution/identification rules. The shared setting is used by both consoles when Adventure Console is active.
 
 
-![The GM-only summary shows Reveal All Items only while discoveries remain.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.36/assets/guide/Compact_Bulk_Reveal.png)
+![The GM-only summary shows Reveal All Items only while discoveries remain.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Bulk_Reveal.png)
 
 **Example:** three finds are recovered, and one has already been shared. At the end of the search day, click Reveal All Items and confirm to share the other two. It does not identify or distribute them.
 

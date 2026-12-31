@@ -18,6 +18,6 @@ In **GM Tools → Item Recovery & Distribution**, expand **Award / Remove Curren
 
 For Awards, unallocated money can remain in the recovery ledger. For Removals, allocate the full amount; insufficient balances are rejected and checked again before applying changes. No automatic denomination conversion; appraisals do not create cash. Existing currency entries are reused; missing entries are created when needed. Inspect the GM summary and recipient sheets before repeating any operation.
 
-![Inline currency distribution example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.44/assets/guide/Compact_Inline_Currency.png)
+![Inline currency distribution example](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Inline_Currency.png)
 
 [← Previous: GM Tools](GM-Tools.md) · [Next: Content Maintenance →](Content-Maintenance.md)

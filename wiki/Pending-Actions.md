@@ -4,7 +4,7 @@
 
 The GM-only **Pending Actions** section is above the tabs, below Region and Habitat / Expedition Context. Expand it to see **Awaiting GM** and **Awaiting Players**. Each group and category remembers its collapsed state on this client. The amber header indicates outstanding actions; a neutral header shows 0 Pending when nothing needs attention.
 
-![Example of the expanded Pending Actions section, rendered from the console interface](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.45/assets/guide/Compact_Pending_Actions.png)
+![Example of the expanded Pending Actions section, rendered from the console interface](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.46/assets/guide/Compact_Pending_Actions.png)
 
 | Awaiting GM — 3 | Controls |
 |---|---|
@@ -32,12 +32,12 @@ The bell sends a private reminder to the eligible online player(s), referencing 
 
 ## Day advancement
 
-Before starting a Travel, Search, Downtime or standalone Expedition Day, the console checks its pending actions (both consoles when integrated). Advancing time remains the Adventure Console's responsibility when linked.
+Before starting a Travel, Search, Downtime or standalone Expedition Day, the console checks its pending actions (both consoles when integrated). Either header delegates linked day advancement to Adventure Console, which retains authoritative timekeeping. Both buttons are disabled during resolution.
 
 | State | Result |
 |---|---|
 | No pending actions | Proceed normally. |
-| Outstanding nonblocking claims, identification or narrative events | View Pending Actions or Advance Day. Records remain pending. |
+| Outstanding nonblocking claims, identification or narrative events | View Pending Actions or advance the day. Records remain pending. |
 | Requested death/recovery test or death confirmation outstanding | Resolve it first; no new day begins. |
 | Generated day waiting for manual completion | Complete that day using the existing control; it cannot start another day. |
 
@@ -52,3 +52,6 @@ New narrative events that fire without automatic state actions are added to Awai
 GM Tools → Help and Documentation → User Manual opens the existing illustrated GM User Guide. It is below Reset and Maintenance. It does not create another journal.
 
 [← GM Tools](GM-Tools.md) · [Next: Understanding Time and Day Counters →](Understanding-Time-and-Day-Counters.md)
+
+
+See [Unified Console Interface and Time](Unified-Interface-and-Time.md) for synchronized controls, current counters and interface conventions; [Session Notes](Session-Notes.md) for timestamped GM notes.

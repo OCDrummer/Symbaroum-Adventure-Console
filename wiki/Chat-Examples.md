@@ -32,7 +32,7 @@ Use the exposure interval on the first danger. On a turn that generates corrupti
 
 ### Reconcile the day
 
-One completed travel day and five completed exploration days put you on Expedition Day 7. At a ruin searched five times the button also shows Ruin Search Day 6. After completion expect Expedition Day 8 and six searches at that site. A new site starts at search day 1. With manual completion enabled, finish the pending day once before expecting the expedition counter and daily effects to advance. A standalone draw spends no day.
+One completed travel day and five completed search days put you on Expedition Day 7. At a ruin searched five times the button also shows Site Search Day 6. After completion expect Expedition Day 8 and six searches at that site. A new site starts at search day 1. With manual completion enabled, finish the pending day once before expecting the expedition counter and daily effects to advance. A standalone draw spends no day.
 
 
 ## Find an example by tab
@@ -124,7 +124,7 @@ Optional direct or rolled damage appears alongside any attribute result. In this
 
 ![Combined attribute and Toughness resolution — console renderer with example actors](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.26/assets/guide/V43_Condition_Chat.png)
 
-Travel and search opening/closing banners now identify the expedition day being played, with a separate Travel Day or Ruin Search Day label. Automatic completion shows Next Expedition Day; manual completion shows Awaiting Day Completion. Downtime has a dedicated card. See [Understanding Time and Day Counters](Understanding-Time-and-Day-Counters). For unmatched enemy names, see [Actor Link Audit](Actor-Link-Audit).
+Travel and search opening/closing banners now identify the expedition day being played, with a separate Travel Day or Site Search Day label. Automatic completion shows Next Expedition Day; manual completion shows Awaiting Day Completion. Downtime has a dedicated card. See [Understanding Time and Day Counters](Understanding-Time-and-Day-Counters). For unmatched enemy names, see [Actor Link Audit](Actor-Link-Audit).
 
 ## Reading the condensed daily cards
 
@@ -153,9 +153,9 @@ The header gives the activity-specific day; the first body line gives the overal
 
 | Card | First body line | Other information |
 |---|---|---|
-| END OF SEARCH DAY — 1 | Temple in a Ravine · Expedition Day 3 | 3 successful Vigilant tests · 3 finds recovered · 4 finds left |
-| START OF SEARCH DAY — 2 | Temple in a Ravine · Expedition Day 4 | Bright Davokar · Forest · 7 PCs searching |
+| END OF SITE SEARCH DAY — 1 | Temple in a Ravine · Expedition Day 3 | 3 successful Vigilant tests · 3 finds recovered · 4 finds left |
+| START OF SITE SEARCH DAY — 2 | Temple in a Ravine · Expedition Day 4 | Bright Davokar · Forest · 7 PCs searching |
 | END OF TRAVEL DAY — 2 | Expedition Day 2 | Orientation; Misfortune immediately after a failure; daily events |
 | END OF DOWNTIME DAY — 1 | Expedition Day 5 | Consecutive downtime and daily effects |
 
-At the end of Search Day 1, the GM-only category totals might read **2 Curiosities**, **1 Debris**, each on its own line. Nonzero categories only (including Mystical Treasures and Artifacts). Totals record what was originally found and do not change when items are revealed, identified, claimed or distributed. The live Reveal All Items control reflects remaining unrevealed discoveries separately. Stationary failure is shown before corruption, health and condition notices; significant daily losses or recoveries are summarized at the bottom. Detailed test cards remain separate. The primary button names always show the upcoming local search, cumulative travel or cumulative downtime day.
+At the end of Site Search Day 1, the GM-only category totals might read **2 Curiosities**, **1 Debris**, each on its own line. Nonzero categories only (including Mystical Treasures and Artifacts). Totals record what was originally found and do not change when items are revealed, identified, claimed or distributed. The live Reveal All Items control reflects remaining unrevealed discoveries separately. Stationary failure is shown before corruption, health and condition notices; significant daily losses or recoveries are summarized at the bottom. Detailed test cards remain separate. The primary button names always show the upcoming local search, cumulative travel or cumulative downtime day.

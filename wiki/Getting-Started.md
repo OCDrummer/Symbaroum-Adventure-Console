@@ -67,3 +67,6 @@ If Foundry lists an older version as current, update to **1.1.37** from Setup â†
 ---
 
 [Next: Adventure â†’](Adventure.md)
+
+
+See [Unified Console Interface and Time](Unified-Interface-and-Time.md) for synchronized controls, current counters and interface conventions; [Session Notes](Session-Notes.md) for timestamped GM notes.

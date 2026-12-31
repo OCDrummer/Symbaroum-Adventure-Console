@@ -66,7 +66,7 @@ See [Diseases and Infestations](Diseases-and-Infestations) for conditional misfo
 3. A ruin result initializes the maximum finds and becomes the active tracked site, subject to the GM’s confirmation preferences. Use Excavate to switch to excavation, including when the ruin has Finds Exhausted.
 4. See [page 08](Probability-Orientation-and-Daily-Events) for regional Daily Event probabilities, and pages 09–10 for habitat, hazard, excavation and treasure probabilities.
 
-**Daily Events Only does not conduct PC excavation searches or generate the ruin’s buried finds.** A discovery initializes the site; actual recovery happens through Resolve Expedition Day.
+**Daily Events Only does not conduct PC excavation searches or generate the ruin’s buried finds.** A discovery initializes the site; actual recovery happens through Resolve Site Search Day.
 
 ## Example: Daily Events Only
 
@@ -117,9 +117,9 @@ The header gives the activity-specific day; the first body line gives the overal
 
 | Card | First body line | Other information |
 |---|---|---|
-| END OF SEARCH DAY — 1 | Temple in a Ravine · Expedition Day 3 | 3 successful Vigilant tests · 3 finds recovered · 4 finds left |
-| START OF SEARCH DAY — 2 | Temple in a Ravine · Expedition Day 4 | Bright Davokar · Forest · 7 PCs searching |
+| END OF SITE SEARCH DAY — 1 | Temple in a Ravine · Expedition Day 3 | 3 successful Vigilant tests · 3 finds recovered · 4 finds left |
+| START OF SITE SEARCH DAY — 2 | Temple in a Ravine · Expedition Day 4 | Bright Davokar · Forest · 7 PCs searching |
 | END OF TRAVEL DAY — 2 | Expedition Day 2 | Orientation; Misfortune immediately after a failure; daily events |
 | END OF DOWNTIME DAY — 1 | Expedition Day 5 | Consecutive downtime and daily effects |
 
-At the end of Search Day 1, the GM-only category totals might read **2 Curiosities**, **1 Debris**, each on its own line. Nonzero categories only (including Mystical Treasures and Artifacts). Totals record what was originally found and do not change when items are revealed, identified, claimed or distributed. The live Reveal All Items control reflects remaining unrevealed discoveries separately. Stationary failure is shown before corruption, health and condition notices; significant daily losses or recoveries are summarized at the bottom. Detailed test cards remain separate. The primary button names always show the upcoming local search, cumulative travel or cumulative downtime day.
+At the end of Site Search Day 1, the GM-only category totals might read **2 Curiosities**, **1 Debris**, each on its own line. Nonzero categories only (including Mystical Treasures and Artifacts). Totals record what was originally found and do not change when items are revealed, identified, claimed or distributed. The live Reveal All Items control reflects remaining unrevealed discoveries separately. Stationary failure is shown before corruption, health and condition notices; significant daily losses or recoveries are summarized at the bottom. Detailed test cards remain separate. The primary button names always show the upcoming local search, cumulative travel or cumulative downtime day.

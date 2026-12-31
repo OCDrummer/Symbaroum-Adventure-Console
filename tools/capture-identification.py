@@ -21,7 +21,7 @@ with sync_playwright() as pw:
  cards=(root/'scripts/cards.mjs').read_text()
  cards=re.sub(r'^import[^\n]*\n','',cards,flags=re.M).replace('export ','')
  page.add_script_tag(content=cards)
- page.evaluate("""()=>{document.querySelector('#card').innerHTML='<h3>Day boundaries</h3>'+[['Travel Start','START OF TRAVEL DAY — 1','Expedition Day 1 · Bright Davokar'],['Travel End','END OF TRAVEL DAY — 1','Travel Day 1 · 2 events'],['Search Start','START OF SEARCH DAY — 2','Expedition Day 2 · Ruin search'],['Search End','END OF SEARCH DAY — 2','2 finds recovered'],['Downtime Start','START OF DOWNTIME — EXPEDITION DAY 3','Daily condition resolution'],['Downtime','END OF DOWNTIME — EXPEDITION DAY 3','1 condition change']].map(([t,n,b])=>compactCard(t,n,b)).join('')}""")
+ page.evaluate("""()=>{document.querySelector('#card').innerHTML='<h3>Day boundaries</h3>'+[['Travel Start','START OF TRAVEL DAY — 1','Expedition Day 1 · Bright Davokar'],['Travel End','END OF TRAVEL DAY — 1','Expedition Day 1 · 2 events'],['Search Start','START OF SITE SEARCH DAY — 2','The Amber Hive · Expedition Day 13 · Search Day 6'],['Search End','END OF SITE SEARCH DAY — 2','The Amber Hive · Expedition Day 13 · Search Day 6 · 2 finds recovered'],['Downtime Start','START OF DOWNTIME DAY — 3','Expedition Day 14 · Daily condition resolution'],['Downtime','END OF DOWNTIME DAY — 3','Expedition Day 14 · 1 condition change']].map(([t,n,b])=>compactCard(t,n,b)).join('')}""")
  page.locator('#card').screenshot(path=str(dest/'day-boundaries.png'))
  recovery=(root/'scripts/recovery.mjs').read_text();start=recovery.index("export function recoveryHTML(");end=recovery.index("export const recovery=registry",start)
  page.add_script_tag(content=recovery[start:end].replace("export ",""))

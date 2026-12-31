@@ -28,7 +28,7 @@ Continue searching the same watchtower with two finds remaining. The same four P
 
 ## 4. Automatic stationary check
 
-Press **Resolve Search Day** again. The Start of Search Day 2 card announces two finds remaining, four searching PCs and the required stationary test. On Day 2 and later, the console automatically runs the stationary Discreet test before the search rolls unless the GM disables automatic tests. This example uses the default enabled setting. It uses the highest Discreet among participating searchers: Boru (12), not Soren (14). A roll of 17 fails, triggering an Encounter Check. The example result is The Rope in the Broken Well. An additional 1d4 suggests a scenario on the encounter card; the GM can choose any of the four. The console then proceeds with the configured searches; adjudicate the encounter in play.
+Press **Resolve Site Search Day** again. The Start of Site Search Day 2 card announces two finds remaining, four searching PCs and the required stationary test. On Day 2 and later, the console automatically runs the stationary Discreet test before the search rolls unless the GM disables automatic tests. This example uses the default enabled setting. It uses the highest Discreet among participating searchers: Boru (12), not Soren (14). A roll of 17 fails, triggering an Encounter Check. The example result is The Rope in the Broken Well. An additional 1d4 suggests a scenario on the encounter card; the GM can choose any of the four. The console then proceeds with the configured searches; adjudicate the encounter in play.
 
 ![Stationary Discreet failure with raw habitat scenario triggered](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_04_Stationary_Encounter.png)
 
@@ -40,7 +40,7 @@ Ari passes and discovers the Blackened Lock Key. Boru passes his Vigilant test, 
 
 ![Day 2 chat with three successful tests, sparse no find, two actual rewards, one failure and zero finds remaining](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_05_Search_Day_Two.png)
 
-**Chat 5.** START OF SEARCH DAY 2 → stationary failure and habitat card → PC search results → END OF SEARCH DAY 2. Two physical finds consume the last two capacity slots. The successful-search count is not a treasure count. A sparse-site no-find is identified separately in chat.
+**Chat 5.** START OF SITE SEARCH DAY 2 → stationary failure and habitat card → PC search results → END OF SITE SEARCH DAY 2. Two physical finds consume the last two capacity slots. The successful-search count is not a treasure count. A sparse-site no-find is identified separately in chat.
 
 ## 6. Award the artifact and finish excavation
 
@@ -52,7 +52,7 @@ Expand Eira’s Feud Crystal card to review the GM description, powers and bindi
 
 Site exhausted
 
-The watchtower now has zero finds remaining. Resolve Expedition Day is disabled; Explore remains available. The exhausted ruin remains active until the GM clears it with the trash icon or switches sites. Its progress is saved in Exploration. Increase Maximum Site Finds to resume searching if the GM decides more finds are available.
+The watchtower now has zero finds remaining. Resolve Site Search Day is disabled; Explore remains available. The exhausted ruin remains active until the GM clears it with the trash icon or switches sites. Its progress is saved in Exploration. Increase Maximum Site Finds to resume searching if the GM decides more finds are available.
 
 ## Adjust or Clear the Tracked Ruin
 
@@ -89,9 +89,9 @@ The header gives the activity-specific day; the first body line gives the overal
 
 | Card | First body line | Other information |
 |---|---|---|
-| END OF SEARCH DAY — 1 | Temple in a Ravine · Expedition Day 3 | 3 successful Vigilant tests · 3 finds recovered · 4 finds left |
-| START OF SEARCH DAY — 2 | Temple in a Ravine · Expedition Day 4 | Bright Davokar · Forest · 7 PCs searching |
+| END OF SITE SEARCH DAY — 1 | Temple in a Ravine · Expedition Day 3 | 3 successful Vigilant tests · 3 finds recovered · 4 finds left |
+| START OF SITE SEARCH DAY — 2 | Temple in a Ravine · Expedition Day 4 | Bright Davokar · Forest · 7 PCs searching |
 | END OF TRAVEL DAY — 2 | Expedition Day 2 | Orientation; Misfortune immediately after a failure; daily events |
 | END OF DOWNTIME DAY — 1 | Expedition Day 5 | Consecutive downtime and daily effects |
 
-At the end of Search Day 1, the GM-only category totals might read **2 Curiosities**, **1 Debris**, each on its own line. Nonzero categories only (including Mystical Treasures and Artifacts). Totals record what was originally found and do not change when items are revealed, identified, claimed or distributed. The live Reveal All Items control reflects remaining unrevealed discoveries separately. Stationary failure is shown before corruption, health and condition notices; significant daily losses or recoveries are summarized at the bottom. Detailed test cards remain separate. The primary button names always show the upcoming local search, cumulative travel or cumulative downtime day.
+At the end of Site Search Day 1, the GM-only category totals might read **2 Curiosities**, **1 Debris**, each on its own line. Nonzero categories only (including Mystical Treasures and Artifacts). Totals record what was originally found and do not change when items are revealed, identified, claimed or distributed. The live Reveal All Items control reflects remaining unrevealed discoveries separately. Stationary failure is shown before corruption, health and condition notices; significant daily losses or recoveries are summarized at the bottom. Detailed test cards remain separate. The primary button names always show the upcoming local search, cumulative travel or cumulative downtime day.

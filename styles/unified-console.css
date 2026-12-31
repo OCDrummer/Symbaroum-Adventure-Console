@@ -1,0 +1,34 @@
+/* Shared compact Symbaroum visual standard; loaded by both consoles. */
+.sym-adventure-console.ac,.sec-root{font-family:inherit;line-height:1.25;color:#302f28}
+.sec-root{gap:4px;font-size:13px}
+.symbaroum-encounter-console .window-content{padding:6px;background:linear-gradient(120deg,#e4e1d6d9,#deddd1dd),url("../../../ui/parchment.jpg");color:#302f28}
+.sec-root h2{font-size:18px;font-weight:800;line-height:1.2;min-width:0;flex:1}
+.sym-adventure-console.ac .ac-header,.sec-root>.line:first-child{gap:5px;flex-wrap:wrap}
+.sym-adventure-console.ac .ac-tabs,.sec-root nav{gap:5px;margin-bottom:3px}
+.sym-adventure-console.ac .ac-tabs button,.sec-root nav button{font-size:12px!important;font-weight:700;flex:1 1 0;min-width:0;min-height:27px;height:auto;white-space:normal}
+.sym-adventure-console.ac .ac-section,.sec-root details[data-section],.sym-adventure-console.ac .pa-root,.sec-root .pa-root,.sym-session-notes{border:1px solid #9b9688;border-radius:4px;background:rgba(180,173,155,.14);margin:2px 0;overflow:hidden}
+.sym-adventure-console.ac .ac-section>summary,.sec-root details[data-section]>summary,.sym-session-notes>summary,.pa-root>summary{display:flex!important;align-items:center;gap:5px;min-height:26px;padding:2px 5px;font-weight:700;list-style:none;background:rgba(170,166,150,.12)}
+.sym-adventure-console.ac .ac-section>summary::before,.sec-root details[data-section]>summary::before,.sym-session-notes>summary::before{content:"▸";font-size:10px;flex:none}
+.sym-adventure-console.ac .ac-section[open]>summary::before,.sec-root details[data-section][open]>summary::before,.sym-session-notes[open]>summary::before{content:"▾"}
+.sym-adventure-console.ac .ac-section>summary::-webkit-details-marker,.sec-root details[data-section]>summary::-webkit-details-marker,.sym-session-notes>summary::-webkit-details-marker{display:none}
+.sym-adventure-console.ac .ac-summary,.sec-root .sym-section-status,.sec-root .context-summary,.sym-section-status{font-size:11px;font-weight:400;margin-left:auto;float:none;text-align:right;min-width:0;max-width:64%;overflow-wrap:anywhere}
+.sec-root details[data-section="party"]>summary{padding:2px 5px;position:static}
+.sec-root details[data-section="party"]>summary .sec-help,.sec-root details[data-section="party"]>summary .sec-sync{position:static;float:none}
+.sym-adventure-console.ac .ac-help,.sec-root .sec-help,.sym-session-notes .ac-help,.sym-session-notes .sec-help{margin:0 0 0 1px!important;float:none;width:20px!important;min-width:20px!important;height:20px!important;min-height:20px!important;flex:0 0 20px;padding:0!important;border:1px solid #aaa99e;border-radius:3px;background:#f7f6eb;color:#36372e;font-weight:700;cursor:pointer}
+.sym-adventure-console.ac .ac-body,.sec-root .sec-body{gap:4px;padding:4px 5px;background:transparent}
+.sec-root button,.sym-adventure-console.ac button,.sym-session-notes button{border-radius:4px}
+.sec-root button:disabled,.sym-adventure-console.ac button:disabled{opacity:.55;cursor:default}
+.sym-section-status.positive,.ac-summary.positive{color:#31583e;font-weight:600}
+.sym-section-status.warning,.ac-summary.warning{color:#93601a;font-weight:600}
+.sym-day-counts{font-size:11px;background:#87978124;border-left:3px solid #698270;padding:4px 5px;margin:0 0 2px}
+.sym-active-encounter{display:flex;align-items:center;gap:6px;padding:4px 6px;border:1px solid #9b9688;border-radius:4px;background:#d9e2d0;margin:2px 0;color:#31583e}
+.sym-active-encounter button.sym-title-link{border:0!important;background:transparent!important;text-decoration:underline;font-weight:700;color:#31583e;box-shadow:none!important;padding:0!important;text-align:left;flex:1;min-width:0;min-height:19px;height:auto;cursor:pointer}
+.sym-active-encounter>span{font-size:11px;white-space:nowrap}
+.sym-session-notes .sym-notes-body{display:grid;gap:4px;padding:4px}
+.sym-note{border:1px solid #b7b4a7;border-radius:3px;padding:4px 6px;background:#eeeadd80}
+.sym-note-head{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600}
+.sym-note-head span{flex:1;min-width:0}
+.sym-note-head button{width:20px!important;min-width:20px!important;height:20px!important;min-height:20px!important;padding:0!important}
+.sym-note-text{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}
+
+.sec-root details[data-section]>summary .sec-help,.sym-adventure-console.ac .ac-section>summary .ac-help{margin-left:auto!important}.sec-root details[data-section]>summary:has(.sym-section-status,.context-summary) .sec-help,.sym-adventure-console.ac .ac-section>summary:has(.ac-summary) .ac-help{margin-left:1px!important}

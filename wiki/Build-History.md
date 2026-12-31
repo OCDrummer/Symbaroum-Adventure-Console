@@ -4,6 +4,13 @@
 
 Published releases, newest first. This list retains every public release; older build notes are preserved below where available.
 
+## 1.1.46 — Unified interface and shared timekeeping
+
+- Shared compact visual standard, right-aligned counts, installed-version indicator, contextual help and per-user window persistence.
+- Integrated downtime advancement delegates to the Adventure Console; both show cumulative Travel, Search and Downtime Days, with a separate site search sequence.
+- GM-only timestamped Session Notes and linked active encounter navigation.
+- Updated in-game manuals, Wiki, walkthroughs and rendered examples.
+
 ## 1.1.45 — Pending Actions
 
 - Shared compact action tracker, private reminders, outstanding test controls and day-advance protection.

@@ -65,7 +65,7 @@ with sync_playwright() as pw:
  # produce an additional recovery card on the first completed day.
  page.evaluate('diceQueue=[1]');n=start();action('master');chatshot('Travel_Day_Chat',n,['START OF TRAVEL DAY','END OF TRAVEL DAY'])
  tab('Exploration');section('party');page.locator('[data-method="manual"]').click();fill('success',1);page.locator('#autoStationary').uncheck()
- n=start();action('searchDay');chatshot('Search_Day_Chat',n,['START OF SEARCH DAY','END OF SEARCH DAY'])
+ n=start();action('searchDay');chatshot('Search_Day_Chat',n,['START OF SITE SEARCH DAY','END OF SITE SEARCH DAY'])
  tab('Conditions');section('partyHealth')
  page.locator('[data-select-act="selectHealth"][data-select-id="Actor.Boru"]').click()
  n=start();action('healthForm');select('vMode','push');fill('vtough',12);page.locator('#modal-ok').click();page.wait_for_timeout(400);chatshot('Health_Adjust_Chat',n,['Health Updated','14','12/15'])
