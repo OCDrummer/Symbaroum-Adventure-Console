@@ -1,3 +1,4 @@
+import {playEvent} from "./sound-events.mjs";
 import {registerPendingProvider,privateJournal,primary as pendingPrimary} from "./pending-actions.mjs";
 import {privateRecordsFolder} from "./private-records.mjs";
 import {cardSection,bindCards} from "./cards.mjs";
@@ -218,7 +219,7 @@ export function registerIdentification(recovery){
    if(m.cost!=="0"){const c=actor.system?.health?.corruption;corruptionConsequences({temp:Number(c?.temporary),perm:Number(c?.permanent),res:value(actor,"resolute")},0);if(Number(c.temporary)+Number(c.permanent)>=value(actor,"resolute"))throw Error("Abomination requires GM adjudication before another identification attempt.");}
    if(m.attribute){if(!ATTR.includes(q.attribute))throw Error("Invalid attribute.");normalizedModifier(q.modifier);value(actor,q.attribute);if((options.deferred||!q.deferred&&game.settings.get(namespace,"identificationRollMode")==="player")&&(!message.rolls?.[0]||message.rolls[0].formula!=="1d20"||!Number.isInteger(message.rolls[0].total)||message.rolls[0].total<1||message.rolls[0].total>20))throw Error("Missing or invalid attribute roll.");}
    const j=options.j??await doc(true,namespace),k=keyFor(item),existing=records(j)[message.id];if(existing&&!(existing.status==="processing"||options.deferred&&existing.status==="awaitingRoll")||Object.values(records(j)).some(r=>r.id!==message.id&&r.key===k&&r.actorUuid===actor.uuid&&["pending","processing","awaitingAuthorization","awaitingRoll"].includes(r.status)))return;
-   if(q.deferred&&!options.deferred){if(!m.attribute||game.settings.get(namespace,"identificationRollMode")!=="player")throw Error("Deferred player test unavailable.");const p={id:message.id,key:k,itemUuid:item.uuid,receipt:receipt(item),userId:user.id,actorName:actor.name,actorUuid:actor.uuid,name:item.name,method:m.name,status:"awaitingAuthorization",config:structuredClone(q)};await write(j,p);await message.update({content:resultHTML(item.name,"Awaiting GM authorization for a player identification roll.")});return;}
+   if(q.deferred&&!options.deferred){if(!m.attribute||game.settings.get(namespace,"identificationRollMode")!=="player")throw Error("Deferred player test unavailable.");const p={id:message.id,key:k,itemUuid:item.uuid,receipt:receipt(item),userId:user.id,actorName:actor.name,actorUuid:actor.uuid,name:item.name,method:m.name,status:"awaitingAuthorization",config:structuredClone(q)};await write(j,p);void playEvent("identificationRequested",{source:namespace,actor,userId});await message.update({content:resultHTML(item.name,"Awaiting GM authorization for a player identification roll.")});return;}
    const p=existing?structuredClone(existing):{id:message.id,key:k,itemUuid:item.uuid,receipt:receipt(item),userId:user.id,actorName:actor.name,actorUuid:actor.uuid,name:item.name,method:m.name,status:"processing"};p.status="processing";await write(j,p);
    let passed=true,detail="GM discretion",corruption=0,roll=null;
    if(m.attribute){
@@ -248,6 +249,8 @@ export function registerIdentification(recovery){
     }
    }
    p.status=passed?"pending":"failed";p.detail=detail;await write(j,p);
+   if(m.attribute)void playEvent(passed?"identificationSuccess":"identificationFailure",{source:namespace,actor,userId});
+   if(passed&&!options.deferred)void playEvent("identificationRequested",{source:namespace,actor,userId});
    await message.update({content:identificationCard(p,passed?"pending":"failed")});
    if(passed)open={j,p};
   });

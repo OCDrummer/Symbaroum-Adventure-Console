@@ -64,21 +64,70 @@ Managed Item folders are grouped beneath **Symbaroum Adventure Console**: Symbar
 
 Under Journals, **Symbaroum Adventure Console → Private Records** contains managed recovery, identification and history records; **Hidden-Identity Curiosities** is also a child of the console journal root. The macro launcher is in the identically named Macro folder. No unrelated folder or document is moved.
 
+## Display Settings
+
+Three separate controls: **Show Encounter Theme Text** (on by default), **Expand Artwork by Default** (on), and **Reset Display Preferences**. Hover over any control or the section help button to learn its purpose. Theme text can be hidden once you recognize the icons; tooltips remain. The artwork default applies to the console and new chat cards; individual remembered states take precedence. Reset is specific to the GM and console and changes presentation only: theme names and artwork on, GM Tools and Pending Actions collapsed, active encounter/current phase and Read Aloud/GM Guidance expanded, chat body and artwork open, Roll Details closed. The default width is 620px, with automatic content height within the screen. Adventure opens on Adventure; Encounter opens Active Encounter if active, otherwise Library. Clicking the lower-right resize handle without dragging fits the window to its visible content; dragging still resizes normally.
+
+**Show Artwork to Players** (image icon) is distinct from Reveal Item to Players (share nodes), Reveal True Identity (eye), Conceal True Identity (crossed eye), Open Journal Entry (book), and Open Item Sheet (external arrow). Click the artwork icon, select one, several or all connected players in the compact recipient selector, then choose Share Artwork (N). It opens an image popout, not a revealed item or journal; selection does not change ownership, identities, or chat visibility.
+
+![Display Settings](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.48/assets/guide/Display_Settings.png)
+
+![Artwork Recipient Selection](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.48/assets/guide/Artwork_Recipients.png)
+
 ## Sound Settings
 
-Each console has a compact Sound Settings section in GM Tools. Select an audio file with the folder icon, clear it with ×, choose the audience, adjust the volume, and use the play icon to preview locally. No file means no sound; **None** or 0% volume also silences the event. **Player** means the active owner of the affected character (requesting owner for identification), **GM** means active GMs, and **All Players** excludes GMs. For party-wide events choose All Players or GM; Player has no target if there is no affected character. All Players may announce otherwise private event timing; select Player or GM for private discoveries.
+**Enable Sounds** controls automatic playback globally. Each of the 32 rows also has an enable checkbox. A disabled category name is gray; the file, audience and volume are retained. Scroll within the event list (approximately ten rows visible); the master switch stays above it. Select a sound using the folder, clear it with ×, choose the audience and set volume. The play button previews locally for the GM even if automatic playback is disabled. Unconfigured sound paths, 0% and None are silent. The five audience options are **Player** (active owner of the affected character; requesting player where applicable), **GM**, **All Players** (excludes GMs), **Everyone**, and **None**. When integrated, the Adventure Console settings are authoritative; standalone consoles use their own settings. Previous selections remain enabled unless explicitly disabled; new categories have no audio file assigned.
 
-Events and routing: see [Party, discoveries and item ownership](Party-Discovery-and-Ownership.md). Adventure additionally supports Ruin Discovered, Encounter Discovered, corruption and abomination, Death Tests Required, Death Test Requested, First Failure, Second Failure, Recovery and Character Death.
+Sound cues are serialized on each recipient's client: the next cue starts after the prior sound finishes and a 350 ms gap. Independent actual results may therefore play sequentially. The gap does not substitute for waiting for playback completion.
 
-The fatal cue plays on GM-confirmed death; a dying result without an additional failure is silent.
+![Sound Settings](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.48/assets/guide/Compact_Sound_Settings.png)
 
+### Shared sound events
 
-![Sound Settings: select a file, target an audience, set volume and test locally.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.47/assets/guide/Compact_Sound_Settings.png)
+| Event | Default Audience | Trigger |
+|---|---|---|
+| Pending Action Reminder | Player | Actual private reminder |
+| Identity Reveal | Player | True identity actually revealed |
+| Item Received | Player | Ordinary item receipt |
+| Rare Treasure Received | Player | Visible rare treasure receipt instead of ordinary receipt |
+| Find Discovered | GM | Ordinary find result |
+| Rare Treasure Discovered | GM | Rare find instead of ordinary discovery; hidden details remain private |
+| Item Claim Requested | GM | New approval-required claim |
+| Identification Requested | GM | New approval-required identification request |
+| Identification — Success | Player | New successful actual test, including another attempt on the same item |
+| Identification — Failure | Player | New failed actual test |
+| Currency Received | Player | Successful currency award, once per eligible recipient per batch, not per denomination or on removal |
 
-**Example:** choose a short chime for Identity Reveal, set Player and 45%, then use the play button to preview. Choose a different cue for Item Received. Leave all other rows blank until you want them.
+### Adventure Console sound events
 
+| Event | Default Audience | Trigger |
+|---|---|---|
+| Orientation — Success | GM | New successful test (standalone or travel) |
+| Orientation — Failure | GM | New failed test; actual misfortune separately |
+| Misfortune Occurred | GM | Resolved misfortune, not a redraw/wrapper |
+| Stationary Discreet — Failure | GM | New failed Stationary Discreet test; encounter separately |
+| Encounter Discovered | GM | Actual general encounter |
+| Enemy Encountered | GM | Enemies flag: replaces generic encounter cue for the same result |
+| Special Terrain Encountered | GM | Actual special terrain result |
+| Ruin Discovered | GM | Actual ruin discovery |
+| Condition Acquired | Player | Actual condition acquired; hidden GM-only |
+| Condition Recovered | Player | Recovery, once per eligible recipient per daily batch |
+| Toughness Recovered | Player | Positive console-managed healing, not direct sheet edits or corrections |
+| Stigma Acquired | Player | Hidden acquisition GM-only; player cue on reveal |
+| Stigma Removed | Player | Actual removal or recovery; hidden GM-only |
+| Death Tests Required | GM | Required death tests |
+| Death Test Requested | Player | New actual request |
+| Death Test — First Failure | Player | First failure |
+| Death Test — Second Failure | Player | Second failure |
+| Death Test — Recovery | Player | Actual death-test healing; no additional Toughness Recovered |
+| Death Test — Character Death | Everyone | GM-confirmed death only |
+| Corruption Threshold Reached | Player | Actual threshold crossing |
+| Abomination Warning | Player | Actual warning |
 
-**If a sound does not play:** verify Foundry’s Interface audio slider and global mute, and click the row’s play button to test the selected file locally. An unavailable or unsupported file produces a warning identifying that file. This preview does not need an identification or other gameplay event, and does not affect other clients. The V13 sound playback hotfix preserves previously selected files, volume and audience settings.
+**Walkthrough:** perform a failed Orientation test independently. Orientation — Failure plays, then Misfortune Occurred when the misfortune is resolved. Resolve Travel Day using that saved Orientation result: neither repeats. Reset and perform a genuinely new test to hear the applicable cue. A failed Stationary Discreet test and its generated encounter play in sequence. Encounter and Enemies (or All Four Events) share one habitat procedure, so Enemy Encountered replaces Encounter Discovered for the same result. No generic cue plays for a clear check.
+
+If no sound plays, preview the configured file and check Foundry's Interface volume and mute settings. An unavailable file produces a warning. No bundled audio files were added in this release. The GM should test actual recipient audio and artwork popouts in a live multi-client Foundry world.
+
 
 ## Selective reset
 

@@ -49,10 +49,10 @@ with sync_playwright() as pw:
  for module, names in [('roster.mjs','automaticActors,sortRoster,rosterMatches,droppedWorldActor,exclusionEdit,rosterPreview,previewHTML'),('sound-events.mjs','soundSettingsHTML,bindSoundSettings,playEvent,refreshSoundControls,discoveryCue'),('death-cards.mjs','deathRollMode,recoveryRollMode,deleteDeathCards,deathStatus,newDeathEpisode,upsertDeathCard,deathCue,DEATH_TEST_TOOLTIP,DEATH_TEST_TOOLTIP_HTML')]:
   helper=re.sub(r'^import[^\n]*\n','',(root/'scripts'/module).read_text(),flags=re.M).replace('export ','')
   page.add_script_tag(content='(()=>{'+helper+';Object.assign(window,{'+names+'});})()')
- page.evaluate('window.revealBatchHTML=()=>"";window.dispatchSound=window.playEvent;window.Hooks??={on(){},off(){}}')
+ page.evaluate('window.revealBatchHTML=()=>"";window.resetCardDisplay=()=>{};window.dispatchSound=window.playEvent;window.Hooks??={on(){},off(){}}')
  pending=re.sub(r'^import[^\n]*\n','',(root/'scripts/pending-actions.mjs').read_text(),flags=re.M).replace('export ','')
  page.add_script_tag(content='(()=>{'+pending+';Object.assign(window,{pendingMount,bindPendingActions,guardDay,refreshPending,expandPending});})()')
- for module,names in [('unified-ui.mjs','UI_AC,UI_EC,dayBusy,withDayLock,dayTicketValid,rememberWindow,readUI,writeUI,activeEncounterHTML,installedVersion,unavailableReason'),('session-notes.mjs','notesMount,bindSessionNotes,archiveSessionNotes,refreshSessionNotes')]:
+ for module,names in [('unified-ui.mjs','UI_AC,UI_EC,dayBusy,withDayLock,dayTicketValid,rememberWindow,readUI,writeUI,activeEncounterHTML,installedVersion,unavailableReason,displaySettingsHTML,bindDisplaySettings,DISPLAY_HELP,displayPreferences'),('session-notes.mjs','notesMount,bindSessionNotes,archiveSessionNotes,refreshSessionNotes'),('artwork-share.mjs','bindArtwork,standardizeActionIcons')]:
   helper=re.sub(r'^import[^\n]*\n','',(root/'scripts'/module).read_text(),flags=re.M).replace('export ','')
   page.add_script_tag(content='(()=>{'+helper+';Object.assign(window,{'+names+'});})()')
  page.add_style_tag(content=(root/'styles/unified-console.css').read_text())

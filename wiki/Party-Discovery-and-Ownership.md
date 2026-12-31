@@ -22,7 +22,7 @@ When Encounter integration is enabled, Adventure's roster and statuses are autho
 
 ## 2. Discovery sounds and player receipt sounds are different
 
-Configure **GM Tools → Sound Settings**: select the audio file, audience, volume and preview it. Empty file, None or zero volume is silent. The same compact controls appear in both consoles, with only the relevant events. Discovery and receipt cues are distinct.
+Configure **GM Tools → Sound Settings** using the master and individual enable controls, files, five audiences, volume and local previews. See [Sound Settings and trigger rules](GM-Tools.md#sound-settings) for the complete event list, including currency awards, repeated identification attempts and privacy rules.
 
 | Situation | Cue |
 |---|---|

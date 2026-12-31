@@ -1,6 +1,6 @@
 # Symbaroum Adventure Console
 
-**Current public release: [1.1.47](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest)** · Foundry VTT 13 · Symbaroum 1e
+**Current public release: [1.1.48](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest)** · Foundry VTT 13 · Symbaroum 1e
 
 ### Install in Foundry VTT
 
@@ -137,6 +137,13 @@ Package v42 adds the standalone **Actor Link Audit**, unified Discovered Ruins, 
 
 ## Recent changes
 
+### 1.1.48 — Sound, artwork sharing and display controls
+
+- Compact Sound Settings: master and individual enable switches, all five audiences, scrollable list, and local preview even when automatic sounds are disabled.
+- 32 sound categories, with committed gameplay triggers and serialized playback followed by a 350 ms gap.
+- Targeted native artwork sharing, distinct action/theme icons with tooltips, compact display settings and click-to-fit resizing.
+- Updated handbook, native guides, wiki, and workflow examples.
+
 ### 1.1.47 — Compact workflows and stigma management
 
 - Consistent compact Expedition Context, currency table alignment, and Session Notes with creation date and time.
@@ -144,15 +151,7 @@ Package v42 adds the standalone **Actor Link Audit**, unified Discovered Ruins, 
 - Stigmas reveal on assignment by default (saved preferences are retained); the GM can keep them hidden, then reveal with the eye control. Revealed assignments create a native Stigma: Name item. Direct removal, compact controls and aligned journal icons.
 - Corruption Management counts all tracked rules, regardless of scheduling. Updated manuals, wiki and walkthroughs.
 
-### 1.1.46 — Unified Interface and Time
 
-- Shared interface, integrated downtime resolution, cumulative Search Days, persistent windows, timestamped Session Notes, active encounter link and updated guides.
-
-### 1.1.45 — Pending Actions
-
-- Shared GM-only action queue, compact collapsible groups, integrated/standalone counts, private reminders and day-advance protection.
-- Persistent item claims, identification approvals and optional deferred rolls; death-test actions and direct User Manual access.
-- [Pending Actions walkthrough](wiki/Pending-Actions.md).
 
 ## Bug Reports & Suggestions
 

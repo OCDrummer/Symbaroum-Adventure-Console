@@ -26,6 +26,7 @@ jobs:
           python tools/materialize-identity-art.py
           python tools/rebalance-habitats.py
           python tools/audit-next-catalog.py
+          python tools/normalize-display-case.py
           node tools/format-value-data.mjs
           python -m playwright install --with-deps chromium
           python tools/capture-identification.py

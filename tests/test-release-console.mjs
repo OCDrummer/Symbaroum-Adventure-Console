@@ -161,7 +161,7 @@ async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},p
  saveInputs:async()=>{test.syncAutomaticGuide(root);test.readPrefs(root);await Promise.all([test.persistGuide(root),test.savePrefs(),test.invalidateOrientation(root)]);},
  currentOrientation:()=>test.currentOrientation(root),setAutomatic:async checked=>{test.readPrefs({querySelector:k=>k==="#autoStationary"?{checked}:null});await test.savePrefs();},saved,flagWrites,rosterHTML:test.rosterHTML,partyActors:test.partyActors,savePrefs:test.savePrefs,site:test.getSite,ruinCard:test.ruinCard,content:test.content,messages,rolls,timeline,done,joined:()=>messages.map(m=>m.content).join('\n')};
 }
-const first=(key,n)=>pools[key].find(r=>r.n===n).l;
+const first=(key,n)=>pools[key].find(r=>r.n.toLowerCase()===n.toLowerCase()).l;
 // Automatic orientation margin, validation, all three thresholds, and no eligible guide.
 for(const [die,key,fail] of [[8,'SUCCESS BY 5+',false],[9,'SUCCESS',false],[13,'SUCCESS',false],[14,'FAILURE',true]]){
  const t=await setup({dice:[['1d20',die],...(fail?[['1d1000',1]]:[])]});
@@ -252,7 +252,7 @@ for(const act of ['daily','master']){
 console.log('PASS: start-of-travel-day banners precede rolls, correctly label automatic/named/manual/no guide and recorded/baseline paths, and do not announce an invalid orientation.');
 // Independent travel actions must never create full-day bookends.
 for(const [act,values,dice,expected] of [
- ['terrain',{reg:'Bright'},[['1d100',20]],'Forest clearing'],
+ ['terrain',{reg:'Bright'},[['1d100',20]],'Forest Clearing'],
  ['terrain',{},[['1d100',88],['1d10',2]],'Gobble Gnome'],
  ['vengeful',{},[['1d10',2]],'Gobble Gnome'],
  ['mis',{},[['1d1000',1]],'Abandoned Campsite'],
@@ -299,7 +299,8 @@ console.log('PASS: standalone and combined Special Terrain/elemental message for
 const all=first('Orientation Success 5+ / Wild','All four events');
 const terr=first('Special Terrain / Wild','Vengeful Terrain');
 t=await setup({values:{orientationMode:'great'},dice:[['1d1000',all],['1d100',6],['1d6+2',7],['1d100',terr],['1d10',2],['1d8500+1500',1501],['1d4',2]]});
-await t.run('daily');t.done();assert.equal(t.site().remaining,7);assert.equal(t.site().region,'Wild');assert.equal(t.site().habitat,'forest');assert.equal(t.site().day,0);assert.ok(t.messages.at(-1).content.includes('END OF TRAVEL'));assert.ok(t.joined().includes('Maximum Finds: 7 | Remaining: 7'));assert.ok(!t.joined().includes('[[/roll 1d6+2]]'));assert.ok(!t.joined().includes('[[1d6+2]]'));
+const cueLog=[];const originalDispatch=globalThis.dispatchSound;globalThis.dispatchSound=async key=>{cueLog.push(key);};
+await t.run('daily');t.done();assert.deepEqual(cueLog,['orientationSuccess','ruinDiscovered','specialTerrain','enemyEncountered']);globalThis.dispatchSound=originalDispatch;assert.equal(t.site().remaining,7);assert.equal(t.site().region,'Wild');assert.equal(t.site().habitat,'forest');assert.equal(t.site().day,0);assert.ok(t.messages.at(-1).content.includes('END OF TRAVEL'));assert.ok(t.joined().includes('Maximum Finds: 7 | Remaining: 7'));assert.ok(!t.joined().includes('[[/roll 1d6+2]]'));assert.ok(!t.joined().includes('[[1d6+2]]'));
 assert.ok(t.messages.at(-1).content.includes('Encounter · Enemies · Ruin · Special Terrain'));
 assert.ok(t.messages.at(-1).content.includes('Encounter · Enemies · Ruin · Special Terrain'));
 assert.ok(!t.joined().includes('Resolve cards, distance, rations and corruption'));
@@ -1446,3 +1447,10 @@ for(const [chance,die,trigger] of [[0,1,false],[100,100,true],[20,20,true],[20,2
  assert.equal(a.expedition().day,0);
 }
 console.log("PASS: standalone chance boundaries 0, 100, exact threshold; no expedition advance.");
+// Actual independently committed orientation failure → misfortune, saved reuse silent.
+const newCues=[];globalThis.dispatchSound=async key=>newCues.push(key);
+t=await setup({dice:[['1d20',20],['1d1000',1]]});await t.run('orient');t.done();
+assert.deepEqual(newCues,['orientationFailure','misfortune']);
+const reused=await setup({pending:t.saved.symbaroumAdventureOrientationV1,dice:[['1d1000',1]]});await reused.run('daily');reused.done();
+assert.deepEqual(newCues,['orientationFailure','misfortune']);globalThis.dispatchSound=originalDispatch;
+console.log("PASS: actual orientation failure, misfortune and saved-result reuse sound trigger order.");

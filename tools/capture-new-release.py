@@ -13,11 +13,21 @@ with sync_playwright() as p:
  b=p.chromium.launch(args=['--no-sandbox'],executable_path=os.environ.get('CHROMIUM_PATH'))
  page=b.new_page(viewport={'width':690,'height':800},device_scale_factor=1.5)
  page.set_content('<style>'+css+'</style><section id="main"></section>')
- page.add_script_tag(content='window.game={user:{id:"gm",isGM:true},modules:new Map([["symbaroum-adventure-console",{active:true}]]),settings:{get:()=>({identityReveal:{path:"sounds/reveal.ogg",volume:45,audience:"Player"},deathFatal:{path:"sounds/death.ogg",volume:60,audience:"Everyone"}})}};')
+ page.add_script_tag(content='window.game={world:{id:"example"},user:{id:"gm",isGM:true},modules:new Map([["symbaroum-adventure-console",{active:true}]]),settings:{get:()=>({identityReveal:{path:"sounds/reveal.ogg",volume:45,audience:"Player"},deathFatal:{path:"sounds/death.ogg",volume:60,audience:"Everyone"}})}};')
  page.add_script_tag(content='(()=>{'+js('sound-events.mjs')+';window.soundSettingsHTML=soundSettingsHTML;})()')
  page.evaluate('document.querySelector("#main").innerHTML="<h2>Sound Settings</h2>"+soundSettingsHTML("symbaroum-adventure-console")')
  page.locator('#main').screenshot(path=str(out/('Compact_Sound_Settings.png' if adv else 'v117-sound-settings.png')))
- assert page.locator('[data-sym-sound]').count()==16
+ assert page.locator('[data-sym-sound]').count()==32
+ # Render the actual display and artwork-recipient controls in the browser.
+ page.add_script_tag(content='(()=>{'+js('unified-ui.mjs')+';window.displaySettingsHTML=displaySettingsHTML;})()')
+ page.evaluate('document.querySelector("#main").innerHTML="<h2>Display Settings</h2>"+displaySettingsHTML("symbaroum-adventure-console")')
+ page.locator('#main').screenshot(path=str(out/'Display_Settings.png'))
+ assert page.locator('[data-display-settings] input').count()==2
+ page.add_script_tag(content='(()=>{'+js('artwork-share.mjs')+';window.artworkRecipientsHTML=artworkRecipientsHTML;})()')
+ page.set_viewport_size({'width':420,'height':450})
+ page.evaluate('document.querySelector("#main").innerHTML="<h2>Show Artwork to Players</h2>"+artworkRecipientsHTML([{id:"1",name:"Dave"},{id:"2",name:"Jason"},{id:"3",name:"Joe"},{id:"4",name:"Matt"},{id:"5",name:"Tristan"}])+"<button>Share Artwork (5)</button>"')
+ assert page.locator('[name="artRecipient"]:checked').count()==5
+ page.locator('#main').screenshot(path=str(out/'Artwork_Recipients.png'))
  page.add_script_tag(content='(()=>{'+js('pending-actions.mjs')+';Object.assign(window,{registerPendingProvider,privateJournal,pendingPrimary:primary});})()')
  page.add_script_tag(content=js('cards.mjs'))
  page.add_script_tag(content='(()=>{'+js('recovery.mjs').replace('{validQty,privateDoc};','')+';window.recovery=recovery;window.revealBatchHTML=revealBatchHTML;})()')

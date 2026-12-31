@@ -1,5 +1,13 @@
 # Build History
 
+### 1.1.48 — Sound, artwork sharing and display controls
+
+- Compact Sound Settings: master and individual enable switches, all five audiences, scrollable list, and local preview even when automatic sounds are disabled.
+- 32 sound categories, with committed gameplay triggers and serialized playback followed by a 350 ms gap.
+- Targeted native artwork sharing, distinct action/theme icons with tooltips, compact display settings and click-to-fit resizing.
+- Updated handbook, native guides, wiki, and workflow examples.
+
+
 [Home](Home.md) / Build History
 
 Published releases, newest first. This list retains every public release; older build notes are preserved below where available.

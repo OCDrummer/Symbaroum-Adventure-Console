@@ -164,3 +164,7 @@ At the end of Site Search Day 1, the GM-only category totals might read **2 Curi
 When Toughness is positive, initiating either death-test roll first opens a compact GM-only confirmation. The player receives the normal roll card only after the GM has confirmed zero Toughness. See [Death Tests](Death-Tests.md).
 
 A suggested stigma has an Assign icon. A normal revealed assignment sends the acquired card to the character's owners and GM; a deliberately hidden assignment sends only the GM card with the eye control. See [Corruption and Stigmas](Corruption-and-Stigmas.md) for the full card sequence.
+
+## Sound and artwork example
+
+A failed standalone Orientation test produces its failure cue, then its resolved misfortune cue. Reusing that saved test is silent. In any artwork section the image icon opens the recipient selector; selecting a player shows only the artwork, not the GM card or associated journal. See [Sound Settings](GM-Tools.md#sound-settings).

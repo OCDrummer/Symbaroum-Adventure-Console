@@ -28,3 +28,7 @@ When linked and an encounter is Active, the Adventure Console displays a single 
 See [Pending Actions](Pending-Actions.md), [Session Notes](Session-Notes.md) and [GM Tools](GM-Tools.md).
 
 Both consoles use the compact **Expedition Context** section: Region and Habitat selectors are editable in Adventure Console and locked to the synchronized values in linked Encounter Console. The collapsed header shows the context and party count; the expanded section contains the selectors. Session Notes show expedition day, real-world date and local creation time.
+
+## Display preferences and artwork
+
+See [Display Settings](GM-Tools.md#display-settings) for theme labels, artwork defaults, targeted sharing, per-console reset and click-to-fit window resizing. These controls do not alter expedition or encounter progress.
