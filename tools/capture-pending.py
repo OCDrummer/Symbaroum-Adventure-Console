@@ -1,6 +1,6 @@
 """Generate a walkthrough screenshot from the actual pending-actions renderer."""
 from pathlib import Path
-import json, subprocess
+import json, subprocess, os
 from playwright.sync_api import sync_playwright
 module=json.loads(Path("module.json").read_text())
 ac=module["id"]=="symbaroum-adventure-console"
@@ -23,7 +23,7 @@ style="""body {font:13px Arial,sans-serif;background:#e7e5da;color:#302d24;margi
 out=Path("assets/guide/Compact_Pending_Actions.png" if ac else "docs/wiki/images/pending-actions.png")
 out.parent.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as p:
- browser=p.chromium.launch(headless=True,args=["--no-sandbox"])
+ browser=p.chromium.launch(headless=True,args=["--no-sandbox"],executable_path=os.environ.get("CHROMIUM_PATH"))
  page=browser.new_page(viewport={"width":660,"height":500},device_scale_factor=1)
  page.set_content(f'<style>{style}</style><div class="frame">{panel}</div>')
  assert page.locator(".pa-row").count()==5

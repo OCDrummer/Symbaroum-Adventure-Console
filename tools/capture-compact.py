@@ -50,6 +50,8 @@ with sync_playwright() as pw:
   helper=re.sub(r'^import[^\n]*\n','',(root/'scripts'/module).read_text(),flags=re.M).replace('export ','')
   page.add_script_tag(content='(()=>{'+helper+';Object.assign(window,{'+names+'});})()')
  page.evaluate('window.revealBatchHTML=()=>"";window.dispatchSound=window.playEvent;window.Hooks??={on(){},off(){}}')
+ pending=re.sub(r'^import[^\n]*\n','',(root/'scripts/pending-actions.mjs').read_text(),flags=re.M).replace('export ','')
+ page.add_script_tag(content='(()=>{'+pending+';Object.assign(window,{pendingMount,bindPendingActions,guardDay,refreshPending,expandPending});})()')
  page.add_script_tag(content=js+'\nwindow.launchConsole=launch;')
  page.evaluate('launchConsole()')
  page.wait_for_selector('.ac')
