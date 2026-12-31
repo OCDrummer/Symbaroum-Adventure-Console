@@ -1,8 +1,8 @@
 Pool,Formula,Result,Lower,Upper,Weight,ProbabilityPercent,Card ID
-Master Daily Events / Bright,1d1000,No events,1,146,146,14.60000000,Master Daily Events:2
+Master Daily Events / Bright,1d1000,No Events,1,146,146,14.60000000,Master Daily Events:2
 Master Daily Events / Bright,1d1000,Ruins,147,225,79,7.90000000,Master Daily Events:3
 Master Daily Events / Bright,1d1000,Encounter,226,274,49,4.90000000,Master Daily Events:4
-Master Daily Events / Bright,1d1000,Special terrain,275,323,49,4.90000000,Master Daily Events:5
+Master Daily Events / Bright,1d1000,Special Terrain,275,323,49,4.90000000,Master Daily Events:5
 Master Daily Events / Bright,1d1000,Ruins + Encounter,324,349,26,2.60000000,Master Daily Events:6
 Master Daily Events / Bright,1d1000,Ruins + Terrain,350,375,26,2.60000000,Master Daily Events:7
 Master Daily Events / Bright,1d1000,Encounter + Terrain,376,391,16,1.60000000,Master Daily Events:8
@@ -14,11 +14,11 @@ Master Daily Events / Bright,1d1000,Enemies + Terrain,812,884,73,7.30000000,Mast
 Master Daily Events / Bright,1d1000,Ruins + Encounter + Enemies,885,924,40,4.00000000,Master Daily Events:14
 Master Daily Events / Bright,1d1000,Ruins + Enemies + Terrain,925,963,39,3.90000000,Master Daily Events:15
 Master Daily Events / Bright,1d1000,Encounter + Enemies + Terrain,964,987,24,2.40000000,Master Daily Events:16
-Master Daily Events / Bright,1d1000,All four events,988,1000,13,1.30000000,Master Daily Events:17
-Orientation Success / Bright,1d1000,No events,1,149,149,14.90000000,Orientation Success:2
+Master Daily Events / Bright,1d1000,All Four Events,988,1000,13,1.30000000,Master Daily Events:17
+Orientation Success / Bright,1d1000,No Events,1,149,149,14.90000000,Orientation Success:2
 Orientation Success / Bright,1d1000,Ruins,150,271,122,12.20000000,Orientation Success:3
 Orientation Success / Bright,1d1000,Encounter,272,321,50,5.00000000,Orientation Success:4
-Orientation Success / Bright,1d1000,Special terrain,322,358,37,3.70000000,Orientation Success:5
+Orientation Success / Bright,1d1000,Special Terrain,322,358,37,3.70000000,Orientation Success:5
 Orientation Success / Bright,1d1000,Ruins + Encounter,359,399,41,4.10000000,Orientation Success:6
 Orientation Success / Bright,1d1000,Ruins + Terrain,400,429,30,3.00000000,Orientation Success:7
 Orientation Success / Bright,1d1000,Encounter + Terrain,430,441,12,1.20000000,Orientation Success:8
@@ -30,11 +30,11 @@ Orientation Success / Bright,1d1000,Enemies + Terrain,843,887,45,4.50000000,Orie
 Orientation Success / Bright,1d1000,Ruins + Encounter + Enemies,888,936,49,4.90000000,Orientation Success:14
 Orientation Success / Bright,1d1000,Ruins + Enemies + Terrain,937,973,37,3.70000000,Orientation Success:15
 Orientation Success / Bright,1d1000,Encounter + Enemies + Terrain,974,988,15,1.50000000,Orientation Success:16
-Orientation Success / Bright,1d1000,All four events,989,1000,12,1.20000000,Orientation Success:17
-Orientation Success 5+ / Bright,1d1000,No events,1,175,175,17.50000000,Orientation Success 5+:2
+Orientation Success / Bright,1d1000,All Four Events,989,1000,12,1.20000000,Orientation Success:17
+Orientation Success 5+ / Bright,1d1000,No Events,1,175,175,17.50000000,Orientation Success 5+:2
 Orientation Success 5+ / Bright,1d1000,Ruins,176,319,144,14.40000000,Orientation Success 5+:3
 Orientation Success 5+ / Bright,1d1000,Encounter,320,378,59,5.90000000,Orientation Success 5+:4
-Orientation Success 5+ / Bright,1d1000,Special terrain,379,409,31,3.10000000,Orientation Success 5+:5
+Orientation Success 5+ / Bright,1d1000,Special Terrain,379,409,31,3.10000000,Orientation Success 5+:5
 Orientation Success 5+ / Bright,1d1000,Ruins + Encounter,410,457,48,4.80000000,Orientation Success 5+:6
 Orientation Success 5+ / Bright,1d1000,Ruins + Terrain,458,482,25,2.50000000,Orientation Success 5+:7
 Orientation Success 5+ / Bright,1d1000,Encounter + Terrain,483,492,10,1.00000000,Orientation Success 5+:8
@@ -46,7 +46,7 @@ Orientation Success 5+ / Bright,1d1000,Enemies + Terrain,879,909,31,3.10000000,O
 Orientation Success 5+ / Bright,1d1000,Ruins + Encounter + Enemies,910,957,48,4.80000000,Orientation Success 5+:14
 Orientation Success 5+ / Bright,1d1000,Ruins + Enemies + Terrain,958,982,25,2.50000000,Orientation Success 5+:15
 Orientation Success 5+ / Bright,1d1000,Encounter + Enemies + Terrain,983,992,10,1.00000000,Orientation Success 5+:16
-Orientation Success 5+ / Bright,1d1000,All four events,993,1000,8,0.80000000,Orientation Success 5+:17
+Orientation Success 5+ / Bright,1d1000,All Four Events,993,1000,8,0.80000000,Orientation Success 5+:17
 Misfortunes / Bright,1d1000,Abandoned Campsite,1,40,40,4.00000000,Misfortunes:2
 Misfortunes / Bright,1d1000,Bad Omen,41,67,27,2.70000000,Misfortunes:3
 Misfortunes / Bright,1d1000,Corpse,68,94,27,2.70000000,Misfortunes:4
@@ -101,24 +101,24 @@ Misfortunes / Bright,1d1000,The Sinking Ground,943,955,13,1.30000000,Misfortunes
 Misfortunes / Bright,1d1000,The Unknown Illness,956,968,13,1.30000000,Misfortunes:53
 Misfortunes / Bright,1d1000,Wildfire,969,980,12,1.20000000,Misfortunes:54
 Misfortunes / Bright,1d1000,From Bad to Worse,981,1000,20,2.00000000,Misfortunes:60
-Special Terrain / Bright,1d100,Easily traversable terrain,1,12,12,12.00000000,Special Terrain:2
-Special Terrain / Bright,1d100,Elevated ground,13,19,7,7.00000000,Special Terrain:3
-Special Terrain / Bright,1d100,Forest clearing,20,29,10,10.00000000,Special Terrain:4
-Special Terrain / Bright,1d100,Shallow stream,30,38,9,9.00000000,Special Terrain:5
-Special Terrain / Bright,1d100,Rocky outcroppings,39,45,7,7.00000000,Special Terrain:6
-Special Terrain / Bright,1d100,Fallen trees,46,52,7,7.00000000,Special Terrain:7
-Special Terrain / Bright,1d100,Dense undergrowth,53,60,8,8.00000000,Special Terrain:8
-Special Terrain / Bright,1d100,Steep ravine,61,65,5,5.00000000,Special Terrain:9
-Special Terrain / Bright,1d100,Swamp or marsh,66,72,7,7.00000000,Special Terrain:10
-Special Terrain / Bright,1d100,Thick fog,73,78,6,6.00000000,Special Terrain:11
-Special Terrain / Bright,1d100,Ancient overgrown roadway,79,83,5,5.00000000,Special Terrain:12
-Special Terrain / Bright,1d100,Tangled roots,84,87,4,4.00000000,Special Terrain:13
-Special Terrain / Bright,1d100,Unstable ground,88,90,3,3.00000000,Special Terrain:14
+Special Terrain / Bright,1d100,Easily Traversable Terrain,1,12,12,12.00000000,Special Terrain:2
+Special Terrain / Bright,1d100,Elevated Ground,13,19,7,7.00000000,Special Terrain:3
+Special Terrain / Bright,1d100,Forest Clearing,20,29,10,10.00000000,Special Terrain:4
+Special Terrain / Bright,1d100,Shallow Stream,30,38,9,9.00000000,Special Terrain:5
+Special Terrain / Bright,1d100,Rocky Outcroppings,39,45,7,7.00000000,Special Terrain:6
+Special Terrain / Bright,1d100,Fallen Trees,46,52,7,7.00000000,Special Terrain:7
+Special Terrain / Bright,1d100,Dense Undergrowth,53,60,8,8.00000000,Special Terrain:8
+Special Terrain / Bright,1d100,Steep Ravine,61,65,5,5.00000000,Special Terrain:9
+Special Terrain / Bright,1d100,Swamp or Marsh,66,72,7,7.00000000,Special Terrain:10
+Special Terrain / Bright,1d100,Thick Fog,73,78,6,6.00000000,Special Terrain:11
+Special Terrain / Bright,1d100,Ancient Overgrown Roadway,79,83,5,5.00000000,Special Terrain:12
+Special Terrain / Bright,1d100,Tangled Roots,84,87,4,4.00000000,Special Terrain:13
+Special Terrain / Bright,1d100,Unstable Ground,88,90,3,3.00000000,Special Terrain:14
 Special Terrain / Bright,1d100,Sinkholes,91,93,3,3.00000000,Special Terrain:15
-Special Terrain / Bright,1d100,Poisonous spores,94,95,2,2.00000000,Special Terrain:16
+Special Terrain / Bright,1d100,Poisonous Spores,94,95,2,2.00000000,Special Terrain:16
 Special Terrain / Bright,1d100,Vengeful Terrain,96,97,2,2.00000000,Special Terrain:17
-Special Terrain / Bright,1d100,Slightly corrupted nature,98,99,2,2.00000000,Special Terrain:18
-Special Terrain / Bright,1d100,Corrupted nature,100,100,1,1.00000000,Special Terrain:19
+Special Terrain / Bright,1d100,Slightly Corrupted Nature,98,99,2,2.00000000,Special Terrain:18
+Special Terrain / Bright,1d100,Corrupted Nature,100,100,1,1.00000000,Special Terrain:19
 Corrupted Nature Forms / Bright,1d100,Blight Mists,1,65,65,65.00000000,Corrupted Nature Forms:2
 Corrupted Nature Forms / Bright,1d100,Night Mirrors,66,90,25,25.00000000,Corrupted Nature Forms:3
 Corrupted Nature Forms / Bright,1d100,Black Lands,91,99,9,9.00000000,Corrupted Nature Forms:4
@@ -249,7 +249,7 @@ Bright forest,1d7800+2200,Roaming Dragouls,6935,6981,47,0.60256410,Bright Davoka
 Bright forest,1d7800+2200,Tricklesting,6982,7043,62,0.79487179,Bright Davokar Encounters:126
 Bright forest,1d7800+2200,Blaze Bug Swarm,7044,7120,77,0.98717949,Bright Davokar Encounters:127
 Bright forest,1d7800+2200,Hornet Swarm,7121,7227,107,1.37179487,Bright Davokar Encounters:128
-Bright forest,1d7800+2200,"Jakaar, Battle-trained",7228,7304,77,0.98717949,Bright Davokar Encounters:129
+Bright forest,1d7800+2200,"Jakaar, Battle-Trained",7228,7304,77,0.98717949,Bright Davokar Encounters:129
 Bright forest,1d7800+2200,Lostling,7305,7328,24,0.30769231,Bright Davokar Encounters:130
 Bright forest,1d7800+2200,Mosey Munk,7329,7374,46,0.58974359,Bright Davokar Encounters:131
 Bright forest,1d7800+2200,Blight Worm,7375,7398,24,0.30769231,Bright Davokar Encounters:132
@@ -350,8 +350,8 @@ Bright forest,1d7800+2200,Dragon,9939,9941,3,0.03846154,Bright Davokar Encounter
 Bright forest,1d7800+2200,"Ravenous Willow, Old Crusher",9942,9948,7,0.08974359,Bright Davokar Encounters:227
 Bright forest,1d7800+2200,Night Giant,9949,9950,2,0.02564103,Bright Davokar Encounters:228
 Bright forest,1d7800+2200,Corrupted Nature,9951,9990,40,0.51282051,Bright Davokar Encounters:229
-Bright forest,1d7800+2200,"Roll twice, use both…",9991,10000,10,0.12820513,Bright Davokar Encounters:230
-Bright water,1d8200+1800,The Ferry With No Ferryman,1801,2026,226,2.75609756,Water Encounters:3
+Bright forest,1d7800+2200,"Roll Twice, Use Both…",9991,10000,10,0.12820513,Bright Davokar Encounters:230
+Bright water,1d8200+1800,The Ferry with No Ferryman,1801,2026,226,2.75609756,Water Encounters:3
 Bright water,1d8200+1800,Floating Bells,2027,2196,170,2.07317073,Water Encounters:4
 Bright water,1d8200+1800,The River Running Backward,2197,2394,198,2.41463415,Water Encounters:5
 Bright water,1d8200+1800,Isle of Kneeling Stones,2395,2536,142,1.73170732,Water Encounters:6
@@ -401,11 +401,11 @@ Bright water,1d8200+1800,Garoug on the Ice-Broken Island,9897,9900,4,0.04878049,
 Bright water,1d8200+1800,Darak at the Trampled Watering Place,9901,9946,46,0.56097561,Water Encounters:50
 Bright water,1d8200+1800,Lindworm at the Silted Oxbow,9947,9960,14,0.17073171,Water Encounters:51
 Bright water,1d8200+1800,Corrupted Nature,9961,9980,20,0.24390244,Water Encounters:52
-Bright water,1d8200+1800,Roll twice,9981,10000,20,0.24390244,Water Encounters:53
-Master Daily Events / Wild,1d1000,No events,1,84,84,8.40000000,Master Daily Events:2
+Bright water,1d8200+1800,Roll Twice,9981,10000,20,0.24390244,Water Encounters:53
+Master Daily Events / Wild,1d1000,No Events,1,84,84,8.40000000,Master Daily Events:2
 Master Daily Events / Wild,1d1000,Ruins,85,153,69,6.90000000,Master Daily Events:3
 Master Daily Events / Wild,1d1000,Encounter,154,168,15,1.50000000,Master Daily Events:4
-Master Daily Events / Wild,1d1000,Special terrain,169,224,56,5.60000000,Master Daily Events:5
+Master Daily Events / Wild,1d1000,Special Terrain,169,224,56,5.60000000,Master Daily Events:5
 Master Daily Events / Wild,1d1000,Ruins + Encounter,225,236,12,1.20000000,Master Daily Events:6
 Master Daily Events / Wild,1d1000,Ruins + Terrain,237,282,46,4.60000000,Master Daily Events:7
 Master Daily Events / Wild,1d1000,Encounter + Terrain,283,292,10,1.00000000,Master Daily Events:8
@@ -417,11 +417,11 @@ Master Daily Events / Wild,1d1000,Enemies + Terrain,693,823,131,13.10000000,Mast
 Master Daily Events / Wild,1d1000,Ruins + Encounter + Enemies,824,851,28,2.80000000,Master Daily Events:14
 Master Daily Events / Wild,1d1000,Ruins + Enemies + Terrain,852,958,107,10.70000000,Master Daily Events:15
 Master Daily Events / Wild,1d1000,Encounter + Enemies + Terrain,959,981,23,2.30000000,Master Daily Events:16
-Master Daily Events / Wild,1d1000,All four events,982,1000,19,1.90000000,Master Daily Events:17
-Orientation Success / Wild,1d1000,No events,1,87,87,8.70000000,Orientation Success:2
+Master Daily Events / Wild,1d1000,All Four Events,982,1000,19,1.90000000,Master Daily Events:17
+Orientation Success / Wild,1d1000,No Events,1,87,87,8.70000000,Orientation Success:2
 Orientation Success / Wild,1d1000,Ruins,88,193,106,10.60000000,Orientation Success:3
 Orientation Success / Wild,1d1000,Encounter,194,208,15,1.50000000,Orientation Success:4
-Orientation Success / Wild,1d1000,Special terrain,209,255,47,4.70000000,Orientation Success:5
+Orientation Success / Wild,1d1000,Special Terrain,209,255,47,4.70000000,Orientation Success:5
 Orientation Success / Wild,1d1000,Ruins + Encounter,256,274,19,1.90000000,Orientation Success:6
 Orientation Success / Wild,1d1000,Ruins + Terrain,275,331,57,5.70000000,Orientation Success:7
 Orientation Success / Wild,1d1000,Encounter + Terrain,332,339,8,0.80000000,Orientation Success:8
@@ -433,11 +433,11 @@ Orientation Success / Wild,1d1000,Enemies + Terrain,739,825,87,8.70000000,Orient
 Orientation Success / Wild,1d1000,Ruins + Encounter + Enemies,826,860,35,3.50000000,Orientation Success:14
 Orientation Success / Wild,1d1000,Ruins + Enemies + Terrain,861,966,106,10.60000000,Orientation Success:15
 Orientation Success / Wild,1d1000,Encounter + Enemies + Terrain,967,981,15,1.50000000,Orientation Success:16
-Orientation Success / Wild,1d1000,All four events,982,1000,19,1.90000000,Orientation Success:17
-Orientation Success 5+ / Wild,1d1000,No events,1,107,107,10.70000000,Orientation Success 5+:2
+Orientation Success / Wild,1d1000,All Four Events,982,1000,19,1.90000000,Orientation Success:17
+Orientation Success 5+ / Wild,1d1000,No Events,1,107,107,10.70000000,Orientation Success 5+:2
 Orientation Success 5+ / Wild,1d1000,Ruins,108,238,131,13.10000000,Orientation Success 5+:3
 Orientation Success 5+ / Wild,1d1000,Encounter,239,257,19,1.90000000,Orientation Success 5+:4
-Orientation Success 5+ / Wild,1d1000,Special terrain,258,303,46,4.60000000,Orientation Success 5+:5
+Orientation Success 5+ / Wild,1d1000,Special Terrain,258,303,46,4.60000000,Orientation Success 5+:5
 Orientation Success 5+ / Wild,1d1000,Ruins + Encounter,304,326,23,2.30000000,Orientation Success 5+:6
 Orientation Success 5+ / Wild,1d1000,Ruins + Terrain,327,382,56,5.60000000,Orientation Success 5+:7
 Orientation Success 5+ / Wild,1d1000,Encounter + Terrain,383,390,8,0.80000000,Orientation Success 5+:8
@@ -449,7 +449,7 @@ Orientation Success 5+ / Wild,1d1000,Enemies + Terrain,786,854,69,6.90000000,Ori
 Orientation Success 5+ / Wild,1d1000,Ruins + Encounter + Enemies,855,889,35,3.50000000,Orientation Success 5+:14
 Orientation Success 5+ / Wild,1d1000,Ruins + Enemies + Terrain,890,973,84,8.40000000,Orientation Success 5+:15
 Orientation Success 5+ / Wild,1d1000,Encounter + Enemies + Terrain,974,985,12,1.20000000,Orientation Success 5+:16
-Orientation Success 5+ / Wild,1d1000,All four events,986,1000,15,1.50000000,Orientation Success 5+:17
+Orientation Success 5+ / Wild,1d1000,All Four Events,986,1000,15,1.50000000,Orientation Success 5+:17
 Misfortunes / Wild,1d1000,Abandoned Campsite,1,17,17,1.70000000,Misfortunes:2
 Misfortunes / Wild,1d1000,Bad Omen,18,34,17,1.70000000,Misfortunes:3
 Misfortunes / Wild,1d1000,Corpse,35,51,17,1.70000000,Misfortunes:4
@@ -509,25 +509,25 @@ Misfortunes / Wild,1d1000,Eternal Contagion,964,968,5,0.50000000,Misfortunes:57
 Misfortunes / Wild,1d1000,Eye of the Forest,969,975,7,0.70000000,Misfortunes:58
 Misfortunes / Wild,1d1000,Heart of Darkness,976,980,5,0.50000000,Misfortunes:59
 Misfortunes / Wild,1d1000,From Bad to Worse,981,1000,20,2.00000000,Misfortunes:60
-Special Terrain / Wild,1d100,Easily traversable terrain,1,6,6,6.00000000,Special Terrain:2
-Special Terrain / Wild,1d100,Elevated ground,7,11,5,5.00000000,Special Terrain:3
-Special Terrain / Wild,1d100,Forest clearing,12,17,6,6.00000000,Special Terrain:4
-Special Terrain / Wild,1d100,Shallow stream,18,23,6,6.00000000,Special Terrain:5
-Special Terrain / Wild,1d100,Rocky outcroppings,24,29,6,6.00000000,Special Terrain:6
-Special Terrain / Wild,1d100,Fallen trees,30,36,7,7.00000000,Special Terrain:7
-Special Terrain / Wild,1d100,Dense undergrowth,37,44,8,8.00000000,Special Terrain:8
-Special Terrain / Wild,1d100,Steep ravine,45,50,6,6.00000000,Special Terrain:9
-Special Terrain / Wild,1d100,Swamp or marsh,51,58,8,8.00000000,Special Terrain:10
-Special Terrain / Wild,1d100,Thick fog,59,65,7,7.00000000,Special Terrain:11
-Special Terrain / Wild,1d100,Ancient overgrown roadway,66,70,5,5.00000000,Special Terrain:12
-Special Terrain / Wild,1d100,Tangled roots,71,75,5,5.00000000,Special Terrain:13
-Special Terrain / Wild,1d100,Unstable ground,76,79,4,4.00000000,Special Terrain:14
+Special Terrain / Wild,1d100,Easily Traversable Terrain,1,6,6,6.00000000,Special Terrain:2
+Special Terrain / Wild,1d100,Elevated Ground,7,11,5,5.00000000,Special Terrain:3
+Special Terrain / Wild,1d100,Forest Clearing,12,17,6,6.00000000,Special Terrain:4
+Special Terrain / Wild,1d100,Shallow Stream,18,23,6,6.00000000,Special Terrain:5
+Special Terrain / Wild,1d100,Rocky Outcroppings,24,29,6,6.00000000,Special Terrain:6
+Special Terrain / Wild,1d100,Fallen Trees,30,36,7,7.00000000,Special Terrain:7
+Special Terrain / Wild,1d100,Dense Undergrowth,37,44,8,8.00000000,Special Terrain:8
+Special Terrain / Wild,1d100,Steep Ravine,45,50,6,6.00000000,Special Terrain:9
+Special Terrain / Wild,1d100,Swamp or Marsh,51,58,8,8.00000000,Special Terrain:10
+Special Terrain / Wild,1d100,Thick Fog,59,65,7,7.00000000,Special Terrain:11
+Special Terrain / Wild,1d100,Ancient Overgrown Roadway,66,70,5,5.00000000,Special Terrain:12
+Special Terrain / Wild,1d100,Tangled Roots,71,75,5,5.00000000,Special Terrain:13
+Special Terrain / Wild,1d100,Unstable Ground,76,79,4,4.00000000,Special Terrain:14
 Special Terrain / Wild,1d100,Sinkholes,80,83,4,4.00000000,Special Terrain:15
-Special Terrain / Wild,1d100,Poisonous spores,84,87,4,4.00000000,Special Terrain:16
+Special Terrain / Wild,1d100,Poisonous Spores,84,87,4,4.00000000,Special Terrain:16
 Special Terrain / Wild,1d100,Vengeful Terrain,88,92,5,5.00000000,Special Terrain:17
-Special Terrain / Wild,1d100,Slightly corrupted nature,93,96,4,4.00000000,Special Terrain:18
-Special Terrain / Wild,1d100,Corrupted nature,97,99,3,3.00000000,Special Terrain:19
-Special Terrain / Wild,1d100,Severely corrupted nature,100,100,1,1.00000000,Special Terrain:20
+Special Terrain / Wild,1d100,Slightly Corrupted Nature,93,96,4,4.00000000,Special Terrain:18
+Special Terrain / Wild,1d100,Corrupted Nature,97,99,3,3.00000000,Special Terrain:19
+Special Terrain / Wild,1d100,Severely Corrupted Nature,100,100,1,1.00000000,Special Terrain:20
 Corrupted Nature Forms / Wild,1d100,Blight Mists,1,40,40,40.00000000,Corrupted Nature Forms:2
 Corrupted Nature Forms / Wild,1d100,Night Mirrors,41,70,30,30.00000000,Corrupted Nature Forms:3
 Corrupted Nature Forms / Wild,1d100,Black Lands,71,95,25,25.00000000,Corrupted Nature Forms:4
@@ -658,7 +658,7 @@ Wild forest,1d8500+1500,Roaming Dragouls,5932,6002,71,0.83529412,Wild Davokar En
 Wild forest,1d8500+1500,Tricklesting,6003,6087,85,1.00000000,Wild Davokar Encounters:126
 Wild forest,1d8500+1500,Blaze Bug Swarm,6088,6158,71,0.83529412,Wild Davokar Encounters:127
 Wild forest,1d8500+1500,Hornet Swarm,6159,6243,85,1.00000000,Wild Davokar Encounters:128
-Wild forest,1d8500+1500,"Jakaar, Battle-trained",6244,6273,30,0.35294118,Wild Davokar Encounters:129
+Wild forest,1d8500+1500,"Jakaar, Battle-Trained",6244,6273,30,0.35294118,Wild Davokar Encounters:129
 Wild forest,1d8500+1500,Lostling,6274,6317,44,0.51764706,Wild Davokar Encounters:130
 Wild forest,1d8500+1500,Mosey Munk,6318,6374,57,0.67058824,Wild Davokar Encounters:131
 Wild forest,1d8500+1500,Blight Worm,6375,6431,57,0.67058824,Wild Davokar Encounters:132
@@ -767,8 +767,8 @@ Wild forest,1d8500+1500,"Ravenous Willow, Old Crusher",9869,9894,26,0.30588235,W
 Wild forest,1d8500+1500,"World Serpent, Wallower",9895,9896,2,0.02352941,Wild Davokar Encounters:235
 Wild forest,1d8500+1500,Night Giant,9897,9900,4,0.04705882,Wild Davokar Encounters:236
 Wild forest,1d8500+1500,Corrupted Nature,9901,9960,60,0.70588235,Wild Davokar Encounters:237
-Wild forest,1d8500+1500,"Roll twice, use both…",9961,10000,40,0.47058824,Wild Davokar Encounters:238
-Wild water,1d8700+1300,The Ferry With No Ferryman,1301,1409,109,1.25287356,Water Encounters:3
+Wild forest,1d8500+1500,"Roll Twice, Use Both…",9961,10000,40,0.47058824,Wild Davokar Encounters:238
+Wild water,1d8700+1300,The Ferry with No Ferryman,1301,1409,109,1.25287356,Water Encounters:3
 Wild water,1d8700+1300,Floating Bells,1410,1540,131,1.50574713,Water Encounters:4
 Wild water,1d8700+1300,The River Running Backward,1541,1693,153,1.75862069,Water Encounters:5
 Wild water,1d8700+1300,Isle of Kneeling Stones,1694,1824,131,1.50574713,Water Encounters:6
@@ -818,11 +818,11 @@ Wild water,1d8700+1300,Garoug on the Ice-Broken Island,9723,9727,5,0.05747126,Wa
 Wild water,1d8700+1300,Darak at the Trampled Watering Place,9728,9835,108,1.24137931,Water Encounters:50
 Wild water,1d8700+1300,Lindworm at the Silted Oxbow,9836,9890,55,0.63218391,Water Encounters:51
 Wild water,1d8700+1300,Corrupted Nature,9891,9950,60,0.68965517,Water Encounters:52
-Wild water,1d8700+1300,Roll twice,9951,10000,50,0.57471264,Water Encounters:53
-Master Daily Events / Dark,1d1000,No events,1,27,27,2.70000000,Master Daily Events:2
+Wild water,1d8700+1300,Roll Twice,9951,10000,50,0.57471264,Water Encounters:53
+Master Daily Events / Dark,1d1000,No Events,1,27,27,2.70000000,Master Daily Events:2
 Master Daily Events / Dark,1d1000,Ruins,28,60,33,3.30000000,Master Daily Events:3
 Master Daily Events / Dark,1d1000,Encounter,61,63,3,0.30000000,Master Daily Events:4
-Master Daily Events / Dark,1d1000,Special terrain,64,96,33,3.30000000,Master Daily Events:5
+Master Daily Events / Dark,1d1000,Special Terrain,64,96,33,3.30000000,Master Daily Events:5
 Master Daily Events / Dark,1d1000,Ruins + Encounter,97,100,4,0.40000000,Master Daily Events:6
 Master Daily Events / Dark,1d1000,Ruins + Terrain,101,141,41,4.10000000,Master Daily Events:7
 Master Daily Events / Dark,1d1000,Encounter + Terrain,142,145,4,0.40000000,Master Daily Events:8
@@ -834,11 +834,11 @@ Master Daily Events / Dark,1d1000,Enemies + Terrain,512,700,189,18.90000000,Mast
 Master Daily Events / Dark,1d1000,Ruins + Encounter + Enemies,701,721,21,2.10000000,Master Daily Events:14
 Master Daily Events / Dark,1d1000,Ruins + Enemies + Terrain,722,953,232,23.20000000,Master Daily Events:15
 Master Daily Events / Dark,1d1000,Encounter + Enemies + Terrain,954,974,21,2.10000000,Master Daily Events:16
-Master Daily Events / Dark,1d1000,All four events,975,1000,26,2.60000000,Master Daily Events:17
-Orientation Success / Dark,1d1000,No events,1,32,32,3.20000000,Orientation Success:2
+Master Daily Events / Dark,1d1000,All Four Events,975,1000,26,2.60000000,Master Daily Events:17
+Orientation Success / Dark,1d1000,No Events,1,32,32,3.20000000,Orientation Success:2
 Orientation Success / Dark,1d1000,Ruins,33,91,59,5.90000000,Orientation Success:3
 Orientation Success / Dark,1d1000,Encounter,92,94,3,0.30000000,Orientation Success:4
-Orientation Success / Dark,1d1000,Special terrain,95,126,32,3.20000000,Orientation Success:5
+Orientation Success / Dark,1d1000,Special Terrain,95,126,32,3.20000000,Orientation Success:5
 Orientation Success / Dark,1d1000,Ruins + Encounter,127,132,6,0.60000000,Orientation Success:6
 Orientation Success / Dark,1d1000,Ruins + Terrain,133,191,59,5.90000000,Orientation Success:7
 Orientation Success / Dark,1d1000,Encounter + Terrain,192,194,3,0.30000000,Orientation Success:8
@@ -850,11 +850,11 @@ Orientation Success / Dark,1d1000,Enemies + Terrain,575,700,126,12.60000000,Orie
 Orientation Success / Dark,1d1000,Ruins + Encounter + Enemies,701,726,26,2.60000000,Orientation Success:14
 Orientation Success / Dark,1d1000,Ruins + Enemies + Terrain,727,960,234,23.40000000,Orientation Success:15
 Orientation Success / Dark,1d1000,Encounter + Enemies + Terrain,961,974,14,1.40000000,Orientation Success:16
-Orientation Success / Dark,1d1000,All four events,975,1000,26,2.60000000,Orientation Success:17
-Orientation Success 5+ / Dark,1d1000,No events,1,43,43,4.30000000,Orientation Success 5+:2
+Orientation Success / Dark,1d1000,All Four Events,975,1000,26,2.60000000,Orientation Success:17
+Orientation Success 5+ / Dark,1d1000,No Events,1,43,43,4.30000000,Orientation Success 5+:2
 Orientation Success 5+ / Dark,1d1000,Ruins,44,123,80,8.00000000,Orientation Success 5+:3
 Orientation Success 5+ / Dark,1d1000,Encounter,124,128,5,0.50000000,Orientation Success 5+:4
-Orientation Success 5+ / Dark,1d1000,Special terrain,129,164,36,3.60000000,Orientation Success 5+:5
+Orientation Success 5+ / Dark,1d1000,Special Terrain,129,164,36,3.60000000,Orientation Success 5+:5
 Orientation Success 5+ / Dark,1d1000,Ruins + Encounter,165,173,9,0.90000000,Orientation Success 5+:6
 Orientation Success 5+ / Dark,1d1000,Ruins + Terrain,174,239,66,6.60000000,Orientation Success 5+:7
 Orientation Success 5+ / Dark,1d1000,Encounter + Terrain,240,243,4,0.40000000,Orientation Success 5+:8
@@ -866,7 +866,7 @@ Orientation Success 5+ / Dark,1d1000,Enemies + Terrain,636,741,106,10.60000000,O
 Orientation Success 5+ / Dark,1d1000,Ruins + Encounter + Enemies,742,768,27,2.70000000,Orientation Success 5+:14
 Orientation Success 5+ / Dark,1d1000,Ruins + Enemies + Terrain,769,966,198,19.80000000,Orientation Success 5+:15
 Orientation Success 5+ / Dark,1d1000,Encounter + Enemies + Terrain,967,978,12,1.20000000,Orientation Success 5+:16
-Orientation Success 5+ / Dark,1d1000,All four events,979,1000,22,2.20000000,Orientation Success 5+:17
+Orientation Success 5+ / Dark,1d1000,All Four Events,979,1000,22,2.20000000,Orientation Success 5+:17
 Misfortunes / Dark,1d1000,Abandoned Campsite,1,6,6,0.60000000,Misfortunes:2
 Misfortunes / Dark,1d1000,Bad Omen,7,14,8,0.80000000,Misfortunes:3
 Misfortunes / Dark,1d1000,Corpse,15,22,8,0.80000000,Misfortunes:4
@@ -926,25 +926,25 @@ Misfortunes / Dark,1d1000,Eternal Contagion,831,875,45,4.50000000,Misfortunes:57
 Misfortunes / Dark,1d1000,Eye of the Forest,876,919,44,4.40000000,Misfortunes:58
 Misfortunes / Dark,1d1000,Heart of Darkness,920,960,41,4.10000000,Misfortunes:59
 Misfortunes / Dark,1d1000,From Bad to Worse,961,1000,40,4.00000000,Misfortunes:60
-Special Terrain / Dark,1d100,Easily traversable terrain,1,2,2,2.00000000,Special Terrain:2
-Special Terrain / Dark,1d100,Elevated ground,3,5,3,3.00000000,Special Terrain:3
-Special Terrain / Dark,1d100,Forest clearing,6,8,3,3.00000000,Special Terrain:4
-Special Terrain / Dark,1d100,Shallow stream,9,11,3,3.00000000,Special Terrain:5
-Special Terrain / Dark,1d100,Rocky outcroppings,12,15,4,4.00000000,Special Terrain:6
-Special Terrain / Dark,1d100,Fallen trees,16,20,5,5.00000000,Special Terrain:7
-Special Terrain / Dark,1d100,Dense undergrowth,21,26,6,6.00000000,Special Terrain:8
-Special Terrain / Dark,1d100,Steep ravine,27,31,5,5.00000000,Special Terrain:9
-Special Terrain / Dark,1d100,Swamp or marsh,32,38,7,7.00000000,Special Terrain:10
-Special Terrain / Dark,1d100,Thick fog,39,45,7,7.00000000,Special Terrain:11
-Special Terrain / Dark,1d100,Ancient overgrown roadway,46,50,5,5.00000000,Special Terrain:12
-Special Terrain / Dark,1d100,Tangled roots,51,56,6,6.00000000,Special Terrain:13
-Special Terrain / Dark,1d100,Unstable ground,57,61,5,5.00000000,Special Terrain:14
+Special Terrain / Dark,1d100,Easily Traversable Terrain,1,2,2,2.00000000,Special Terrain:2
+Special Terrain / Dark,1d100,Elevated Ground,3,5,3,3.00000000,Special Terrain:3
+Special Terrain / Dark,1d100,Forest Clearing,6,8,3,3.00000000,Special Terrain:4
+Special Terrain / Dark,1d100,Shallow Stream,9,11,3,3.00000000,Special Terrain:5
+Special Terrain / Dark,1d100,Rocky Outcroppings,12,15,4,4.00000000,Special Terrain:6
+Special Terrain / Dark,1d100,Fallen Trees,16,20,5,5.00000000,Special Terrain:7
+Special Terrain / Dark,1d100,Dense Undergrowth,21,26,6,6.00000000,Special Terrain:8
+Special Terrain / Dark,1d100,Steep Ravine,27,31,5,5.00000000,Special Terrain:9
+Special Terrain / Dark,1d100,Swamp or Marsh,32,38,7,7.00000000,Special Terrain:10
+Special Terrain / Dark,1d100,Thick Fog,39,45,7,7.00000000,Special Terrain:11
+Special Terrain / Dark,1d100,Ancient Overgrown Roadway,46,50,5,5.00000000,Special Terrain:12
+Special Terrain / Dark,1d100,Tangled Roots,51,56,6,6.00000000,Special Terrain:13
+Special Terrain / Dark,1d100,Unstable Ground,57,61,5,5.00000000,Special Terrain:14
 Special Terrain / Dark,1d100,Sinkholes,62,67,6,6.00000000,Special Terrain:15
-Special Terrain / Dark,1d100,Poisonous spores,68,74,7,7.00000000,Special Terrain:16
+Special Terrain / Dark,1d100,Poisonous Spores,68,74,7,7.00000000,Special Terrain:16
 Special Terrain / Dark,1d100,Vengeful Terrain,75,82,8,8.00000000,Special Terrain:17
-Special Terrain / Dark,1d100,Slightly corrupted nature,83,90,8,8.00000000,Special Terrain:18
-Special Terrain / Dark,1d100,Corrupted nature,91,96,6,6.00000000,Special Terrain:19
-Special Terrain / Dark,1d100,Severely corrupted nature,97,100,4,4.00000000,Special Terrain:20
+Special Terrain / Dark,1d100,Slightly Corrupted Nature,83,90,8,8.00000000,Special Terrain:18
+Special Terrain / Dark,1d100,Corrupted Nature,91,96,6,6.00000000,Special Terrain:19
+Special Terrain / Dark,1d100,Severely Corrupted Nature,97,100,4,4.00000000,Special Terrain:20
 Corrupted Nature Forms / Dark,1d100,Blight Mists,1,25,25,25.00000000,Corrupted Nature Forms:2
 Corrupted Nature Forms / Dark,1d100,Night Mirrors,26,50,25,25.00000000,Corrupted Nature Forms:3
 Corrupted Nature Forms / Dark,1d100,Black Lands,51,85,35,35.00000000,Corrupted Nature Forms:4
@@ -1073,7 +1073,7 @@ Dark forest,1d9300+700,Roaming Dragouls,3894,4023,130,1.39784946,Dark Davokar En
 Dark forest,1d9300+700,Tricklesting,4024,4110,87,0.93548387,Dark Davokar Encounters:124
 Dark forest,1d9300+700,Blaze Bug Swarm,4111,4169,59,0.63440860,Dark Davokar Encounters:125
 Dark forest,1d9300+700,Hornet Swarm,4170,4228,59,0.63440860,Dark Davokar Encounters:126
-Dark forest,1d9300+700,"Jakaar, Battle-trained",4229,4240,12,0.12903226,Dark Davokar Encounters:127
+Dark forest,1d9300+700,"Jakaar, Battle-Trained",4229,4240,12,0.12903226,Dark Davokar Encounters:127
 Dark forest,1d9300+700,Lostling,4241,4313,73,0.78494624,Dark Davokar Encounters:128
 Dark forest,1d9300+700,Mosey Munk,4314,4357,44,0.47311828,Dark Davokar Encounters:129
 Dark forest,1d9300+700,Blight Worm,4358,4457,100,1.07526882,Dark Davokar Encounters:130
@@ -1182,8 +1182,8 @@ Dark forest,1d9300+700,"Skullbiter, Queen",9567,9652,86,0.92473118,Dark Davokar 
 Dark forest,1d9300+700,"World Serpent, Wallower",9653,9678,26,0.27956989,Dark Davokar Encounters:233
 Dark forest,1d9300+700,Night Giant,9679,9700,22,0.23655914,Dark Davokar Encounters:234
 Dark forest,1d9300+700,Corrupted Nature,9701,9900,200,2.15053763,Dark Davokar Encounters:235
-Dark forest,1d9300+700,"Roll twice, use both…",9901,10000,100,1.07526882,Dark Davokar Encounters:236
-Dark water,1d9700+300,The Ferry With No Ferryman,301,346,46,0.47422680,Water Encounters:3
+Dark forest,1d9300+700,"Roll Twice, Use Both…",9901,10000,100,1.07526882,Dark Davokar Encounters:236
+Dark water,1d9700+300,The Ferry with No Ferryman,301,346,46,0.47422680,Water Encounters:3
 Dark water,1d9700+300,Floating Bells,347,407,61,0.62886598,Water Encounters:4
 Dark water,1d9700+300,The River Running Backward,408,483,76,0.78350515,Water Encounters:5
 Dark water,1d9700+300,Isle of Kneeling Stones,484,559,76,0.78350515,Water Encounters:6
@@ -1233,7 +1233,7 @@ Dark water,1d9700+300,Garoug on the Ice-Broken Island,9308,9316,9,0.09278351,Wat
 Dark water,1d9700+300,Darak at the Trampled Watering Place,9317,9468,152,1.56701031,Water Encounters:50
 Dark water,1d9700+300,Lindworm at the Silted Oxbow,9469,9620,152,1.56701031,Water Encounters:51
 Dark water,1d9700+300,Corrupted Nature,9621,9800,180,1.85567010,Water Encounters:52
-Dark water,1d9700+300,Roll twice,9801,10000,200,2.06185567,Water Encounters:53
+Dark water,1d9700+300,Roll Twice,9801,10000,200,2.06185567,Water Encounters:53
 Mountain,1d7800+2200,The Bell Beneath the Snow,2201,2377,177,2.26923077,Mountain Encounters:3
 Mountain,1d7800+2200,Cairn of Borrowed Names,2378,2524,147,1.88461538,Mountain Encounters:4
 Mountain,1d7800+2200,Bridge of the Uncut Rope,2525,2700,176,2.25641026,Mountain Encounters:5
@@ -1284,7 +1284,7 @@ Mountain,1d7800+2200,The Liege Troll's Road of Oaths,9691,9763,73,0.93589744,Mou
 Mountain,1d7800+2200,The Lindworm's Fallen Stair,9764,9800,37,0.47435897,Mountain Encounters:50
 Mountain,1d7800+2200,Arch Troll of the Crownless Mountain,9801,9850,50,0.64102564,Mountain Encounters:51
 Mountain,1d7800+2200,Corrupted Nature,9851,9970,120,1.53846154,Mountain Encounters:52
-Mountain,1d7800+2200,"Roll twice, use both…",9971,10000,30,0.38461538,Mountain Encounters:53
+Mountain,1d7800+2200,"Roll Twice, Use Both…",9971,10000,30,0.38461538,Mountain Encounters:53
 Underworld,1d8800+1200,The Lantern That Was Already Lit,1201,1380,180,2.04545455,Underworld Encounters:3
 Underworld,1d8800+1200,Hall of Mineral Stars,1381,1535,155,1.76136364,Underworld Encounters:4
 Underworld,1d8800+1200,The Door That Opens Inward Twice,1536,1639,104,1.18181818,Underworld Encounters:5
@@ -1335,11 +1335,11 @@ Underworld,1d8800+1200,"Skullbiter, Queen",9572,9684,113,1.28409091,Underworld E
 Underworld,1d8800+1200,"World Serpent, Wallower",9685,9695,11,0.12500000,Underworld Encounters:50
 Underworld,1d8800+1200,Arch Troll and the Broken Seal,9696,9800,105,1.19318182,Underworld Encounters:51
 Underworld,1d8800+1200,Corrupted Nature,9801,9950,150,1.70454545,Underworld Encounters:52
-Underworld,1d8800+1200,"Roll twice, use both…",9951,10000,50,0.56818182,Underworld Encounters:53
+Underworld,1d8800+1200,"Roll Twice, Use Both…",9951,10000,50,0.56818182,Underworld Encounters:53
 Ruins,1d100,Razed and Empty Structures,1,1,1,1.00000000,Ruins:2
-Ruins,1d100,Rune-covered Obelisk,2,2,1,1.00000000,Ruins:3
+Ruins,1d100,Rune-Covered Obelisk,2,2,1,1.00000000,Ruins:3
 Ruins,1d100,Destroyed Library,3,3,1,1.00000000,Ruins:4
-Ruins,1d100,Half-flooded Chasm,4,4,1,1.00000000,Ruins:5
+Ruins,1d100,Half-Flooded Chasm,4,4,1,1.00000000,Ruins:5
 Ruins,1d100,Burned Laboratory,5,5,1,1.00000000,Ruins:6
 Ruins,1d100,Ancient Watchtower,6,6,1,1.00000000,Ruins:7
 Ruins,1d100,Breached Burial Mound,7,7,1,1.00000000,Ruins:8
@@ -1460,32 +1460,32 @@ Books,1d100,Deities of the Clans,21,21,1,1.00000000,Books:22
 Books,1d100,Descendants of Symbaroum,22,22,1,1.00000000,Books:23
 Books,1d100,Destiny of Ambria,23,23,1,1.00000000,Books:24
 Books,1d100,Duchies of Ambria,24,24,1,1.00000000,Books:25
-Books,1d100,Dwarves of Küam Zamok,25,25,1,1.00000000,Books:26
+Books,1d100,Dwarves of KüAm Zamok,25,25,1,1.00000000,Books:26
 Books,1d100,Excavating Lindaros,26,26,1,1.00000000,Books:27
 Books,1d100,Fauna of Davokar,27,27,1,1.00000000,Books:28
 Books,1d100,Flora of the Marshes,28,28,1,1.00000000,Books:29
 Books,1d100,For the Sake of All,29,29,1,1.00000000,Books:30
-Books,1d100,Free Settlers: A Future Problem,30,30,1,1.00000000,Books:31
+Books,1d100,Free Settlers: a Future Problem,30,30,1,1.00000000,Books:31
 Books,1d100,Guide to Thistle Hold,31,31,1,1.00000000,Books:32
 Books,1d100,Heart of the Church,32,32,1,1.00000000,Books:33
 Books,1d100,Heroes of Davokar,33,33,1,1.00000000,Books:34
 Books,1d100,History of Alberetor,34,34,1,1.00000000,Books:35
 Books,1d100,In Praise of the One,35,35,1,1.00000000,Books:36
 Books,1d100,Karvosti: Predating the Barbarians,36,36,1,1.00000000,Books:37
-Books,1d100,Küam Zamok,37,37,1,1.00000000,Books:38
+Books,1d100,KüAm Zamok,37,37,1,1.00000000,Books:38
 Books,1d100,Lands of Ambria,38,38,1,1.00000000,Books:39
 Books,1d100,Legacies of Symbaroum,39,39,1,1.00000000,Books:40
 Books,1d100,Legend of the Spider-King,40,40,1,1.00000000,Books:41
 Books,1d100,Life Cycle of the Elves,41,41,1,1.00000000,Books:42
-Books,1d100,Lindaros that Was,42,42,1,1.00000000,Books:43
+Books,1d100,Lindaros That Was,42,42,1,1.00000000,Books:43
 Books,1d100,Lure of the Dark,43,43,1,1.00000000,Books:44
 Books,1d100,Markings of Symbaroum,44,44,1,1.00000000,Books:45
 Books,1d100,Memories of the War,45,45,1,1.00000000,Books:46
-Books,1d100,More than Matter,46,46,1,1.00000000,Books:47
+Books,1d100,More Than Matter,46,46,1,1.00000000,Books:47
 Books,1d100,Myths of the Barbarians,47,47,1,1.00000000,Books:48
 Books,1d100,Origins of the Colossi,48,48,1,1.00000000,Books:49
 Books,1d100,Other Ruins,49,49,1,1.00000000,Books:50
-Books,1d100,Parallels: An Investigation into the Similarities Between the Gods of Alberetor and Barbarian Gods,50,50,1,1.00000000,Books:51
+Books,1d100,Parallels: an Investigation into the Similarities Between the Gods of Alberetor and Barbarian Gods,50,50,1,1.00000000,Books:51
 Books,1d100,Perils of Heresy,51,51,1,1.00000000,Books:52
 Books,1d100,Prios in the Past,52,52,1,1.00000000,Books:53
 Books,1d100,Ruins of Davokar,53,53,1,1.00000000,Books:54
@@ -1518,7 +1518,7 @@ Books,1d100,The Huldra,79,79,1,1.00000000,Books:80
 Books,1d100,The Iron Pact,80,80,1,1.00000000,Books:81
 Books,1d100,The Meaning of Masks,81,81,1,1.00000000,Books:82
 Books,1d100,The One True Faith,82,82,1,1.00000000,Books:83
-Books,1d100,The Ordo Magica: An Introduction,83,83,1,1.00000000,Books:84
+Books,1d100,The Ordo Magica: an Introduction,83,83,1,1.00000000,Books:84
 Books,1d100,The Other Gods,84,84,1,1.00000000,Books:85
 Books,1d100,The Prophecy of Sarkomal,85,85,1,1.00000000,Books:86
 Books,1d100,The Rangers,86,86,1,1.00000000,Books:87
@@ -1634,7 +1634,7 @@ Curiosities,1d199,Twin-Lindworm Key,82,82,1,0.50251256,Curiosities:83
 Curiosities,1d199,Scarlet Crystal Arrowpoint,83,83,1,0.50251256,Curiosities:84
 Curiosities,1d199,Trollhorn Cane,84,84,1,0.50251256,Curiosities:85
 Curiosities,1d199,Oversized Engraved Ring,85,85,1,0.50251256,Curiosities:86
-Curiosities,1d199,Forge-and-Sorcery Bowl,86,86,1,0.50251256,Curiosities:87
+Curiosities,1d199,Forge-And-Sorcery Bowl,86,86,1,0.50251256,Curiosities:87
 Curiosities,1d199,Curtained Crown,87,87,1,0.50251256,Curiosities:88
 Curiosities,1d199,Disputed Gold Coin,88,88,1,0.50251256,Curiosities:89
 Curiosities,1d199,Citrine Spider Miniature,89,89,1,0.50251256,Curiosities:90
@@ -1688,7 +1688,7 @@ Curiosities,1d199,Troll-Face Belt Buckle,136,136,1,0.50251256,Curiosities:137
 Curiosities,1d199,Elves Hunting Trolls Bracelet,137,137,1,0.50251256,Curiosities:138
 Curiosities,1d199,Doudram River Pebbles,138,138,1,0.50251256,Curiosities:139
 Curiosities,1d199,Rage Troll Tooth Pendant,139,139,1,0.50251256,Curiosities:140
-Curiosities,1d199,Küam Zamok Coin,140,140,1,0.50251256,Curiosities:141
+Curiosities,1d199,KüAm Zamok Coin,140,140,1,0.50251256,Curiosities:141
 Curiosities,1d199,Wooden Lindworm Miniature,141,141,1,0.50251256,Curiosities:142
 Curiosities,1d199,Disturbing Miniature Clan Mask,142,142,1,0.50251256,Curiosities:143
 Curiosities,1d199,Green Vined Bronze Necklace,143,143,1,0.50251256,Curiosities:144
@@ -1881,7 +1881,7 @@ Mystical Treasures,1d143,Ring of the Wayfarer,130,130,1,0.69930070,Mystical Trea
 Mystical Treasures,1d143,Veil of Concealment,131,131,1,0.69930070,Mystical Treasures:132
 Mystical Treasures,1d143,Effigy of the Dead King,132,132,1,0.69930070,Mystical Treasures:133
 Mystical Treasures,1d143,Chalice of Pure Silver,133,133,1,0.69930070,Mystical Treasures:134
-Mystical Treasures,1d143,Lazúlis Dagger,134,134,1,0.69930070,Mystical Treasures:135
+Mystical Treasures,1d143,LazúLis Dagger,134,134,1,0.69930070,Mystical Treasures:135
 Mystical Treasures,1d143,Amulet of Fury,135,135,1,0.69930070,Mystical Treasures:136
 Mystical Treasures,1d143,Amulet of the Mystic,136,136,1,0.69930070,Mystical Treasures:137
 Mystical Treasures,1d143,Apothecary's Flask,137,137,1,0.69930070,Mystical Treasures:138
@@ -1988,7 +1988,7 @@ Curiosities valuable,1d99,Twin-Lindworm Key,82,82,1,1.01010101,Curiosities:83
 Curiosities valuable,1d99,Scarlet Crystal Arrowpoint,83,83,1,1.01010101,Curiosities:84
 Curiosities valuable,1d99,Trollhorn Cane,84,84,1,1.01010101,Curiosities:85
 Curiosities valuable,1d99,Oversized Engraved Ring,85,85,1,1.01010101,Curiosities:86
-Curiosities valuable,1d99,Forge-and-Sorcery Bowl,86,86,1,1.01010101,Curiosities:87
+Curiosities valuable,1d99,Forge-And-Sorcery Bowl,86,86,1,1.01010101,Curiosities:87
 Curiosities valuable,1d99,Curtained Crown,87,87,1,1.01010101,Curiosities:88
 Curiosities valuable,1d99,Disputed Gold Coin,88,88,1,1.01010101,Curiosities:89
 Curiosities valuable,1d99,Citrine Spider Miniature,89,89,1,1.01010101,Curiosities:90
@@ -2042,7 +2042,7 @@ Curiosities knick-knacks,1d100+99,Troll-Face Belt Buckle,136,136,1,1.00000000,Cu
 Curiosities knick-knacks,1d100+99,Elves Hunting Trolls Bracelet,137,137,1,1.00000000,Curiosities:138
 Curiosities knick-knacks,1d100+99,Doudram River Pebbles,138,138,1,1.00000000,Curiosities:139
 Curiosities knick-knacks,1d100+99,Rage Troll Tooth Pendant,139,139,1,1.00000000,Curiosities:140
-Curiosities knick-knacks,1d100+99,Küam Zamok Coin,140,140,1,1.00000000,Curiosities:141
+Curiosities knick-knacks,1d100+99,KüAm Zamok Coin,140,140,1,1.00000000,Curiosities:141
 Curiosities knick-knacks,1d100+99,Wooden Lindworm Miniature,141,141,1,1.00000000,Curiosities:142
 Curiosities knick-knacks,1d100+99,Disturbing Miniature Clan Mask,142,142,1,1.00000000,Curiosities:143
 Curiosities knick-knacks,1d100+99,Green Vined Bronze Necklace,143,143,1,1.00000000,Curiosities:144
@@ -2106,7 +2106,7 @@ Curiosities Black Pitch Mire,1d9+199,Inscribed Silver Serving Tray,200,200,1,11.
 Curiosities Black Pitch Mire,1d9+199,Veined Scarlet Gem,201,201,1,11.11111111,Curiosities:202
 Curiosities Black Pitch Mire,1d9+199,Signet-Laden Gauntlet,202,202,1,11.11111111,Curiosities:203
 Curiosities Black Pitch Mire,1d9+199,Serpent Torc,203,203,1,11.11111111,Curiosities:204
-Curiosities Black Pitch Mire,1d9+199,Cat-and-Hound Rod,204,204,1,11.11111111,Curiosities:205
+Curiosities Black Pitch Mire,1d9+199,Cat-And-Hound Rod,204,204,1,11.11111111,Curiosities:205
 Curiosities Black Pitch Mire,1d9+199,Chromatic Lantern,205,205,1,11.11111111,Curiosities:206
 Curiosities Black Pitch Mire,1d9+199,Cosmetic Oil Vessel,206,206,1,11.11111111,Curiosities:207
 Curiosities Black Pitch Mire,1d9+199,Trollhorn Tankard,207,207,1,11.11111111,Curiosities:208
@@ -2199,23 +2199,23 @@ Pact Patrons / Dark,1d100,Winter Elf,96,100,5,5.00000000,Pact Patrons:6
 Pact Patrons / Underworld,1d100,Arch Troll,1,45,45,45.00000000,Pact Patrons:2
 Pact Patrons / Underworld,1d100,Necromage,46,75,30,30.00000000,Pact Patrons:4
 Pact Patrons / Underworld,1d100,Shelob,76,100,25,25.00000000,Pact Patrons:5
-Corrupted Nature dangers,1d20,Tainted air,1,1,1,5.00000000,Corrupted Nature:22
-Corrupted Nature dangers,1d20,Dense taint,2,2,1,5.00000000,Corrupted Nature:23
-Corrupted Nature dangers,1d20,Unavoidable blight,3,3,1,5.00000000,Corrupted Nature:24
-Corrupted Nature dangers,1d20,Persistent corruption,4,4,1,5.00000000,Corrupted Nature:25
-Corrupted Nature dangers,1d20,Amplified taint,5,5,1,5.00000000,Corrupted Nature:26
-Corrupted Nature dangers,1d20,Painful surge,6,6,1,5.00000000,Corrupted Nature:27
-Corrupted Nature dangers,1d20,Ravaging surge,7,7,1,5.00000000,Corrupted Nature:28
-Corrupted Nature dangers,1d20,Daemon response,8,8,1,5.00000000,Corrupted Nature:29
-Corrupted Nature dangers,1d20,Phantom attack,9,9,1,5.00000000,Corrupted Nature:30
-Corrupted Nature dangers,1d20,Overwhelming visions,10,10,1,5.00000000,Corrupted Nature:31
-Corrupted Nature dangers,1d20,Human-form daemons (small),11,11,1,5.00000000,Corrupted Nature:32
-Corrupted Nature dangers,1d20,Human-form daemons (large),12,12,1,5.00000000,Corrupted Nature:33
-Corrupted Nature dangers,1d20,Elk-form daemons (small),13,13,1,5.00000000,Corrupted Nature:34
-Corrupted Nature dangers,1d20,Elk-form daemons (large),14,14,1,5.00000000,Corrupted Nature:35
-Corrupted Nature dangers,1d20,Intruders (small),15,15,1,5.00000000,Corrupted Nature:36
-Corrupted Nature dangers,1d20,Intruders (large),16,16,1,5.00000000,Corrupted Nature:37
-Corrupted Nature dangers,1d20,Aboar-form daemons (small),17,17,1,5.00000000,Corrupted Nature:38
-Corrupted Nature dangers,1d20,Aboar-form daemons (large),18,18,1,5.00000000,Corrupted Nature:39
+Corrupted Nature dangers,1d20,Tainted Air,1,1,1,5.00000000,Corrupted Nature:22
+Corrupted Nature dangers,1d20,Dense Taint,2,2,1,5.00000000,Corrupted Nature:23
+Corrupted Nature dangers,1d20,Unavoidable Blight,3,3,1,5.00000000,Corrupted Nature:24
+Corrupted Nature dangers,1d20,Persistent Corruption,4,4,1,5.00000000,Corrupted Nature:25
+Corrupted Nature dangers,1d20,Amplified Taint,5,5,1,5.00000000,Corrupted Nature:26
+Corrupted Nature dangers,1d20,Painful Surge,6,6,1,5.00000000,Corrupted Nature:27
+Corrupted Nature dangers,1d20,Ravaging Surge,7,7,1,5.00000000,Corrupted Nature:28
+Corrupted Nature dangers,1d20,Daemon Response,8,8,1,5.00000000,Corrupted Nature:29
+Corrupted Nature dangers,1d20,Phantom Attack,9,9,1,5.00000000,Corrupted Nature:30
+Corrupted Nature dangers,1d20,Overwhelming Visions,10,10,1,5.00000000,Corrupted Nature:31
+Corrupted Nature dangers,1d20,Human-Form Daemons (Small),11,11,1,5.00000000,Corrupted Nature:32
+Corrupted Nature dangers,1d20,Human-Form Daemons (Large),12,12,1,5.00000000,Corrupted Nature:33
+Corrupted Nature dangers,1d20,Elk-Form Daemons (Small),13,13,1,5.00000000,Corrupted Nature:34
+Corrupted Nature dangers,1d20,Elk-Form Daemons (Large),14,14,1,5.00000000,Corrupted Nature:35
+Corrupted Nature dangers,1d20,Intruders (Small),15,15,1,5.00000000,Corrupted Nature:36
+Corrupted Nature dangers,1d20,Intruders (Large),16,16,1,5.00000000,Corrupted Nature:37
+Corrupted Nature dangers,1d20,Aboar-Form Daemons (Small),17,17,1,5.00000000,Corrupted Nature:38
+Corrupted Nature dangers,1d20,Aboar-Form Daemons (Large),18,18,1,5.00000000,Corrupted Nature:39
 Corrupted Nature dangers,1d20,Scorner,19,19,1,5.00000000,Corrupted Nature:40
 Corrupted Nature dangers,1d20,Primal Blight Beast,20,20,1,5.00000000,Corrupted Nature:41
