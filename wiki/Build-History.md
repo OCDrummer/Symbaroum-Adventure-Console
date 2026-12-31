@@ -4,6 +4,13 @@
 
 Published releases, newest first. This list retains every public release; older build notes are preserved below where available.
 
+## 1.1.45 — Pending Actions
+
+- Shared compact action tracker, private reminders, outstanding test controls and day-advance protection.
+- Existing User Manual shortcut and death-test action recovery.
+
+[Release assets and notes](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.45)
+
 ## 1.1.44 — Compact GM workflows and corrections
 
 - Shared compact inline Award / Remove Currency with editable whole-coin allocations, current balances and live remainder notices.

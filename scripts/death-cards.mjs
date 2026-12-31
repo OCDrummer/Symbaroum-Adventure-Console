@@ -51,7 +51,7 @@ export function registerDeathCards(handle){
    await handle({deathCardAction:meta.status==="Healing Pending"?"heal":"roll",uuid:meta.actorUuid,episode:meta.episode,revision:meta.revision,userId:user.id,modifier:meta.modifier});
   }).catch(e=>ui.notifications.warn("Death Test: "+e.message));
  });
- const shown=new Set();
+ const shown=new Set(),openPrompts=new Set();
  const allowed=(m,meta)=>{const actor=globalThis.fromUuidSync?.(meta.actorUuid);return !!actor&&m.whisper?.includes(game.user.id)&&actor.testUserPermission?.(game.user,"OWNER");};
  const request=async(m,meta)=>{
    if(game.user.isGM)return handle({deathCardAction:meta.status==="Healing Pending"?"heal":"roll",uuid:meta.actorUuid,episode:meta.episode,revision:meta.revision,modifier:meta.modifier});
@@ -59,17 +59,17 @@ export function registerDeathCards(handle){
    if(!list(game.users).some(u=>u.active&&u.isGM))throw Error("An active GM is required.");
    await game.user.setFlag(NS,REQUEST,{messageId:m.id,revision:meta.revision,modifier:meta.modifier,nonce:foundry.utils.randomID()});
  };
- const popup=async m=>{
+ const popup=async (m,reminder=false)=>{
    const meta=m.getFlag?.(NS,KEY);if(!meta||game.user.isGM||!m.author?.isGM||!allowed(m,meta)||!meta.playerRolls)return;
    const healing=meta.status==="Healing Pending"&&recoveryRollMode()==="player";
    if(!healing&&!(meta.status==="Dying"&&meta.requestPending))return;
-   const key=m.id+":"+meta.revision;if(shown.has(key))return;shown.add(key);
+   const key=m.id+":"+meta.revision;if(openPrompts.has(key)||!reminder&&shown.has(key))return;shown.add(key);openPrompts.add(key);
    const actor=fromUuidSync(meta.actorUuid),n=Number(meta.failures??0);
    const content='<div style="text-align:center">'+Array.from({length:3},(_,i)=>'<i class="fa-solid fa-skull" style="font-size:22px;color:'+(i<n?"#b32222":"#999")+'"></i>').join(' ')+'<p>Toughness: 0'+(healing?'':' · Modifier: '+esc(meta.modifier))+'</p></div>';
-   const go=await foundry.applications.api.DialogV2.confirm({window:{title:(healing?"Recovery — ":"Death Test — ")+actor.name},content,yes:{label:healing?"Roll 1d4":"Roll 1d20"},no:{label:"Later"},rejectClose:false});
-   if(go){const live=game.messages.get(m.id),now=live?.getFlag(NS,KEY);if(now?.revision!==meta.revision)return;await request(live,now);}
+   try{const go=await foundry.applications.api.DialogV2.confirm({window:{title:(healing?"Recovery — ":"Death Test — ")+actor.name},content,yes:{label:healing?"Roll 1d4":"Roll 1d20"},no:{label:"Later"},rejectClose:false});
+   if(go){const live=game.messages.get(m.id),now=live?.getFlag(NS,KEY);if(now?.revision!==meta.revision)return;await request(live,now);}}finally{openPrompts.delete(key);}
  };
- Hooks.on("createChatMessage",m=>{void popup(m).catch(e=>ui.notifications.warn(e.message));});
+ Hooks.on("createChatMessage",m=>{const r=m.getFlag?.(NS,"pendingReminder");if(r?.deathMessageId&&m.author?.isGM&&m.whisper?.includes(game.user.id)){const current=game.messages.get(r.deathMessageId);if(current)void popup(current,true).catch(e=>ui.notifications.warn(e.message));}else void popup(m).catch(e=>ui.notifications.warn(e.message));});
  Hooks.on("updateChatMessage",m=>{void popup(m).catch(e=>ui.notifications.warn(e.message));});
  Hooks.on("renderChatMessageHTML",(m,html)=>{
    const meta=m.getFlag?.(NS,KEY),root=html?.querySelector?html:html?.[0],line=root?.querySelector("[data-ac-death-controls]");if(!meta||!line||!m.author?.isGM)return;

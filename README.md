@@ -1,6 +1,6 @@
 # Symbaroum Adventure Console
 
-**Current public release: [1.1.44](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest)** · Foundry VTT 13 · Symbaroum 1e
+**Current public release: [1.1.45](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest)** · Foundry VTT 13 · Symbaroum 1e
 
 ### Install in Foundry VTT
 
@@ -137,6 +137,12 @@ Package v42 adds the standalone **Actor Link Audit**, unified Discovered Ruins, 
 
 ## Recent changes
 
+### 1.1.45 — Pending Actions
+
+- Shared GM-only action queue, compact collapsible groups, integrated/standalone counts, private reminders and day-advance protection.
+- Persistent item claims, identification approvals and optional deferred rolls; death-test actions and direct User Manual access.
+- [Pending Actions walkthrough](wiki/Pending-Actions.md).
+
 ### 1.1.44 — Compact GM workflows and corrections
 
 - Shared compact inline Award / Remove Currency with editable whole-coin allocations, current balances and live remainder notices.
@@ -150,10 +156,6 @@ Package v42 adds the standalone **Actor Link Audit**, unified Discovered Ruins, 
 - Consolidated roster name/UUID and drag-and-drop input; separate automatic exclusions, editable from either linked console.
 - Compact integration indicator, standardized assignment and numeric fields, history navigation and search card, safer window resizing.
 - Shared sound settings when integrated; standalone settings and sender playback corrected. Independent valuation for new books; preserve unique or conditional appraisals.
-
-### 1.1.42 — [Release details](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/tag/v1.1.42)
-
-Configurable party exclusions, manual NPC and token-backed roster membership, discovery and receipt sound routing, identification and reversal refinements, compact interfaces and updated GM walkthroughs.
 
 
 ## Bug Reports & Suggestions

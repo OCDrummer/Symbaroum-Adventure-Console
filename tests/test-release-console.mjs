@@ -1,3 +1,5 @@
+import {pendingMount,guardDay,bindPendingActions,refreshPending,expandPending} from "../scripts/pending-actions.mjs";
+Object.assign(globalThis,{pendingMount,guardDay,bindPendingActions,refreshPending,expandPending});
 import * as roster from "../scripts/roster.mjs";
 import {reconcileDeathRecord,flushDeathSync} from "../scripts/death-sync.mjs";
 import * as cards from "../scripts/cards.mjs";

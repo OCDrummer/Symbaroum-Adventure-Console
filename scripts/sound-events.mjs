@@ -3,6 +3,7 @@ const AC="symbaroum-adventure-console", EC="symbaroum-encounter-console";
 const CONFIG="soundEvents", SIGNAL="soundEventSignal";
 export const SOUND_GAP_MS=350;
 export const EVENTS={
+ pendingReminder:["Pending Action Reminder","Player"],
  identityReveal:["Identity Reveal","Player"],
  itemReceived:["Item Received","Player"],
  rareTreasureReceived:["Rare Treasure Received","Player"],
@@ -21,7 +22,7 @@ export const EVENTS={
  encounterCompleted:["Encounter Completed","GM"],
  rareTreasure:["Rare Treasure Discovered","GM"]
 };
-const sharedKeys=["identityReveal","itemReceived","rareTreasureReceived","findDiscovered","rareTreasure"];
+const sharedKeys=["pendingReminder","identityReveal","itemReceived","rareTreasureReceived","findDiscovered","rareTreasure"];
 export const supportedSoundEvents=source=>source===AC?[...sharedKeys,"encounterDiscovered","ruinDiscovered","deathRequired","deathRequested","corruptionThreshold","abomination","deathSuccess","deathFailure","deathFailure2","deathFatal"]:source===EC?[...sharedKeys,"encounterStarted","encounterCompleted"]:Object.keys(EVENTS);
 export const AUDIENCES=["Player","GM","All Players","None"];
 const audiencesFor=key=>key==="deathFatal"?[...AUDIENCES,"Everyone"]:AUDIENCES;
@@ -36,7 +37,7 @@ export function soundOption(key,raw={}){
  const v=raw?.[key]??{};
  return {path:typeof v.path==="string"?v.path.trim():"",volume:Number.isFinite(Number(v.volume))?Math.min(100,Math.max(0,Number(v.volume))):40,audience:audiencesFor(key).includes(v.audience)?v.audience:EVENTS[key]?.[1]??"None"};
 }
-function stored(id){try{return game.settings.get(id,CONFIG)??{};}catch{return {};}}
+function stored(id){try{const value=game.settings.get(id,CONFIG);return value&&typeof value==="object"?value:{};}catch{return {};}}
 function settings(source){
  if(linked()){
   // AC is the shared authority; preserve EC-only and previously unset values.
@@ -98,12 +99,12 @@ export function registerSoundEvents(source){
   game.settings.register(source,SIGNAL,{scope:"world",config:false,type:Object,default:{},onChange:receiveSignal});
  });
 }
-export function playEvent(key,{actor=null,userId=null,gmOnly=false,source}={}){
+export function playEvent(key,{actor=null,userId=null,gmOnly=false,source,targetUsers=null}={}){
  try{
   if(!EVENTS[key]||!game.user?.isGM)return Promise.resolve();
   const config=soundOption(key,settings(source));
   if(!config.path||config.volume<=0||config.audience==="None")return Promise.resolve();
-  const ids=recipients(config.audience,game.users,actor,userId).filter(id=>!gmOnly||list(game.users).find(u=>u.id===id)?.isGM);
+  const ids=recipients(config.audience,game.users,actor,userId).filter(id=>(!gmOnly||list(game.users).find(u=>u.id===id)?.isGM)&&(!targetUsers||config.audience!=="Player"||targetUsers.includes(id)));
   if(!ids.length)return Promise.resolve();
   const signal={id:foundry.utils.randomID(),path:config.path,volume:config.volume,recipients:ids};
   const task=shared.sendQueue.then(async()=>{await game.settings.set(owner(source),SIGNAL,signal);receiveSignal(signal);});

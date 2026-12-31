@@ -96,3 +96,6 @@ The fatal cue plays on GM-confirmed death; a dying result without an additional 
 See [Party, discoveries and item ownership](Party-Discovery-and-Ownership.md) for exact exclusion settings, standalone roster editing, token/actor mapping, receipt and discovery sounds.
 
 See [Death tests — GM and player walkthrough](Death-Tests.md) for rolling, recovery, reset, start-of-day warnings and audio. Reset and Maintenance uses one row of four buttons; hover for scope. Encounter Settings retains the scaling-mode dropdown and compact party-size override, with a 1d4 optional NPC disposition suggestion for suitable social encounters.
+
+
+See [Pending Actions](Pending-Actions.md) for outstanding requests, contextual controls, private reminders and day-advance protection.

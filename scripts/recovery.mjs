@@ -1,3 +1,4 @@
+import {registerPendingProvider} from "./pending-actions.mjs";
 import {registerSoundEvents,playEvent,receiptCue} from "./sound-events.mjs";
 import {ensureConsoleFolder} from "./console-organization.mjs";
 import {priceFormula,variableTemplate,realizedSystem,realizedValuation,preserveRealized,diceValue} from "./value-rolls.mjs";
@@ -688,6 +689,14 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
  }
  function register(source,a){
    adapters.set(source,a);
+   registerPendingProvider("claims:"+source,()=>{
+    const j=list(game.journal).find(j=>j.getFlag(source,KEY)===true);
+    if(!privateDoc(j))return [];
+    return Object.values(records(j,source)).flatMap(r=>Object.entries(r.requests??{}).filter(([id,q])=>q.status==="pending").map(([id,q])=>({
+     id:source+":claim:"+id,source,wait:"gm",category:"Item Claims",label:q.actorName+" — Claim "+claimName(r,q)+(q.quantity>1?" × "+q.quantity:""),
+     detail:"Approve or deny the existing request.",actions:{approve:()=>decide(source,r.id,id,true),deny:()=>decide(source,r.id,id,false)}
+    })));
+   });
    Hooks.once("init",()=>{game.settings.register(source,AUTO,{scope:"world",config:false,type:Boolean,default:false});game.settings.register(source,"identificationRollMode",{scope:"world",config:false,name:"Identification Rolls",type:String,choices:{player:"Player Rolls",auto:"Automatic Rolls"},default:"player"});game.settings.register(source,MODE,{scope:"world",config:source===AC||!game.modules.get(AC)?.active,name:"Item Distribution",hint:"Shared when Adventure Console is installed; change there. Hidden source Items are never shared.",type:String,choices:{gm:"GM Assigns",approval:"Players claim with GM Approval",free:"Players claim freely"},default:"gm"});});
  }
  return {register,reveal,assign,request,awardCurrency,roster,undo,reassign,retry,bind,drop,process,mode,findRecord,openLedger,review,chooseMode,openIdentification,identifyDialog,disclose,bindSheet,findPhysical,transformPhysical,directTemplate,share,batchCandidates,shareBatch,refreshBatchButtons,autoReveal,migrateIdentities,repairInheritedIdentityValuations,setMode:async v=>{auth();if(modes.includes(v))await game.settings.set(owner(),MODE,v);}};

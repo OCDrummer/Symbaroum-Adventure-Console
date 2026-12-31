@@ -31,3 +31,6 @@ Natural 1 and 20 override the modifier. Other modified results are clamped betwe
 **Start of a day:** if one or more roster actors are dying, the Start of Travel/Search/Downtime Day GM card names each one and includes their Death Test action. The GM-only Death Tests Required cue plays once for the expedition day. A death test requested during combat uses the optional Death Test Requested cue for its player. These reminders are independent of when the GM adjudicates the death test. End-of-day warnings do not initiate death rolls.
 
 **Live verification:** use separate GM/owner/non-owner clients to try stale cards, double-clicks, dismissed popups, healing, deleted prior messages, reset, native sheet sync and actual audio.
+
+
+See [Pending Actions](Pending-Actions.md) for outstanding requests, contextual controls, private reminders and day-advance protection.

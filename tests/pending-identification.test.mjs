@@ -1,0 +1,28 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {registerIdentification} from "../scripts/identification.mjs";
+import {pendingRows,AC} from "../scripts/pending-actions.mjs";
+const callbacks=new Map(),gm={id:"GM",isGM:true,active:true},player={id:"P",isGM:false,active:true};
+const coll=xs=>({contents:xs,get:id=>xs.find(x=>x.id===id),[Symbol.iterator]:function*(){yield* xs;}});
+let seq=0,rolls=0;const journals=[],messages=[],actors=[],folders=[];
+const doc=data=>{const o={id:"X"+(++seq),ownership:{default:0},flags:{},...data};o.getFlag=(ns,k)=>o.flags?.[ns]?.[k];o.update=async patch=>{for(const [key,v] of Object.entries(patch)){const p=key.split(".");let t=o;for(const k of p.slice(0,-1))t=t[k]??={};if(p.at(-1).startsWith("-="))delete t[p.at(-1).slice(2)];else t[p.at(-1)]=structuredClone(v);}return o;};return o;};
+globalThis.game={user:gm,users:coll([gm,player]),actors:coll(actors),journal:coll(journals),messages:coll(messages),folders:coll(folders),modules:new Map([[AC,{active:true}]]),settings:{get:()=>"player"}};
+globalThis.Hooks={on:(k,f)=>(callbacks.get(k)??callbacks.set(k,[]).get(k)).push(f),once(){}};
+globalThis.JournalEntry={create:async data=>{const d=doc(data);journals.push(d);return d;}};
+globalThis.Folder={create:async data=>{const d=doc(data);folders.push(d);return d;}};
+globalThis.ChatMessage={create:async data=>{const d=doc({...data,author:gm});messages.push(d);return d;}};
+globalThis.ui={notifications:{warn:m=>{throw Error(m);}}};
+globalThis.Roll=class {constructor(formula){this.formula=formula;}async evaluate(){rolls++;this.total=5;return this;}};
+const actor={uuid:"Actor.A",name:"Fenja",documentName:"Actor",testUserPermission:u=>u?.id==="P",system:{attributes:{cunning:{value:12}}},items:coll([{name:"Loremaster",type:"ability",system:{novice:{isActive:true}}}])};actors.push(actor);
+const item={uuid:"Actor.A.Item.I",name:"Weathered Decorative Object",type:"equipment",parent:actor,getFlag:()=>undefined};
+globalThis.fromUuid=async uuid=>uuid===item.uuid?item:uuid===actor.uuid?actor:null;
+const hook=async m=>{for(const cb of callbacks.get("createChatMessage")??[])await cb(m,{},m.author.id);};
+test("deferred identification authorization and GM roll survive deleted original card without duplicate test",async()=>{
+ registerIdentification({findPhysical:async()=>null});
+ const request=doc({id:"Original",author:player,flags:{[AC]:{identificationRequest:{itemUuid:item.uuid,actorUuid:actor.uuid,method:"Loremaster",attribute:"cunning",modifier:0,deferred:true}}}});messages.push(request);
+ await hook(request);let row=pendingRows(AC)[0];assert.equal(row.wait,"gm");assert.ok(row.actions.authorize);assert.equal(rolls,0);
+ await row.actions.authorize();row=pendingRows(AC)[0];assert.equal(row.wait,"player");assert.ok(row.remind);messages.splice(messages.indexOf(request),1);
+ const prompt=await row.remind();assert.ok(prompt.identificationMessageId);assert.equal(messages.filter(m=>m.getFlag(AC,"identificationDeferredPrompt")).length,1);
+ await row.actions.roll();assert.equal(rolls,1);row=pendingRows(AC)[0];assert.equal(row.wait,"gm");assert.ok(row.actions.review);const record=journals[0].getFlag(AC,"requests").Original;assert.equal(record.rollTotal,5);assert.equal(record.status,"pending");
+ assert.equal(Object.keys(journals[0].getFlag(AC,"requests")).length,1);
+});

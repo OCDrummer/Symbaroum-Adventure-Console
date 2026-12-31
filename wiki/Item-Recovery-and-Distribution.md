@@ -156,3 +156,6 @@ Variable-price source Items show paired inline rolls in the description and reta
 | Concealed after a pending claim | Weathered Decorative Object | Weathered Decorative Object if approved now |
 
 The GM and requesting player see the same claim. Approval/denial removes the decision controls. One item valued at 181 is shown as **× 1 · 181 Thaler**; multiple copies with the same unit value use **181 Thaler each**. Variable-price source templates stay unchanged, and each independent acquisition receives its own valuation. Assignment and receipt sounds never disclose hidden rarity.
+
+
+See [Pending Actions](Pending-Actions.md) for outstanding requests, contextual controls, private reminders and day-advance protection.

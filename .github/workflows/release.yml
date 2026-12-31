@@ -35,6 +35,7 @@ jobs:
           python tools/capture-v51.py
           python tools/capture-new-release.py
           python tools/capture-inline-currency.py
+          python tools/capture-pending.py
           python tools/prepare-v51.py
       - name: Verify module
         run: |
@@ -50,6 +51,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/catalog.json data/item-catalog.json docs/Pool_Probability_Audit.csv docs/Encounter_Occurrence.csv "docs/Symbaroum Adventure Encounter Tables.xlsx" tools/guide-v51.json assets/guide wiki assets/symbaroum/hidden-identity
           git diff --cached --quiet || git commit -m "Refresh illustrated stable GM handbook and catalog"
+          git fetch origin main
+          git merge --no-edit origin/main
           git push origin HEAD:refs/heads/stable-rebuild-work
           git push origin HEAD:refs/heads/main
       - name: Publish verified stable release and assets
@@ -60,7 +63,7 @@ jobs:
           version=$(node -p 'require("./module.json").version')
           tag="v$version"
           title="Symbaroum Adventure Console $version"
-          notes="Compact daily cards, standalone occurrence preferences, inline currency and corrected claim identity."
+          notes="Shared Pending Actions, private reminders, persistent roll authorization and day-advance protection."
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" dist/* --draft --target "$(git rev-parse HEAD)" --title "$title" --notes "$notes"
           elif [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true ]; then

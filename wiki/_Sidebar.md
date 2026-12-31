@@ -1,5 +1,6 @@
 ### GM Handbook
 - [Home](Home)
+- [Pending Actions](Pending-Actions.md)
 - [Getting Started](Getting-Started)
 ### Adventure
 - [Tab Overview & Workflow](Adventure)
