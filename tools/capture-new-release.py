@@ -12,17 +12,25 @@ css='''*{box-sizing:border-box}body{font:13px Arial;color:#302b24;background:#e6
 with sync_playwright() as p:
  b=p.chromium.launch(args=['--no-sandbox'],executable_path=os.environ.get('CHROMIUM_PATH'))
  page=b.new_page(viewport={'width':690,'height':800},device_scale_factor=1.5)
- page.set_content('<style>'+css+'</style><section id="main"></section>')
+ page.set_content('<style>'+css+(root/'styles/unified-console.css').read_text()+'</style><section id="main"></section>')
  page.add_script_tag(content='window.game={world:{id:"example"},user:{id:"gm",isGM:true},modules:new Map([["symbaroum-adventure-console",{active:true}]]),settings:{get:()=>({identityReveal:{path:"sounds/reveal.ogg",volume:45,audience:"Player"},deathFatal:{path:"sounds/death.ogg",volume:60,audience:"Everyone"}})}};')
  page.add_script_tag(content='(()=>{'+js('sound-events.mjs')+';window.soundSettingsHTML=soundSettingsHTML;})()')
- page.evaluate('document.querySelector("#main").innerHTML="<h2>Sound Settings</h2>"+soundSettingsHTML("symbaroum-adventure-console")')
+ page.evaluate("""()=>{const root=document.querySelector("#main");root.className="sym-adventure-console ac";root.innerHTML='<details open class="ac-section" data-section="soundSettings"><summary>Sound Settings <button class="ac-help" title="Sound Settings Help">?</button></summary><div style="padding:5px">'+soundSettingsHTML("symbaroum-adventure-console")+'</div></details>';}""")
+ assert page.locator('[data-sound-master]').evaluate("(e)=>e.getBoundingClientRect().width")==14
+ assert page.locator('[data-sound-enabled]').first.evaluate("(e)=>e.getBoundingClientRect().height")==14
+ assert page.locator('[data-sound-label]').first.evaluate("(e)=>getComputedStyle(e).color")=="rgb(48, 47, 40)"
+ assert page.locator('[data-sound-label]').first.inner_text().strip()=="Travel Day Advanced"
  page.locator('#main').screenshot(path=str(out/('Compact_Sound_Settings.png' if adv else 'v117-sound-settings.png')))
- assert page.locator('[data-sym-sound]').count()==32
+ assert page.locator('[data-sym-sound]').count()==38
  # Render the actual display and artwork-recipient controls in the browser.
  page.add_script_tag(content='(()=>{'+js('unified-ui.mjs')+';window.displaySettingsHTML=displaySettingsHTML;})()')
- page.evaluate('document.querySelector("#main").innerHTML="<h2>Display Settings</h2>"+displaySettingsHTML("symbaroum-adventure-console")')
+ page.evaluate("""()=>{document.querySelector("#main").innerHTML='<details open class="ac-section" data-section="displaySettings"><summary>Display Settings <button class="ac-help" title="Display Settings Help">?</button></summary><div style="padding:5px">'+displaySettingsHTML("symbaroum-adventure-console")+'</div></details>';}""")
+ assert page.locator('[data-display-settings] input').first.evaluate("(e)=>e.getBoundingClientRect().width")==14
+ assert page.locator('summary').first.evaluate("(e)=>getComputedStyle(e).color")=="rgb(48, 47, 40)"
+ assert page.locator('[data-display-auto]').is_checked()
  page.locator('#main').screenshot(path=str(out/'Display_Settings.png'))
- assert page.locator('[data-display-settings] input').count()==2
+ assert page.locator('[data-display-settings] input').count()==3
+ page.evaluate('document.querySelector("#main").className=""')
  page.add_script_tag(content='(()=>{'+js('artwork-share.mjs')+';window.artworkRecipientsHTML=artworkRecipientsHTML;})()')
  page.set_viewport_size({'width':420,'height':450})
  page.evaluate('document.querySelector("#main").innerHTML="<h2>Show Artwork to Players</h2>"+artworkRecipientsHTML([{id:"1",name:"Dave"},{id:"2",name:"Jason"},{id:"3",name:"Joe"},{id:"4",name:"Matt"},{id:"5",name:"Tristan"}])+"<button>Share Artwork (5)</button>"')

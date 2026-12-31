@@ -3,6 +3,12 @@ const AC="symbaroum-adventure-console", EC="symbaroum-encounter-console";
 const CONFIG="soundEvents", SIGNAL="soundEventSignal";
 export const SOUND_GAP_MS=350;
 export const EVENTS={
+ travelDayAdvanced:["Travel Day Advanced","GM"],
+ searchDayAdvanced:["Search Day Advanced","GM"],
+ downtimeDayAdvanced:["Downtime Day Advanced","GM"],
+ conditionProgressed:["Condition Progressed","Player"],
+ currencyRemoved:["Currency Removed","Player"],
+ itemClaimDenied:["Item Claim Denied","Player"],
  pendingReminder:["Pending Action Reminder","Player"],
  identityReveal:["Identity Reveal","Player"],
  itemReceived:["Item Received","Player"],
@@ -44,10 +50,15 @@ export const EVENTS={
  identificationFailure:["Identification — Failure", "Player"],
  currencyReceived:["Currency Received", "Player"]
 };
-const sharedKeys=["pendingReminder","identityReveal","itemReceived","rareTreasureReceived","findDiscovered","rareTreasure","itemClaimRequested","identificationRequested","identificationSuccess","identificationFailure","currencyReceived"];
-const adventureKeys=["orientationSuccess","orientationFailure","misfortune","stationaryFailure","encounterDiscovered","enemyEncountered","specialTerrain","ruinDiscovered","conditionAcquired","conditionRecovered","toughnessRecovered","stigmaAcquired","stigmaRemoved","corruptionThreshold","abomination","deathRequired","deathRequested","deathFailure","deathFailure2","deathSuccess","deathFatal"];
+const dayKeys=["travelDayAdvanced","searchDayAdvanced","downtimeDayAdvanced"];
+const sharedKeys=["findDiscovered","rareTreasure","identificationRequested","identificationSuccess","identificationFailure","identityReveal","itemClaimRequested","itemClaimDenied","itemReceived","rareTreasureReceived","currencyReceived","currencyRemoved","pendingReminder"];
+const adventureKeys=["orientationSuccess","orientationFailure","misfortune","stationaryFailure","encounterDiscovered","enemyEncountered","specialTerrain","ruinDiscovered","conditionAcquired","conditionProgressed","conditionRecovered","toughnessRecovered","corruptionThreshold","abomination","stigmaAcquired","stigmaRemoved","deathRequired","deathRequested","deathFailure","deathFailure2","deathSuccess","deathFatal"];
 const encounterKeys=["encounterStarted","encounterPhaseChanged","encounterEventTriggered","encounterObjectiveCompleted","encounterSuspended","encounterResumed","encounterCompleted","encounterAbandoned"];
-export const supportedSoundEvents=source=>source===AC?[...adventureKeys,...sharedKeys]:source===EC?[...encounterKeys,...sharedKeys]:Object.keys(EVENTS);
+export const supportedSoundEvents=source=>source===AC?[...dayKeys,...adventureKeys,...sharedKeys]:source===EC?[...dayKeys,...encounterKeys,...sharedKeys]:Object.keys(EVENTS);
+export const dayAdvanceCue=kind=>({travel:"travelDayAdvanced",exploration:"searchDayAdvanced",downtime:"downtimeDayAdvanced"})[kind]??null;
+export function conditionProgressed({before,after,priorStatus,status,damage=0}={}){
+ return status!=="Recovered"&&((Number.isFinite(before)&&Number.isFinite(after)&&after<before)||damage>0||["GM Adjudication","Recovering"].includes(status)&&priorStatus!==status);
+}
 export const AUDIENCES=["Player","GM","All Players","Everyone","None"];
 const audiencesFor=key=>AUDIENCES;
 const shared=globalThis[Symbol.for("symbaroum.soundEvents.v1")]??={registered:new Set(),seen:new Set(),playQueue:Promise.resolve(),sendQueue:Promise.resolve(),saveQueue:Promise.resolve()};
@@ -140,14 +151,14 @@ export function soundSettingsHTML(source){
  const saved=settings(source);
  return '<div data-sym-sounds data-sym-sound-source="'+esc(source??owner())+'" style="display:grid;gap:3px"><label style="display:flex;align-items:center;gap:5px;font-weight:bold"><input type="checkbox" data-sound-master '+(saved.masterEnabled!==false?'checked':'')+' title="Enable or disable automatic playback for all sounds">Enable Sounds <span style="margin-left:auto;font-size:11px;font-weight:normal">'+supportedSoundEvents(source).length+' Events</span></label><div style="display:grid;gap:3px;max-height:min(330px,45vh);overflow-y:auto;overflow-x:hidden;padding-right:3px">'+supportedSoundEvents(source).map(key=>{const [label]=EVENTS[key];
   const v=soundOption(key,saved),title=esc(label);
-  return '<div data-sym-sound="'+key+'" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><span data-sound-label style="flex:0 1 150px;font-size:11px;display:flex;align-items:center;gap:3px;color:'+(saved.masterEnabled!==false&&v.enabled?'inherit':'#777')+'" title="'+title+'"><input type="checkbox" data-sound-enabled '+(v.enabled?'checked':'')+' aria-label="Enable '+title+'" title="Enable '+title+'">'+title+'</span><div style="display:flex;flex:1 1 135px;min-width:90px;gap:2px;align-items:center"><input data-sound-path readonly style="min-width:0;flex:1;font-size:11px" placeholder="No File" value="'+esc(v.path)+'" title="'+esc(v.path||"No file selected; no sound plays")+'"><button type="button" data-sound-browse title="Select Sound File" aria-label="Select Sound File: '+title+'" style="flex:0 0 24px;width:24px;padding:0"><i class="fa-solid fa-folder-open"></i></button><button type="button" data-sound-clear title="Clear Sound File" aria-label="Clear Sound File: '+title+'" style="flex:0 0 22px;width:22px;padding:0"><i class="fa-solid fa-xmark"></i></button></div><select data-sound-audience title="Player = affected character owner; all players excludes GMs" aria-label="Sound Audience: '+title+'" style="width:85px;flex:0 0 85px;font-size:11px">'+audiencesFor(key).map(a=>'<option '+(a===v.audience?'selected':'')+'>'+a+'</option>').join("")+'</select><input type="range" min="0" max="100" step="1" value="'+v.volume+'" data-sound-volume title="Sound Volume" aria-label="Volume: '+title+'" style="width:60px;flex:0 0 60px"><span data-sound-percent style="font-size:11px;min-width:29px;text-align:right">'+v.volume+'%</span><button type="button" data-sound-test title="Test Sound (GM Only)" aria-label="Test Sound: '+title+'" style="width:24px;flex:0 0 24px;padding:0"><i class="fa-solid fa-play"></i></button></div>';
+  return '<div data-sym-sound="'+key+'" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><span data-sound-label data-effective-enabled="'+(saved.masterEnabled!==false&&v.enabled)+'" style="flex:0 1 150px;font-size:11px;display:flex;align-items:center;gap:3px;color:'+(saved.masterEnabled!==false&&v.enabled?'#302f28':'#77766e')+';font-weight:'+(saved.masterEnabled!==false&&v.enabled?600:400)+'" title="'+title+'"><input type="checkbox" data-sound-enabled '+(v.enabled?'checked':'')+' aria-label="Enable '+title+'" title="Enable '+title+'">'+title+'</span><div style="display:flex;flex:1 1 135px;min-width:90px;gap:2px;align-items:center"><input data-sound-path readonly style="min-width:0;flex:1;font-size:11px" placeholder="No File" value="'+esc(v.path)+'" title="'+esc(v.path||"No file selected; no sound plays")+'"><button type="button" data-sound-browse title="Select Sound File" aria-label="Select Sound File: '+title+'" style="flex:0 0 24px;width:24px;padding:0"><i class="fa-solid fa-folder-open"></i></button><button type="button" data-sound-clear title="Clear Sound File" aria-label="Clear Sound File: '+title+'" style="flex:0 0 22px;width:22px;padding:0"><i class="fa-solid fa-xmark"></i></button></div><select data-sound-audience title="Player = affected character owner; all players excludes GMs" aria-label="Sound Audience: '+title+'" style="width:85px;flex:0 0 85px;font-size:11px">'+audiencesFor(key).map(a=>'<option '+(a===v.audience?'selected':'')+'>'+a+'</option>').join("")+'</select><input type="range" min="0" max="100" step="1" value="'+v.volume+'" data-sound-volume title="Sound Volume" aria-label="Volume: '+title+'" style="width:60px;flex:0 0 60px"><span data-sound-percent style="font-size:11px;min-width:29px;text-align:right">'+v.volume+'%</span><button type="button" data-sound-test title="Test Sound (GM Only)" aria-label="Test Sound: '+title+'" style="width:24px;flex:0 0 24px;padding:0"><i class="fa-solid fa-play"></i></button></div>';
  }).join("")+'</div></div>';
 }
 export function refreshSoundControls(){
  for(const master of globalThis.document?.querySelectorAll?.("[data-sound-master]")??[])master.checked=settings(master.closest("[data-sym-sound-source]")?.dataset.symSoundSource).masterEnabled!==false;
  for(const row of globalThis.document?.querySelectorAll?.("[data-sym-sound]")??[]){
   const source=row.closest("[data-sym-sound-source]")?.dataset.symSoundSource,saved=settings(source),v=soundOption(row.dataset.symSound,saved);
-  const enabled=row.querySelector("[data-sound-enabled]"),label=row.querySelector("[data-sound-label]");if(enabled)enabled.checked=v.enabled;if(label)label.style.color=saved.masterEnabled!==false&&v.enabled?"inherit":"#777";
+  const enabled=row.querySelector("[data-sound-enabled]"),label=row.querySelector("[data-sound-label]");if(enabled)enabled.checked=v.enabled;if(label){const on=saved.masterEnabled!==false&&v.enabled;label.dataset.effectiveEnabled=String(on);label.style.color=on?"#302f28":"#77766e";label.style.fontWeight=on?"600":"400";}
   const path=row.querySelector("[data-sound-path]"),audience=row.querySelector("[data-sound-audience]"),volume=row.querySelector("[data-sound-volume]"),percent=row.querySelector("[data-sound-percent]");
   if(path)path.value=v.path;if(audience)audience.value=v.audience;if(volume)volume.value=v.volume;if(percent)percent.textContent=v.volume+"%";
  }
@@ -166,7 +177,7 @@ export function bindSoundSettings(root){
   const save=()=>{if(!game.user?.isGM)return;const value=current();shared.saveQueue=shared.saveQueue.then(async()=>{
     const target=owner(source);await game.settings.set(target,CONFIG,{...stored(target),[key]:value});
     // Preserve the shared event configuration if the companion is later disabled.
-    if(linked()&&(sharedKeys.includes(key)||source===EC)){
+    if(linked()&&(sharedKeys.includes(key)||dayKeys.includes(key)||source===EC)){
       const other=target===AC?EC:AC;await game.settings.set(other,CONFIG,{...stored(other),[key]:value});
     }
   }).catch(e=>ui.notifications.warn(e.message));};

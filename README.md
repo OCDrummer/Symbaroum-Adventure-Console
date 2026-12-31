@@ -1,6 +1,6 @@
 # Symbaroum Adventure Console
 
-**Current public release: [1.1.48](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest)** · Foundry VTT 13 · Symbaroum 1e
+**Current public release: [1.1.49](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest)** · Foundry VTT 13 · Symbaroum 1e
 
 ### Install in Foundry VTT
 
@@ -136,6 +136,13 @@ The guide includes probability references, excavation examples, interface exampl
 Package v42 adds the standalone **Actor Link Audit**, unified Discovered Ruins, shared region/habitat controls, consistent expedition time terminology, and explicit GM correction of accidental abomination transformations. See the [GM Tools handbook](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/GM-Tools), [Actor Link Audit](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/Actor-Link-Audit) and [Understanding Time and Day Counters](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/Understanding-Time-and-Day-Counters).
 
 ## Recent changes
+
+### 1.1.49 — Stable window sizing and expanded sound events
+
+- Click-to-fit preserves width and top-left position; tab changes fit automatically by default (per-GM preference). Manual resizing stays available; expanding a section does not auto-resize.
+- Compact aligned Display Settings and 14px sound checkboxes, with dark enabled category names and muted disabled names.
+- 38 sound categories in gameplay order: three mutually exclusive day advances, Currency Removed, Item Claim Denied, and Condition Progressed.
+- Updated GM handbook, Wiki, walkthroughs, screenshots and regression checklist. Foundry v13 remains the supported core; Symbaroum 6.1.7 source reviewed.
 
 ### 1.1.48 — Sound, artwork sharing and display controls
 

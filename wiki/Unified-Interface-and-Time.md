@@ -32,3 +32,5 @@ Both consoles use the compact **Expedition Context** section: Region and Habitat
 ## Display preferences and artwork
 
 See [Display Settings](GM-Tools.md#display-settings) for theme labels, artwork defaults, targeted sharing, per-console reset and click-to-fit window resizing. These controls do not alter expedition or encounter progress.
+
+With Auto-resize on Tab Change enabled in Display Settings, switching tabs fits the current content (width and top-left anchor unchanged); long content scrolls. A completed Travel, Search or Downtime Day plays only its corresponding configured cue. No cue plays for cancelled/blocked advancement, counter corrections or pending uncompleted days. Integrated time is owned by Adventure Console; sounds dispatch only once.

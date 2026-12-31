@@ -178,7 +178,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
      const whisper=list(game.users).filter(u=>u.isGM||actor.testUserPermission?.(u,"OWNER")).map(u=>u.id);
      await ChatMessage.create({whisper,content:receiptHTML(actor,item,g),flags:{[r.source]:{itemReceipt:{key,grant:g.id,actorUuid:actor.uuid}}}});
    }
-   if(!g.receiptNotices.includes(key)){g.receiptNotices.push(key);await save(doc,r);if(sound&&!r.currency)void playEvent(receiptCue(rareReward(r,item),rareVisible(r,g,item)),{source:r.source,actor});}
+   if(!g.receiptNotices.includes(key)){g.receiptNotices.push(key);await save(doc,r);if(sound)void playEvent(r.currency?"currencyReceived":receiptCue(rareReward(r,item),rareVisible(r,g,item)),{source:r.source,actor});}
  }
  async function concealMessages(r,g,actor,item){
    // Exact grant IDs survive copy replacement and transfer. No fuzzy name matching.
@@ -198,13 +198,13 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
      if(notice?.grant===g.id&&m.author?.isGM){const oldActor=await fromUuid(notice.actorUuid);if(oldActor?.uuid===actor.uuid)await m.update({content:receiptHTML(actor,item,g)});else await m.update({content:compactCard("Item Received","Item Received",'<b>'+esc(item.name)+'</b><div>'+esc(oldActor?.name??"Previous recipient")+' · × '+g.quantity+'</div>',{color:"#315a43"})});}
    }
  }
- async function grant(doc,r,actor,quantity,requestId){
+ async function grant(doc,r,actor,quantity,requestId,{batchCurrency=false}={}){
    if(!validQty(quantity,available(r)))throw Error("Not enough items remaining.");
    if(r.grants.some(g=>pendingTransfer(g)))throw Error("A transfer needs GM recovery. Retry it before distributing more.");
    const item=await fromUuid(r.uuid);if(item?.documentName!=="Item"||item.parent||!privateDoc(item)&&!r.currency)throw Error("Hidden source Item is missing or shared.");
    const grants=Array.from({length:r.identity?quantity:1},()=>({id:foundry.utils.randomID(),actorUuid:actor.uuid,actorName:actor.name,actorImg:safeImg(actor.img),quantity:r.identity?1:quantity,status:"pending",requestId:requestId??null,...(r.identity?{disclosed:normalizeDisclosure(r.disclosed)}:{})}));r.grants.push(...grants);
    await save(doc,r);
-   try{for(const g of grants)await finish(doc,r,g,actor,item,{sound:g===grants[0]});}catch(e){try{await refresh(doc,r);}catch{}throw e;}
+   try{for(const g of grants)await finish(doc,r,g,actor,item,{sound:g===grants[0]&&!batchCurrency});}catch(e){try{await refresh(doc,r);}catch{}throw e;}
  }
  async function realizeGrant(doc,r,g,system,revealed,{acquisition=false}={}){
    const formula=priceFormula(system);if(!formula||String(system.cost??"").trim())return system;
@@ -252,7 +252,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
    if(available(r)===0){for(const [rid,q] of Object.entries(r.requests))if(q.status==="pending"&&rid!==g.requestId){q.status="denied";const card=list(game.messages).find(m=>m.getFlag(r.source,"recoveryApproval")?.request===rid);if(card)await card.update({content:claimHTML(claimName(r,q),q.actorName,q.quantity,"denied"),["flags."+r.source+".-=recoveryApproval"]:null});}}
    await save(doc,r);await refresh(doc,r);await refreshClaims(r);await notifyReceipt(doc,r,g,actor,copies[0],g.id,{sound});
  }
- async function assign(source,id,uuid,quantity){return serial(async()=>{auth();const {doc,r}=await lookup(source,id);await grant(doc,r,recipient(source,uuid,game.user),quantity);});}
+ async function assign(source,id,uuid,quantity,options={}){return serial(async()=>{auth();const {doc,r}=await lookup(source,id);await grant(doc,r,recipient(source,uuid,game.user),quantity,null,options);});}
  async function retry(source,id){return serial(async()=>{const {doc,r}=await lookup(source,id),g=r.grants.find(pendingTransfer);if(!g)return refresh(doc,r);if(g.undoIntent)return completeUndo(doc,r,g);if(g.moveIntent)return completeMove(doc,r,g);const actor=await fromUuid(g.actorUuid),item=await fromUuid(r.uuid);if(!actor||!item||!privateDoc(item)&&!r.currency)throw Error("Missing recipient or protected source; resolve manually.");await finish(doc,r,g,actor,item);});}
  async function completeUndo(doc,r,g){
    const actor=await fromUuid(g.actorUuid);if(!actor)throw Error("Original recipient missing; correct manually.");
@@ -280,7 +280,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
      const split={...r,id:foundry.utils.randomID(),key:foundry.utils.randomID(),quantity:qty,grants:[],requests:{},messageId:null,direct:false,privateFind:true,shared:false,disclosed:normalizeDisclosure(g.disclosed)};
      await save(doc,split);await refresh(doc,split);
    }
-   await save(doc,r);await refresh(doc,r);
+   await save(doc,r);if(r.currency)void playEvent("currencyRemoved",{source:r.source,actor});await refresh(doc,r);
  }
  async function undo(source,id,grantId,quantity=null){return serial(async()=>{
    const {doc,r}=await lookup(source,id),g=r.grants.find(g=>g.id===grantId&&g.status==="assigned");if(!g)throw Error("Assignment no longer available.");
@@ -350,7 +350,7 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
  async function decide(source,id,requestId,accept){return serial(async()=>{
    const {doc,r}=await lookup(source,id),q=r.requests[requestId];if(!q||q.status!=="pending")throw Error("Request is no longer pending.");
    if(accept){const user=game.users.get(q.userId);if(!user||mode()==="gm")throw Error("Player claims are no longer enabled.");await grant(doc,r,recipient(source,q.actorUuid,user),q.quantity,requestId);}
-   else {q.status="denied";await save(doc,r);await refresh(doc,r);}
+   else {q.status="denied";await save(doc,r);void playEvent("itemClaimDenied",{source,userId:q.userId,actor:list(game.actors).find(a=>a.uuid===q.actorUuid)});await refresh(doc,r);}
    await refreshClaims(r);
    const card=list(game.messages).find(m=>m.getFlag(source,"recoveryApproval")?.request===requestId&&m.author?.isGM);
    if(card)await card.update({content:claimHTML(claimName(r,q),q.actorName,q.quantity,q.status),["flags."+source+".-=recoveryApproval"]:null});
@@ -676,17 +676,17 @@ const registry=globalThis[Symbol.for("symbaroum.recovery.v2")]??=(function(){
      // Recheck every allocation against current balances before the first removal.
      const balances={};for(const row of plan.rows){const actor=recipient(source,row.uuid,game.user);balances[row.uuid]={};for(const d of DENOMS)balances[row.uuid][d]=Number((await currencyEntry(actor,d)).system.number);}
      validateCurrencyPlan(plan,balances);
-     for(const row of plan.rows)for(const d of DENOMS){const n=row.amounts[d];if(!n)continue;try{await changeCurrency(recipient(source,row.uuid,game.user),d,-n,id+"-"+row.uuid.replaceAll(".","-")+"-"+d);outcomes.push(esc(row.name)+": −"+n+" "+d);}catch(e){outcomes.push(esc(row.name)+": "+esc(d)+" not removed — "+esc(e.message));}}
+     for(const row of plan.rows)for(const d of DENOMS){const n=row.amounts[d];if(!n)continue;try{await changeCurrency(recipient(source,row.uuid,game.user),d,-n,id+"-"+row.uuid.replaceAll(".","-")+"-"+d);paid.add(row.uuid);outcomes.push(esc(row.name)+": −"+n+" "+d);}catch(e){outcomes.push(esc(row.name)+": "+esc(d)+" not removed — "+esc(e.message));}}
    }else{
      for(const d of DENOMS){const total=plan.totals[d];if(!total)continue;
        const key=id+"-"+d;
        try{const master=await currencyMaster(d,source);await reveal(source,{uuid:master.uuid,key,quantity:total,context:"Currency",privateFind:true,currency:true});const r=findRecord(source,key);if(!r)throw Error("Award record unavailable");
-       for(const row of plan.rows){const n=row.amounts[d];if(!n)continue;try{await assign(source,r.id,row.uuid,n);paid.add(row.uuid);outcomes.push(esc(row.name)+": +"+n+" "+d);}catch(e){outcomes.push(esc(row.name)+": "+esc(d)+" needs review on recovery card — "+esc(e.message));break;}}
+       for(const row of plan.rows){const n=row.amounts[d];if(!n)continue;try{await assign(source,r.id,row.uuid,n,{batchCurrency:true});paid.add(row.uuid);outcomes.push(esc(row.name)+": +"+n+" "+d);}catch(e){outcomes.push(esc(row.name)+": "+esc(d)+" needs review on recovery card — "+esc(e.message));break;}}
        const current=findRecord(source,key);outcomes.push(esc(d)+": "+available(current??r)+" undistributed.");
        }catch(e){outcomes.push(esc(d)+": "+esc(e.message)+" — review recovery history before retrying.");}
      }
    }
-   if(paid.size)void playEvent("currencyReceived",{source,actors:actors.filter(a=>paid.has(a.uuid))});
+   if(paid.size)void playEvent(mode==="remove"?"currencyRemoved":"currencyReceived",{source,actors:actors.filter(a=>paid.has(a.uuid))});
    await ChatMessage.create({whisper:gmWhisper(),content:"<h3>"+(mode==="remove"?"Currency Removed":"Currency Award Summary")+"</h3>"+outcomes.map(x=>"<div>"+x+"</div>").join("")});
  }
  function register(source,a){

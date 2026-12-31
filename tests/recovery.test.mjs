@@ -239,3 +239,28 @@ test("bulk sharing is scoped, GM-only, idempotent; auto reveal applies to future
  assert.doesNotMatch(JSON.stringify(future),/Hidden Sovereign Ring|Private spell|Item.BulkTest/);
  autoReveal=false;
 });
+
+import {pendingRows} from "../scripts/pending-actions.mjs";
+test("explicit claim denial produces exactly one cue; auto-closed claims remain silent; currency removal deduplicates actual changes",async()=>{
+ game.user=gm;mode="approval";const oldGet=game.settings.get,oldSet=game.settings.set,writes=[];
+ game.settings.get=(ns,k)=>k==="soundEvents"?{itemClaimDenied:{path:"denied.ogg",audience:"Player",volume:40},currencyRemoved:{path:"removed.ogg",audience:"Player",volume:40}}:oldGet(ns,k);
+ game.settings.set=async(...args)=>writes.push(args);
+ try{
+  await recovery.reveal(AC,{key:"denial-cue",uuid:hidden.uuid,quantity:1});const id=rec(AC,"denial-cue").id;
+  const claim=request(AC,id,a.uuid,1);await recovery.process(claim,p.id);
+  const row=pendingRows(AC).find(r=>r.id.endsWith(claim.id));assert.ok(row);
+  await row.actions.deny();await new Promise(setImmediate);
+  assert.equal(rec(AC,"denial-cue").requests[claim.id].status,"denied");
+  assert.equal(writes.filter(w=>w[2]?.path==="denied.ogg").length,1);assert.deepEqual(writes.find(w=>w[2]?.path==="denied.ogg")[2].recipients,[p.id]);
+  await assert.rejects(row.actions.deny(),/no longer pending/);
+  const close=request(AC,id,a.uuid,1);await recovery.process(close,p.id);await recovery.assign(AC,id,a.uuid,1);await new Promise(setImmediate);
+  assert.equal(rec(AC,"denial-cue").requests[close.id].status,"denied");assert.equal(writes.filter(w=>w[2]?.path==="denied.ogg").length,1);
+  for(const d of ["Thaler","Shilling","Orteg"])items.push(doc({name:"Currency - "+d,type:"equipment",system:{number:10}}));
+  const amounts={Thaler:3,Shilling:2,Orteg:0},plan={mode:"remove",totals:amounts,rows:[{uuid:a.uuid,name:a.name,selected:true,amounts}]};
+  await recovery.awardCurrency(AC,"remove",plan);await new Promise(setImmediate);
+  assert.equal(items.find(i=>i.name==="Currency - Thaler").system.number,7);assert.equal(items.find(i=>i.name==="Currency - Shilling").system.number,8);
+  assert.equal(writes.filter(w=>w[2]?.path==="removed.ogg").length,1);assert.deepEqual(writes.find(w=>w[2]?.path==="removed.ogg")[2].recipients,[p.id]);
+  const bad={Thaler:100,Shilling:0,Orteg:0};await assert.rejects(recovery.awardCurrency(AC,"remove",{...plan,totals:bad,rows:[{...plan.rows[0],amounts:bad}]}),/Insufficient/);
+  assert.equal(writes.filter(w=>w[2]?.path==="removed.ogg").length,1);
+ }finally{game.settings.get=oldGet;game.settings.set=oldSet;mode="gm";}
+});

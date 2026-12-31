@@ -1,5 +1,12 @@
 # Build History
 
+### 1.1.49 — Stable window sizing and expanded sound events
+
+- Click-to-fit preserves width and top-left position; tab changes fit automatically by default (per-GM preference). Manual resizing stays available; expanding a section does not auto-resize.
+- Compact aligned Display Settings and 14px sound checkboxes, with dark enabled category names and muted disabled names.
+- 38 sound categories in gameplay order: three mutually exclusive day advances, Currency Removed, Item Claim Denied, and Condition Progressed.
+- Updated GM handbook, Wiki, walkthroughs, screenshots and regression checklist. Foundry v13 remains the supported core; Symbaroum 6.1.7 source reviewed.
+
 ### 1.1.48 — Sound, artwork sharing and display controls
 
 - Compact Sound Settings: master and individual enable switches, all five audiences, scrollable list, and local preview even when automatic sounds are disabled.

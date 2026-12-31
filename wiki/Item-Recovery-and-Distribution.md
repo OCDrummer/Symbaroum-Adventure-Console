@@ -159,3 +159,5 @@ The GM and requesting player see the same claim. Approval/denial removes the dec
 
 
 See [Pending Actions](Pending-Actions.md) for outstanding requests, contextual controls, private reminders and day-advance protection.
+
+When the GM explicitly denies a pending claim, Item Claim Denied plays for the requesting owner by default. Automatic closures, withdrawals, cancellations and approvals are silent for this category. Successful assignments retain their ordinary/rare receipt cue.

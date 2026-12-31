@@ -6,7 +6,7 @@ import {notesMount,bindSessionNotes,archiveSessionNotes,refreshSessionNotes} fro
 import {pendingMount,bindPendingActions,guardDay,refreshPending,expandPending} from "./pending-actions.mjs";
 import {automaticActors,sortRoster,rosterMatches,droppedWorldActor,exclusionEdit,rosterPreview,previewHTML} from "./roster.mjs";
 import {deathRollMode,recoveryRollMode,deleteDeathCards,deathStatus,newDeathEpisode,upsertDeathCard,deathCue,DEATH_TEST_TOOLTIP,DEATH_TEST_TOOLTIP_HTML} from "./death-cards.mjs";
-import {soundSettingsHTML,bindSoundSettings,refreshSoundControls,playEvent as dispatchSound,discoveryCue} from "./sound-events.mjs";
+import {dayAdvanceCue,conditionProgressed,soundSettingsHTML,bindSoundSettings,refreshSoundControls,playEvent as dispatchSound,discoveryCue} from "./sound-events.mjs";
 const playEvent=(key,options={})=>dispatchSound(key,{...options,source:"symbaroum-adventure-console"});
 import {reconcileDeathRecord,flushDeathSync} from "./death-sync.mjs";
 import {embedStigma,deleteStigma,stigmaLink,bindStigmaLinks} from "./stigma-items.mjs";
@@ -1351,6 +1351,7 @@ async function incrementDay(kind){
  expedition.dayCounts[kind]++;expedition.dayCounts.consecutive=kind==='downtime'?expedition.dayCounts.consecutive+1:0;
  expedition.elapsedDays++;expedition.day++;expedition.pendingDay=null;pending=null;
  await savePending();await saveExpedition();
+ await cueOnce(dayAdvanceCue(kind),{},"day-advance:"+expedition.elapsedDays);
 }
 async function finishGeneratedDay(kind){
  if(prefs.manualDayCompletion){await playDayDiscovery(kind);expedition.pendingDay={kind,day:currentDay()};pending=null;await savePending();await saveExpedition();return;}
@@ -1676,7 +1677,7 @@ async function advanceConditions(){
    progress('Resolving conditions · '+(++index)+'/'+work.length+' · '+c.name+'…',index/work.length);
    await resolveCondition(c,null,group);
  }
- if(group.length){const shown=group.filter(g=>g.visible),dice=shown.flatMap(g=>g.rolls);const message=shown.length?await chat('<b>Daily Condition Resolution</b>'+shown.map(g=>g.html).join(''),dice.length?dice:undefined,true):null;for(const g of group)record({...g.event,messageId:g.visible?message?.id??null:null});await saveExpedition(true);const recovered=group.filter(g=>g.recovered),visible=recovered.filter(g=>g.revealed);if(recovered.length)await cueOnce("conditionRecovered",{actors:visible.map(g=>actorByUUID(g.actorUuid)),includeGM:recovered.some(g=>!g.revealed)},"batch-recovery");}
+ if(group.length){const shown=group.filter(g=>g.visible),dice=shown.flatMap(g=>g.rolls);const message=shown.length?await chat('<b>Daily Condition Resolution</b>'+shown.map(g=>g.html).join(''),dice.length?dice:undefined,true):null;for(const g of group)record({...g.event,messageId:g.visible?message?.id??null:null});await saveExpedition(true);for(const [key,field] of [["conditionProgressed","progressed"],["conditionRecovered","recovered"]]){const rows=group.filter(g=>g[field]),visible=rows.filter(g=>g.revealed),hidden=rows.some(g=>!g.revealed);if(rows.length)await cueOnce(key,{actors:visible.map(g=>actorByUUID(g.actorUuid)),forceGM:!visible.length,includeGM:hidden},field==="recovered"?"batch-recovery":"batch-progression");}}
 }
 // Actor changes are part of the replay tape. Apply absolute condition-owned
 // effects, not relative decrements, so a retry cannot double the penalty.
@@ -1852,7 +1853,7 @@ function conditionChatBody(c,{before,target,rolls,lost,unavoidable,mode,sheetTex
 }
 async function resolveCondition(c,manualLoss=null,group=null,source=inDailyEffects?'Daily Resolution':'Manual Adjustment'){
  if(!activeCondition(c))return;
- const actor=rememberConditionActor(c),wasActive=c.status==='Active',priorHealth=c.unified&&c.actorUuid?healthState(c.actorUuid):null;
+ const priorStatus=c.status,actor=rememberConditionActor(c),wasActive=c.status==='Active',priorHealth=c.unified&&c.actorUuid?healthState(c.actorUuid):null;
  const chosen=manualLoss??c.pendingLoss??null,manual=chosen!==null&&conditionLossChoices(c).includes(chosen);
  const before=c.score,attrKey=String(c.attribute).toLowerCase(),effectiveBefore=c.unified&&actor?currentAttribute(actor,attrKey):before;
  const snapshot=c.sheetLink?await sheetSnapshot(c):null;
@@ -1902,9 +1903,9 @@ async function resolveCondition(c,manualLoss=null,group=null,source=inDailyEffec
  const html=`<div class="ac-condition-result" style="border:1px solid #aa8a5c;padding:4px">${await conditionChatHeader(c,actor)}${conditionChatBody(c,{before,target,rolls,lost,unavoidable,mode,sheetText,notice,damage})}<details><summary>Details</summary><small>UUID: ${esc(c.actorUuid??'Unknown')} · Attribute loss total: ${before==null?'—':Math.max(0,c.initial-c.score)} · Toughness damage total: ${c.totalToughness??0}${attributeDie?' · Attribute roll '+esc(attributeDie.formula)+' = '+attributeDie.total:''}</small></details></div>`;
  const effectiveAfter=c.unified&&actor?currentAttribute(actor,attrKey):c.score;const detail={actorUuid:c.actorUuid??null,conditionId:c.id,conditionDay:c.day,status:c.status,testAttribute:c.testAttribute??c.attribute,target,rolls:rolls.map(r=>r.total),failed,attribute:{name:c.attribute,before:effectiveBefore,after:effectiveAfter,conditionBefore:before,conditionAfter:c.score,loss:effectiveBefore==null?null:effectiveBefore-effectiveAfter,formula:c.attributeLoss?.formula??null,roll:attributeDie?.total??null},toughness:damage?{...damage,die:damage.die?.total??null}:null,sheetText,totalToughness:c.totalToughness??0,summary:`${mode==='automatic'?(failed?'Failed':'Passed')+' ('+rolls.map(r=>r.total).join(', ')+' vs '+target+')':mode} · ${before==null?'':c.attribute+' '+effectiveBefore+' → '+effectiveAfter} ${damage?' · Toughness '+(damage.before??'—')+' → '+(damage.after??'—')+' (−'+damage.amount+')':''}`};
  const event={kind:'condition',source,title:c.name+' — '+c.type,detail};
- const recovered=c.status==='Recovered';
+ const recovered=c.status==='Recovered',progressed=conditionProgressed({before,after:c.score,priorStatus,status:c.status,damage:damage?.actual});
  if(c.revealed&&(prefs.dailyChat==='all'||failed||lost>0||effectiveBefore!==effectiveAfter||damage||c.status==='Recovered'||c.status==='GM Adjudication'))await notifyActor(c.actorUuid,c.status==='Recovered'?'Condition Recovered':failed?'Condition Test — Failure':'Condition Update',c.type+' · '+detail.summary,failed?'#842e2e':'#315a40');
- if(group){group.push({html,rolls:chatRolls,event,recovered,revealed:c.revealed,actorUuid:c.actorUuid,visible:prefs.dailyChat==='all'||failed||lost>0||effectiveBefore!==effectiveAfter||!!damage||c.status==='Recovered'||c.status==='GM Adjudication'});return;}
+ if(group){group.push({html,rolls:chatRolls,event,recovered,progressed,revealed:c.revealed,actorUuid:c.actorUuid,visible:prefs.dailyChat==='all'||failed||lost>0||effectiveBefore!==effectiveAfter||!!damage||c.status==='Recovered'||c.status==='GM Adjudication'});return;}
  const message=await chat(html,chatRolls.length?chatRolls:undefined,true);
  record({...event,messageId:message?.id??null});await saveExpedition(true);if(recovered)await cueOnce('conditionRecovered',{actor,forceGM:!c.revealed},c.id+':'+c.day);
 }
@@ -1931,21 +1932,14 @@ const adventureDialog=new Dialog({
  },
  render:html=>{
    const root=html?.[0]??html;
-   windowMemory=rememberWindow(root,NS,adventureDialog);bindSessionNotes(root,NS,{scope:()=>NS,day:currentDay,help:()=>openGuidePage('GM User Guide:Session-Notes')});
+   windowMemory??=rememberWindow(root,NS,adventureDialog);bindSessionNotes(root,NS,{scope:()=>NS,day:currentDay,help:()=>openGuidePage('GM User Guide:Session-Notes')});
    root.querySelector('#activeEncounterIndicator')?.addEventListener('click',e=>{if(e.target.closest('[data-sym-active-encounter]'))void encounterModule()?.api?.openActiveEncounter?.();});
-   bindPendingActions(root,NS,{help:()=>openGuidePage("GM User Guide:Pending-Actions")});bindCardSettings(root);bindItemSettings(root,NS);bindCurrencySettings(root,NS);bindSoundSettings(root);bindArtwork(root);standardizeActionIcons(root);const gmPanel=root.querySelector('[data-panel="GM Tools"]');for(const key of ['expedition','roster','automaticExclusions','itemsAdmin','ruinSettings','encounterSettings','conditionSettings','corruptionSettings','deathSettings','encounterIntegration','displaySettings','soundSettings','actorAudit','maintenance','documentation']){const section=gmPanel?.querySelector('details[data-section="'+key+'"]');if(section)gmPanel.append(section);}bindDisplaySettings(root,NS,{reset:async()=>{sectionState={};for(const el of root.querySelectorAll('[data-panel="GM Tools"] details[data-section],[data-section="pending"]'))el.open=false;await game.user.setFlag(NS,'symbaroumAdventureSections',{});prefs.tab='Travel';resetCardDisplay(NS);await savePrefs();const win=root.closest('.window-app');if(win){delete win.dataset.symUserSized;adventureDialog.setPosition({width:620,height:'auto'});}refresh();}});root.querySelector('#recoveryRollMode')?.addEventListener('change',async e=>{await game.settings.set(NS,'recoveryRollMode',e.target.value);renderedLists.delete('deathTestList');refresh();});bindIdentityTools(root);bindStigmaLinks(root);
+   bindPendingActions(root,NS,{help:()=>openGuidePage("GM User Guide:Pending-Actions")});bindCardSettings(root);bindItemSettings(root,NS);bindCurrencySettings(root,NS);bindSoundSettings(root);bindArtwork(root);standardizeActionIcons(root);const gmPanel=root.querySelector('[data-panel="GM Tools"]');for(const key of ['expedition','roster','automaticExclusions','itemsAdmin','ruinSettings','encounterSettings','conditionSettings','corruptionSettings','deathSettings','encounterIntegration','displaySettings','soundSettings','actorAudit','maintenance','documentation']){const section=gmPanel?.querySelector('details[data-section="'+key+'"]');if(section)gmPanel.append(section);}bindDisplaySettings(root,NS,{reset:async()=>{sectionState={};for(const el of root.querySelectorAll('[data-panel="GM Tools"] details[data-section],[data-section="pending"]'))el.open=false;await game.user.setFlag(NS,'symbaroumAdventureSections',{});prefs.tab='Travel';resetCardDisplay(NS);await savePrefs();windowMemory?.reset();refresh();}});root.querySelector('#recoveryRollMode')?.addEventListener('change',async e=>{await game.settings.set(NS,'recoveryRollMode',e.target.value);renderedLists.delete('deathTestList');refresh();});bindIdentityTools(root);bindStigmaLinks(root);
    const $=id=>root.querySelector('#'+id), status=$('status');
    for(const id of ['lootQty','directQty','addFinds','success','corAmount','corMod','stigmaDays','condLoss','condMod','condToughNow','condToughMax','expDay','expSearch','expDowntime','expConsecutive','scaleSize']){const input=$(id);if(!input||input.parentElement.classList.contains('ac-steps'))continue;const wrap=document.createElement('span');wrap.className='ac-steps';input.replaceWith(wrap);for(const delta of [-1,1]){const b=document.createElement('button');b.type='button';b.textContent=delta<0?'−':'+';b.title=(delta<0?'Decrease ':'Increase ')+(id==='success'?'successful Vigilant tests':root.querySelector('label[for='+id+']')?.textContent.trim()||id);b.setAttribute('aria-label',b.title);b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(input.disabled||busy||interrupted||!/^[-+]?\d+$/.test(input.value.trim()))return;const min=input.min!==''?Number(input.min):['lootQty','directQty','addFinds','corAmount','condLoss'].includes(id)?0:-10000,max=input.max!==''?Number(input.max):10000;input.value=String(Math.max(min,Math.min(max,Number(input.value)+delta)));input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));});if(delta<0)wrap.append(b,input);else wrap.append(b);}}
 progress=(text,fraction=null)=>{status.classList.remove('ac-error');status.textContent=text;if(Number.isFinite(fraction)){status.dataset.progress='1';status.style.setProperty('--ac-progress',Math.round(fraction*100)+'%');}else delete status.dataset.progress;};
-   let resizeFrame=0,editParty=false;
-   const resizeToContent=()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{
-     if(!root.isConnected)return;
-     const win=root.closest('.window-app');if(!win)return;
-     if(!(win instanceof Element)||!(adventureDialog.element?.[0] instanceof Element)||win.dataset.symUserSized==='1')return;
-     win.style.height='auto';
-     const rect=win.getBoundingClientRect(),max=Math.max(160,window.innerHeight-24),height=Math.min(max,rect.height);
-     if(height>0){win.style.height=height+'px';win.style.top=Math.max(0,Math.min(rect.top,window.innerHeight-height-8))+'px';}
-   });};
+   let editParty=false;
+   const resizeToContent=()=>windowMemory?.onTab(prefs.tab);
    const report=err=>{console.error(err);status.classList.add('ac-error');status.textContent=err?.message??String(err);ui.notifications.error(status.textContent);};
    const on= (node,event,fn)=>node.addEventListener(event,(e)=>{try{Promise.resolve(fn(e)).catch(report);}catch(err){report(err);}});
    for(const el of root.querySelectorAll('[data-occurrence]'))on(el,'change',async()=>{if(busy||interrupted){el.value=prefs.occurrence[el.dataset.occurrence];return;}const n=Number(el.value);if(el.value===''||!Number.isInteger(n)||n<0||n>100){el.value=prefs.occurrence[el.dataset.occurrence];throw Error('Enter a whole chance from 0 to 100.');}prefs.occurrence[el.dataset.occurrence]=n;await savePrefs();});

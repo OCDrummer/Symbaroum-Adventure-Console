@@ -63,3 +63,14 @@
 .sym-adventure-console.ac .ac-inline-journal{display:inline-flex!important;align-items:center;justify-content:center;width:16px!important;min-width:16px!important;height:16px!important;min-height:16px!important;padding:0!important;margin:0 2px!important;vertical-align:middle;background:transparent!important;border:0!important;box-shadow:none!important}
 .sym-adventure-console.ac .ac-stigma-row .ac-stigma-duration{margin-left:auto}
 .sym-adventure-console.ac .ac-stigma-row .ac-icon{flex:none}
+
+/* Shared compact display and sound controls. Native Foundry input defaults vary by console. */
+.sym-adventure-console.ac details[data-section="displaySettings"]>summary,.sec-root details[data-section="display-settings"]>summary,
+.sym-adventure-console.ac details[data-section="soundSettings"]>summary,.sec-root details[data-section="sound-settings"]>summary{color:#302f28!important;background:rgba(170,166,150,.12)!important}
+[data-display-settings] label{display:flex!important;align-items:center!important;gap:6px!important;min-height:19px;line-height:1.25;color:#302f28}
+[data-display-settings] input[type="checkbox"],[data-sym-sounds] input[type="checkbox"]{width:14px!important;height:14px!important;min-width:14px!important;min-height:14px!important;max-width:14px!important;max-height:14px!important;flex:0 0 14px!important;margin:0!important;padding:0!important;box-sizing:border-box!important;vertical-align:middle!important}
+[data-display-settings] button{display:flex!important;align-items:center;justify-content:center;gap:5px}
+[data-sym-sounds] [data-sound-label]{line-height:1.2;min-width:0}
+[data-sym-sounds] [data-sound-label][data-effective-enabled="true"]{color:#302f28!important;font-weight:600}
+[data-sym-sounds] [data-sound-label][data-effective-enabled="false"]{color:#77766e!important;font-weight:400}
+.window-app[data-sym-measuring="1"] .window-content,.window-app[data-sym-measuring="1"] .sec-active-tab,.window-app[data-sym-measuring="1"] .sec-encounter-master,.window-app[data-sym-measuring="1"] .sec-active-content,.window-app[data-sym-measuring="1"] .sec-active-scroll{height:auto!important;max-height:none!important;min-height:0!important;flex:0 0 auto!important;overflow:visible!important}

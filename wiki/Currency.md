@@ -23,3 +23,5 @@ For Awards, unallocated money can remain in the recovery ledger. For Removals, a
 [← Previous: GM Tools](GM-Tools.md) · [Next: Content Maintenance →](Content-Maintenance.md)
 
 **Allocation alignment:** the Character / Balance heading and check box share a vertically centered row. Thaler, Shilling, Orteg and % align centrally with their allocation controls. Review Distribution is centered below the totals.
+
+After a successful award or deduction, Currency Received or Currency Removed plays once per affected player by default, not once per denomination. Cancelled or failed transactions are silent. For partial success, only owners of actual changed balances receive the cue.

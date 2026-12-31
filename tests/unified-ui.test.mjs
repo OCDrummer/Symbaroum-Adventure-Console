@@ -33,3 +33,14 @@ test("private persistent journal shares integrated scope, preserves timestamp on
  game.user=player;await assert.rejects(saveSessionNote(UI_AC,14,"not allowed"),/active GM/);game.user=gm;
  await archiveSessionNotes(UI_AC);assert.equal(sessionJournal(UI_AC),undefined);assert.equal(j.pages.size,2);await saveSessionNote(UI_AC,1,"Fresh");assert.equal(game.journal.length,2);assert.equal(noteRows(sessionJournal(UI_AC),UI_AC).length,1);
 });
+
+import {fitWindowGeometry,displayPreferences,displaySettingsHTML} from "../scripts/unified-ui.mjs";
+test("fit preserves position and width, is idempotent, and auto-resize defaults on",()=>{
+ const view={width:1100,height:800},original={width:680,left:123,top:90,height:650};
+ const short=fitWindowGeometry(original,280,view);
+ assert.deepEqual(short,{width:680,left:123,top:90,height:280});
+ assert.deepEqual(fitWindowGeometry(short,280,view),short);
+ assert.deepEqual(fitWindowGeometry(short,1200,view),{width:680,left:123,top:90,height:686});
+ assert.equal(displayPreferences(UI_AC).autoResize,true);
+ assert.match(displaySettingsHTML(UI_AC),/data-display-auto checked/);
+});
