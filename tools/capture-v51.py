@@ -29,7 +29,7 @@ with sync_playwright() as pw:
    assert not body.evaluate('(d)=>d.open') and roll.evaluate('(d)=>d.open'),i
    page.evaluate('i=>{game.user=player;renderFixture(families[i],"M"+i)}',i)
    assert body.evaluate('(d)=>d.open') and not roll.evaluate('(d)=>d.open'),i
-   page.evaluate('i=>{game.user=gm;window[Symbol.for("symbaroum.cards.preferences")].cache=null;renderFixture(families[i],"M"+i)}',i)
+   page.evaluate('i=>{game.user=gm;window[Symbol.for("symbaroum.cards.preferences.v2")].cache.clear();renderFixture(families[i],"M"+i)}',i)
    assert not body.evaluate('(d)=>d.open') and roll.evaluate('(d)=>d.open'),i
   page.evaluate('''()=>{game.user=gm;document.querySelector('main').innerHTML='';const q={name:"Basalt Pebble",actorName:"Brackish [Matt1]",actorUuid:"Actor.Brackish"};const examples=[["Pending identification",identificationCard(q)],["Successful identification",identificationCard(q,"success",{name:"Pebble of the Quiet Step",uuid:"Actor.Brackish.Item.Pebble"})],["Unsuccessful identification",identificationCard(q,"failed")],["Claim pending",claimHTML("Copper Hand Brooch","Brackish [Matt1]",1,"pending")],["Claim approved",claimHTML("Copper Hand Brooch","Brackish [Matt1]",1,"approved")],["Claim denied",claimHTML("Copper Hand Brooch","Brackish [Matt1]",1,"denied")]];for(const [title,html] of examples){const a=document.createElement("article");a.innerHTML="<h2>"+title+"</h2>"+html;document.querySelector("main").append(a);}}''')
   page.locator('main').screenshot(path=str(dest/'Compact_Claim_Identification.png'))
