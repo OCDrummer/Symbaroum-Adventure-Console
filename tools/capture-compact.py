@@ -31,7 +31,7 @@ with sync_playwright() as pw:
  }""",{"pools":pools,"corruption":data["corruption"]})
  # Load actual audit/link modules without the Foundry module loader.
  links=(root/'scripts/actor-links.mjs').read_text().replace('export ','')
- audit=(root/'scripts/actor-audit.mjs').read_text().split('\n',1)[1].replace('export ','')
+ audit=re.sub(r'^import[^\n]*\n','',(root/'scripts/actor-audit.mjs').read_text(),flags=re.M).replace('export ','')
  page.add_script_tag(content='(()=>{'+links+';(()=>{'+audit+';window.auditAPI={openActorAudit,actorAuditStatus,linkEncounterActors};})()})()')
  page.evaluate("""()=>{let mappings={};game.settings={get:()=>mappings,set:async(_n,_k,v)=>{mappings=structuredClone(v)}};game.actors.push({name:'Skullbiter, Hatchling',uuid:'Actor.Hatchling',id:'Hatchling',sheet:{render(){window.openedActor='Hatchling'}}},{name:'Goblin',uuid:'Actor.Goblin',id:'Goblin'});Object.assign(game.modules.get('symbaroum-adventure-console').api,window.auditAPI);}""")
  cards=re.sub(r'^import[^\n]*\n','',(root/'scripts/cards.mjs').read_text(),flags=re.M).replace('export ','')
@@ -52,7 +52,7 @@ with sync_playwright() as pw:
  page.evaluate('window.revealBatchHTML=()=>"";window.resetCardDisplay=()=>{};window.dispatchSound=window.playEvent;window.Hooks??={on(){},off(){}}')
  pending=re.sub(r'^import[^\n]*\n','',(root/'scripts/pending-actions.mjs').read_text(),flags=re.M).replace('export ','')
  page.add_script_tag(content='(()=>{'+pending+';Object.assign(window,{pendingMount,bindPendingActions,guardDay,refreshPending,expandPending});})()')
- for module,names in [('unified-ui.mjs','UI_AC,UI_EC,dayBusy,withDayLock,dayTicketValid,rememberWindow,readUI,writeUI,activeEncounterHTML,installedVersion,unavailableReason,displaySettingsHTML,bindDisplaySettings,DISPLAY_HELP,displayPreferences'),('session-notes.mjs','notesMount,bindSessionNotes,archiveSessionNotes,refreshSessionNotes'),('artwork-share.mjs','bindArtwork,standardizeActionIcons')]:
+ for module,names in [('foundry-compat.mjs','coreGeneration,supportsCore,legacyDialogClass,legacyApplicationClass,additiveEffectChange,sameAdditiveEffectChange,privateTableDrawOptions'),('unified-ui.mjs','UI_AC,UI_EC,dayBusy,withDayLock,dayTicketValid,rememberWindow,readUI,writeUI,activeEncounterHTML,installedVersion,unavailableReason,displaySettingsHTML,bindDisplaySettings,DISPLAY_HELP,displayPreferences'),('session-notes.mjs','notesMount,bindSessionNotes,archiveSessionNotes,refreshSessionNotes'),('artwork-share.mjs','bindArtwork,standardizeActionIcons')]:
   helper=re.sub(r'^import[^\n]*\n','',(root/'scripts'/module).read_text(),flags=re.M).replace('export ','')
   page.add_script_tag(content='(()=>{'+helper+';Object.assign(window,{'+names+'});})()')
  page.add_style_tag(content=(root/'styles/unified-console.css').read_text())
