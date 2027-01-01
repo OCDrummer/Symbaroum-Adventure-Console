@@ -1,3 +1,4 @@
+import {legacyDialogClass} from "./foundry-compat.mjs";
 import {auditActorReferences,getActorMappings,invalidateEncounterActors} from "./actor-links.mjs";
 const NS="symbaroum-adventure-console";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -32,7 +33,7 @@ export async function openActorAudit(onChange){
   if(!rows.length)throw Error("No composition-table references found; verify module content is installed.");
  };
  const content='<style>.ac-audit{max-height:75vh;overflow:auto;display:grid;gap:7px;font-size:13px}.ac-audit .aa-row{display:flex;gap:6px;align-items:center}.ac-audit button{min-width:0;flex:1;white-space:normal}.ac-audit select,.ac-audit input{min-width:0;flex:1}.ac-audit .aa-list{max-height:300px;overflow:auto;border:1px solid #aaa}.ac-audit .aa-entry{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) 105px;gap:5px;padding:5px;border-bottom:1px solid #bbb;cursor:pointer;overflow-wrap:anywhere}.ac-audit .aa-entry.selected{background:#cbd8bf;color:#263324}.ac-audit .aa-entry:hover{outline:1px solid #68855c}.ac-audit .aa-count{display:flex;flex-wrap:wrap;gap:5px 12px}.ac-audit .aa-detail{display:grid;gap:6px;border:1px solid #aaa;padding:6px}.ac-audit .aa-refs{max-height:100px;overflow:auto}.ac-audit .aa-primary{background:#305741;color:#fff}</style><div class="ac-audit"><div><b>About Actor Linking</b><p>Drag linked enemies from new encounter cards onto the scene. Click a portrait to open its sheet. Scan saves exact matches and selects the first UUID for duplicate names. Review is optional.</p></div><div id="aa-count" class="aa-count"></div><div class="aa-row"><input id="aa-query" type="search" placeholder="Search references or actor names"><select id="aa-filter"><option value="unresolved">Unresolved</option><option value="all">All references</option>'+["Linked","Auto-Linked","Possible Match","Missing","Ambiguous","Broken","Ignored"].map(v=>'<option>'+v+'</option>').join("")+'</select></div><div class="aa-entry"><b>Journal / card reference</b><b>Actor</b><b>Status</b></div><div class="aa-row" id="aa-guide"></div><div id="aa-list" class="aa-list"></div><div id="aa-detail" class="aa-detail"></div><div class="aa-row"><button type="button" class="aa-primary" data-aa="scan">Scan Actor Links</button><button type="button" data-aa="export">Export Report</button></div><small id="aa-note" role="status"></small></div>';
- dialog=new Dialog({title:"Actor Link Audit",content,buttons:{},render(html){
+ dialog=new (legacyDialogClass())({title:"Actor Link Audit",content,buttons:{},render(html){
   const root=html?.[0]??html,$=id=>root.querySelector("#"+id);
   const move=i=>{
    pos=i>=0&&i<queue.length?i:-1;selected=queue[pos]??"";

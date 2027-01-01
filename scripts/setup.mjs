@@ -1,3 +1,4 @@
+import {supportsCore} from "./foundry-compat.mjs";
 import {registerArtworkSharing} from "./artwork-share.mjs";
 import {expeditionTimeStatus,advanceIntegratedDay} from "./console.mjs";
 import {registerAdventurePending} from "./adventure-pending.mjs";
@@ -27,7 +28,7 @@ registerArtworkSharing(ID);
 const LABEL = "Symbaroum Adventure Console";
 const tableLabel = s => s.split(/(\s+|\/|&)/).map((w,i,a)=>/^\s+$|^[\/&]$/.test(w)?w:((i>0&&i<a.length-1&&/^(a|an|and|as|at|by|for|in|of|on|or|the|to|with)$/i.test(w))?w.toLowerCase():w.replace(/(^|[-–—])([a-z])/g,(_,p,c)=>p+c.toUpperCase()))).join("");
 const PREFIX = "Symbaroum Adventure • ";
-const VERSION = globalThis.game?.modules?.get(ID)?.version || "1.1.50";
+const VERSION = globalThis.game?.modules?.get(ID)?.version || "1.1.51";
 let catalogPromise, artworkCatalogPromise, consolePoolCatalog, consolePools, installing, importingItems, pages, tables, artworkAudit, automaticPromise, artworkSynced=false,sessionReady=false,findIndex;
 
 function flags(values) { return {[ID]: values}; }
@@ -36,7 +37,7 @@ function notify(text) { ui.notifications.info(text); }
 function fail(error) { console.error(LABEL, error); ui.notifications.error(`${LABEL}: ${error.message ?? error}`); }
 function gmOnly() {
   if (!game.user.isGM) throw new Error("This tool is GM-only.");
-  if (game.release.generation !== 13) throw new Error("This package is intended for Foundry VTT version 13.");
+  if (!supportsCore()) throw new Error("This package supports Foundry VTT versions 13 and 14.");
 }
 // Test actual image decoding in the running Foundry client. A server response
 // alone is not enough: a missing asset can return an HTML login/error page.

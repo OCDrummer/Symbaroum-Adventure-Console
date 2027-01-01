@@ -1,6 +1,8 @@
 # Symbaroum Adventure Console: GM Handbook
 
-**For Version 1.1.45 · Foundry VTT 13**
+**Version 1.1.51 · Foundry VTT 13–14 · Symbaroum 1e**
+
+[Installation and core compatibility](Getting-Started.md#foundry-core-compatibility) · [Window resizing example](GM-Tools.md#display-settings)
 
 This guide is organized the way you run an expedition, not by technical implementation. Use it during play: choose a tab, follow the steps, and compare your output with the example GM chat cards. The module's reference journals provide additional encounter narration and rules guidance.
 

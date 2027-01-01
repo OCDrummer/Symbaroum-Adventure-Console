@@ -74,3 +74,12 @@
 [data-sym-sounds] [data-sound-label][data-effective-enabled="true"]{color:#302f28!important;font-weight:600}
 [data-sym-sounds] [data-sound-label][data-effective-enabled="false"]{color:#77766e!important;font-weight:400}
 .window-app[data-sym-measuring="1"] .window-content,.window-app[data-sym-measuring="1"] .sec-active-tab,.window-app[data-sym-measuring="1"] .sec-encounter-master,.window-app[data-sym-measuring="1"] .sec-active-content,.window-app[data-sym-measuring="1"] .sec-active-scroll{height:auto!important;max-height:none!important;min-height:0!important;flex:0 0 auto!important;overflow:visible!important}
+
+/* Both legacy application types use the shared bounded resize gesture. */
+.window-app[data-sym-window-bound="1"] :is(.window-resizable-handle,.window-resize-handle){touch-action:none;cursor:nwse-resize}
+/* A manual shorter window must scroll rather than inherit the Dialog's
+   intrinsic minimum height. The active encounter keeps its own scroll body. */
+.window-app[data-sym-window-bound="1"]{min-height:100px!important}
+.window-app[data-sym-window-bound="1"]:not([data-sym-measuring="1"])>.window-content{min-height:0!important;flex:1 1 auto}
+.window-app[data-sym-window-bound="1"]:not([data-sym-measuring="1"])>.window-content:not(:has(.sec-active-tab)){overflow-y:auto!important;overflow-x:hidden!important}
+.window-app[data-sym-window-bound="1"] .dialog-content{flex:none;min-height:0!important;height:auto!important;max-height:none!important}

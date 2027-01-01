@@ -44,3 +44,62 @@ test("fit preserves position and width, is idempotent, and auto-resize defaults 
  assert.equal(displayPreferences(UI_AC).autoResize,true);
  assert.match(displaySettingsHTML(UI_AC),/data-display-auto checked/);
 });
+
+import {rememberWindow} from "../scripts/unified-ui.mjs";
+test("visible section toggles refit both consoles and closing removes unused height; manual preference remains",()=>{
+ const oldRAF=globalThis.requestAnimationFrame,oldCancel=globalThis.cancelAnimationFrame,oldStorage=globalThis.localStorage,oldGame=globalThis.game;
+ const storage=new Map();globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
+ globalThis.game={world:{id:"resize"},user:{id:"gm"}};
+ let next=0;const frames=new Map();globalThis.requestAnimationFrame=f=>{frames.set(++next,f);return next;};globalThis.cancelAnimationFrame=id=>frames.delete(id);
+ const flush=()=>{for(const [id,f] of [...frames]){frames.delete(id);f();}};
+ try{
+  for(const source of [UI_AC,UI_EC]){
+   let position={width:680,height:660,left:100,top:100};const listeners={};
+   const section={tagName:"DETAILS",open:false,isConnected:true,getClientRects:()=>[{}],matches:()=>true,getBoundingClientRect:()=>({top:550-content.scrollTop,bottom:910-content.scrollTop,height:360})};
+   const content={scrollTop:0,clientTop:0,get clientHeight(){return position.height-24;},contains:d=>d===section,querySelectorAll:q=>q==="details"?[section]:[],getBoundingClientRect:()=>({top:124,bottom:100+position.height})};
+   const win={dataset:{},style:{height:"660px",maxHeight:""},isConnected:true,querySelector:()=>content,getBoundingClientRect:()=>({...position,height:win.style.height==="auto"?(section.open?920:620):position.height}),addEventListener:(k,f)=>listeners[k]=f,removeEventListener:k=>delete listeners[k]};
+   const memory=rememberWindow({closest:()=>win},source,{setPosition:p=>{position={...position,...p};}});memory.onTab("GM Tools");flush();assert.equal(position.height,620);
+   const initial={...position};const summary={parentElement:section,closest:s=>s==="summary"?summary:null};listeners.click({target:summary});section.open=true;listeners.toggle({target:section});flush();assert.ok(position.height>initial.height);assert.ok(content.scrollTop>0,"opening clipped Sound Settings scrolls it into view");assert.equal(position.left,initial.left);assert.equal(position.top,initial.top);assert.equal(position.width,initial.width);
+   section.open=false;listeners.toggle({target:section});flush();assert.deepEqual(position,initial);
+   storage.set("symbaroum.console.resize.gm."+source+".display",JSON.stringify({autoResize:false}));
+   section.open=true;listeners.toggle({target:section});flush();assert.deepEqual(position,initial);
+   memory.dispose();assert.equal(listeners.toggle,undefined);
+  }
+ }finally{globalThis.requestAnimationFrame=oldRAF;globalThis.cancelAnimationFrame=oldCancel;globalThis.localStorage=oldStorage;globalThis.game=oldGame;}
+});
+
+import {dragWindowGeometry} from "../scripts/unified-ui.mjs";
+test("drag geometry caps height at natural content and screen space while preserving horizontal resize",()=>{
+ const viewport={width:1200,height:900},start={width:620,height:420,left:100,top:100};
+ assert.deepEqual(dragWindowGeometry(start,0,400,420,viewport),start);
+ assert.deepEqual(dragWindowGeometry(start,120,400,380,viewport),{width:740,height:380,left:100,top:100});
+ assert.deepEqual(dragWindowGeometry(start,0,-150,420,viewport),{...start,height:270});
+ assert.deepEqual(dragWindowGeometry(start,2000,2000,2000,viewport),{width:1084,height:776,left:100,top:100});
+});
+test("shared handle owns actual pointer drag and never applies excess vertical height, even with auto-resize disabled",()=>{
+ const originals=Object.fromEntries(["addEventListener","removeEventListener","requestAnimationFrame","cancelAnimationFrame","localStorage","game","innerWidth","innerHeight"].map(k=>[k,globalThis[k]]));
+ const storage=new Map(),globalListeners={};globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
+ globalThis.game={world:{id:"drag"},user:{id:"gm"}};
+ globalThis.innerWidth=1200;globalThis.innerHeight=900;
+ globalThis.addEventListener=(k,f)=>globalListeners[k]=f;globalThis.removeEventListener=(k,f)=>{if(globalListeners[k]===f)delete globalListeners[k];};
+ globalThis.requestAnimationFrame=()=>1;globalThis.cancelAnimationFrame=()=>{};
+ try{
+  for(const source of [UI_AC,UI_EC]){
+   const listeners={};let pos={width:620,height:420,left:100,top:100},capture=null,calls=[];
+   const natural=()=>pos.width>=720?380:420;
+   const handle={closest:q=>q.includes("handle")?handle:null,setPointerCapture:id=>capture=id,hasPointerCapture:id=>capture===id,releasePointerCapture:()=>capture=null};
+   const content={scrollTop:0,querySelectorAll:()=>[]},win={dataset:{},style:{height:"420px",maxHeight:""},isConnected:true,querySelector:()=>content,getBoundingClientRect:()=>({...pos,height:win.style.height==="auto"?natural():pos.height}),addEventListener:(k,f)=>listeners[k]=f,removeEventListener:k=>delete listeners[k]};
+   const memory=rememberWindow({closest:()=>win},source,{setPosition:p=>{pos={...pos,...p};calls.push({...pos});}});
+   storage.set("symbaroum.console.drag.gm."+source+".display",JSON.stringify({autoResize:false}));
+   let prevented=0,stopped=0;const event=(x,y)=>({target:handle,button:0,pointerId:7,clientX:x,clientY:y,preventDefault:()=>prevented++,stopImmediatePropagation:()=>stopped++});
+   listeners.pointerdown(event(719,519));assert.equal(capture,7);
+   globalListeners.pointermove(event(719,800));assert.equal(pos.height,420,"no blank space even before pointerup");
+   globalListeners.pointermove(event(839,800));assert.equal(pos.width,740);assert.equal(pos.height,380);
+   globalListeners.pointerup(event(839,800));assert.equal(capture,null);assert.equal(pos.height,380);
+   assert.equal(pos.left,100);assert.equal(pos.top,100);assert.ok(prevented>=3&&stopped>=3);
+   listeners.pointerdown(event(839,479));globalListeners.pointermove(event(839,349));globalListeners.pointerup(event(839,349));assert.equal(pos.height,250);
+   listeners.pointerdown(event(839,349));globalListeners.pointerup(event(839,349));assert.equal(pos.height,380,"click still refits");
+   memory.dispose();assert.equal(globalListeners.pointermove,undefined);
+  }
+ }finally{for(const [k,v] of Object.entries(originals))globalThis[k]=v;}
+});

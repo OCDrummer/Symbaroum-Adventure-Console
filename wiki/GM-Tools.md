@@ -66,13 +66,17 @@ Under Journals, **Symbaroum Adventure Console → Private Records** contains man
 
 ## Display Settings
 
-Three aligned checkbox rows: **Show Encounter Theme Text** (on), **Expand Artwork by Default** (on), and **Auto-resize on Tab Change** (on); then **Reset Display Preferences**. Hover over any control or the section help button to learn its purpose. Theme text can be hidden once you recognize the icons; tooltips remain. The artwork default applies to the console and new chat cards; individual remembered states take precedence. Reset is specific to the GM and console and changes presentation only: theme names and artwork on, GM Tools and Pending Actions collapsed, active encounter/current phase and Read Aloud/GM Guidance expanded, chat body and artwork open, Roll Details closed. The default width is 620px, with automatic content height within the screen. Adventure opens on Adventure; Encounter opens Active Encounter if active, otherwise Library. Clicking the lower-right resize handle without dragging fits the visible content, preserving width and top-left position; repeated clicks do not move the window. The height is capped by the available screen space. Auto-resize on Tab Change does this once when switching tabs; opening or closing sections does not change the window size. Disable it to retain your manually sized window on tab changes. Drag the handle for manual resizing. Reset turns automatic tab resizing back on.
+Three aligned checkbox rows: **Show Encounter Theme Text** (on), **Expand Artwork by Default** (on), and **Auto-resize to Content** (on); then **Reset Display Preferences**. Hover over any control or the section help button to learn its purpose. Theme text can be hidden once you recognize the icons; tooltips remain. The artwork default applies to the console and new chat cards; individual remembered states take precedence. Reset is specific to the GM and console and changes presentation only: theme names and artwork on, GM Tools and Pending Actions collapsed, active encounter/current phase and Read Aloud/GM Guidance expanded, chat body and artwork open, Roll Details closed. The default width is 620px, with automatic content height within the screen. Adventure opens on Adventure; Encounter opens Active Encounter if active, otherwise Library. Clicking the lower-right resize handle without dragging fits the visible content, preserving width and top-left position; repeated clicks do not move the window. The height is capped by the available screen space. Auto-resize to Content refits the window when changing tabs or expanding or collapsing sections. Opening Sound Settings scrolls the section into view if needed; its event list retains its own scrollbar. Closing any section removes unused window space. Disable it to retain your manually sized window on tab and section changes. Drag the handle to resize horizontally or make either console shorter; longer content scrolls. Vertical expansion stops at the content height or the available screen space, whichever is smaller. Reset turns automatic resizing back on.
+
+**Worked example:** Open GM Tools and expand Sound Settings. The window grows only to the available content/screen height and brings the sound settings into view. Collapse it: the window shrinks without changing its width or top-left position. Drag the lower-right handle upward to make the console shorter; scroll the contents to work in that size. Drag downward and the window cannot exceed its natural content height. Disable Auto-resize to Content to retain your manually chosen height across tab/section changes. Click the handle once to fit explicitly.
+
+The interface examples below use the module renderer with sample data.
 
 **Show Artwork to Players** (image icon) is distinct from Reveal Item to Players (share nodes), Reveal True Identity (eye), Conceal True Identity (crossed eye), Open Journal Entry (book), and Open Item Sheet (external arrow). Click the artwork icon, select one, several or all connected players in the compact recipient selector, then choose Share Artwork (N). The artwork icon switches to Hide Artwork from Players for the previously selected recipients. It opens an image popout, not a revealed item or journal; selection does not change ownership, identities, or chat visibility.
 
-![Display Settings](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.50/assets/guide/Display_Settings.png)
+![Display Settings](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.51/assets/guide/Display_Settings.png)
 
-![Artwork Recipient Selection](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.50/assets/guide/Artwork_Recipients.png)
+![Artwork Recipient Selection](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.51/assets/guide/Artwork_Recipients.png)
 
 ## Sound Settings
 
@@ -80,7 +84,7 @@ Three aligned checkbox rows: **Show Encounter Theme Text** (on), **Expand Artwor
 
 Sound cues are serialized on each recipient's client: the next cue starts after the prior sound finishes and a 350 ms gap. Independent actual results may therefore play sequentially. The gap does not substitute for waiting for playback completion.
 
-![Sound Settings](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.50/assets/guide/Compact_Sound_Settings.png)
+![Sound Settings](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.51/assets/guide/Compact_Sound_Settings.png)
 
 
 

@@ -135,3 +135,9 @@
 - Approved Active Encounter scrolling: one continuous vertical scrollable encounter body, with expedition header/tabs, clickable collapsible encounter title, current phase indicator and scoped expand/collapse controls fixed above and lifecycle Suspend/Complete/Abandon controls fixed below. No nested scrollbars inside artwork, phase, GM guidance, trackers, notes or other encounter sections; use normal expanding content. Keep short content compact, maintain user-resize/fit-to-content and viewport constraints, preserve collapse state, protect title links and actions, preserve scroll position/focus sensibly on render and phase change; verify long expanded encounters, narrow windows, keyboard access and integrated/standalone mode.
 
 - Restore Default Sounds control in both Sound Settings. Test cancel, GM permission, standalone and linked scopes, silent blanks, master switch preservation, and immediate control refresh. Final bundled file mapping awaits GM spreadsheet.
+
+- Follow-up live resize defect: default auto-fit on visible section expand AND collapse, focus newly opened Sound Settings while retaining independent event-list scroll, preserve width/top-left, no blank space after closing. Shared implementation in both consoles; browser regression reproduces the long GM Tools layout.
+
+- Manual resize parity regression: shorter windows scroll in both consoles; a downward drag stops at the content cap even while holding the handle. Test equivalent drag and click behavior in the legacy Dialog and Application.
+
+- Approved dual-core update: target Foundry 13–14; preserve v13 world behavior and persistent data. Compatibility API fixtures and regression suite; no verified v14 claim without native runtime.

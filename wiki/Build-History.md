@@ -1,5 +1,12 @@
 # Build History
 
+### 1.1.51 — Foundry v13/v14 support and bounded resizing
+
+- Foundry v13/v14 compatibility boundary for native condition effects, table roll privacy and legacy console windows. Existing v13 behavior, module IDs and saved data formats are retained.
+- **Auto-resize to Content** refits visible tabs and sections, including Sound Settings, keeping width and top-left position. Drag either window shorter to scroll; taller drags stop at natural content or the viewport. Click the handle to refit.
+- Symbaroum 6.1.7 is required for Foundry v14. Automated API-contract and regression coverage; live Foundry v14 remains unverified. No world reset, content reimport or fresh console installation is required.
+
+
 ### 1.1.50 — Sound Collection and gameplay refinements
 
 - 318 supplied MP3 files, spreadsheet defaults, master and per-event enable switches on for new installations, independently released Sound Collection.

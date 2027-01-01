@@ -1,3 +1,4 @@
+import {additiveEffectChange,sameAdditiveEffectChange,legacyDialogClass} from "./foundry-compat.mjs";
 import {displaySettingsHTML,bindDisplaySettings,DISPLAY_HELP} from "./unified-ui.mjs";
 import {resetCardDisplay} from "./cards.mjs";
 import {bindArtwork,standardizeActionIcons} from "./artwork-share.mjs";
@@ -981,7 +982,7 @@ function bindResetSelection(html){
 }
 function chooseResetSections(){
  return new Promise(resolve=>{
-   const dialog=new Dialog({title:'Reset Expedition',content:`<p>Select only the expedition records you want to reset. Nothing is selected by default.</p><label style="display:flex;align-items:center;gap:6px;font-weight:bold;border-bottom:1px solid #888;padding-bottom:7px;margin-bottom:7px"><input type="checkbox" name="ac-reset-all"><span>Select All</span><small data-reset-count style="margin-left:auto"></small></label><div style="display:grid;gap:3px">${resetSections.map(([key,label])=>`<label style="display:flex;align-items:flex-start;gap:6px"><input type="checkbox" name="ac-reset-section" value="${key}"><span>${esc(label)}</span><small style="margin-left:auto">${esc(resetCount(key))}</small></label>`).join('')}</div><p>Export Expedition Record first to keep an archive.</p>${cleanupPreserves}`,buttons:{cancel:{label:'Cancel',callback:()=>resolve(null)},next:{label:'Continue',callback:html=>resolve(Array.from((html?.[0]??html).querySelectorAll('input[name="ac-reset-section"]:checked')).map(el=>el.value))}},default:'cancel',render:bindResetSelection,close:()=>resolve(null)},{width:440});
+   const dialog=new (legacyDialogClass())({title:'Reset Expedition',content:`<p>Select only the expedition records you want to reset. Nothing is selected by default.</p><label style="display:flex;align-items:center;gap:6px;font-weight:bold;border-bottom:1px solid #888;padding-bottom:7px;margin-bottom:7px"><input type="checkbox" name="ac-reset-all"><span>Select All</span><small data-reset-count style="margin-left:auto"></small></label><div style="display:grid;gap:3px">${resetSections.map(([key,label])=>`<label style="display:flex;align-items:flex-start;gap:6px"><input type="checkbox" name="ac-reset-section" value="${key}"><span>${esc(label)}</span><small style="margin-left:auto">${esc(resetCount(key))}</small></label>`).join('')}</div><p>Export Expedition Record first to keep an archive.</p>${cleanupPreserves}`,buttons:{cancel:{label:'Cancel',callback:()=>resolve(null)},next:{label:'Continue',callback:html=>resolve(Array.from((html?.[0]??html).querySelectorAll('input[name="ac-reset-section"]:checked')).map(el=>el.value))}},default:'cancel',render:bindResetSelection,close:()=>resolve(null)},{width:440});
    dialog.render(true);
  });
 }
@@ -1733,11 +1734,11 @@ async function syncSheetEffect(c,loss,step,unlink=false){
    const effect=existing[0],attr=sheetAttribute(c.type,c.attribute),key='system.attributes.'+attr+'.temporaryMod';
    const before=a.system.attributes[attr].total;
    const priorLoss=effect&&!effect.disabled?-(Number(effect.changes?.find(x=>x.key===key)?.value)||0):0;
-   const changes=[{key,mode:globalThis.CONST?.ACTIVE_EFFECT_MODES?.ADD??2,value:String(-loss),priority:20}];
+   const changes=[additiveEffectChange(key,-loss)];
    if(loss===0){
      if(effect)await a.deleteEmbeddedDocuments('ActiveEffect',[effect.id]);
    }else if(effect){
-     const same=!effect.disabled&&effect.changes?.length===1&&effect.changes[0].key===key&&effect.changes[0].mode===changes[0].mode&&Number(effect.changes[0].value)===-loss;
+     const same=!effect.disabled&&effect.changes?.length===1&&sameAdditiveEffectChange(effect.changes[0],changes[0]);
      if(!same)await a.updateEmbeddedDocuments('ActiveEffect',[{_id:effect.id,disabled:false,changes}]);
    }else{
      await a.createEmbeddedDocuments('ActiveEffect',[{_id:conditionEffectId(c),name:'Adventure Console — '+c.type,img:'icons/svg/poison.svg',disabled:false,transfer:false,changes,flags:{[NS]:{conditionEffect:{owner:game.user.id,condition:c.id}}}}],{keepId:true});
@@ -1913,7 +1914,7 @@ async function resolveCondition(c,manualLoss=null,group=null,source=inDailyEffec
 if(!interrupted&&game.system?.id==='symbaroum'){let changed=false;for(const a of partyActors()){const result=reconcileDeathRecord(expedition,a,healthState(a.uuid).mode);if(result.clearNative)await syncDeathCount(a.uuid,0);changed||=result.changed;}if(changed)await saveExpedition();}
 await archiveHistory();
 let windowMemory,dayHook,activeHook;
-const adventureDialog=new Dialog({
+const adventureDialog=new (legacyDialogClass())({
  title:'Symbaroum Adventure Console',
  content,
  buttons:{},
@@ -2138,7 +2139,7 @@ progress=(text,fraction=null)=>{status.classList.remove('ac-error');status.textC
    const readStigmaForm=()=>({actorUuid:$('stigmaPC').value,catalogId:$('stigmaChoice').value,permanent:$('stigmaDuration').value==='permanent',override:$('stigmaOverride').checked,days:$('stigmaOverride').checked?Number($('stigmaDays').value):1,notes:$('stigmaNotes').value,revealed:$('stigmaReveal').checked,suggestion:pendingStigmaSuggestion});
    for(const k of ['stigmaPC','stigmaChoice','stigmaDuration','stigmaOverride','stigmaDays'])on($(k),'change',refreshStigmaForm);on($('stigmaOrigin'),'change',filterStigma);on($('stigmaSearch'),'input',()=>{const e=stigmaChoices().find(e=>e.title.toLowerCase()===$('stigmaSearch').value.trim().toLowerCase());$('stigmaChoice').value=e?.id??'';refreshStigmaForm();});filterStigma();
    function promptDialog(title,content,read,render=null){
-     return new Promise(resolve=>{let settled=false;const finish=v=>{if(!settled){settled=true;resolve(v);}};new Dialog({title,content:'<div class="ac-v39-dialog"><style>.ac-v39-dialog{display:grid;gap:8px}.ac-v39-dialog label{display:flex!important;flex-direction:column;gap:3px;min-width:0;margin:0}.ac-v39-dialog input:not([type=checkbox]),.ac-v39-dialog select{width:100%;height:30px;min-width:0}.ac-v39-dialog .v-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ac-v39-dialog [hidden]{display:none!important}.ac-v39-dialog .v-check{display:flex;flex-direction:row!important;align-items:center;gap:7px}</style>'+content+'</div>',buttons:{cancel:{label:'Cancel',callback:()=>finish(null)},ok:{label:'Apply',callback:html=>{try{finish(read(html?.[0]??html));}catch(err){report(err);finish(null);}}}},default:'cancel',render:render?html=>render(html?.[0]??html):undefined,close:()=>finish(null)},{width:560,height:'auto',resizable:true}).render(true);});
+     return new Promise(resolve=>{let settled=false;const finish=v=>{if(!settled){settled=true;resolve(v);}};new (legacyDialogClass())({title,content:'<div class="ac-v39-dialog"><style>.ac-v39-dialog{display:grid;gap:8px}.ac-v39-dialog label{display:flex!important;flex-direction:column;gap:3px;min-width:0;margin:0}.ac-v39-dialog input:not([type=checkbox]),.ac-v39-dialog select{width:100%;height:30px;min-width:0}.ac-v39-dialog .v-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ac-v39-dialog [hidden]{display:none!important}.ac-v39-dialog .v-check{display:flex;flex-direction:row!important;align-items:center;gap:7px}</style>'+content+'</div>',buttons:{cancel:{label:'Cancel',callback:()=>finish(null)},ok:{label:'Apply',callback:html=>{try{finish(read(html?.[0]??html));}catch(err){report(err);finish(null);}}}},default:'cancel',render:render?html=>render(html?.[0]??html):undefined,close:()=>finish(null)},{width:560,height:'auto',resizable:true}).render(true);});
    }
    async function chooseStigma(uuid=null,suggestion=null,chosenId=null){
      const sug=suggestion?expedition.stigmaSuggestions?.[suggestion]:null;
@@ -2208,7 +2209,7 @@ progress=(text,fraction=null)=>{status.classList.remove('ac-error');status.textC
      if(e.target.closest?.('[data-stigma-item],summary:not([data-select-act])')&&!e.target.closest?.('button'))return;let b=e.target.closest?.('button,input[data-condition-sheet],a[data-card]');if(!b){const row=e.target.closest?.('[data-select-act]');if(!row||!root.contains(row))return;b={dataset:{act:row.dataset.selectAct,id:row.dataset.selectId},disabled:false};}else if(!root.contains(b))return;
      if(!b.dataset.tab&&!b.dataset.ui&&!b.dataset.method&&!b.dataset.act&&!b.dataset.help&&!b.dataset.card&&!b.dataset.chat)return;
      e.preventDefault();if(b.dataset.act==='rosterOpen'){e.stopPropagation();actorByUUID(b.dataset.id)?.sheet?.render(true);return;}if(busy||operationInProgress||(b.disabled&&!(dayActs.has(b.dataset.act)&&dayTicketValid(ticket))))return;
-     if(b.dataset.help){e.stopPropagation();await openGuidePage('GM User Guide:'+b.dataset.help);return;}if(b.dataset.card){e.preventDefault();e.stopPropagation();await openGuidePage(b.dataset.card);return;}if(b.dataset.chat){const m=game.messages?.get?.(b.dataset.chat);if(!m){ui.notifications.warn('Original chat message no longer exists. Open Journal instead.');return;}new Dialog({title:'Recorded GM Chat Result',content:m.content,buttons:{close:{label:'Close'}}},{width:400,resizable:true}).render(true);return;}
+     if(b.dataset.help){e.stopPropagation();await openGuidePage('GM User Guide:'+b.dataset.help);return;}if(b.dataset.card){e.preventDefault();e.stopPropagation();await openGuidePage(b.dataset.card);return;}if(b.dataset.chat){const m=game.messages?.get?.(b.dataset.chat);if(!m){ui.notifications.warn('Original chat message no longer exists. Open Journal instead.');return;}new (legacyDialogClass())({title:'Recorded GM Chat Result',content:m.content,buttons:{close:{label:'Close'}}},{width:400,resizable:true}).render(true);return;}
      if(b.dataset.ui==='compact'){if(interrupted)return;prefs.compact=!prefs.compact;$('compact').checked=prefs.compact;refresh();await savePrefs();return;}
      if(b.dataset.tab){prefs.tab=b.dataset.tab;refresh();await savePrefs();return;}
      if(b.dataset.method){if(interrupted)return;prefs.method=b.dataset.method;editParty=false;await savePrefs();setSearchMode();refreshStation();resizeToContent();return;}

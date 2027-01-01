@@ -131,7 +131,7 @@ function doc(type,x,parent) {
 }
 const callbacks={};
 globalThis.Hooks={once:(k,fn)=>callbacks[k]=fn,on:(k,fn)=>callbacks[k]=fn};
-globalThis.game={user:{isGM:true,id:"GM"},users:Object.assign([{id:"GM",isGM:true,active:true}],{activeGM:{id:"GM"},get(id){return this.find(u=>u.id===id)}}),release:{generation:13},system:{id:"symbaroum",version:"6.1.6"},items:[],modules:new Map([[ID,{}]]),journal:[],actors:[],tables:[],folders:[],macros:[],settings:{v:"",register(){},get(){return this.v},async set(a,b,v){this.v=v;}}};
+globalThis.game={user:{isGM:true,id:"GM"},users:Object.assign([{id:"GM",isGM:true,active:true}],{activeGM:{id:"GM"},get(id){return this.find(u=>u.id===id)}}),release:{generation:Number(process.env.FOUNDRY_GENERATION??13)},system:{id:"symbaroum",version:"6.1.6"},items:[],modules:new Map([[ID,{}]]),journal:[],actors:[],tables:[],folders:[],macros:[],settings:{v:"",register(){},get(){return this.v},async set(a,b,v){this.v=v;}}};
 globalThis.CONST={TABLE_RESULT_TYPES:{TEXT:"text"},JOURNAL_ENTRY_PAGE_FORMATS:{HTML:1}};
 for(const [name,collection] of [["Folder","folders"],["JournalEntry","journal"],["RollTable","tables"],["Macro","macros"]]) globalThis[name]={async create(x){const v=doc(name,x);game[collection].push(v);return v;}};
 function applyItemUpdate(it,u){
@@ -175,7 +175,7 @@ await callbacks.ready();
 assert.equal(game.macros.length,0,"secondary GMs never race the active GM");
 game.users.activeGM={id:"GM"};
 await callbacks.ready();
-assert.equal(game.settings.v,"1.1.50","first-run retry after catalog interruption completes automatically");
+assert.equal(game.settings.v,"1.1.51","first-run retry after catalog interruption completes automatically");
 assert.equal(failFirstFetch,false);
 console.log("PASS: player and secondary GM skip startup writes; active GM installs without dialog, retries HTTP failure, and tolerates a missing image.");
 const api=game.modules.get(ID).api;
@@ -279,7 +279,7 @@ assert.equal(archivePage.text.content,data.cards["GM User Guide:05a"].html+note+
 assert.equal(renamedActions.name,data.cards["GM User Guide:04"].title);assert.equal(renamedActions.text.content,data.cards["GM User Guide:04"].html+note);
 assert.equal(olderPage.text.content,data.cards["GM User Guide:02"].html+note);
 assert.equal(currentPage.text.content,data.cards["GM User Guide:05b"].html);
-assert.equal(game.settings.v,"1.1.50");
+assert.equal(game.settings.v,"1.1.51");
 assert.equal(guide.pages.length,data.sheets["Symbaroum — Adventure Console: GM User Guide"].length);
 console.log("PASS: automatic v1.1.7→v1.1.31 startup removes previously archived guide pages without removing GM notes or adding documents.");
 
@@ -292,7 +292,7 @@ const legacyLauncher=game.macros.find(m=>m.getFlag(ID,"kind")==="consoleMacro");
 await api.install({confirmed:true});
 assert.equal(snapshot(),prior);
 assert.deepEqual([...game.journal,...game.tables,...game.items,...game.macros,...game.folders].filter(d=>d.getFlag(ID,"kind")).map(d=>d.id).sort(),newIDs);
-assert.equal(game.settings.v,"1.1.50");
+assert.equal(game.settings.v,"1.1.51");
 assert.equal(game.items.filter(i=>i.getFlag(ID,"kind")==="findItem").length,608);
 assert.equal(game.tables.filter(t=>t.getFlag(ID,"kind")==="table").length,44);
 assert.equal(game.journal.filter(j=>j.getFlag(ID,"kind")==="journal").length,34);

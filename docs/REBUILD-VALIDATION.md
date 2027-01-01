@@ -21,3 +21,9 @@ Version 1.1.37 — V13 audio-playback hotfix.
 - PASS: automated actual AC day-action tests and shared regression tests (cue ordering, deduplication, ownership/receipt, approval/reveal, artwork targeting, window geometry).
 - PASS: local install archive integrity and catalog links after restoring existing artwork; no encounter artwork regenerated.
 - NOT RUN locally: native multi-client Foundry v13 / Symbaroum 6.1.7 play, artwork popout close, browser audio unlock and window behavior. Updated screenshot capture and published Wiki are release-workflow gates; EC collection-specific tests use the existing independently published Encounters Collection.
+
+## 1.1.51 — Dual core compatibility and window resizing (2026-12-31)
+
+- PASS (local): module JavaScript syntax, generation-aware native effect and private table option contract tests, v13/v14 namespace fallback, window geometry, pointer gesture, section toggle and saved display preference mocks. Existing AC installer/controller regression checks also passed, including strict v14 effect creation, progression and removal.
+- Hosted release workflow gates publication on regenerated illustrated handbook/screenshots, Chromium layout tests, full regression suites and package integrity, then verifies the regular release, manifest, archive and wiki.
+- NOT RUN: native Foundry v13/v14 client-server worlds or licensed multi-client runtime. Local Chromium binary is unavailable; hosted CI performs browser-layout fixture checks. Manifest permits 13–14 but retains verified 13 until actual live v14 verification. Existing user data and prior stable release remain intact.

@@ -51,6 +51,7 @@ jobs:
           set -e
           for f in scripts/*.mjs; do node --check "$f"; done
           for f in test-release-console test-actor-audit test-item-chat test-encounter-scaling test-cleanup smoke; do node tests/$f.mjs; done
+          FOUNDRY_GENERATION=14 node tests/smoke.mjs
           node --test tests/*.test.mjs
           python tools/package-stable.py
       - name: Commit generated handbook and fast-forward main
@@ -72,7 +73,7 @@ jobs:
           version=$(node -p 'require("./module.json").version')
           tag="v$version"
           title="Symbaroum Adventure Console $version"
-          notes="$(cat docs/RELEASE-1.1.50.md)"
+          notes="$(cat docs/RELEASE-1.1.51.md)"
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" dist/* --draft --target "$(git rev-parse HEAD)" --title "$title" --notes "$notes"
           elif [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true ]; then
