@@ -87,3 +87,5 @@ For variable prices, the Items-directory template retains both inline rolls and 
 ---
 
 [← Previous: Item Recovery and Distribution](Item-Recovery-and-Distribution.md) · [Next: Understanding Time and Day Counters →](Understanding-Time-and-Day-Counters.md)
+
+**Discovery sounds:** One cue per generation action, even if you generate several items at once. If a batch includes a rare treasure, the rare cue replaces the ordinary cue; separate actions can each play a sound.

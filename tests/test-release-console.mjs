@@ -296,13 +296,28 @@ for(const reg of ['Bright','Wild','Dark']){
   }
  }
 }
+// Actual controller dispatch: standalone and follow-up use only the elemental cue.
+for(const act of ['vengeful','terrain']){
+ const dice=act==='terrain'?[['1d100',first('Special Terrain / Wild','Vengeful Terrain')],['1d10',1]]:[['1d10',1]];
+ t=await setup({dice});
+ const log=[];game.settings={get:()=>Object.fromEntries(Object.keys(sounds.EVENTS).map(k=>[k,{path:k,audience:"GM"}])),set:async(_ns,_key,v)=>log.push(v.path)};
+ foundry.utils.randomID=()=>String(log.length+1);
+ await t.run(act);t.done();assert.deepEqual(log,['vengefulTerrain']);
+}
+for(const [type,formula,expected] of [['lootArtifacts','1d12','rareTreasure'],['lootMystical','1d143','rareTreasure'],['lootBooks','1d100','findDiscovered']]){
+ t=await setup({values:{lootType:type,lootQty:'2'},dice:[[formula,1],[formula,1],[formula,1],[formula,1]]});
+ const log=[];game.settings={get:()=>Object.fromEntries(Object.keys(sounds.EVENTS).map(k=>[k,{path:k,audience:"GM"}])),set:async(_ns,_key,v)=>log.push(v.path)};
+ foundry.utils.randomID=()=>String(log.length+1);
+ await t.run('loot');assert.deepEqual(log,[expected]);await t.run('loot');t.done();assert.deepEqual(log,[expected,expected]);
+}
+console.log('PASS: one exclusive discovery sound per multi-item generation, and separate actions repeat; Vengeful Terrain sound replaces Special Terrain.');
 console.log('PASS: standalone and combined Special Terrain/elemental message for all 12 elemental-region combinations; both links, original dice and trigger narration retained.');
 // A single full travel day, all four flags, shared habitat and terrain followup.
 const all=first('Orientation Success 5+ / Wild','All four events');
 const terr=first('Special Terrain / Wild','Vengeful Terrain');
 t=await setup({values:{orientationMode:'great'},dice:[['1d1000',all],['1d100',6],['1d6+2',7],['1d100',terr],['1d10',2],['1d8500+1500',1501],['1d4',2]]});
 const cueLog=[];const config=Object.fromEntries(Object.keys(sounds.EVENTS).map(key=>[key,{path:key,audience:"GM"}]));game.settings={get:()=>config,set:async(_ns,_setting,v)=>cueLog.push(v.path)};foundry.utils.randomID=()=>String(cueLog.length+1);sounds.beginDaySoundBatch();
-await t.run('daily');t.done();assert.deepEqual(cueLog,['travelDayAdvanced','orientationSuccess','ruinDiscovered','specialTerrain','enemyEncountered']);assert.equal(t.site().remaining,7);assert.equal(t.site().region,'Wild');assert.equal(t.site().habitat,'forest');assert.equal(t.site().day,0);assert.ok(t.messages.at(-1).content.includes('END OF TRAVEL'));assert.ok(t.joined().includes('Maximum Finds: 7 | Remaining: 7'));assert.ok(!t.joined().includes('[[/roll 1d6+2]]'));assert.ok(!t.joined().includes('[[1d6+2]]'));
+await t.run('daily');t.done();assert.deepEqual(cueLog,['travelDayAdvanced','orientationSuccess','ruinDiscovered','vengefulTerrain','enemyEncountered']);assert.equal(t.site().remaining,7);assert.equal(t.site().region,'Wild');assert.equal(t.site().habitat,'forest');assert.equal(t.site().day,0);assert.ok(t.messages.at(-1).content.includes('END OF TRAVEL'));assert.ok(t.joined().includes('Maximum Finds: 7 | Remaining: 7'));assert.ok(!t.joined().includes('[[/roll 1d6+2]]'));assert.ok(!t.joined().includes('[[1d6+2]]'));
 assert.ok(t.messages.at(-1).content.includes('Encounter · Enemies · Ruin · Special Terrain'));
 assert.ok(t.messages.at(-1).content.includes('Encounter · Enemies · Ruin · Special Terrain'));
 assert.ok(!t.joined().includes('Resolve cards, distance, rations and corruption'));
@@ -1485,14 +1500,14 @@ assert.deepEqual(dayCues.filter(k=>k.endsWith("DayAdvanced")),["searchDayAdvance
 
 console.log("PASS: one committed downtime/search sound, with mutually exclusive day type.");
 
-// Vengeful Terrain is a resolved special-terrain event, whether rolled directly
+// Vengeful Terrain has an exclusive sound event, whether rolled directly
 // or as a regional terrain follow-up. The wrapper and manifestation share one cue.
 for (const reg of ["Bright","Wild","Dark"]) {
  for (const act of ["vengeful","terrain","direct"]) {
   const terrainCues=[];
   const dice=act==="terrain"?[["1d100",first("Special Terrain / "+reg,"Vengeful Terrain")],["1d10",2]]:[["1d10",2]];
   const run=await setup({values:{reg,pool:"Vengeful Terrain"},dice});soundCapture(terrainCues);
-  await run.run(act);run.done();assert.deepEqual(terrainCues,["specialTerrain"],reg+" "+act);
+  await run.run(act);run.done();assert.deepEqual(terrainCues,["vengefulTerrain"],reg+" "+act);
  }
 }
-console.log("PASS: direct Vengeful Terrain and automatic terrain follow-ups emit one configured Special Terrain cue across all three regions.");
+console.log("PASS: direct Vengeful Terrain and automatic terrain follow-ups emit one configured Vengeful Terrain cue across all three regions.");

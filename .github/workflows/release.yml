@@ -73,7 +73,7 @@ jobs:
           version=$(node -p 'require("./module.json").version')
           tag="v$version"
           title="Symbaroum Adventure Console $version"
-          notes="$(cat docs/RELEASE-1.1.51.md)"
+          notes="$(cat docs/RELEASE-1.1.52.md)"
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" dist/* --draft --target "$(git rev-parse HEAD)" --title "$title" --notes "$notes"
           elif [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true ]; then

@@ -19,12 +19,12 @@ for i,name in enumerate(chapters,11):
 c['sheets'][sheet].sort(key=lambda k:guides.get(k,{}).get('sort',c['cards'][k].get('guidePage',0)))
 for k,v in guides.items():
  ident=k.split(':')[-1]
- old=v['html'].replace('v1.1.30 / PACKAGE v47','v1.1.51 · GM USER GUIDE').replace('v1.1.31 · GM USER GUIDE','v1.1.51 · GM USER GUIDE')
+ old=v['html'].replace('v1.1.30 / PACKAGE v47','v1.1.52 · GM USER GUIDE').replace('v1.1.31 · GM USER GUIDE','v1.1.52 · GM USER GUIDE')
  if ident in mapping:
   html=''.join(markdown.markdown(Path('wiki/'+n+'.md').read_text(),extensions=['tables','sane_lists']) for n in mapping[ident])
   html=re.sub(r'https://raw\.githubusercontent\.com/OCDrummer/Symbaroum-Adventure-Console/[^/]+/',root,html)
   html=re.sub(r'href="([A-Za-z][A-Za-z-]+)(?:\.md)?(#[^"]*)?"',lambda m: 'href="https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/'+m.group(1)+(m.group(2) or "")+'"',html)
-  old='<div><p><b>v1.1.51 · GM USER GUIDE</b></p>'+html+'</div>'
+  old='<div><p><b>v1.1.52 · GM USER GUIDE</b></p>'+html+'</div>'
  v['html']=old;c['cards'][k].update(title=v['title'],html=old,guidePage=v['sort'])
 c['artwork']['moduleFiles']=sorted(set(c['artwork']['moduleFiles']+[str(x) for x in Path('assets/symbaroum/hidden-identity').glob('*.webp')]))
 c['artwork']['guideFiles']=sorted(set(c['artwork']['guideFiles']+['assets/symbaroum/hidden-identity/ring-unidentified.webp','assets/symbaroum/hidden-identity/ring-identified.webp','assets/guide/Display_Settings.png','assets/guide/Artwork_Recipients.png','assets/guide/Compact_Unified_Header.png','assets/guide/Compact_Active_Encounter.png','assets/guide/Compact_Session_Notes.png','assets/guide/Compact_Expedition_Time.png']+[str(x) for x in Path('assets/guide/identity').glob('*.png')]+[str(x) for x in Path('assets/guide').glob('Compact_*.png')]))

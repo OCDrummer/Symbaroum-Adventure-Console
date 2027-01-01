@@ -107,7 +107,7 @@ The result card tracks a site and its maximum find count. Move to [Exploration](
 
 
 ### Generate Special Terrain / Generate Vengeful Terrain
-Special Terrain rolls the regional terrain table; Vengeful Terrain directly chooses an elemental manifestation. A terrain trigger and its required elemental follow-up can be combined in one message.
+Special Terrain rolls the regional terrain table; Vengeful Terrain directly chooses an elemental manifestation. A terrain trigger and its required elemental follow-up are combined in one message with both rolls. Only Vengeful Terrain Encountered plays; ordinary terrain uses Special Terrain Encountered.
 
 ![Special Terrain example: trigger and elemental follow-up combined, with region recommendation.](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.22/assets/guide/Symbaroum_Chat_15_Combined_Vengeful_Terrain.png)
 

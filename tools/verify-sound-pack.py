@@ -1,8 +1,14 @@
 """Check the supplied independent Sound Collection and workbook every build."""
 from pathlib import Path
 from openpyxl import load_workbook
-import re,json,hashlib
+import re,json,hashlib,shutil
 folder=Path('Console Sounds');script=Path('scripts/sound-events.mjs')
+# Overlay only the verified new sounds, corrected workbook and full checksum list
+# on the previous independently published collection; never modify user files.
+update=Path('sound-pack-update')
+if update.is_dir():
+ for asset in update.iterdir():
+  if asset.is_file():shutil.copyfile(asset,folder/asset.name)
 files={p.name for p in folder.glob('*.mp3')}
 checks=dict((name,digest) for digest,name in (line.split('  ',1) for line in (folder/'SHA256SUMS.txt').read_text().splitlines()))
 assert files==set(checks)

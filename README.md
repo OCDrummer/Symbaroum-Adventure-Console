@@ -1,6 +1,8 @@
 # Symbaroum Adventure Console
 
-**Current public release: [1.1.51](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest)** · Foundry VTT 13–14 · Symbaroum 1e
+The Adventure Console provides a centralized environment for travel, wilderness exploration, expeditions, ruins, discoveries, corruption and character conditions.
+
+**Current public release: [1.1.52](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest)** · Foundry VTT 13–14 · Symbaroum 1e
 
 **Compatibility:** Use these same module releases on Foundry v13 or v14. On v14, use Symbaroum 6.1.7 (or a compatible later system release); v13 does not require a core upgrade. Automated tests cover both API branches; the manifest retains v13 as the verified generation because a licensed live v14 world was not available for native runtime testing. Back up and test a copy of the world before a core upgrade.
 
@@ -24,6 +26,8 @@ Content installation may take a little time. Keep Foundry VTT open and allow the
 
 ### Current build highlights
 
+- Revised Console Sounds collection: 326 MP3s and spreadsheet-defined defaults; one discovery cue per generation action, and exclusive Vengeful Terrain audio in the Adventure Console. Existing settings are retained.
+
 - Foundry v13/v14 compatibility boundary for native condition effects, table roll privacy and legacy console windows. Existing v13 behavior, module IDs and saved data formats are retained.
 - **Auto-resize to Content** refits visible tabs and sections, including Sound Settings, keeping width and top-left position. Drag either window shorter to scroll; taller drags stop at natural content or the viewport. Click the handle to refit.
 - Symbaroum 6.1.7 is required for Foundry v14. Automated API-contract and regression coverage; live Foundry v14 remains unverified. No world reset, content reimport or fresh console installation is required.
@@ -33,10 +37,6 @@ Content installation may take a little time. Keep Foundry VTT open and allow the
 - Stigmas reveal on assignment by default (saved preferences are retained); the GM can keep them hidden, then reveal with the eye control. Revealed assignments create a native Stigma: Name item. Direct removal, compact controls and aligned journal icons.
 - Corruption Management counts all tracked rules, regardless of scheduling. Updated manuals, wiki and walkthroughs.
 
-
-## Symbaroum Adventure Console
-
-The Adventure Console provides a centralized environment for travel, wilderness exploration, expeditions, ruins, discoveries, corruption and character conditions.
 
 ### Core capabilities
 
@@ -143,18 +143,19 @@ Package v42 adds the standalone **Actor Link Audit**, unified Discovered Ruins, 
 
 ## Recent changes
 
+### 1.1.52 — Console Sounds and discovery batching
+
+- Foundry VTT v13–v14 support retained; existing module IDs, campaign data and settings preserved.
+- 326 supplied MP3s, including eight Vengeful Terrain files, and the revised two-tab default workbook. Adventure Console has 40 events; Encounter Console has 25.
+- Adventure Console plays only the Vengeful Terrain cue for a resolved automatic elemental follow-up; standalone Vengeful Terrain also plays the cue. The compact combined card retains both rolls.
+- Manual multi-find generation plays one exclusive ordinary or rare discovery cue per action, with separate later actions eligible to sound again. Existing explicit sound values remain unchanged.
+- [Console Sounds collection](https://github.com/OCDrummer/Symbaroum-Encounter-Console/releases/tag/sound-collection-v1.1.0) includes the revised workbook and audio; the downloadable asset is Console Sounds.zip.
+
 ### 1.1.51 — Foundry v13/v14 support and bounded resizing
 
 - Foundry v13/v14 compatibility boundary for native condition effects, table roll privacy and legacy console windows. Existing v13 behavior, module IDs and saved data formats are retained.
 - **Auto-resize to Content** refits visible tabs and sections, including Sound Settings, keeping width and top-left position. Drag either window shorter to scroll; taller drags stop at natural content or the viewport. Click the handle to refit.
 - Symbaroum 6.1.7 is required for Foundry v14. Automated API-contract and regression coverage; live Foundry v14 remains unverified. No world reset, content reimport or fresh console installation is required.
-
-### 1.1.50 — Bundled Sound Collection and gameplay refinements
-
-- Bundled 318 optional MP3s and spreadsheet-defined defaults in **Console Sounds**; master and per-event enable switches default on, with existing selections preserved.
-- Restore Default Sounds, file browsing and local previews; distinct Items Revealed cue.
-- Improved day cue sequencing, compound misfortune deduplication, receipt artwork and compact resizing.
-- [Sound Collection](https://github.com/OCDrummer/Symbaroum-Encounter-Console/releases/tag/sound-collection-v1.0.0) · [Encounters Collection](https://github.com/OCDrummer/Symbaroum-Encounter-Console/releases/tag/collection-v2.1.0).
 
 ## Bug Reports & Suggestions
 

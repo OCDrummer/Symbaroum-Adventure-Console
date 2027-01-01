@@ -74,25 +74,25 @@ The interface examples below use the module renderer with sample data.
 
 **Show Artwork to Players** (image icon) is distinct from Reveal Item to Players (share nodes), Reveal True Identity (eye), Conceal True Identity (crossed eye), Open Journal Entry (book), and Open Item Sheet (external arrow). Click the artwork icon, select one, several or all connected players in the compact recipient selector, then choose Share Artwork (N). The artwork icon switches to Hide Artwork from Players for the previously selected recipients. It opens an image popout, not a revealed item or journal; selection does not change ownership, identities, or chat visibility.
 
-![Display Settings](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.51/assets/guide/Display_Settings.png)
+![Display Settings](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.52/assets/guide/Display_Settings.png)
 
-![Artwork Recipient Selection](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.51/assets/guide/Artwork_Recipients.png)
+![Artwork Recipient Selection](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.52/assets/guide/Artwork_Recipients.png)
 
 ## Sound Settings
 
-**Enable Sounds** controls automatic playback globally. Each of the 39 rows also has an enable checkbox. Dark semibold names indicate enabled events; disabled names are gray. All checkboxes are 14 × 14 pixels; the file, audience and volume are retained. Scroll within the event list (approximately ten rows visible); the master switch stays above it. Select a sound using the folder, clear it with ×, choose the audience and set volume. The play button previews locally for the GM even if automatic playback is disabled. Unconfigured sound paths, 0% and None are silent. The five audience options are **Player** (active owner of the affected character; requesting player where applicable), **GM**, **All Players** (excludes GMs), **Everyone**, and **None**. When integrated, the Adventure Console settings are authoritative; standalone consoles use their own settings. Existing custom and intentionally blank assignments are preserved on upgrades. New installations start with Enable Sounds and individual event switches checked, using the included spreadsheet defaults. New categories use the supplied mapping when specified; a blank mapping is silent. **Restore Default Sounds** below the scrollable list restores the displayed events’ default files, audiences, volumes and individual enable checkboxes after confirmation. The master Enable Sounds switch stays unchanged. When integrated, shared defaults also apply to the companion console; its unrelated event settings are unaffected.
+**Enable Sounds** controls automatic playback globally. Each of the 40 rows also has an enable checkbox. Dark semibold names indicate enabled events; disabled names are gray. All checkboxes are 14 × 14 pixels; the file, audience and volume are retained. Scroll within the event list (approximately ten rows visible); the master switch stays above it. Select a sound using the folder, clear it with ×, choose the audience and set volume. The play button previews locally for the GM even if automatic playback is disabled. Unconfigured sound paths, 0% and None are silent. The five audience options are **Player** (active owner of the affected character; requesting player where applicable), **GM**, **All Players** (excludes GMs), **Everyone**, and **None**. When integrated, the Adventure Console settings are authoritative; standalone consoles use their own settings. Existing custom and intentionally blank assignments are preserved on upgrades. New installations start with Enable Sounds and individual event switches checked, using the included spreadsheet defaults. New categories use the supplied mapping when specified; a blank mapping is silent. **Restore Default Sounds** below the scrollable list restores the displayed events’ default files, audiences, volumes and individual enable checkboxes after confirmation. The master Enable Sounds switch stays unchanged. When integrated, shared defaults also apply to the companion console; its unrelated event settings are unaffected.
 
 Sound cues are serialized on each recipient's client: the next cue starts after the prior sound finishes and a 350 ms gap. Independent actual results may therefore play sequentially. The gap does not substitute for waiting for playback completion.
 
-![Sound Settings](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.51/assets/guide/Compact_Sound_Settings.png)
+![Sound Settings](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.52/assets/guide/Compact_Sound_Settings.png)
 
 
 
 ### Bundled Sound Collection
 
-The installation includes **Console Sounds** with 318 MP3s and **Consoles Sound Default Settings.xlsx**. In GM Tools → Sound Settings, click the folder icon beside an event to browse the module’s Console Sounds folder (or browse to your own audio). Hover over controls for their purpose. The path can be cleared with ×, previewed locally with ▶, and the audience and volume changed independently. Restore Default Sounds is a text-only button below the scroll list; confirm to replace the displayed event defaults without changing the master switch. Existing custom and deliberately empty paths survive upgrades.
+The installation includes **Console Sounds** with 326 MP3s and **Consoles Sound Default Settings.xlsx**. In GM Tools → Sound Settings, click the folder icon beside an event to browse the module’s Console Sounds folder (or browse to your own audio). Hover over controls for their purpose. The path can be cleared with ×, previewed locally with ▶, and the audience and volume changed independently. Restore Default Sounds is a text-only button below the scroll list; confirm to replace the displayed event defaults without changing the master switch. Existing custom and deliberately empty paths survive upgrades.
 
-The independent [Sound Collection](https://github.com/OCDrummer/Symbaroum-Encounter-Console/releases/tag/sound-collection-v1.0.0) is available separately; both consoles already include it. The **Encounters Collection** is a separate download.
+The independent [Console Sounds.zip collection](https://github.com/OCDrummer/Symbaroum-Encounter-Console/releases/tag/sound-collection-v1.1.0) is available separately; both consoles already include it. The **Encounters Collection** is a separate download.
 
 Committed day advancement plays its specific day cue first, followed by day-caused results; a separately completed manual day plays the advancement cue when actually completed. A compound misfortune plays its cue once; a failed Stationary Discreet test queues its failure before the resulting encounter. Items Revealed plays once for a successful single or bulk discovery reveal, not for identity reveal or inventory receipt. All cues wait for actual prior playback completion plus 350 ms.
 
@@ -105,8 +105,8 @@ The first three rows in each console are day advancement cues. The remaining sha
 | Travel Day Advanced | GM | Travel day successfully committed |
 | Search Day Advanced | GM | Search day successfully committed |
 | Downtime Day Advanced | GM | Downtime day successfully committed |
-| Find Discovered | GM | Ordinary find result |
-| Rare Treasure Discovered | GM | Rare find instead of ordinary discovery; hidden details remain private |
+| Find Discovered | GM | Ordinary find generation action (once, regardless of quantity) |
+| Rare Treasure Discovered | GM | Rare find generation action (once, instead of ordinary when mixed); hidden details remain private |
 | Items Revealed | All Players | Successful single or bulk discovery sharing |
 | Identification Requested | GM | New approval-required identification request |
 | Identification — Success | Player | New successful actual test, including another attempt on the same item |
@@ -132,7 +132,8 @@ Only the committed day's type plays, never all three. A cancelled or blocked adv
 | Stationary Discreet — Failure | GM | New failed Stationary Discreet test; encounter separately |
 | Encounter Discovered | GM | Actual general encounter |
 | Enemy Encountered | GM | Enemies flag: replaces generic encounter cue for the same result |
-| Special Terrain Encountered | GM | Actual special terrain result, including Generate Vengeful Terrain and direct Vengeful Terrain rolls; one cue for a linked terrain follow-up |
+| Special Terrain Encountered | GM | Actual special terrain result without a resolved Vengeful Terrain follow-up |
+| Vengeful Terrain Encountered | GM | Direct or automatic Vengeful Terrain manifestation; replaces the Special Terrain cue |
 | Ruin Discovered | GM | Actual ruin discovery |
 | Condition Acquired | Player | Actual condition acquired; hidden GM-only |
 | Condition Progressed | Player | Actual daily worsening or stage transition, or actual Toughness damage; once per affected recipient per daily batch; hidden effects GM-only |
@@ -184,3 +185,7 @@ When Reset Expedition includes Day Counts & Orientation, the current GM-only Ses
 **Progression example:** after a day resolves, a disease causes actual attribute loss or advances to a new stage. Condition Progressed plays once per eligible recipient even if multiple conditions progress. A routine duration countdown, no-change test or ordinary stigma expiry does not trigger this cue; expiry uses Stigma Removed. Stigmas currently have duration rather than automatic severity stages. Hidden progression is GM-only; a complete condition recovery uses Condition Recovered instead.
 
 **Receipt sound troubleshooting:** Check that Enable Sounds and the applicable event are enabled, a playable file and nonzero volume are selected, and the audience is Player. An unrevealed rare item uses Item Received; a revealed rare item uses Rare Treasure Received. The player must be connected, own the recipient character, have clicked into Foundry to unlock audio, and have audible interface volume. The receipt sound plays automatically; the player need not click the card. GM-only preview tests the file on the GM’s client, not delivery to the player.
+
+**Worked example:** Generate three artifacts in one action: three result cards, one Rare Treasure Discovered cue. Generate another artifact separately: another cue. In Adventure Console, if Special Terrain triggers Vengeful Terrain, the combined card contains both rolls and only the Vengeful Terrain cue plays. The new Adventure-only setting follows Special Terrain; its default is `vengeful-terrain-encountered-3.mp3`. The Encounter Console continues to show its own 25 supported settings.
+
+![Vengeful Terrain sound entry (renderer fixture)](https://raw.githubusercontent.com/OCDrummer/Symbaroum-Adventure-Console/v1.1.52/assets/guide/Compact_Vengeful_Terrain_Sounds.png)

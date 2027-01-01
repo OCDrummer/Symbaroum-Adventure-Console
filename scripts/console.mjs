@@ -335,12 +335,28 @@ async function grouped(work){
    const msg=await chat(html,group.dice,true);
    for(const e of group.events)record({...e,messageId:msg?.id??null});
    await saveExpedition(true);
-   const groupedCues=new Set();for(const e of group.events)if(e.soundEvent){const once=e.soundEvent==="misfortune"||e.soundEvent==="specialTerrain";if(once&&groupedCues.has(e.soundEvent))continue;if(once)groupedCues.add(e.soundEvent);await cueOnce(e.soundEvent,{actor:e.actorUuid?actorByUUID(e.actorUuid):null},e.soundToken);}
+   const groupedCues=new Set();for(const e of group.events)if(e.soundEvent){const once=e.soundEvent==="misfortune"||e.soundEvent==="specialTerrain"||e.soundEvent==="vengefulTerrain";if(once&&groupedCues.has(e.soundEvent))continue;if(once)groupedCues.add(e.soundEvent);await cueOnce(e.soundEvent,{actor:e.actorUuid?actorByUUID(e.actorUuid):null},e.soundToken);}
   }
   return result;
  }finally{chain=null;}
 }
 let searchDiscovery=null;
+let manualDiscovery=null;
+// Manual generation is a distinct operation, not one cue per recovered item.
+async function withManualDiscovery(work){
+ const batch=manualDiscovery={count:0,rare:false,concealed:false};
+ try{return await work();}
+ finally{
+   manualDiscovery=null;
+   const cue=discoveryCue(batch.count,batch.rare);
+   // Even if a later draw fails, previously committed finds still count.
+   if(cue)await playEvent(cue,{gmOnly:batch.concealed});
+ }
+}
+function recordManualDiscovery(rare,concealed=false){
+ if(manualDiscovery){manualDiscovery.count++;manualDiscovery.rare||=rare;manualDiscovery.concealed||=concealed;}
+}
+
 async function show(k,x,r,t,context='',search=null,extra=null){
  const magical=/^(Curiosities|Mystical Treasures|Artifacts|Books|Monster Trophies|Debris):/.test(x.cardId??"");
  if(magical && typeof recovery!=="undefined"){
@@ -348,8 +364,11 @@ async function show(k,x,r,t,context='',search=null,extra=null){
    if(uuid){
    const key=operation?operation.id+":find:"+cursor+":"+x.cardId:foundry.utils.randomID();
    const actor=search?.actorUuid?actorByUUID(search.actorUuid):null;
-   const message=await recovery.reveal(NS,{key,uuid,quantity:1,privateFind:true,deferDiscoverySound:!!searchDiscovery,batchScope:dayRecoveryScope(),context:k,discoverer:actor?.name??"",discovererActor:actor,gmResult:search?.html??"",rolls:[search?.roll,r,extra?.roll].flat().filter(Boolean)});
-   if(searchDiscovery){const rec=recovery.findRecord(NS,key);if(/^(Artifacts|Mystical Treasures)$/.test(k)||rec?.identity)searchDiscovery.rare=true;if(rec?.identity)searchDiscovery.concealed=true;}
+   const message=await recovery.reveal(NS,{key,uuid,quantity:1,privateFind:true,deferDiscoverySound:!!(searchDiscovery||manualDiscovery),batchScope:dayRecoveryScope(),context:k,discoverer:actor?.name??"",discovererActor:actor,gmResult:search?.html??"",rolls:[search?.roll,r,extra?.roll].flat().filter(Boolean)});
+   const rec=recovery.findRecord(NS,key);
+   const rare=/^(Artifacts|Mystical Treasures)(?:$| )/.test(k)||!!rec?.identity;
+   if(searchDiscovery){if(rare)searchDiscovery.rare=true;if(rec?.identity)searchDiscovery.concealed=true;}
+   recordManualDiscovery(rare,!!rec?.identity);
    record({kind:"result",pool:k,title:recovery.findRecord(NS,key)?.name??"Recovered Item",cardId:x.cardId,total:r.total,context,actorUuid:search?.actorUuid??null,messageId:message?.id??null});
    await saveExpedition(true);return;
    }
@@ -409,15 +428,15 @@ async function show(k,x,r,t,context='',search=null,extra=null){
  }
  const title=placement.placed?'':`<div style="font-size:14px;line-height:1.3;font-weight:bold;margin:3px 0;overflow-wrap:anywhere;white-space:normal">${titleTemplate.innerHTML}</div>`;
  const html=`<div data-ac-pool="${esc(k)}">${search?.html??''}${context?'<small>'+esc(context)+'</small>':''}${title}${itemLink}${placement.fallback??''}${body}${scaled.count?'<p style="font-size:11px"><b>Optional House Rule — Party Scaling:</b> '+esc(extra.scaling.label)+'. Green quantities are suggestions; click original dice once to roll and scale. Unique and conditional groups stay unchanged.</p>':''}${extra?.html??''}</div>`,dice=[search?.roll,r,extra?.roll].flat().filter(Boolean);
- const soundEvent=k==='Ruins'?'ruinDiscovered':/^Misfortunes \/ /i.test(k)?'misfortune':(k==='Vengeful Terrain'||/^Special Terrain \/ /i.test(k))?'specialTerrain':family==='Encounter'&&!/roll twice|^no encounter$/i.test(x.n)?(search?.enemyCue||search?.stationaryCue&&/<h3\b[^>]*>\s*Enemy Composition\s*<\/h3>\s*<table/i.test(x.html??'')?'enemyEncountered':'encounterDiscovered'):!itemUUID&&/^(Artifacts|Mystical Treasures)$/.test(k)?(searchDiscovery?null:'rareTreasure'):null;
- if(searchDiscovery&&/^(Artifacts|Mystical Treasures)$/.test(k))searchDiscovery.rare=true;
+ const soundEvent=k==='Vengeful Terrain'?'vengefulTerrain':k==='Ruins'?'ruinDiscovered':/^Misfortunes \/ /i.test(k)?'misfortune':/^Special Terrain \/ /i.test(k)?'specialTerrain':family==='Encounter'&&!/roll twice|^no encounter$/i.test(x.n)?(search?.enemyCue||search?.stationaryCue&&/<h3\b[^>]*>\s*Enemy Composition\s*<\/h3>\s*<table/i.test(x.html??'')?'enemyEncountered':'encounterDiscovered'):magical&&!itemUUID?((searchDiscovery||manualDiscovery)?null:/^(Artifacts|Mystical Treasures):/.test(x.cardId)?'rareTreasure':'findDiscovered'):null;
+ if(searchDiscovery&&/^(Artifacts|Mystical Treasures):/.test(x.cardId))searchDiscovery.rare=true;
  const event={kind:'result',soundEvent,soundToken:String(cursor),pool:k,title:x.n,cardId:x.cardId,img:x.img??cardArt.get(x.cardId),total:r.total,context,source:search?.source??historySourceContext,actorUuid:search?.actorUuid??null};
  if(chain){
    chain.parts.push(html);chain.dice.push(...dice);chain.events.push(event);
    chain.labels.push(x.n+(extra?.scenario?' · Suggested Scenario: '+extra.scenario:''));
    return;
  }
- const message=await chat(html,dice,true);record({...event,messageId:message?.id??null});await saveExpedition(true);if(soundEvent)await cueOnce(soundEvent,{actor:search?.actorUuid?actorByUUID(search.actorUuid):null},event.soundToken);
+ const message=await chat(html,dice,true);record({...event,messageId:message?.id??null});await saveExpedition(true);if(magical)recordManualDiscovery(/^(Artifacts|Mystical Treasures):/.test(x.cardId));if(soundEvent)await cueOnce(soundEvent,{actor:search?.actorUuid?actorByUUID(search.actorUuid):null},event.soundToken);
 }
 // Compact, clickable provenance strip for a one-result automatic follow-up.
 // Keep the previously rolled die and prior banner on the resulting card.
@@ -444,7 +463,7 @@ async function draw(k,{min,exclude=()=>false,context='',quiet=false,search=null,
  const nativeMatch=Array.from(t.results ?? []).some(y=>Number(y.range?.[0])===x.l && Number(y.range?.[1])===x.u);
  if(!nativeMatch) console.warn('Adventure Console: stored table range differs from workbook; using workbook result.',t.name,x.l,x.u);
  let extra=beforeShow?await beforeShow(x,r,t):null;
- if(chain&&extra?.defer){chain.labels.push(x.n);chain.events.push({kind:'result',pool:k,title:x.n,cardId:x.cardId,total:r.total,soundToken:String(cursor),soundEvent:/^Misfortunes \/ /i.test(k)?'misfortune':/^Special Terrain \/ /i.test(k)?'specialTerrain':null});}
+ if(chain&&extra?.defer){chain.labels.push(x.n);chain.events.push({kind:'result',pool:k,title:x.n,cardId:x.cardId,total:r.total,soundToken:String(cursor),soundEvent:/^Misfortunes \/ /i.test(k)?'misfortune':/^Special Terrain \/ /i.test(k)&&!/^Vengeful Terrain$/i.test(x.n)?'specialTerrain':null});}
  if(!quiet&&!extra?.defer&&prefs.scaleMode!=='off'&&/<table\b/i.test(x.html)){
   const scaling=game.modules.get(NS).api.scalingConfig(prefs,operation?.root?.partySizeSnapshot??(partyActors().length||5));
   if(scaling)extra={...extra,scaling};else if(prefs.scaleMode==='custom')ui.notifications.warn('Encounter Scaling: enter a custom multiplier between 0.1 and 10. Original quantities retained.');
@@ -1028,6 +1047,10 @@ async function clearSite(){
 }
 function selectedDiscreet(root,list){const raw=root.querySelector('#dis')?.value??'',mode=root.querySelector('#stationPC')?.value|| (raw.trim()!==''?'manual':'auto');list??=eligibleDiscreet();if(mode==='manual')return {name:'GM Override',v:raw.trim()===''?NaN:Number(raw)};if(mode==='auto')return list[0];return list.find(p=>p.key===mode);}
 async function run(root,act,pool){
+ if(act==='find'||act==='direct'||act==='loot'||String(act).startsWith('loot')||typeof pool==='string'&&Object.hasOwn(DATA,pool))return withManualDiscovery(()=>runAction(root,act,pool));
+ return runAction(root,act,pool);
+}
+async function runAction(root,act,pool){
  historySourceContext=act==='daily'||act==='master'?'Travel':act==='orient'?'Orientation': ['search','searchActors','searchDay','stationary'].includes(act)?'Exploration': ['advanceDay','completeDay','conditionDay'].includes(act)?'Daily Resolution':act==='direct'||act==='loot'||String(act).startsWith('loot')||typeof pool==='string'&&Object.hasOwn(DATA,pool)?'Manual Draw':['conditionNew','corruptionManage','stigmaEditSave'].includes(act)?'Condition configuration':'Manual Adjustment';
 
  const val=id=>root.querySelector('#'+id).value, num=id=>Number(val(id)), reg=val('reg'),hab=val('hab'), hk=['forest','water'].includes(hab)?reg+' '+hab:hab;

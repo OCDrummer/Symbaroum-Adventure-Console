@@ -22,7 +22,10 @@ with sync_playwright() as p:
  assert page.locator('[data-sound-label]').first.inner_text().strip()=="Travel Day Advanced"
  assert page.locator('[data-sound-restore]').is_visible()
  page.locator('#main').screenshot(path=str(out/('Compact_Sound_Settings.png' if adv else 'v117-sound-settings.png')))
- assert page.locator('[data-sym-sound]').count()==39
+ assert page.locator('[data-sym-sound]').count()==40
+ page.locator('[data-sym-sound="vengefulTerrain"]').scroll_into_view_if_needed()
+ assert page.locator('[data-sym-sound="vengefulTerrain"]').is_visible()
+ page.locator('#main').screenshot(path=str(out/'Compact_Vengeful_Terrain_Sounds.png'))
  # Render the actual display and artwork-recipient controls in the browser.
  page.add_script_tag(content='(()=>{'+js('unified-ui.mjs')+';window.displaySettingsHTML=displaySettingsHTML;})()')
  page.evaluate("""()=>{document.querySelector("#main").innerHTML='<details open class="ac-section" data-section="displaySettings"><summary>Display Settings <button class="ac-help" title="Display Settings Help">?</button></summary><div style="padding:5px">'+displaySettingsHTML("symbaroum-adventure-console")+'</div></details>';}""")

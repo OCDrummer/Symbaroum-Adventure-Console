@@ -27,3 +27,10 @@ Version 1.1.37 — V13 audio-playback hotfix.
 - PASS (local): module JavaScript syntax, generation-aware native effect and private table option contract tests, v13/v14 namespace fallback, window geometry, pointer gesture, section toggle and saved display preference mocks. Existing AC installer/controller regression checks also passed, including strict v14 effect creation, progression and removal.
 - Hosted release workflow gates publication on regenerated illustrated handbook/screenshots, Chromium layout tests, full regression suites and package integrity, then verifies the regular release, manifest, archive and wiki.
 - NOT RUN: native Foundry v13/v14 client-server worlds or licensed multi-client runtime. Local Chromium binary is unavailable; hosted CI performs browser-layout fixture checks. Manifest permits 13–14 but retains verified 13 until actual live v14 verification. Existing user data and prior stable release remain intact.
+
+## 1.1.52 — Console Sounds revision and discovery batches
+
+- PASS: all 326 audio files match the supplied SHA-256 list and all 40 Adventure / 25 Encounter workbook mappings resolve. The Vengeful Terrain workbook filename typo was normalized to the existing filename convention.
+- PASS: actual Adventure controller tests cover standalone and triggered Vengeful Terrain, all 12 region/elemental combinations, combined chat result, day cue ordering, and one discovery cue per multi-item generation action (including independent later actions).
+- PASS: shared sound event registry tests exercise existing explicit silence and custom paths, shared integration preferences, audience selection and queue spacing.
+- NOT RUN: native licensed Foundry v13/v14 world and multi-client audio. Local Chromium executable unavailable; hosted workflow must run browser fixtures before publication.

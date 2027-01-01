@@ -1,6 +1,6 @@
 # Symbaroum Adventure Console: GM Handbook
 
-**Version 1.1.51 · Foundry VTT 13–14 · Symbaroum 1e**
+**Version 1.1.52 · Foundry VTT 13–14 · Symbaroum 1e**
 
 [Installation and core compatibility](Getting-Started.md#foundry-core-compatibility) · [Window resizing example](GM-Tools.md#display-settings)
 
