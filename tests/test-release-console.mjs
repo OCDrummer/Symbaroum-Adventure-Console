@@ -1484,3 +1484,15 @@ soundCapture(dayCues);sounds.beginDaySoundBatch();await search.run("searchDay");
 assert.deepEqual(dayCues.filter(k=>k.endsWith("DayAdvanced")),["searchDayAdvanced"]);
 
 console.log("PASS: one committed downtime/search sound, with mutually exclusive day type.");
+
+// Vengeful Terrain is a resolved special-terrain event, whether rolled directly
+// or as a regional terrain follow-up. The wrapper and manifestation share one cue.
+for (const reg of ["Bright","Wild","Dark"]) {
+ for (const act of ["vengeful","terrain","direct"]) {
+  const terrainCues=[];
+  const dice=act==="terrain"?[["1d100",first("Special Terrain / "+reg,"Vengeful Terrain")],["1d10",2]]:[["1d10",2]];
+  const run=await setup({values:{reg,pool:"Vengeful Terrain"},dice});soundCapture(terrainCues);
+  await run.run(act);run.done();assert.deepEqual(terrainCues,["specialTerrain"],reg+" "+act);
+ }
+}
+console.log("PASS: direct Vengeful Terrain and automatic terrain follow-ups emit one configured Special Terrain cue across all three regions.");

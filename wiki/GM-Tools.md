@@ -132,7 +132,7 @@ Only the committed day's type plays, never all three. A cancelled or blocked adv
 | Stationary Discreet — Failure | GM | New failed Stationary Discreet test; encounter separately |
 | Encounter Discovered | GM | Actual general encounter |
 | Enemy Encountered | GM | Enemies flag: replaces generic encounter cue for the same result |
-| Special Terrain Encountered | GM | Actual special terrain result |
+| Special Terrain Encountered | GM | Actual special terrain result, including Generate Vengeful Terrain and direct Vengeful Terrain rolls; one cue for a linked terrain follow-up |
 | Ruin Discovered | GM | Actual ruin discovery |
 | Condition Acquired | Player | Actual condition acquired; hidden GM-only |
 | Condition Progressed | Player | Actual daily worsening or stage transition, or actual Toughness damage; once per affected recipient per daily batch; hidden effects GM-only |

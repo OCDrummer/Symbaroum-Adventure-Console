@@ -335,7 +335,7 @@ async function grouped(work){
    const msg=await chat(html,group.dice,true);
    for(const e of group.events)record({...e,messageId:msg?.id??null});
    await saveExpedition(true);
-   let misfortunePlayed=false;for(const e of group.events)if(e.soundEvent&&(e.soundEvent!=="misfortune"||!misfortunePlayed&&(misfortunePlayed=true)))await cueOnce(e.soundEvent,{actor:e.actorUuid?actorByUUID(e.actorUuid):null},e.soundToken);
+   const groupedCues=new Set();for(const e of group.events)if(e.soundEvent){const once=e.soundEvent==="misfortune"||e.soundEvent==="specialTerrain";if(once&&groupedCues.has(e.soundEvent))continue;if(once)groupedCues.add(e.soundEvent);await cueOnce(e.soundEvent,{actor:e.actorUuid?actorByUUID(e.actorUuid):null},e.soundToken);}
   }
   return result;
  }finally{chain=null;}
@@ -409,7 +409,7 @@ async function show(k,x,r,t,context='',search=null,extra=null){
  }
  const title=placement.placed?'':`<div style="font-size:14px;line-height:1.3;font-weight:bold;margin:3px 0;overflow-wrap:anywhere;white-space:normal">${titleTemplate.innerHTML}</div>`;
  const html=`<div data-ac-pool="${esc(k)}">${search?.html??''}${context?'<small>'+esc(context)+'</small>':''}${title}${itemLink}${placement.fallback??''}${body}${scaled.count?'<p style="font-size:11px"><b>Optional House Rule — Party Scaling:</b> '+esc(extra.scaling.label)+'. Green quantities are suggestions; click original dice once to roll and scale. Unique and conditional groups stay unchanged.</p>':''}${extra?.html??''}</div>`,dice=[search?.roll,r,extra?.roll].flat().filter(Boolean);
- const soundEvent=k==='Ruins'?'ruinDiscovered':/^Misfortunes \/ /i.test(k)?'misfortune':/^Special Terrain \/ /i.test(k)?'specialTerrain':family==='Encounter'&&!/roll twice|^no encounter$/i.test(x.n)?(search?.enemyCue||search?.stationaryCue&&/<h3\b[^>]*>\s*Enemy Composition\s*<\/h3>\s*<table/i.test(x.html??'')?'enemyEncountered':'encounterDiscovered'):!itemUUID&&/^(Artifacts|Mystical Treasures)$/.test(k)?(searchDiscovery?null:'rareTreasure'):null;
+ const soundEvent=k==='Ruins'?'ruinDiscovered':/^Misfortunes \/ /i.test(k)?'misfortune':(k==='Vengeful Terrain'||/^Special Terrain \/ /i.test(k))?'specialTerrain':family==='Encounter'&&!/roll twice|^no encounter$/i.test(x.n)?(search?.enemyCue||search?.stationaryCue&&/<h3\b[^>]*>\s*Enemy Composition\s*<\/h3>\s*<table/i.test(x.html??'')?'enemyEncountered':'encounterDiscovered'):!itemUUID&&/^(Artifacts|Mystical Treasures)$/.test(k)?(searchDiscovery?null:'rareTreasure'):null;
  if(searchDiscovery&&/^(Artifacts|Mystical Treasures)$/.test(k))searchDiscovery.rare=true;
  const event={kind:'result',soundEvent,soundToken:String(cursor),pool:k,title:x.n,cardId:x.cardId,img:x.img??cardArt.get(x.cardId),total:r.total,context,source:search?.source??historySourceContext,actorUuid:search?.actorUuid??null};
  if(chain){
