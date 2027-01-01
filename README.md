@@ -1,5 +1,7 @@
 # Symbaroum Adventure Console
 
+The Adventure Console provides a centralized environment for travel, wilderness exploration, expeditions, ruins, discoveries, corruption and character conditions.
+
 **Current public release: [1.1.51](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest)** · Foundry VTT 13–14 · Symbaroum 1e
 
 **Compatibility:** Use these same module releases on Foundry v13 or v14. On v14, use Symbaroum 6.1.7 (or a compatible later system release); v13 does not require a core upgrade. Automated tests cover both API branches; the manifest retains v13 as the verified generation because a licensed live v14 world was not available for native runtime testing. Back up and test a copy of the world before a core upgrade.
@@ -32,11 +34,6 @@ Content installation may take a little time. Keep Foundry VTT open and allow the
 - GM or PC death-test initiation from positive Toughness uses an explicit compact GM confirmation before setting Toughness to zero. PC requests require an active eligible owner.
 - Stigmas reveal on assignment by default (saved preferences are retained); the GM can keep them hidden, then reveal with the eye control. Revealed assignments create a native Stigma: Name item. Direct removal, compact controls and aligned journal icons.
 - Corruption Management counts all tracked rules, regardless of scheduling. Updated manuals, wiki and walkthroughs.
-
-
-## Symbaroum Adventure Console
-
-The Adventure Console provides a centralized environment for travel, wilderness exploration, expeditions, ruins, discoveries, corruption and character conditions.
 
 ### Core capabilities
 
