@@ -45,6 +45,7 @@ jobs:
           python tools/capture-inline-currency.py
           python tools/capture-pending.py
           python tools/capture-session-notes.py
+          python tools/capture-consolidated.py
           python tools/prepare-v51.py
       - name: Verify module
         run: |
@@ -73,7 +74,7 @@ jobs:
           version=$(node -p 'require("./module.json").version')
           tag="v$version"
           title="Symbaroum Adventure Console $version"
-          notes="$(cat docs/RELEASE-1.1.52.md)"
+          notes="$(cat docs/RELEASE-$version.md)"
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" dist/* --draft --target "$(git rev-parse HEAD)" --title "$title" --notes "$notes"
           elif [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true ]; then

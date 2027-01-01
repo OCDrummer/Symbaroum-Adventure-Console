@@ -199,3 +199,7 @@ The header gives the activity-specific day; the first body line gives the overal
 | END OF DOWNTIME DAY — 1 | Expedition Day 5 | Consecutive downtime and daily effects |
 
 At the end of Site Search Day 1, the GM-only category totals might read **2 Curiosities**, **1 Debris**, each on its own line. Nonzero categories only (including Mystical Treasures and Artifacts). Totals record what was originally found and do not change when items are revealed, identified, claimed or distributed. The live Reveal All Items control reflects remaining unrevealed discoveries separately. Stationary failure is shown before corruption, health and condition notices; significant daily losses or recoveries are summarized at the bottom. Detailed test cards remain separate. The primary button names always show the upcoming local search, cumulative travel or cumulative downtime day.
+
+### Consolidated chat workflow
+
+A ruin found during a multi-event travel action is part of Combined Expedition Encounter. Expand the Ruins section and open the original journal to begin excavation. [Illustrated walkthrough](Consolidated-Chat-Cards.md).

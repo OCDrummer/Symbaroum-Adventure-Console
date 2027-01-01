@@ -83,3 +83,6 @@
 .window-app[data-sym-window-bound="1"]:not([data-sym-measuring="1"])>.window-content{min-height:0!important;flex:1 1 auto}
 .window-app[data-sym-window-bound="1"]:not([data-sym-measuring="1"])>.window-content:not(:has(.sec-active-tab)){overflow-y:auto!important;overflow-x:hidden!important}
 .window-app[data-sym-window-bound="1"] .dialog-content{flex:none;min-height:0!important;height:auto!important;max-height:none!important}
+
+/* Redundant individual GM projections are hidden only while the search aggregate is mounted. */
+.chat-message.sym-aggregated-item { display: none !important; }

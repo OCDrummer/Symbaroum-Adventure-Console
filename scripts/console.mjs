@@ -1,3 +1,5 @@
+import {partyDeathCardHTML} from "./death-cards.mjs";
+import {combinedDailyCard,orientationMisfortuneCard,dailyFlags,dailyConditionCard} from "./combined-cards.mjs";
 import {additiveEffectChange,sameAdditiveEffectChange,legacyDialogClass} from "./foundry-compat.mjs";
 import {displaySettingsHTML,bindDisplaySettings,DISPLAY_HELP} from "./unified-ui.mjs";
 import {resetCardDisplay} from "./cards.mjs";
@@ -322,20 +324,21 @@ async function cueOnce(key,options={},token=String(cursor)){
  await playEvent(key,{source:NS,...options});
 }
 let chain=null;
-async function grouped(work){
+const newCardLayout=()=>!operation||operation.cardLayout===2;
+async function grouped(work,presentation=null){
  if(chain)return work();
- const group=chain={parts:[],dice:[],labels:[],events:[],rejected:[],waves:0};
+ const group=chain={parts:[],partMeta:[],dice:[],labels:[],events:[],rejected:[],waves:0};
  try{
   const result=await work();
   if(group.parts.length){
    const guidance=group.waves>1?'<p>Multiple creature groups in one zone. Start with the weakest and stagger arrivals by 1d6+5 turns.</p>':group.waves&&group.conditionalWave?'<p>If Daemon response produces another attacking group, stage the groups weakest first, 1d6+5 turns apart.</p>':'';
    const summary=group.labels.map(esc).join(' → ');
-   const html=group.parts.length===1&&!group.rejected.length?group.parts[0]:
-    '<details><summary style="cursor:pointer;background:#43533d;color:white;padding:7px"><b>'+summary+'</b></summary><p><b>Roll Sequence</b> '+group.dice.map(r=>esc(r.formula)+' = '+esc(r.total)).join(' · ')+'</p>'+group.rejected.join('')+guidance+group.parts.join('<hr>')+'</details>';
-   const msg=await chat(html,group.dice,true);
+   const html=presentation?.(group)??(group.parts.length===1&&!group.rejected.length?group.parts[0]:
+    '<details><summary style="cursor:pointer;background:#43533d;color:white;padding:7px"><b>'+summary+'</b></summary><p><b>Roll Sequence</b> '+group.dice.map(r=>esc(r.formula)+' = '+esc(r.total)).join(' · ')+'</p>'+group.rejected.join('')+group.parts.join('<hr>')+'</details>');
+   const msg=await chat(html+guidance,group.dice,true);
    for(const e of group.events)record({...e,messageId:msg?.id??null});
    await saveExpedition(true);
-   const groupedCues=new Set();for(const e of group.events)if(e.soundEvent){const once=e.soundEvent==="misfortune"||e.soundEvent==="specialTerrain"||e.soundEvent==="vengefulTerrain";if(once&&groupedCues.has(e.soundEvent))continue;if(once)groupedCues.add(e.soundEvent);await cueOnce(e.soundEvent,{actor:e.actorUuid?actorByUUID(e.actorUuid):null},e.soundToken);}
+   const groupedCues=new Set();for(const e of group.events)if(e.soundEvent){const once=e.soundEvent==="misfortune"||e.soundEvent==="specialTerrain"||e.soundEvent==="vengefulTerrain"||!!presentation&&["enemyEncountered","encounterDiscovered"].includes(e.soundEvent);if(once&&groupedCues.has(e.soundEvent))continue;if(once)groupedCues.add(e.soundEvent);await cueOnce(e.soundEvent,{actor:e.actorUuid?actorByUUID(e.actorUuid):null},e.soundToken);}
   }
   return result;
  }finally{chain=null;}
@@ -344,7 +347,7 @@ let searchDiscovery=null;
 let manualDiscovery=null;
 // Manual generation is a distinct operation, not one cue per recovered item.
 async function withManualDiscovery(work){
- const batch=manualDiscovery={count:0,rare:false,concealed:false};
+ const batch=manualDiscovery={count:0,rare:false,concealed:false,scope:id(),grouped:false};
  try{return await work();}
  finally{
    manualDiscovery=null;
@@ -364,7 +367,7 @@ async function show(k,x,r,t,context='',search=null,extra=null){
    if(uuid){
    const key=operation?operation.id+":find:"+cursor+":"+x.cardId:foundry.utils.randomID();
    const actor=search?.actorUuid?actorByUUID(search.actorUuid):null;
-   const message=await recovery.reveal(NS,{key,uuid,quantity:1,privateFind:true,deferDiscoverySound:!!(searchDiscovery||manualDiscovery),batchScope:dayRecoveryScope(),context:k,discoverer:actor?.name??"",discovererActor:actor,gmResult:search?.html??"",rolls:[search?.roll,r,extra?.roll].flat().filter(Boolean)});
+   const message=await recovery.reveal(NS,{key,uuid,quantity:1,privateFind:true,deferDiscoverySound:!!(searchDiscovery||manualDiscovery),batchScope:dayRecoveryScope(),presentationScope:searchDiscovery&&newCardLayout()?operation?.id:manualDiscovery?.grouped?manualDiscovery.scope:null,context:k,discoverer:actor?.name??"",discovererActor:actor,gmResult:search?.html??"",rolls:[search?.roll,r,extra?.roll].flat().filter(Boolean)});
    const rec=recovery.findRecord(NS,key);
    const rare=/^(Artifacts|Mystical Treasures)(?:$| )/.test(k)||!!rec?.identity;
    if(searchDiscovery){if(rare)searchDiscovery.rare=true;if(rec?.identity)searchDiscovery.concealed=true;}
@@ -432,7 +435,7 @@ async function show(k,x,r,t,context='',search=null,extra=null){
  if(searchDiscovery&&/^(Artifacts|Mystical Treasures):/.test(x.cardId))searchDiscovery.rare=true;
  const event={kind:'result',soundEvent,soundToken:String(cursor),pool:k,title:x.n,cardId:x.cardId,img:x.img??cardArt.get(x.cardId),total:r.total,context,source:search?.source??historySourceContext,actorUuid:search?.actorUuid??null};
  if(chain){
-   chain.parts.push(html);chain.dice.push(...dice);chain.events.push(event);
+   chain.parts.push(html);chain.partMeta.push({pool:k,title:x.n});chain.dice.push(...dice);chain.events.push(event);
    chain.labels.push(x.n+(extra?.scenario?' · Suggested Scenario: '+extra.scenario:''));
    return;
  }
@@ -1074,7 +1077,7 @@ async function runAction(root,act,pool){
    const bush=level?' · Required '+(roman[req]??req)+' · '+(level>=req?'Qualified':'Underqualified'):'';
    await chat(compactCard("Travel Start","☀ START OF TRAVEL DAY — "+(expedition.dayCounts.travel+1),'<div>Expedition Day '+currentDay()+' · '+esc(location)+'</div><div>'+esc(detail)+(level?' · Vigilant '+num('vig'):'')+esc(bush)+'</div>',{color:"#465c40",always:startDeathWarnings()}));await deathDayCue();
  };
- const orient=async()=>{progress('Resolving Orientation…');validateOrientation();const b=num('bush'),req=requiredBushcraft(reg,hab,val('req')),short=Math.max(0,req-b),pen=bushcraftPenalty(req,b),target=num('vig')+num('mod')-pen,autoName=val('guide')==='auto'?root.querySelector('#guide').dataset?.autoName:'';if(!b){const search=await orientationBanner(true,'Master Daily Events','No eligible guide — no Orientation die rolled.');return {fail:true,key:'Master Daily Events',search};}const mode=val('orientationMode');if(mode!=='auto'){const fail=mode==='fail',key=fail||short?'Master Daily Events':mode==='great'?'Orientation Success 5+':'Orientation Success';const search=await orientationBanner(fail,key,`Orientation (GM manual override${autoName?' — '+autoName:''}): ${fail?'failure':mode==='great'?'pass by 5+':'pass (0–4)'}; ${key}${short&&!fail?' (underqualified guide)':''}. No Orientation die rolled.`);await cueOnce(fail?"orientationFailure":"orientationSuccess");return {fail,key,search};}const r=await roll('1d20'),margin=target-r.total,fail=margin<0,key=fail||short?'Master Daily Events':margin>=5?'Orientation Success 5+':'Orientation Success';const search=await orientationBanner(fail,key,`Orientation${autoName?' — '+autoName:''}: ${r.total} vs ${target} (Vigilant ${num('vig')}, GM modifier ${num('mod')>=0?'+':''}${num('mod')}, Bushcraft penalty ${pen}); margin ${margin}; ${fail?'failure':key}`,r);await cueOnce(fail?"orientationFailure":"orientationSuccess");return {fail,key,search,roll:r.total,target};};
+ const orient=async()=>{progress('Resolving Orientation…');validateOrientation();const b=num('bush'),req=requiredBushcraft(reg,hab,val('req')),short=Math.max(0,req-b),pen=bushcraftPenalty(req,b),target=num('vig')+num('mod')-pen,autoName=val('guide')==='auto'?root.querySelector('#guide').dataset?.autoName:'';if(!b){const search=await orientationBanner(true,'Master Daily Events','No eligible guide — no Orientation die rolled.');if(newCardLayout())await cueOnce('orientationFailure');return {fail:true,key:'Master Daily Events',search};}const mode=val('orientationMode');if(mode!=='auto'){const fail=mode==='fail',key=fail||short?'Master Daily Events':mode==='great'?'Orientation Success 5+':'Orientation Success';const search=await orientationBanner(fail,key,`Orientation (GM manual override${autoName?' — '+autoName:''}): ${fail?'failure':mode==='great'?'pass by 5+':'pass (0–4)'}; ${key}${short&&!fail?' (underqualified guide)':''}. No Orientation die rolled.`);await cueOnce(fail?"orientationFailure":"orientationSuccess");return {fail,key,search};}const r=await roll('1d20'),margin=target-r.total,fail=margin<0,key=fail||short?'Master Daily Events':margin>=5?'Orientation Success 5+':'Orientation Success';const search=await orientationBanner(fail,key,`Orientation${autoName?' — '+autoName:''}: ${r.total} vs ${target} (Vigilant ${num('vig')}, GM modifier ${num('mod')>=0?'+':''}${num('mod')}, Bushcraft penalty ${pen}); margin ${margin}; ${fail?'failure':key}`,r);await cueOnce(fail?"orientationFailure":"orientationSuccess");return {fail,key,search,roll:r.total,target};};
  const ruin=async(context='',search=null,reportSkip=true)=>{if(site?.remaining>0&&prefs.confirmReplacement){const ok=await confirmAction('Replace Tracked Ruin?',`<p><b>${esc(site.name)}</b> has ${site.remaining} finds remaining. Discover a new ruin and switch the active site? Its existing progress will be saved in Expedition.</p>`);if(!ok){if(reportSkip)await note('Ruin discovery skipped — existing tracked ruin retained.');return null;}}const result=await draw('Ruins',{context,search,beforeShow:async x=>{const next={name:titleCase(x.n),cardId:x.cardId,cap:x.cap,remaining:null,day:0,sparse:false,region:reg,habitat:hab};const r=await initializeSite(next);await activateSite(next);const capHTML=plainRolls(x.html).replace(/(<strong[^>]*>Maximum finds — GM only<\/strong>[\s\S]*?<div style="font-weight:bold;font-size:14px;">)[\s\S]*?(<\/div>)/i,(_,before,after)=>before+esc(String(site.total))+after);return {html:`<p style="margin:6px 0 0"><b>Maximum Finds: ${site.total} | Remaining: ${site.remaining}</b></p>`,roll:r,cardHtml:capHTML};}});if(site&&prefs.autoSwitch){prefs.tab='Excavation';await savePrefs();}return result;};
  const corruption=async(count,region=reg)=>{
    chain.labels.push('One corruption zone · '+count+' danger'+(count===1?'':'s'));
@@ -1158,7 +1161,7 @@ async function runAction(root,act,pool){
      const previousZone=zone;zone=false;await habitat(false,'Lair of Evil — additional raw habitat check',triggers.get(x.l));zone=previousZone;
    }
    return first;
- });
+ },search&&newCardLayout()?group=>orientationMisfortuneCard(group,reg,expedition.dayCounts.travel+1):null);
  const requireStationaryTarget=()=>{const best=Object.hasOwn(root,'stationarySnapshot')?root.stationarySnapshot:selectedDiscreet(root),target=best?.v;if(!Number.isInteger(target)||target<1||target>20)throw Error('No valid Discreet target. Set a searching PC’s Discreet or enter a manual override.');return best;};
  const stationary=async(tester=null)=>{const manual=tester===null;if(!site)throw Error('Generate a ruin first.');const location=await siteContext(),best=tester??requireStationaryTarget(),target=best.v,r=await roll('1d20'),pass=r.total<=target;const banner=compactCard("Stationary Discreet","STATIONARY DISCREET TEST — "+(pass?"SUCCESS":"FAILURE"),(manual?'Manual':'Automatic')+' · '+esc(best.name??"GM target")+' · '+r.total+' vs '+target,{color:pass?'#596b40':'#865025',always:pass?'':'<b style="color:#8a511f">Encounter triggered.</b>'});if(pass)await chat(banner,r);else {await cueOnce('stationaryFailure');await habitat(true,manual?'Manual Stationary Discreet Test':'Automatic Stationary Discreet Test',{html:banner,roll:r,stationaryCue:true},location);}return !pass;};
  const startSearchDay=async({participants=null,manualSuccesses=null}={})=>{
@@ -1188,7 +1191,8 @@ async function runAction(root,act,pool){
  // no separate message; the quantity die remains attached to their card.
  const batchBanner=async(title,n,f,r,detail='')=>{
    if(n===1)return false;
-   await chat(`<div style="border:1px solid #8798a6;border-radius:4px;overflow:hidden;margin:4px 0;text-align:center"><div style="background:#596d7b;color:#fff;padding:5px;font-weight:bold;letter-spacing:.5px">◆ ${esc(title)} ◆</div>${detail?`<p style="margin:6px 0 2px;font-weight:bold">${esc(detail)}</p>`:''}<p style="margin:6px 0;font-weight:bold">Quantity: ${n}${r?' ('+esc(f)+')':''}${n===0?' — No Results':''}</p></div>`,r);
+   if(manualDiscovery&&n>1)manualDiscovery.grouped=true;
+   await chat(`<div style="border:1px solid #8798a6;border-radius:4px;overflow:hidden;margin:4px 0;text-align:center"><div style="background:#596d7b;color:#fff;padding:5px;font-weight:bold;letter-spacing:.5px">◆ ${esc(title)} ◆</div>${detail?`<p style="margin:6px 0 2px;font-weight:bold">${esc(detail)}</p>`:''}<p style="margin:6px 0;font-weight:bold">Quantity: ${n}${r?' ('+esc(f)+')':''}${n===0?' — No Results':''}</p></div>`+(manualDiscovery?.grouped?'<div data-sym-recovery-aggregate="'+esc(manualDiscovery.scope)+'"></div>':""),r);
    return true;
  };
  const lootPools={lootCuriosities:'Curiosities',lootMystical:'Mystical Treasures',lootArtifacts:'Artifacts',lootBooks:'Books',lootDebris:'Debris'};
@@ -1248,21 +1252,33 @@ async function runAction(root,act,pool){
      pending=o;await savePending();
    }
    const key=o?.key??'Master Daily Events';
+   let x,encounter,enemies,all,ruinSkipped=false,ruinFound=false,terrainFound=false;const events=[];
+   if(newCardLayout()){
+     let flags={};
+     await grouped(async()=>{
+       x=await draw(regional(key),{beforeShow:async x=>({cardHtml:plainRolls(x.html),html:/^No events$/i.test(x.n)?'':'<small>Follow-ups resolved below.</small>'})});
+       flags=dailyFlags(x.n);({encounter,enemies}=flags);
+       if(flags.ruins){ruinFound=!!await ruin('',null,false);ruinSkipped=!ruinFound;}
+       if(flags.terrain){await terrain();terrainFound=true;}
+       if(encounter||enemies)await habitat(true,encounter&&enemies?'Encounter + Enemies':x.n,{enemyCue:enemies});
+     },group=>combinedDailyCard(group,{region:reg,day:expedition.dayCounts.travel+1,flags}));
+     pending=null;await savePending();
+   }else{
    const dailyResult=async()=>{
    const x=await draw(regional(key),{beforeShow:async x=>({cardHtml:plainRolls(x.html),html:/^No events$/i.test(x.n)?'':'<small>Follow-ups resolved below.</small>'})});
    if(/terrain/i.test(x.n)&&!/ruins|encounter|enemies|all four/i.test(x.n))await terrain();
    return x;
    };
-   const x=await grouped(dailyResult);
+   x=await grouped(dailyResult);
    // Consume the saved orientation after a successful daily-event draw, before resolving follow-ups.
    // This prevents duplicating the same result if a later follow-up reports an error.
    pending=null;await savePending();
-   const all=/all four/i.test(x.n);
-   const encounter=all||/encounter/i.test(x.n),enemies=all||/enemies/i.test(x.n);
-   const events=[];let ruinSkipped=false,ruinFound=false,terrainFound=false;
+   all=/all four/i.test(x.n);
+   encounter=all||/encounter/i.test(x.n);enemies=all||/enemies/i.test(x.n);
    if(all||/ruins/i.test(x.n)){ruinFound=!!await ruin('',null,false);ruinSkipped=!ruinFound;}
    if(all||/terrain/i.test(x.n)){if(all||/ruins|encounter|enemies/i.test(x.n))await terrain();terrainFound=true;}
    if(encounter||enemies)await habitat(true,all?'Encounter + Enemies':x.n,{enemyCue:enemies});
+   }
    // Count completed daily-event categories, not individual follow-up cards.
    // Encounter and Enemies remain distinct flags even when sharing a scene.
    if(encounter)events.push('Encounter');
@@ -1293,7 +1309,7 @@ async function runAction(root,act,pool){
  case 'cap':{if(!site)throw Error('Generate a ruin first.');const recovered=site.recovered??(site.total!=null?site.total-site.remaining:null);const raw=val('newCap').trim(),input=raw===''?NaN:Number(raw);if(!Number.isSafeInteger(input)||input<(recovered??0))throw Error(`Enter a whole-number cap of at least ${recovered??0}.`);if(recovered===null){site.remaining=input;}else{site.total=input;site.recovered=recovered;site.remaining=input-recovered;}await saveSite();await ruinStatus('Maximum Finds Updated',site.name,`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:5px">${[['Maximum',site.total??'Unknown'],['Recovered',site.recovered??'Unknown'],['Remaining',site.remaining]].map(([label,value])=>`<div><div style="font-size:11px">${label}</div><b${label==='Remaining'?` style="color:${site.remaining===0?'#842e2e':'#285b3b'}"`:''}>${esc(value)}</b></div>`).join('')}</div>`);break;}
  case 'refreshParty':{await persistPCs(root);for(const a of partyActors()){const v=vigilant(a),d=attribute(a,'discreet');pcPrefs[pcKey(a)]={...pcPrefs[pcKey(a)],...(v!==null?{v}:{}),...(d!==null?{d}:{})};}root.querySelector('#partyRows').innerHTML=partyRows();const guide=root.querySelector('#guide');const wanted=guide.value;guide.innerHTML=partySelect();if([...guide.options].some(o=>o.value===wanted))guide.value=wanted;else{guide.value='manual';changeGuide(root);prefs.guide='manual';}const snapshot={...pcPrefs};try{localStorage.setItem(pcStorageKey,JSON.stringify(snapshot));}catch(err){console.warn(err);}pcSave=pcSave.catch(()=>{}).then(()=>savePCSnapshot(snapshot));await pcSave;break;}
  case 'searchActors':
- case 'search':{if(!site||site.remaining===null)throw Error('Generate a ruin first.');if(site.remaining===0)throw Error('Site exhausted.');const location=await siteContext();let successes=0,findsRecovered=0,stationaryFailed=false;searchDiscovery={rare:false,concealed:false,counts:{}};try{if(act==='searchActors'){const rows=[...root.querySelectorAll('[data-search-actor]')].map(el=>({name:el.cells[0].textContent,actorUuid:el.dataset?.searchActor?decodeURIComponent(el.dataset.searchActor):null,mode:el.querySelector('.search-mode').value,v:el.querySelector('.search-vig').value})).filter(x=>x.mode!=='skip');if(!rows.length)throw Error('No participating characters. Refresh party or use manual success count.');for(const x of rows)if(x.mode==='auto'&&(!x.v||!Number.isInteger(Number(x.v))||Number(x.v)<1||Number(x.v)>20))throw Error('Enter a valid Vigilant score for '+x.name);stationaryFailed=await startSearchDay({participants:rows.length});const failures=[],failureRolls=[];for(const x of rows){const r=x.mode==='auto'?await roll('1d20'):null;const pass=r?r.total<=Number(x.v):x.mode==='pass';if(pass)successes++;const result=`${x.name} · ${r?`${r.total} vs ${x.v}`:'Manual'}`;let banner=`<div style="background:${pass?'#285b3b':'#842e2e'};color:#fff;padding:4px;border-radius:3px;font-size:12px"><b>Vigilant Test — ${pass?'Success':'Failure'}</b> · ${esc(result)}</div>`;if(!pass){failures.push((x.actorUuid?'<a data-ac-actor="'+esc(x.actorUuid)+'" title="Open Character Sheet: '+esc(x.name)+'" style="text-decoration:underline">'+esc(x.name)+'</a>':esc(x.name))+'<span style="margin-left:auto;white-space:nowrap">'+esc(r?r.total+' vs '+x.v:'Manual')+'</span>');if(r)failureRolls.push(r);}if(pass){if(site.remaining>0){const sparse=await sparsePass();banner+=sparse.html;if(!sparse.pass){await chat(banner+'<div>No find recovered.</div>',[r,sparse.roll].filter(Boolean));continue;}await find(x.name,{html:banner,roll:[r,sparse.roll].filter(Boolean),actorUuid:x.actorUuid},location.region);site.remaining--;findsRecovered++;if(site.recovered!=null)site.recovered++;await saveSite();}else await chat(`${banner}<p>No find — site exhausted.</p>`,r);}}if(failures.length)await chat(compactCard("Failed Searches","FAILED VIGILANT TESTS ("+failures.length+")",failures.map(f=>'<div style="display:flex;justify-content:space-between;gap:3px;border-bottom:1px solid #bca6a2;padding:2px 0">'+f+'</div>').join(''),{color:'#842e2e'}),failureRolls.length?failureRolls:undefined);}else{const count=num('success'),participants=participatingPCs();if(val('success').trim()===''||!Number.isInteger(count)||count<0||count>participants)throw Error('Enter a whole number of successful PC searches from 0 to '+participants+'.');successes=count;stationaryFailed=await startSearchDay({manualSuccesses:count});for(let i=0;i<successes&&site.remaining>0;i++){const sparse=await sparsePass(),banner='<div style="background:#315a40;color:white;padding:4px;border-radius:3px"><b>Vigilant Test — Success</b> · Manual</div>'+sparse.html;if(!sparse.pass){await chat(banner+'<div>No find recovered.</div>',sparse.roll);continue;}await find('',{html:banner,roll:sparse.roll},location.region);site.remaining--;findsRecovered++;if(site.recovered!=null)site.recovered++;await saveSite();}}site.lastFinds=findsRecovered;expedition.searchCue={day:expedition.elapsedDays,count:findsRecovered,...searchDiscovery};await saveSite();if(!prefs.manualDayCompletion)await advanceDailyEffects();await chat(compactCard("Search End",(prefs.manualDayCompletion?"SITE SEARCH EVENTS — DAY ":"END OF SITE SEARCH DAY — ")+site.day,'<div><a data-ac-card="'+esc(ruinEntry(site)?.cardId??'')+'">'+esc(titleCase(site.name))+'</a> · Expedition Day '+currentDay()+' · Search Day '+(expedition.dayCounts.exploration+1)+'</div><div>'+successes+' successful Vigilant '+(successes===1?'test':'tests')+' · '+findsRecovered+' '+(findsRecovered===1?'find':'finds')+' recovered · '+findLeft(site.remaining)+'</div>'+Object.entries(searchDiscovery.counts).map(([k,n])=>'<div><b>'+n+' '+esc(n===1?({'Curiosities':'Curiosity','Artifacts':'Artifact','Mystical Treasures':'Mystical Treasure'}[k]??k):k)+'</b></div>').join(''),{color:'#305540',always:(stationaryFailed?'<div style="color:#89501f;font-weight:bold">⚠ Stationary Discreet failed · Encounter triggered.</div>':'')+riskWarnings()+(prefs.manualDayCompletion?'':dailyWarnings())+(prefs.manualDayCompletion?'<div>Awaiting day completion</div>':dayRevealAction())}));record({kind:'search',title:site.name+' — Ruin Search Day '+site.day+' · '+findsRecovered+' Finds Recovered'});await finishGeneratedDay('exploration');}finally{searchDiscovery=null;}break;}
+ case 'search':{if(!site||site.remaining===null)throw Error('Generate a ruin first.');if(site.remaining===0)throw Error('Site exhausted.');const location=await siteContext();let successes=0,findsRecovered=0,stationaryFailed=false;searchDiscovery={rare:false,concealed:false,counts:{},tests:[],testRolls:[]};try{if(act==='searchActors'){const rows=[...root.querySelectorAll('[data-search-actor]')].map(el=>({name:el.cells[0].textContent,actorUuid:el.dataset?.searchActor?decodeURIComponent(el.dataset.searchActor):null,mode:el.querySelector('.search-mode').value,v:el.querySelector('.search-vig').value})).filter(x=>x.mode!=='skip');if(!rows.length)throw Error('No participating characters. Refresh party or use manual success count.');for(const x of rows)if(x.mode==='auto'&&(!x.v||!Number.isInteger(Number(x.v))||Number(x.v)<1||Number(x.v)>20))throw Error('Enter a valid Vigilant score for '+x.name);stationaryFailed=await startSearchDay({participants:rows.length});const failures=[],failureRolls=[];for(const x of rows){const r=x.mode==='auto'?await roll('1d20'):null;const pass=r?r.total<=Number(x.v):x.mode==='pass';if(pass)successes++;const result=`${x.name} · ${r?`${r.total} vs ${x.v}`:'Manual'}`;if(newCardLayout()){searchDiscovery.tests.push('<div>'+esc(result)+' · <b>'+(pass?'Passed':'Failed')+'</b></div>');if(r)searchDiscovery.testRolls.push(r);}let banner=`<div style="background:${pass?'#285b3b':'#842e2e'};color:#fff;padding:4px;border-radius:3px;font-size:12px"><b>Vigilant Test — ${pass?'Success':'Failure'}</b> · ${esc(result)}</div>`;if(!pass){failures.push((x.actorUuid?'<a data-ac-actor="'+esc(x.actorUuid)+'" title="Open Character Sheet: '+esc(x.name)+'" style="text-decoration:underline">'+esc(x.name)+'</a>':esc(x.name))+'<span style="margin-left:auto;white-space:nowrap">'+esc(r?r.total+' vs '+x.v:'Manual')+'</span>');if(r)failureRolls.push(r);}if(pass){if(site.remaining>0){const sparse=await sparsePass();banner+=sparse.html;if(!sparse.pass){if(newCardLayout()){searchDiscovery.tests.push('<div>'+esc(x.name)+' · Sparse Treasure — No find recovered</div>');if(sparse.roll)searchDiscovery.testRolls.push(sparse.roll);}else await chat(banner+'<div>No find recovered.</div>',[r,sparse.roll].filter(Boolean));continue;}await find(x.name,{html:banner,roll:[r,sparse.roll].filter(Boolean),actorUuid:x.actorUuid},location.region);site.remaining--;findsRecovered++;if(site.recovered!=null)site.recovered++;await saveSite();}else await chat(`${banner}<p>No find — site exhausted.</p>`,r);}}if(failures.length&&!newCardLayout())await chat(compactCard("Failed Searches","FAILED VIGILANT TESTS ("+failures.length+")",failures.map(f=>'<div style="display:flex;justify-content:space-between;gap:3px;border-bottom:1px solid #bca6a2;padding:2px 0">'+f+'</div>').join(''),{color:'#842e2e'}),failureRolls.length?failureRolls:undefined);}else{const count=num('success'),participants=participatingPCs();if(val('success').trim()===''||!Number.isInteger(count)||count<0||count>participants)throw Error('Enter a whole number of successful PC searches from 0 to '+participants+'.');successes=count;stationaryFailed=await startSearchDay({manualSuccesses:count});if(newCardLayout())searchDiscovery.tests.push('<div>GM entered '+count+' successful searches of '+participants+'</div>');for(let i=0;i<successes&&site.remaining>0;i++){const sparse=await sparsePass(),banner='<div style="background:#315a40;color:white;padding:4px;border-radius:3px"><b>Vigilant Test — Success</b> · Manual</div>'+sparse.html;if(!sparse.pass){if(newCardLayout()){searchDiscovery.tests.push('<div>Sparse Treasure — No find recovered</div>');if(sparse.roll)searchDiscovery.testRolls.push(sparse.roll);}else await chat(banner+'<div>No find recovered.</div>',sparse.roll);continue;}await find('',{html:banner,roll:sparse.roll},location.region);site.remaining--;findsRecovered++;if(site.recovered!=null)site.recovered++;await saveSite();}}site.lastFinds=findsRecovered;expedition.searchCue={day:expedition.elapsedDays,count:findsRecovered,rare:searchDiscovery.rare,concealed:searchDiscovery.concealed,counts:searchDiscovery.counts};await saveSite();if(newCardLayout())await chat(compactCard("Search Day Results","Search Day Results",'<div>'+esc(site.name)+' · Search Day '+site.day+'</div><div style="display:flex;justify-content:space-between;gap:4px"><span>Maximum: '+esc(site.total??'—')+'</span><b>Found: '+findsRecovered+'</b><span>Left: '+site.remaining+'</span></div>'+cardSection("Search Day Results","Search Rolls","Search Rolls · "+successes+" passed",searchDiscovery.tests.join(''))+(operation?.id&&findsRecovered?'<div data-sym-recovery-aggregate="'+esc(operation.id)+'"></div>':''),{color:"#594631"}),searchDiscovery.testRolls,true);if(!prefs.manualDayCompletion)await advanceDailyEffects();await chat(compactCard("Search End",(prefs.manualDayCompletion?"SITE SEARCH EVENTS — DAY ":"END OF SITE SEARCH DAY — ")+site.day,'<div><a data-ac-card="'+esc(ruinEntry(site)?.cardId??'')+'">'+esc(titleCase(site.name))+'</a> · Expedition Day '+currentDay()+' · Search Day '+(expedition.dayCounts.exploration+1)+'</div><div>'+successes+' successful Vigilant '+(successes===1?'test':'tests')+' · '+findsRecovered+' '+(findsRecovered===1?'find':'finds')+' recovered · '+findLeft(site.remaining)+'</div>'+Object.entries(searchDiscovery.counts).map(([k,n])=>'<div><b>'+n+' '+esc(n===1?({'Curiosities':'Curiosity','Artifacts':'Artifact','Mystical Treasures':'Mystical Treasure'}[k]??k):k)+'</b></div>').join(''),{color:'#305540',always:(stationaryFailed?'<div style="color:#89501f;font-weight:bold">⚠ Stationary Discreet failed · Encounter triggered.</div>':'')+riskWarnings()+(prefs.manualDayCompletion?'':dailyWarnings())+(prefs.manualDayCompletion?'<div>Awaiting day completion</div>':dayRevealAction())}));record({kind:'search',title:site.name+' — Ruin Search Day '+site.day+' · '+findsRecovered+' Finds Recovered'});await finishGeneratedDay('exploration');}finally{searchDiscovery=null;}break;}
  case 'stationary':await stationary();break;
  case 'find':await find();break;
  case 'direct':await directDraw(val('pool'));break;
@@ -1326,7 +1342,7 @@ async function runRecoverable(root,act,pool){
    operation=clone(interrupted);site=clone(operation.initial.site);pending=clone(operation.initial.pending);expedition=migrateExpedition(clone(operation.initial.expedition));delete expedition.favorites;prefs=clone(operation.initial.prefs);
  }else{
    if(interrupted)throw Error('Resume or discard the interrupted operation first.');
-   operation={id:id(),version:recoveryVersion,act,pool:pool??null,root:snapshotRoot(root),initial:{site:clone(site),pending:clone(pending),expedition:clone(expedition),prefs:clone(prefs)},events:[]};
+   operation={id:id(),version:recoveryVersion,cardLayout:2,act,pool:pool??null,root:snapshotRoot(root),initial:{site:clone(site),pending:clone(pending),expedition:clone(expedition),prefs:clone(prefs)},events:[]};
  }
  cursor=0;replayLimit=operation.events.length;
  const dayBatch=(["daily","master","search","searchActors","searchDay"].includes(operation.act)&&!prefs.manualDayCompletion||["advanceDay","completeDay"].includes(operation.act))&&beginDaySoundBatch();
@@ -1358,15 +1374,16 @@ async function clearConditionLoss(c){
 // monotonic so recurring effects and expiry cannot be replayed by counter edits.
 async function advanceDailyEffects(){
  dailyNotices=[];
- const priorSource=historySourceContext;inDailyEffects=true;historySourceContext='Daily Resolution';
+ const priorSource=historySourceContext;inDailyEffects=true;historySourceContext='Daily Resolution';const corruptionGroup=[];
  try{
    await expireStigmas(expedition.elapsedDays+1);
    await advanceConditions();
    for(const c of expedition.recurringCorruption){
      if(c.paused||!eligibleCondition(c.actorUuid)||!partyActors().some(a=>a.uuid===c.actorUuid))continue;
      const h=healthState(c.actorUuid);if(totalOf(h)===null||thresholdOf(h)===null||(h.mode==='sheet'&&!supportsCorruptionSheet(actorByUUID(c.actorUuid)))){c.paused=true;await note(healthName(c.actorUuid)+' — recurring corruption paused; review health source or missing values.');record({kind:'corruption',title:healthName(c.actorUuid)+' — recurring corruption paused',detail:{actorUuid:c.actorUuid,summary:'Review health source or missing values'}});continue;}
-     progress('Resolving daily corruption · '+healthName(c.actorUuid)+'…');await resolveCorruption({...c,mode:h.mode,source:'Daily Resolution'},c.id+':day:'+String(expedition.elapsedDays+1));
+     progress('Resolving daily corruption · '+healthName(c.actorUuid)+'…');await resolveCorruption({...c,mode:h.mode,source:'Daily Resolution'},c.id+':day:'+String(expedition.elapsedDays+1),newCardLayout()?corruptionGroup:null);
    }
+   if(corruptionGroup.length){const rows=corruptionGroup.filter(x=>x.visible);const m=rows.length?await chat(compactCard('Party Corruption Results','Party Corruption Results',rows.map(x=>cardSection('Party Corruption Results',x.event.detail.actorUuid,x.event.title,x.html)).join(''),{color:'#504358'}),rows.flatMap(x=>x.dice),true):null;for(const r of corruptionGroup)record({...r.event,messageId:r.visible?m?.id??null:null});await saveExpedition(true);}
  }finally{inDailyEffects=false;historySourceContext=priorSource;}
 }
 async function playDayDiscovery(kind){const cue=expedition.searchCue;if(kind!=='exploration'||!cue||cue.day!==expedition.elapsedDays||cue.played)return;cue.played=true;await saveExpedition(true);const key=discoveryCue(cue.count,cue.rare);if(key)await playEvent(key,{gmOnly:cue.concealed});}
@@ -1419,7 +1436,7 @@ function healthState(uuid,store=false){
 }
 const dyingActors=()=>partyActors().filter(a=>healthState(a.uuid).tough===0&&!['Dead','Absent','Abomination'].includes(statusOf(a.uuid))&&!expedition.deathTests[a.uuid]?.healingPending);
 const startDeathWarnings=()=>dyingActors().map(a=>'<div style="display:flex;align-items:center;gap:4px;color:#a32222"><b style="flex:1">'+esc(a.name)+' — Dying</b><button type="button" style="width:auto" data-ac-death-open="'+esc(a.uuid)+'">Death Test</button></div>').join('');
-async function deathDayCue(){if(!dyingActors().length||expedition.deathReminderDay===expedition.elapsedDays)return;expedition.deathReminderDay=expedition.elapsedDays;await saveExpedition(true);void playEvent('deathRequired',{gmOnly:true});}
+async function deathDayCue(){const actors=dyingActors();if(!actors.length||expedition.deathReminderDay===expedition.elapsedDays)return;expedition.deathReminderDay=expedition.elapsedDays;if(newCardLayout()&&actors.length>1)await chat(partyDeathCardHTML(actors.map(a=>({name:a.name,uuid:a.uuid,...(expedition.deathTests[a.uuid]??{})})),currentDay()),null,true);await saveExpedition(true);void playEvent('deathRequired',{gmOnly:true});}
 const dailyWarnings=()=>dailyNotices.filter(e=>e.kind!=='condition'||e.detail?.failed||e.detail?.status==='Recovered'||e.detail?.attribute?.loss>0||e.detail?.toughness?.amount>0).map(e=>'<div style="font-size:11px;color:#89501f">'+esc(e.title??e.kind)+' · '+esc(e.detail?.summary??'')+'</div>').join('');
 const riskWarnings=()=>partyActors().filter(validConditionActor).map(a=>{const h=healthState(a.uuid),n=totalOf(h),t=thresholdOf(h);const death=statusOf(a.uuid)==='Dead'?'Dead':h.tough===0?(expedition.deathTests[a.uuid]?.healingPending?'Recovery Roll Pending':'Dying'):null;const warning=n!==null&&t!==null?(n>=h.res?'Abomination':n===h.res-1?'Abomination risk':n>=t?'Corruption threshold':n===t-1?'Corruption risk':null):null;return (warning||death)?'<div style="color:'+(death||n>=h.res-1?'#9b2222':'#92541e')+';font-weight:bold;font-size:11px">⚠ '+esc(a.name)+' · '+esc([warning?warning+' '+n+'/'+h.res:null,death].filter(Boolean).join(' · '))+'</div>':'';}).join('');
 const regionArt=(region,habitat)=>{const key=['forest','water'].includes(habitat)?region+' '+habitat:habitat;return DATA[key]?.find(x=>x.img)?.img??'';};
@@ -1502,10 +1519,24 @@ async function assignStigma(config){
  const entry={id:key,actorUuid:config.actorUuid,catalogId:e.id,permanent:!!config.permanent,override:!!config.override,day:currentDay(),expires:days===null?null:expedition.elapsedDays+(inDailyEffects?1:0)+days,notes:config.notes??'',revealed:config.revealed??prefs.autoRevealStigmas,suggestion:config.suggestion??null};
  if(!expedition.stigmas.some(s=>s.id===key))expedition.stigmas.push(entry);
  if(entry.revealed)await embedStigma(actorByUUID(entry.actorUuid),e,entry.id,entry);
- if(config.suggestion){const sug=expedition.stigmaSuggestions[config.suggestion],m=game.messages?.get?.(sug?.messageId);if(m?.update)await m.update({content:m.content.replace(/<button[^>]+data-ac-stigma(?:-choice)?=[^>]+>[\s\S]*?<\/button>/g,'')+'<div><b>Stigma Assigned:</b> '+esc(e.title)+'</div>'});delete expedition.stigmaSuggestions[config.suggestion];}
- const detail={actorUuid:entry.actorUuid,summary:(entry.permanent?'Permanent':days+' day(s)')+(entry.notes?' · '+entry.notes:'')};
- let message;
- message=await stigmaAcquisitionCard(entry,e,false);
+ let linkedMessage=null;
+ if(config.suggestion){
+   const sug=expedition.stigmaSuggestions[config.suggestion],m=game.messages?.get?.(sug?.messageId);
+   if(m?.update){
+     if(newCardLayout()&&m.author?.isGM&&m.whisper?.length&&Array.from(m.whisper).every(id=>Array.from(game.users??[]).some(u=>u.id===id&&u.isGM))){
+       const marker='data-ac-linked-stigma="'+esc(entry.id)+'"';
+       if(!m.content.includes(marker))await m.update({content:m.content.replace(/<button[^>]+data-ac-stigma(?:-choice)?=[^>]+>[\s\S]*?<\/button>/g,'')+'<div '+marker+'>'+stigmaCardHTML(entry,e,false,true)+'</div>'});
+       linkedMessage=m;
+     }else await m.update({content:m.content.replace(/<button[^>]+data-ac-stigma(?:-choice)?=[^>]+>[\s\S]*?<\/button>/g,'')+'<div><b>Stigma Assigned:</b> '+esc(e.title)+'</div>'});
+   }
+   delete expedition.stigmaSuggestions[config.suggestion];
+ }
+ const detail={actorUuid:entry.actorUuid,summary:(entry.permanent?'Permanent':days+' day(s)')+(entry.notes?' · '+entry.notes:'')}; 
+ let message=linkedMessage;
+ if(linkedMessage){
+   const actor=actorByUUID(entry.actorUuid),owners=entry.revealed?Array.from(game.users??[]).filter(u=>!u.isGM&&(u.character?.id===actor?.id||actor?.testUserPermission?.(u,'OWNER'))).map(u=>u.id):[];
+   if(owners.length)await chat(stigmaCardHTML(entry,e,false,false),null,false,owners);
+ }else message=await stigmaAcquisitionCard(entry,e,false);
  record({kind:'stigma',title:healthName(entry.actorUuid)+' — '+e.title+' assigned',cardId:e.cardId,messageId:message?.id,detail});await saveExpedition(true);await cueOnce('stigmaAcquired',{actor:actorByUUID(entry.actorUuid),forceGM:!entry.revealed},entry.id);
 }
 // Absolute writes + durable receipt prevent relative changes from applying twice.
@@ -1543,21 +1574,22 @@ async function thresholdCard(uuid,before,after,rolls,consequence,reason,external
  const permanent=after.perm>=t&&(before.perm===null||oldThreshold===null||before.perm<oldThreshold);
  if(before.transformed)return false;
  if(!abom&&!crossed&&!permanent){const nearAbom=total===after.res-1&&oldTotal!==total,nearThreshold=total===t-1&&oldTotal!==total;if(nearAbom||nearThreshold){await chat('<div style="color:'+(nearAbom?'#9b2222':'#92541e')+';font-weight:bold">⚠ '+esc(healthName(uuid))+' · '+(nearAbom?'Abomination risk':'Corruption risk')+' '+total+'/'+after.res+'</div>',rolls);return true;}return false;}
- let e,config;
+ let e,config,autoAssign=false;
  const h=expedition.health[uuid];
  if(abom){e=prefs.transformationMode==='manual'?null:await randomLibrary(transformationLibrary);h.transformation={catalogId:e?.id??null,accepted:false,previousStatus:statusOf(uuid),previousCorruption:{temp:before.temp,perm:before.perm}};h.transformed=true;expedition.partyStatus[uuid]='Abomination';}
  else {
    const marked=activeStigmas(uuid).some(s=>permanent?s.permanent:true);
    const existing=Object.values(expedition.stigmaSuggestions??{}).some(s=>s.actorUuid===uuid&&s.permanent===permanent);
-   if(!marked&&!existing){const pool=stigmaLibrary.filter(x=>!prefs.stigmaCollection||prefs.stigmaCollection==='All'||x.origin===prefs.stigmaCollection);e=prefs.stigmaAssignment==='manual'?null:await randomLibrary(pool);if(e||prefs.stigmaAssignment==='manual'){const suggestion=(operation?.id??id())+':'+uuid+':'+(permanent?'perm':'temp')+':'+cursor;config={actorUuid:uuid,catalogId:e?.id??null,permanent,suggestion};(expedition.stigmaSuggestions??={})[suggestion]=config;if(e&&prefs.stigmaAssignment==='auto'){await assignStigma({...config,days:1});config=null;}}}
+   if(!marked&&!existing){const pool=stigmaLibrary.filter(x=>!prefs.stigmaCollection||prefs.stigmaCollection==='All'||x.origin===prefs.stigmaCollection);e=prefs.stigmaAssignment==='manual'?null:await randomLibrary(pool);if(e||prefs.stigmaAssignment==='manual'){const suggestion=(operation?.id??id())+':'+uuid+':'+(permanent?'perm':'temp')+':'+cursor;config={actorUuid:uuid,catalogId:e?.id??null,permanent,suggestion};(expedition.stigmaSuggestions??={})[suggestion]=config;if(e&&prefs.stigmaAssignment==='auto'){if(newCardLayout())autoAssign=true;else{await assignStigma({...config,days:1});config=null;}}}}
  }
  const bg=abom?'#a40909':'#92541e',fg=abom?'#ff5656':'#9d5421';
  const art=e?'<div style="display:flex;align-items:start;gap:8px;border-top:1px solid #b79c86;padding-top:6px">'+journalLink(e)+'<div><b>'+stigmaLink(e)+'</b>'+(config?.catalogId?' <button type="button" title="Assign This Stigma" data-ac-stigma="'+esc(config.suggestion)+'" style="width:22px;min-width:22px;padding:0"><i class="fas fa-user-plus"></i></button>':'')+'<br><small>'+esc(e.origin)+' · '+(abom?'Transformation':'Stigma suggestion')+'</small><br>'+esc(e.flavor)+'<br><small>GM: '+esc(e.guidance)+'</small></div></div>':'';
  const controls=config&&!config.catalogId?'<p><button data-ac-stigma-choice="'+esc(config.suggestion)+'">Choose Stigma</button></p>':config?'<p><button data-ac-stigma-choice="'+esc(config.suggestion)+'">Choose Another</button></p>':'';
  const html='<div style="border:2px solid '+bg+';border-radius:4px;background:'+(abom?'#2e1010;color:#fceaea':'#f0e9d9;color:#30291f')+';padding:6px"><div style="background:'+bg+';color:white;font-weight:bold;text-align:center;padding:8px">'+(abom?'ABOMINATION THRESHOLD REACHED':'CORRUPTION THRESHOLD REACHED')+'</div>'+healthHeader(uuid)+'<small>'+esc(reason)+' · Resolute '+after.res+'</small><p>Temporary '+esc(before.temp??'—')+' → '+after.temp+'<br>Permanent '+esc(before.perm??'—')+' → '+after.perm+(consequence?' (+ '+consequence+' threshold consequence)':'')+'</p><p style="font-size:16px;color:'+fg+';font-weight:bold">TOTAL '+esc(oldTotal??'—')+' → '+total+'/'+after.res+' · Threshold '+t+'</p>'+(abom?'<section data-ac-transform-detail="'+esc(uuid)+'">'+art+'<p><button data-ac-transform="'+esc(uuid)+'">Choose / Reroll Transformation</button></p></section>':art)+controls+(external?'<p><b>GM review:</b> Values were synchronized or changed outside normal corruption resolution. Verify any required permanent corruption; the console does not add it again automatically.</p>':'')+(abom?'<div style="background:#a40909;color:white;padding:6px;font-weight:bold">IMMEDIATE GM INTERVENTION REQUIRED — character becomes an NPC; no automatic Actor conversion.</div>':'')+'</div>';
- const msg=await chat(html,rolls.length?rolls:undefined,true);if(config){config.messageId=msg?.id;}await notifyActor(uuid,abom?'Abomination Threshold Reached':'Corruption Threshold Reached','Total '+oldTotal+' → '+total+'/'+after.res+'; temporary '+after.temp+', permanent '+after.perm+'.'+(config?' Stigma assignment awaiting GM approval.':''),abom?'#842e2e':'#865025');if(abom&&h.transformation)h.transformation.messageId=msg?.id;
+ const msg=await chat(html,rolls.length?rolls:undefined,true);if(config){config.messageId=msg?.id;}await notifyActor(uuid,abom?'Abomination Threshold Reached':'Corruption Threshold Reached','Total '+oldTotal+' → '+total+'/'+after.res+'; temporary '+after.temp+', permanent '+after.perm+'.'+(config&&!autoAssign?' Stigma assignment awaiting GM approval.':''),abom?'#842e2e':'#865025');if(abom&&h.transformation)h.transformation.messageId=msg?.id;
  record({kind:'corruption',source,title:healthName(uuid)+' — '+(abom?'Abomination threshold':'Corruption threshold'),cardId:e?.cardId,messageId:msg?.id,detail:{actorUuid:uuid,before,after,summary:reason+' · '+changeText(before,after)+' · Total '+oldTotal+' → '+total+' / '+after.res+(consequence?' · Threshold +'+consequence+' Permanent':''),consequence,rolls:rolls.map(r=>({formula:r.formula,total:r.total})),external}});
  void playEvent(abom?"abomination":"corruptionThreshold",{actor:actorByUUID(uuid)});
+ if(autoAssign&&config)await assignStigma({...config,days:1});
  return true;
 }
 function corruptionConfig(raw){
@@ -1566,7 +1598,7 @@ function corruptionConfig(raw){
  const d=parseToughnessDamage(null,raw.formula);
  return {...raw,...d,apply:undefined,mode:raw.mode};
 }
-async function resolveCorruption(raw,key){
+async function resolveCorruption(raw,key,group=null){
  const c=corruptionConfig(raw),uuid=c.actorUuid;
  if(['Abomination','Dead'].includes(statusOf(uuid)))throw Error('This character requires GM adjudication before further corruption.');
  const before=await sheetRead('health-before:'+key,()=>healthState(uuid));
@@ -1584,7 +1616,7 @@ async function resolveCorruption(raw,key){
  await writeHealth(uuid,before,after,key,['temp','perm']);
  const source=raw.source??(inDailyEffects?'Daily Resolution':'One-Time'),reason=c.notes||'Corruption management';
  const warned=await thresholdCard(uuid,before,after,dice,consequence,reason,false,source);
- if(!warned){const visible=!inDailyEffects||prefs.dailyChat==='all'||amount>0||testPassed===false;const msg=visible?await chat(healthHeader(uuid)+'<b>'+esc(c.type)+' Corruption</b> · '+esc(reason)+'<br>'+esc(c.test==='none'?'No test':(testPassed?'Passed':'Failed')+' Resolute '+(before.res+c.mod)+' (rolled '+dice[0].total+')')+' · '+esc(c.formula)+'<br>Temp '+before.temp+' → '+after.temp+' · Perm '+before.perm+' → '+after.perm,dice.length?dice:undefined,true):null;record({kind:'corruption',source,title:healthName(uuid)+' — '+c.type+' corruption',messageId:msg?.id,detail:{actorUuid:uuid,before,after,summary:reason+' · '+changeText(before,after)+' · '+(c.test==='none'?'No test':(testPassed?'Passed':'Failed')+' Resolute '+(before.res+c.mod)+' (roll '+dice[0].total+')'),consequence,rolls:dice.map(r=>({formula:r.formula,total:r.total})),testPassed,amount,actual:Math.abs(after[field]-before[field])}});}
+ if(!warned){const visible=!inDailyEffects||prefs.dailyChat==='all'||amount>0||testPassed===false;const html=healthHeader(uuid)+'<b>'+esc(c.type)+' Corruption</b> · '+esc(reason)+'<br>'+esc(c.test==='none'?'No test':(testPassed?'Passed':'Failed')+' Resolute '+(before.res+c.mod)+' (rolled '+dice[0].total+')')+' · '+esc(c.formula)+'<br>Temp '+before.temp+' → '+after.temp+' · Perm '+before.perm+' → '+after.perm;const event={kind:'corruption',source,title:healthName(uuid)+' — '+c.type+' corruption',detail:{actorUuid:uuid,before,after,summary:reason+' · '+changeText(before,after)+' · '+(c.test==='none'?'No test':(testPassed?'Passed':'Failed')+' Resolute '+(before.res+c.mod)+' (roll '+dice[0].total+')'),consequence,rolls:dice.map(r=>({formula:r.formula,total:r.total})),testPassed,amount,actual:Math.abs(after[field]-before[field])}};if(group)group.push({event,html,dice,visible});else{const msg=visible?await chat(html,dice.length?dice:undefined,true):null;record({...event,messageId:msg?.id});}}
  if(after.perm<thresholdOf(after))for(const [k,v] of Object.entries(expedition.stigmaSuggestions??{}))if(v.actorUuid===uuid&&v.permanent)delete expedition.stigmaSuggestions[k];
  await expireStigmas(expedition.elapsedDays,uuid,before);await saveExpedition(true);
 }
@@ -1702,7 +1734,7 @@ async function advanceConditions(){
    progress('Resolving conditions · '+(++index)+'/'+work.length+' · '+c.name+'…',index/work.length);
    await resolveCondition(c,null,group);
  }
- if(group.length){const shown=group.filter(g=>g.visible),dice=shown.flatMap(g=>g.rolls);const message=shown.length?await chat('<b>Daily Condition Resolution</b>'+shown.map(g=>g.html).join(''),dice.length?dice:undefined,true):null;for(const g of group)record({...g.event,messageId:g.visible?message?.id??null:null});await saveExpedition(true);for(const [key,field] of [["conditionProgressed","progressed"],["conditionRecovered","recovered"]]){const rows=group.filter(g=>g[field]),visible=rows.filter(g=>g.revealed),hidden=rows.some(g=>!g.revealed);if(rows.length)await cueOnce(key,{actors:visible.map(g=>actorByUUID(g.actorUuid)),forceGM:!visible.length,includeGM:hidden},field==="recovered"?"batch-recovery":"batch-progression");}}
+ if(group.length){const shown=group.filter(g=>g.visible),dice=shown.flatMap(g=>g.rolls);const message=shown.length?await chat(newCardLayout()?dailyConditionCard(shown,currentDay(),uuid=>healthName(uuid)):'<b>Daily Condition Resolution</b>'+shown.map(g=>g.html).join(''),dice.length?dice:undefined,true):null;for(const g of group)record({...g.event,messageId:g.visible?message?.id??null:null});await saveExpedition(true);for(const [key,field] of [["conditionProgressed","progressed"],["conditionRecovered","recovered"]]){const rows=group.filter(g=>g[field]),visible=rows.filter(g=>g.revealed),hidden=rows.some(g=>!g.revealed);if(rows.length)await cueOnce(key,{actors:visible.map(g=>actorByUUID(g.actorUuid)),forceGM:!visible.length,includeGM:hidden},field==="recovered"?"batch-recovery":"batch-progression");}}
 }
 // Actor changes are part of the replay tape. Apply absolute condition-owned
 // effects, not relative decrements, so a retry cannot double the penalty.

@@ -103,3 +103,7 @@ After rolling, the Orientation Test section header shows the result on the right
 ---
 
 [← Previous: Adventure](Adventure.md) · [Next: Travel Day →](Travel-Day.md)
+
+### Consolidated chat workflow
+
+When the failed test triggers a misfortune, inspect its attached result in the orientation card. Independent manual misfortune rolls still produce a separate result. [Illustrated walkthrough](Consolidated-Chat-Cards.md).

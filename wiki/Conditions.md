@@ -30,3 +30,7 @@ See [Diseases and Infestations](Diseases-and-Infestations), [Party Health and Do
 For the compact GM confirmation before initiating a death test, see [Death Tests](Death-Tests.md). The **Tracked** counter in Corruption Management covers all tracked schedules. Stigma assignment normally reveals the associated native item immediately; the GM may explicitly keep it hidden for later revelation. See [Corruption and Stigmas](Corruption-and-Stigmas.md).
 
 Sound Settings: only a committed day plays its Travel Day Advanced, Search Day Advanced or Downtime Day Advanced cue. Actual daily condition progression plays Condition Progressed once per affected recipient, with hidden effects GM-only; a duration countdown is silent and actual removal/recovery uses its own cue. See [GM Tools](GM-Tools.md#sound-settings).
+
+### Consolidated chat workflow
+
+Daily automatic progression groups routine condition outcomes by affected character. Expand the character row; do not apply the already-recorded loss again. [Illustrated walkthrough](Consolidated-Chat-Cards.md).

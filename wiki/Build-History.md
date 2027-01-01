@@ -1,5 +1,13 @@
 # Build History
 
+## 1.1.53 — January 1, 2027
+
+- **Consolidated expedition chat:** mixed daily discoveries, orientation/misfortune results, search-day finds, and per-character conditions share compact cards. Expand for the original roll details, journals and controls.
+- **Sequential audio:** ruin first, then terrain (only Vengeful Terrain if it manifests), then enemy/encounter; one cue per actual scene. Standalone encounter discovery remains independent.
+- **GM-only summaries:** recovered Item actions, currency and party death-test review stay linked to authoritative records; critical corruption and owner-specific requests retain their own visibility.
+
+[Illustrated walkthrough](Consolidated-Chat-Cards.md).
+
 ### 1.1.52 — Console Sounds and discovery batching
 
 - Foundry VTT v13–v14 support retained; existing module IDs, campaign data and settings preserved.
@@ -40,6 +48,8 @@
 [Home](Home.md) / Build History
 
 Published releases, newest first. This list retains every public release; older build notes are preserved below where available.
+
+
 
 ## 1.1.47 — Compact workflows and stigma management
 

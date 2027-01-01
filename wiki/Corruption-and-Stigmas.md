@@ -171,3 +171,7 @@ Use the on-screen test and amount/dice fields; no automatic duplicate applicatio
 Corruption Management displays the total number of **Tracked** rules. This includes rules scheduled to start on a subsequent day, as well as daily recurring rules. A once-only application is not a tracked rule.
 
 Sound Settings: only a committed day plays its Travel Day Advanced, Search Day Advanced or Downtime Day Advanced cue. Actual daily condition progression plays Condition Progressed once per affected recipient, with hidden effects GM-only; a duration countdown is silent and actual removal/recovery uses its own cue. See [GM Tools](GM-Tools.md#sound-settings).
+
+### Consolidated chat workflow
+
+Routine daily corruption results share a separate corruption summary. A serious threshold may still need its own card. The originating threshold includes its related stigma assignment; a standalone stigma is independent. [Illustrated walkthrough](Consolidated-Chat-Cards.md).

@@ -34,3 +34,7 @@ Natural 1 and 20 override the modifier. Other modified results are clamped betwe
 
 
 See [Pending Actions](Pending-Actions.md) for outstanding requests, contextual controls, private reminders and day-advance protection.
+
+### Consolidated chat workflow
+
+When more than one character requires a death test, use the party death-test review card to revisit their individual tests. Player-specific roll messages and private notifications continue to exist. [Illustrated walkthrough](Consolidated-Chat-Cards.md).

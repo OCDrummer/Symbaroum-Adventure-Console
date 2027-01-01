@@ -10,7 +10,7 @@ Read the heading first. Click a card header to expand it. On combined cards, exp
 | What you see | What to check when expanded |
 |---|---|
 | Orientation failure | A roll of 16 against 11 fails. Resolve the attached misfortune once. If it calls for two further results, follow their sections in order. |
-| Special Terrain | A terrain-only daily result leads to its terrain and, when required, the Vengeful Terrain manifestation. Use the highlighted region. Other events on a mixed day have separate results. |
+| Special Terrain | A terrain-only daily result leads to its terrain and, when required, the Vengeful Terrain manifestation. Use the highlighted region. Other events on a mixed day have separate expandable sections inside Combined Expedition Encounter. |
 | Encounter | Read the scenario suggestion and primary and secondary enemy rows. A fixed one needs no roll. Roll a variable quantity once. Drag the linked Actors to the scene. |
 | Ruin discovery | A site with seven maximum finds starts at seven remaining. Finding two leaves five. Opening the ruin later keeps its progress. |
 | Stationary failure | Check the failed Discreet roll and the habitat result together. No Encounter ends the check. Continue the search. |

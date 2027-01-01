@@ -17,6 +17,22 @@ export function deathCardHTML(actor,d,tough){
  const status=state==="Dead"?"Death Confirmed by GM":state==="Death Pending"?"Awaiting GM Confirmation":state==="Recovered"?"Recovered · +"+(d.healing??tough)+" Toughness":state==="Healing Pending"?"Death test passed · Healing pending":state==="Dying"?(d.requestPending?"Roll requested":"Still dying"):state;
  return compactCard("Death Tests","Death Tests — "+actor.name,body,{color,badge:state,always:(status?'<div style="text-align:center;font-weight:600;font-size:11px">'+esc(status)+'</div>':"")+'<div data-ac-death-controls style="display:flex;justify-content:center;gap:3px"></div>'});
 }
+export function partyDeathCardHTML(rows,day){
+ const body=rows.map(r=>{const status=r.status??"Awaiting Roll",skulls=Array.from({length:3},(_,i)=>'<i class="fa-solid fa-skull" style="color:'+(i<(r.failures??0)?"#982e2e":"#aaa99e")+'"></i>').join(" ");const title='<span style="display:inline-flex;justify-content:space-between;gap:4px;width:calc(100% - 14px)"><b style="overflow-wrap:anywhere">'+esc(r.name)+'</b><span style="white-space:nowrap">'+skulls+' · '+esc(status)+'</span></span>';const content='<button type="button" data-ac-death-open="'+esc(r.uuid)+'" title="Open Death Tests for '+esc(r.name)+'">Review Death Test</button>'+(r.rolls??[]).map(x=>'<div>Roll '+esc(x.n)+' · Modifier '+esc(x.mod)+' · '+esc(x.outcome)+'</div>').join("")+(r.healing!=null?'<div>Recovered '+esc(r.healing)+' Toughness</div>':"");return '<div data-ac-party-death-actor="'+esc(r.uuid)+'" data-episode="'+esc(r.episode??"")+'">'+cardSection("Party Death Tests","character-"+r.uuid,title,content).replace(' open style=',' data-sym-default="closed" style=')+'</div>';}).join("");
+ return compactCard("Party Death Tests","Party Death Tests",body,{color:"#633c39",headerHTML:'<div data-ac-party-death-day="'+esc(day)+'" style="font-size:11px;font-weight:400">Expedition Day '+esc(day)+' · '+rows.length+' characters</div>'});
+}
+async function refreshPartyDeathCard(actor,d){
+ if(typeof document==="undefined"||!document.createElement)return;
+ const candidates=list(game.messages).filter(m=>m.author?.isGM&&m.whisper?.length&&Array.from(m.whisper).every(id=>Array.from(game.users??[]).some(u=>u.id===id&&u.isGM))&&m.content?.includes("data-ac-party-death-day"));
+ for(const message of candidates.reverse()){
+   const t=document.createElement("template");t.innerHTML=message.content;if(!t.content?.querySelectorAll)return;
+   const row=[...t.content.querySelectorAll("[data-ac-party-death-actor]")].find(el=>el.dataset.acPartyDeathActor===actor.uuid);
+   if(!row)continue;
+   if(row.dataset.episode&&row.dataset.episode!==d.episode)break;
+   const replacement=document.createElement("template");replacement.innerHTML=partyDeathCardHTML([{uuid:actor.uuid,name:actor.name,...d,status:deathStatus(d)}],0);
+   row.replaceWith(replacement.content.querySelector("[data-ac-party-death-actor]"));await message.update({content:t.innerHTML});break;
+ }
+}
 export function newDeathEpisode(d,episode,playerRolls=false,modifier=0){
  return {...d,episode,rolls:[],revision:0,playerRolls,modifier,dead:false,recovered:false,pending:!!d.pending};
 }
@@ -35,6 +51,7 @@ export async function upsertDeathCard(actor,d,tough){
  let result;if(current){await current.update({content,whisper,["flags."+NS+"."+KEY]:meta});result=current;}
  else result=await ChatMessage.create({content,whisper,flags:{[NS]:{[KEY]:meta}}});
  for(const m of old)if(m.id!==result.id)try{await m.delete();}catch(e){if(game.messages.get?.(m.id))console.warn("Death card cleanup",e);}
+ try{await refreshPartyDeathCard(actor,d);}catch(e){console.warn("Party death summary could not refresh",e);}
  return result;
 }
 export async function deleteDeathCards(uuid){for(const m of list(game.messages))if(m.author?.isGM&&m.getFlag?.(NS,KEY)?.actorUuid===uuid)try{await m.delete();}catch(e){if(game.messages.get?.(m.id))throw e;}}

@@ -2,7 +2,7 @@
 
 The Adventure Console provides a centralized environment for travel, wilderness exploration, expeditions, ruins, discoveries, corruption and character conditions.
 
-**Current public release: [1.1.52](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest)** · Foundry VTT 13–14 · Symbaroum 1e
+**Current public release: [1.1.53](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest)** · Foundry VTT 13–14 · Symbaroum 1e
 
 **Compatibility:** Use these same module releases on Foundry v13 or v14. On v14, use Symbaroum 6.1.7 (or a compatible later system release); v13 does not require a core upgrade. Automated tests cover both API branches; the manifest retains v13 as the verified generation because a licensed live v14 world was not available for native runtime testing. Back up and test a copy of the world before a core upgrade.
 
@@ -26,16 +26,11 @@ Content installation may take a little time. Keep Foundry VTT open and allow the
 
 ### Current build highlights
 
-- Revised Console Sounds collection: 326 MP3s and spreadsheet-defined defaults; one discovery cue per generation action, and exclusive Vengeful Terrain audio in the Adventure Console. Existing settings are retained.
-
-- Foundry v13/v14 compatibility boundary for native condition effects, table roll privacy and legacy console windows. Existing v13 behavior, module IDs and saved data formats are retained.
-- **Auto-resize to Content** refits visible tabs and sections, including Sound Settings, keeping width and top-left position. Drag either window shorter to scroll; taller drags stop at natural content or the viewport. Click the handle to refit.
-- Symbaroum 6.1.7 is required for Foundry v14. Automated API-contract and regression coverage; live Foundry v14 remains unverified. No world reset, content reimport or fresh console installation is required.
-
-- Consistent compact Expedition Context, currency table alignment, and Session Notes with creation date and time.
-- GM or PC death-test initiation from positive Toughness uses an explicit compact GM confirmation before setting Toughness to zero. PC requests require an active eligible owner.
-- Stigmas reveal on assignment by default (saved preferences are retained); the GM can keep them hidden, then reveal with the eye control. Revealed assignments create a native Stigma: Name item. Direct removal, compact controls and aligned journal icons.
-- Corruption Management counts all tracked rules, regardless of scheduling. Updated manuals, wiki and walkthroughs.
+- **Consolidated expedition chat:** mixed daily discoveries, orientation/misfortune results, search-day finds, and per-character conditions share compact cards. Expand for the original roll details, journals and controls.
+- **Sequential audio:** ruin first, then terrain (only Vengeful Terrain if it manifests), then enemy/encounter; one cue per actual scene. Standalone encounter discovery remains independent.
+- **GM-only summaries:** recovered Item actions, currency and party death-test review stay linked to authoritative records; critical corruption and owner-specific requests retain their own visibility.
+- Same Foundry v13/v14 compatibility boundary and Console Sounds collection; no world reset or collection reimport required.
+- [Illustrated consolidated-card walkthrough](https://github.com/OCDrummer/Symbaroum-Adventure-Console/wiki/Consolidated-Chat-Cards)
 
 
 ### Core capabilities
@@ -143,6 +138,12 @@ Package v42 adds the standalone **Actor Link Audit**, unified Discovered Ruins, 
 
 ## Recent changes
 
+### 1.1.53 — Consolidated chat cards
+
+- **Consolidated expedition chat:** mixed daily discoveries, orientation/misfortune results, search-day finds, and per-character conditions share compact cards. Expand for the original roll details, journals and controls.
+- **Sequential audio:** ruin first, then terrain (only Vengeful Terrain if it manifests), then enemy/encounter; one cue per actual scene. Standalone encounter discovery remains independent.
+- **GM-only summaries:** recovered Item actions, currency and party death-test review stay linked to authoritative records; critical corruption and owner-specific requests retain their own visibility.
+
 ### 1.1.52 — Console Sounds and discovery batching
 
 - Foundry VTT v13–v14 support retained; existing module IDs, campaign data and settings preserved.
@@ -151,11 +152,6 @@ Package v42 adds the standalone **Actor Link Audit**, unified Discovered Ruins, 
 - Manual multi-find generation plays one exclusive ordinary or rare discovery cue per action, with separate later actions eligible to sound again. Existing explicit sound values remain unchanged.
 - [Console Sounds collection](https://github.com/OCDrummer/Symbaroum-Encounter-Console/releases/tag/sound-collection-v1.1.0) includes the revised workbook and audio; the downloadable asset is Console Sounds.zip.
 
-### 1.1.51 — Foundry v13/v14 support and bounded resizing
-
-- Foundry v13/v14 compatibility boundary for native condition effects, table roll privacy and legacy console windows. Existing v13 behavior, module IDs and saved data formats are retained.
-- **Auto-resize to Content** refits visible tabs and sections, including Sound Settings, keeping width and top-left position. Drag either window shorter to scroll; taller drags stop at natural content or the viewport. Click the handle to refit.
-- Symbaroum 6.1.7 is required for Foundry v14. Automated API-contract and regression coverage; live Foundry v14 remains unverified. No world reset, content reimport or fresh console installation is required.
 
 ## Bug Reports & Suggestions
 

@@ -55,3 +55,7 @@ GM Tools → Help and Documentation → User Manual opens the existing illustrat
 
 
 See [Unified Console Interface and Time](Unified-Interface-and-Time.md) for synchronized controls, current counters and interface conventions; [Session Notes](Session-Notes.md) for timestamped GM notes.
+
+### Consolidated chat workflow
+
+Review Pending Actions before advancing a day even when chat is collapsed. Reveal or review item cards through their original record; explicit reminders and owner-specific requests remain separate. [Illustrated walkthrough](Consolidated-Chat-Cards.md).

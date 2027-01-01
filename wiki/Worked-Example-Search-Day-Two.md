@@ -97,3 +97,7 @@ The header gives the activity-specific day; the first body line gives the overal
 At the end of Site Search Day 1, the GM-only category totals might read **2 Curiosities**, **1 Debris**, each on its own line. Nonzero categories only (including Mystical Treasures and Artifacts). Totals record what was originally found and do not change when items are revealed, identified, claimed or distributed. The live Reveal All Items control reflects remaining unrevealed discoveries separately. Stationary failure is shown before corruption, health and condition notices; significant daily losses or recoveries are summarized at the bottom. Detailed test cards remain separate. The primary button names always show the upcoming local search, cumulative travel or cumulative downtime day.
 
 Sound Settings: only a committed day plays its Travel Day Advanced, Search Day Advanced or Downtime Day Advanced cue. Actual daily condition progression plays Condition Progressed once per affected recipient, with hidden effects GM-only; a duration countdown is silent and actual removal/recovery uses its own cue. See [GM Tools](GM-Tools.md#sound-settings).
+
+### Consolidated chat workflow
+
+In the new Search Day Results card, expand Search Rolls to compare tests, then Recovered Items for each real discovery and its controls. The End of Search Day summary is separate and artwork-free. [Illustrated walkthrough](Consolidated-Chat-Cards.md).

@@ -8,6 +8,8 @@ Object.assign(globalThis,{pendingMount,guardDay,bindPendingActions,refreshPendin
 import * as roster from "../scripts/roster.mjs";
 import {reconcileDeathRecord,flushDeathSync} from "../scripts/death-sync.mjs";
 import * as cards from "../scripts/cards.mjs";
+import * as combinedCards from "../scripts/combined-cards.mjs";
+Object.assign(globalThis,combinedCards);
 import {privateRecordsFolder} from "../scripts/private-records.mjs";
 import * as deathCards from "../scripts/death-cards.mjs";
 import * as sounds from "../scripts/sound-events.mjs";
@@ -318,8 +320,7 @@ const terr=first('Special Terrain / Wild','Vengeful Terrain');
 t=await setup({values:{orientationMode:'great'},dice:[['1d1000',all],['1d100',6],['1d6+2',7],['1d100',terr],['1d10',2],['1d8500+1500',1501],['1d4',2]]});
 const cueLog=[];const config=Object.fromEntries(Object.keys(sounds.EVENTS).map(key=>[key,{path:key,audience:"GM"}]));game.settings={get:()=>config,set:async(_ns,_setting,v)=>cueLog.push(v.path)};foundry.utils.randomID=()=>String(cueLog.length+1);sounds.beginDaySoundBatch();
 await t.run('daily');t.done();assert.deepEqual(cueLog,['travelDayAdvanced','orientationSuccess','ruinDiscovered','vengefulTerrain','enemyEncountered']);assert.equal(t.site().remaining,7);assert.equal(t.site().region,'Wild');assert.equal(t.site().habitat,'forest');assert.equal(t.site().day,0);assert.ok(t.messages.at(-1).content.includes('END OF TRAVEL'));assert.ok(t.joined().includes('Maximum Finds: 7 | Remaining: 7'));assert.ok(!t.joined().includes('[[/roll 1d6+2]]'));assert.ok(!t.joined().includes('[[1d6+2]]'));
-assert.ok(t.messages.at(-1).content.includes('Encounter · Enemies · Ruin · Special Terrain'));
-assert.ok(t.messages.at(-1).content.includes('Encounter · Enemies · Ruin · Special Terrain'));
+assert.ok(t.messages.at(-1).content.includes('Encounter · Enemies · Ruin · Special Terrain'));const combined=t.messages.filter(m=>m.content.includes('data-sym-root="Combined Expedition Encounter"'));assert.equal(combined.length,1);assert.match(combined[0].content,/Encounter · Enemies · Ruins · Vengeful Terrain/);assert.ok(combined[0].content.includes('Encounter Trigger'));assert.equal(combined[0].rolls.length,7);
 assert.ok(!t.joined().includes('Resolve cards, distance, rations and corruption'));
 assert.equal(t.messages.filter(m=>m.content.includes('END OF TRAVEL')).length,1);
  assert.equal(t.messages.filter(m=>m.content.includes('START OF TRAVEL')).length,1);
@@ -338,7 +339,7 @@ for(const row of pools['Master Daily Events / Wild']){
  assert.ok(end.includes('END OF TRAVEL'),row.n);
  assert.equal(t.joined().includes('Follow-ups resolved below.'),wanted.length>0,row.n);
  assert.ok(end.includes(wanted.length?wanted.join(' · '):'No daily events'),row.n);
- if(wanted.length)assert.ok(end.includes('>'+wanted.join(' · ')+'</div>'),row.n);
+ if(wanted.length)assert.ok(end.includes('>'+wanted.join(' · ')+'</div>'),row.n);if(wanted.length>1)assert.equal(t.messages.filter(m=>m.content.includes('data-sym-root="Combined Expedition Encounter"')).length,1,row.n);
  assert.equal(t.messages.filter(m=>m.content.includes('END OF TRAVEL')).length,1);
  assert.equal(t.messages.filter(m=>m.content.includes('START OF TRAVEL')).length,1);
  assert.ok(!t.joined().includes('Resolve cards, distance, rations and corruption'));
@@ -505,7 +506,7 @@ await t.run('search');t.done();assert.equal(t.site().remaining,0);assert.equal(t
 t=await setup({site:{...site,day:0},values:{success:'2.5'}});await assert.rejects(t.run('search'),/whole number of successful/);t.done();assert.equal(t.site().day,0);
 // Two PC search tests, with first success and second failed test, skip third.
 t=await setup({site:{...site,day:0,sparse:false,region:'Wild',remaining:3,recovered:1},pcs:[['Ari',13,'auto'],['Boru',13,'auto'],['Skip',15,'skip']],dice:[['1d20',11],['1d20',9],['1d199',1],['1d20',20]]});
-await t.run('searchActors');t.done();assert.equal(t.site().remaining,2);assert.equal(t.site().day,1);assert.ok(t.joined().includes('Ari · 11 vs 13'));assert.ok(t.joined().includes('FAILED VIGILANT TESTS (1)'));assert.ok(t.joined().includes('Boru')&&t.joined().includes('20 vs 13'));assert.ok(!t.joined().includes('Skip:'));assert.ok(t.messages.at(-1).content.includes('1 successful Vigilant test'));assert.ok(t.messages.at(-1).content.includes('1 find recovered'));
+await t.run('searchActors');t.done();assert.equal(t.site().remaining,2);assert.equal(t.site().day,1);assert.ok(t.joined().includes('Ari · 11 vs 13'));assert.ok(t.messages.some(m=>m.content.includes('Search Day Results')&&m.content.includes('Boru · 20 vs 13')&&m.content.includes('Failed')));assert.ok(t.joined().includes('Boru')&&t.joined().includes('20 vs 13'));assert.ok(!t.joined().includes('Skip:'));assert.ok(t.messages.at(-1).content.includes('1 successful Vigilant test'));assert.ok(t.messages.at(-1).content.includes('1 find recovered'));
 t=await setup({site,values:{newCap:'8'}});await t.run('cap');assert.equal(t.site().total,8);assert.equal(t.site().remaining,5);
 t=await setup({site,values:{newCap:'2'}});await assert.rejects(t.run('cap'),/at least 3/);assert.equal(t.site().remaining,1);
 // Every regional find-type outcome; category die retained alongside direct item roll.
@@ -654,7 +655,7 @@ assert.ok(t.messages.at(-1).content.includes('END OF SITE SEARCH DAY —'));asse
 t=await setup({site:{...site,day:1},values:{success:'0',stationPC:'manual',dis:''}});
 await assert.rejects(t.run('search'),/No valid Discreet target/);t.done();assert.equal(t.messages.length,0);assert.equal(t.site().day,1);
 t=await setup({site:{...site,day:0},values:{success:'0'}});
-await t.run('search');t.done();assert.equal(t.messages.length,2);assert.ok(t.messages[0].content.includes('0 successful Vigilant tests entered'));assert.ok(t.messages[1].content.includes('END OF SITE SEARCH DAY —'));
+await t.run('search');t.done();assert.equal(t.messages.length,3);assert.ok(t.messages[0].content.includes('0 successful Vigilant tests entered'));assert.ok(t.messages[1].content.includes('Search Day Results'));assert.ok(t.messages[2].content.includes('END OF SITE SEARCH DAY —'));
 t=await setup({site:{...site,day:0},values:{stationPC:'manual',dis:'20'},dice:[['1d20',2]]});
 await t.run('stationary');t.done();assert.ok(!t.joined().includes('START OF SITE SEARCH DAY —'));assert.equal(t.site().day,0);
 console.log('PASS: opening/closing search-day bookends, pre-roll ordering, active PC count, manual success count, Day 2 notice, no false start or standalone-test banner.');
@@ -1346,7 +1347,7 @@ console.log('PASS: v37 archive failure and retry, 501-record migration, export d
  assert.equal(t.expedition().health[u].perm,4);assert.equal(t.expedition().health[u].temp,5);
  assert.equal(t.messages.length,1);assert.match(t.joined(),/CORRUPTION THRESHOLD REACHED/);
  const sug=Object.values(t.expedition().stigmaSuggestions)[0];assert.ok(sug);
- await t.recoverable('stigmaAssign',{...sug,days:1});assert.equal(t.expedition().stigmas.length,1);assert.equal(t.messages.length,2);assert.match(t.joined(),/Stigma Acquired|Stigma Assigned/i);
+ await t.recoverable('stigmaAssign',{...sug,days:1});assert.equal(t.expedition().stigmas.length,1);assert.equal(t.messages.length,1);assert.match(t.joined(),/Stigma Acquired|Stigma Assigned/i);assert.match(t.joined(),/data-ac-linked-stigma/);
  await t.recoverable('advanceDay');assert.equal(t.expedition().dayCounts.downtime,1);assert.equal(t.expedition().dayCounts.consecutive,1);assert.equal(t.expedition().stigmas[0].healed,true);
  const b=await setup({guideActors:[a],expeditionRecord:{roster:[u],health:{[u]:{mode:'console',res:13,temp:5,perm:6,tough:9,max:14}}},dice:[['1d4',2],['1d50',1]]});
  await b.recoverable('corruptionApply',{actorUuid:u,type:'permanent',direction:'add',formula:'1',test:'none',mod:0,mode:'console'});b.done();
