@@ -1,5 +1,12 @@
 # Build History
 
+### 1.1.50 — Sound Collection and gameplay refinements
+
+- 318 supplied MP3 files, spreadsheet defaults, master and per-event enable switches on for new installations, independently released Sound Collection.
+- Restore Default Sounds, Items Revealed, day sound sequencing, compact resizing and receipt artwork.
+- Encounters Collection retains its existing packages and artwork.
+
+
 ### 1.1.49 — Stable window sizing and expanded sound events
 
 - Click-to-fit preserves width and top-left position; tab changes fit automatically by default (per-GM preference). Manual resizing stays available; expanding a section does not auto-resize.

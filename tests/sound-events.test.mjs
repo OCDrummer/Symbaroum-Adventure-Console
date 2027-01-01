@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import {EVENTS,discoveryCue,receiptCue,supportedSoundEvents,AUDIENCES,SOUND_GAP_MS,recipients,soundOption,createPlaybackQueue,playEvent,soundSettingsHTML,localPlay} from "../scripts/sound-events.mjs";
 const users=[{id:"gm",isGM:true,active:true},{id:"p1",active:true},{id:"p2",active:true},{id:"offline",active:false}];
 const actor={testUserPermission:u=>u.id==="p1"};
-test("all forty-six events, five audiences, silent defaults and clamped volume",()=>{
- assert.equal(Object.keys(EVENTS).length,46);
+test("all forty-seven events, five audiences, silent defaults and clamped volume",()=>{
+ assert.equal(Object.keys(EVENTS).length,47);
  assert.deepEqual(AUDIENCES,["Player","GM","All Players","Everyone","None"]);
  for(const key of Object.keys(EVENTS))assert.equal(soundOption(key).path,"");
  assert.equal(soundOption("itemReceived",{itemReceived:{volume:500}}).volume,100);
@@ -33,7 +33,7 @@ test("only configured successful GM event sends targeted world update; no empty 
  config.itemReceived.volume=50;await playEvent("itemReceived",{actor});
  assert.equal(writes.length,1);assert.equal(writes[0][0],"symbaroum-adventure-console");assert.deepEqual(writes[0][2].recipients,["p1"]);
  game.user=users[1];await playEvent("itemReceived",{actor});assert.equal(writes.length,1);
- const html=soundSettingsHTML();assert.equal((html.match(/data-sym-sound="/g)||[]).length,46);assert.match(html,/data-sound-test/);assert.match(html,/data-sound-clear/);
+ const html=soundSettingsHTML();assert.equal((html.match(/data-sym-sound="/g)||[]).length,47);assert.match(html,/data-sound-test/);assert.match(html,/data-sound-clear/);
 });
 
 test("V13 preview creates and loads a real Sound without the void-returning static helper",async()=>{
@@ -72,7 +72,7 @@ test("linked and standalone sound sources use correct settings namespace",async(
  integrated=true;await playEvent("itemReceived",{source:EC});assert.deepEqual([writes[2][0],writes[2][2].path],[AC,"ac.ogg"]);
 });
 
-test("new sound counts and enable flags",()=>{assert.equal(supportedSoundEvents("symbaroum-adventure-console").length,38);assert.equal(supportedSoundEvents("symbaroum-encounter-console").length,24);assert.equal(soundOption("orientationSuccess").enabled,true);assert.equal(soundOption("orientationSuccess",{orientationSuccess:{enabled:false}}).enabled,false);});
+test("new sound counts and enable flags",()=>{assert.equal(supportedSoundEvents("symbaroum-adventure-console").length,39);assert.equal(supportedSoundEvents("symbaroum-encounter-console").length,25);assert.equal(soundOption("orientationSuccess").enabled,true);assert.equal(soundOption("orientationSuccess",{orientationSuccess:{enabled:false}}).enabled,false);});
 
 test("master and independent switches preserve config while suppressing automatic cues",async()=>{
  let writes=[],config={masterEnabled:false,itemReceived:{enabled:true,path:"cue.ogg",audience:"Everyone",volume:55}};
@@ -84,7 +84,7 @@ test("master and independent switches preserve config while suppressing automati
  assert.equal(soundOption("itemReceived",config).path,"cue.ogg");
  config.itemReceived.enabled=true;await playEvent("itemReceived",{actor});assert.deepEqual(writes[0][2].recipients,["gm","p1","p2"]);
  const html=soundSettingsHTML("symbaroum-adventure-console");
- assert.match(html,/data-sound-master/);assert.equal((html.match(/data-sound-enabled/g)||[]).length,38);assert.match(html,/overflow-y:auto/);
+ assert.match(html,/data-sound-master/);assert.equal((html.match(/data-sound-enabled/g)||[]).length,39);assert.match(html,/overflow-y:auto/);
 });
 test("hidden stigma and mixed condition recovery recipients stay private and deduplicated",async()=>{
  let writes=[],config={stigmaAcquired:{path:"secret.ogg",audience:"Player",volume:40},conditionRecovered:{path:"recovery.ogg",audience:"Everyone",volume:40}};
@@ -134,4 +134,46 @@ test("denial targets requester only, group currency recipients deduplicate, hidd
  await playEvent("currencyRemoved",{actors:[actor,actor,both]});assert.deepEqual(new Set(writes[1][2].recipients),new Set(["p1","p2"]));
  config.conditionProgressed.audience="Everyone";
  await playEvent("conditionProgressed",{actors:[],forceGM:true,includeGM:true});assert.deepEqual(writes[2][2].recipients,["gm"]);
+});
+
+import {receiveSignal} from "../scripts/sound-events.mjs";
+test("only the intended active recipient client queues a new receipt signal once",async()=>{
+ const shared=globalThis[Symbol.for("symbaroum.soundEvents.v1")],original=shared.enqueue,played=[];
+ const signal={id:"receipt:one",path:"received.ogg",volume:40,recipients:["p1"]};
+ shared.enqueue=async payload=>played.push(payload.path);
+ try{
+  globalThis.game={ready:true,user:users[1],users};
+  shared.seen.clear();
+  receiveSignal(signal);receiveSignal(signal);assert.deepEqual(played,["received.ogg"]);
+  for(const user of [users[0],users[2]]){shared.seen.clear();played.length=0;game.user=user;receiveSignal(signal);assert.equal(played.length,0);}
+  shared.seen.clear();game.user=users[1];game.ready=false;receiveSignal(signal);assert.equal(played.length,0);
+ }finally{shared.enqueue=original;shared.seen.clear();}
+});
+
+import {restoreSoundDefaults} from "../scripts/sound-events.mjs";
+test("restore displayed sound defaults without changing master or unrelated settings, sync shared when linked",async()=>{
+ const AC="symbaroum-adventure-console",EC="symbaroum-encounter-console";
+ let integrated=false;
+ const config={[AC]:{masterEnabled:false,itemReceived:{path:"custom.mp3",enabled:false,volume:88,audience:"Everyone"},orientationFailure:{path:"custom-failure.mp3"},encounterStarted:{path:"other.mp3"}},[EC]:{masterEnabled:false,itemReceived:{path:"ec.mp3"},encounterStarted:{path:"ec-start.mp3"}}};
+ globalThis.game={user:users[0],modules:new Map([[AC,{active:true}],[EC,{active:true,api:{integrationStatus:()=>integrated?"Integrated":"Standalone"}}]]),settings:{get:ns=>config[ns],set:async(ns,key,value)=>{config[ns]=value;}}};
+ assert.match(soundSettingsHTML(AC),/Restore Default Sounds/);
+ await restoreSoundDefaults(AC);
+ assert.equal(config[AC].masterEnabled,false);assert.deepEqual(config[AC].itemReceived,soundOption("itemReceived",{},AC));assert.equal(config[AC].encounterStarted.path,"other.mp3");assert.equal(config[EC].itemReceived.path,"ec.mp3");
+ integrated=true;await restoreSoundDefaults(EC);
+ assert.deepEqual(config[AC].encounterStarted,soundOption("encounterStarted",{},EC));assert.deepEqual(config[EC].encounterStarted,soundOption("encounterStarted",{},EC));assert.deepEqual(config[EC].itemReceived,soundOption("itemReceived",{},AC));assert.equal(config[EC].masterEnabled,false);
+ game.user=users[1];config[AC].itemReceived.path="preserve.mp3";assert.equal(await restoreSoundDefaults(AC),false);assert.equal(config[AC].itemReceived.path,"preserve.mp3");
+});
+
+import {DEFAULT_SOUND_FILES,beginDaySoundBatch,endDaySoundBatch} from "../scripts/sound-events.mjs";
+test("spreadsheet default files exist and explicit blank stays silent; new day cue goes first",async()=>{
+ const AC="symbaroum-adventure-console",EC="symbaroum-encounter-console",writes=[];
+ assert.equal(Object.keys(DEFAULT_SOUND_FILES[AC]).length,39);assert.equal(Object.keys(DEFAULT_SOUND_FILES[EC]).length,25);
+ assert.match(soundOption("findDiscovered",{},AC).path,/find-discovered-5.mp3$/);
+ assert.match(soundOption("findDiscovered",{},EC).path,/find-discovered-2.mp3$/);
+ assert.equal(soundOption("findDiscovered",{findDiscovered:{path:""}},AC).path,"");
+ globalThis.game={user:users[0],users,modules:new Map([[AC,{active:true}]]),settings:{get:()=>({}),set:async(...args)=>writes.push(args)}};
+ globalThis.foundry={utils:{randomID:()=>String(writes.length+1)}};
+ beginDaySoundBatch();await playEvent("orientationFailure",{source:AC});await playEvent("misfortune",{source:AC});assert.equal(writes.length,0);
+ await endDaySoundBatch("travelDayAdvanced",{source:AC});
+ assert.deepEqual(writes.map(x=>x[2].path.split("/").at(-1)),["travel-day-advanced-3.mp3","orientation-test-failed-1.mp3","misfortune-2.mp3"]);
 });

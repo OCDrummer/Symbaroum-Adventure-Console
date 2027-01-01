@@ -1,6 +1,6 @@
 # Symbaroum Adventure Console
 
-**Current public release: [1.1.49](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest)** · Foundry VTT 13 · Symbaroum 1e
+**Current public release: [1.1.50](https://github.com/OCDrummer/Symbaroum-Adventure-Console/releases/latest)** · Foundry VTT 13 · Symbaroum 1e
 
 ### Install in Foundry VTT
 
@@ -137,28 +137,19 @@ Package v42 adds the standalone **Actor Link Audit**, unified Discovered Ruins, 
 
 ## Recent changes
 
+### 1.1.50 — Bundled Sound Collection and gameplay refinements
+
+- Bundled 318 optional MP3s and spreadsheet-defined defaults in **Console Sounds**; master and per-event enable switches default on, with existing selections preserved.
+- Restore Default Sounds, file browsing and local previews; distinct Items Revealed cue.
+- Improved day cue sequencing, compound misfortune deduplication, receipt artwork and compact resizing.
+- [Sound Collection](https://github.com/OCDrummer/Symbaroum-Encounter-Console/releases/tag/sound-collection-v1.0.0) · [Encounters Collection](https://github.com/OCDrummer/Symbaroum-Encounter-Console/releases/tag/collection-v2.1.0).
+
 ### 1.1.49 — Stable window sizing and expanded sound events
 
 - Click-to-fit preserves width and top-left position; tab changes fit automatically by default (per-GM preference). Manual resizing stays available; expanding a section does not auto-resize.
 - Compact aligned Display Settings and 14px sound checkboxes, with dark enabled category names and muted disabled names.
 - 38 sound categories in gameplay order: three mutually exclusive day advances, Currency Removed, Item Claim Denied, and Condition Progressed.
 - Updated GM handbook, Wiki, walkthroughs, screenshots and regression checklist. Foundry v13 remains the supported core; Symbaroum 6.1.7 source reviewed.
-
-### 1.1.48 — Sound, artwork sharing and display controls
-
-- Compact Sound Settings: master and individual enable switches, all five audiences, scrollable list, and local preview even when automatic sounds are disabled.
-- 32 sound categories, with committed gameplay triggers and serialized playback followed by a 350 ms gap.
-- Targeted native artwork sharing, distinct action/theme icons with tooltips, compact display settings and click-to-fit resizing.
-- Updated handbook, native guides, wiki, and workflow examples.
-
-### 1.1.47 — Compact workflows and stigma management
-
-- Consistent compact Expedition Context, currency table alignment, and Session Notes with creation date and time.
-- GM or PC death-test initiation from positive Toughness uses an explicit compact GM confirmation before setting Toughness to zero. PC requests require an active eligible owner.
-- Stigmas reveal on assignment by default (saved preferences are retained); the GM can keep them hidden, then reveal with the eye control. Revealed assignments create a native Stigma: Name item. Direct removal, compact controls and aligned journal icons.
-- Corruption Management counts all tracked rules, regardless of scheduling. Updated manuals, wiki and walkthroughs.
-
-
 
 ## Bug Reports & Suggestions
 

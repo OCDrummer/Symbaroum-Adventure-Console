@@ -58,3 +58,20 @@ test("recovery header icons stay small; sole assigned-state gear stays left in t
  assert.equal(gear.style.values["margin-inline-start"],"0");assert.equal(gear.style.values.height,"18px");assert.equal(footer.parentElement,summary);
  assert.equal(footer.style.values.display,"flex");assert.equal(footer.style.values["justify-content"],"flex-start");
 });
+
+import {reconcileManagedChatRows} from "../scripts/cards.mjs";
+test("chat clear reconciles deleted managed cards on recipient clients, preserves live and unrelated rows",()=>{
+ const known=new Set(),deleted=new Set();
+ const row=(id,managed=true,marked=false)=>({dataset:{messageId:id,...(marked?{symManagedChat:"1"}:{})},querySelector:()=>managed?{}:null,remove(){this.removed=true;}});
+ const live=row("live"),a=row("ac"),e=row("ec",false,true),native=row("native",false),unknown=row("unknown"),explicit=row("explicit");
+ const rows=[live,a,e,native,unknown,explicit],root={querySelectorAll:()=>rows.filter(r=>!r.removed)};
+ const messages=new Map([["live",{}],["ac",{}],["ec",{}],["native",{}]]);
+ assert.equal(reconcileManagedChatRows(root,messages,{known,deleted}),0);
+ assert.deepEqual([...known],["live","ac","ec"]);
+ messages.delete("ac");deleted.add("ac");assert.equal(reconcileManagedChatRows(root,messages,{known,deleted}),1);assert.ok(a.removed);assert.ok(!live.removed&&!e.removed&&!native.removed&&!unknown.removed);
+ // A bulk flush can remove documents even if a specific callback is missed.
+ messages.delete("ec");messages.delete("native");deleted.add("explicit");
+ assert.equal(reconcileManagedChatRows(root,messages,{known,deleted}),2);assert.ok(e.removed&&explicit.removed);assert.ok(!native.removed&&!unknown.removed&&!live.removed);
+ messages.clear();assert.equal(reconcileManagedChatRows(root,messages,{known,deleted,clear:true}),2);assert.ok(live.removed&&unknown.removed);assert.ok(!native.removed);
+ assert.equal(reconcileManagedChatRows(root,messages,{known,deleted,clear:true}),0);
+});

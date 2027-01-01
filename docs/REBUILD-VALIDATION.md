@@ -13,3 +13,11 @@ Version 1.1.37 — V13 audio-playback hotfix.
 - [x] Existing JavaScript automated suites evaluated locally; release CI repeats them and validates packaged artifacts. Adventure standalone travel/terrain/actor/currency/recovery and installer smoke checks passed.
 - [ ] Live Foundry GM/player multi-client audio, image popouts, resizing and real-world runtime verification: not accessible in the build environment.
 - [ ] Updated renderer screenshots and packaging must pass the hosted release workflow. No new audio files are bundled.
+
+## Sound Collection release validation — 2026-12-31
+
+- PASS: independent public Sound Collection workflow verified all 318 MP3s, ZIP integrity, the enclosed workbook and byte-identical downloaded asset; no change to the latest module tag.
+- PASS: 39 AC / 25 EC mappings, category order, SHA-256 verification, all audio files unique, native defaults enabled, explicit blanks and master switch preserved.
+- PASS: automated actual AC day-action tests and shared regression tests (cue ordering, deduplication, ownership/receipt, approval/reveal, artwork targeting, window geometry).
+- PASS: local install archive integrity and catalog links after restoring existing artwork; no encounter artwork regenerated.
+- NOT RUN locally: native multi-client Foundry v13 / Symbaroum 6.1.7 play, artwork popout close, browser audio unlock and window behavior. Updated screenshot capture and published Wiki are release-workflow gates; EC collection-specific tests use the existing independently published Encounters Collection.

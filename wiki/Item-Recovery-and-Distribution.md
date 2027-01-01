@@ -161,3 +161,7 @@ The GM and requesting player see the same claim. Approval/denial removes the dec
 See [Pending Actions](Pending-Actions.md) for outstanding requests, contextual controls, private reminders and day-advance protection.
 
 When the GM explicitly denies a pending claim, Item Claim Denied plays for the requesting owner by default. Automatic closures, withdrawals, cancellations and approvals are silent for this category. Successful assignments retain their ordinary/rare receipt cue.
+
+On an item receipt, select the item name to open its actual owned Gear item; select the thumbnail to view its artwork at full size. The links respect current ownership and never open the hidden source item.
+
+Successful approved claims produce a single GM-authored Item Claim — Approved receipt after delivery, replacing the pending player card. An assignment initiated by the GM retains Item Received.

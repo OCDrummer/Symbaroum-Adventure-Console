@@ -16,7 +16,7 @@ def archive(name,paths,prefix='',relative=Path('.')):
     if f.is_file() and not f.name.endswith('.inspect.ndjson'):z.write(f,prefix+f.relative_to(relative).as_posix())
  with zipfile.ZipFile(dist/name) as z:assert z.testzip() is None
 prefix=module['id']+'/' if adv else ''
-archive(name,['module.json','README.md','scripts','styles','assets','docs']+(['data'] if adv else ['schema','encounters']),prefix)
+archive(name,['module.json','README.md','scripts','styles','assets','docs','Console Sounds']+(['data'] if adv else ['schema','encounters']),prefix)
 with zipfile.ZipFile(dist/name) as z:
  assert z.read(prefix+'module.json')==manifest
  names=set(z.namelist());data=json.loads(z.read(prefix+('data/' if adv else 'encounters/')+'identity-associations.json'))

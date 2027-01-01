@@ -140,7 +140,7 @@ function pkey(a){return encodeURIComponent(a.uuid).replace(/\./g,'%2E')}
 async function setup({values={},site=null,dice=[],pcs=[],prefs={},adventure={},pending=null,confirm=true,guideActors=actors,guideVig=undefined,expeditionRecord=null,operationRecord=null,operationBaseRecord=null,failChatAt=null,failAfterChat=false,priorMessages=[],failFlag=null,systemId='symbaroum'}={}){
  const queue=[...dice], messages=[...priorMessages], rolls=[], timeline=[], flagWrites=[], saved={symbaroumCardPresentation:{hidePrivateRolls:false},symbaroumAdventureSite:structuredClone(site),symbaroumAdventureGuideVigilant:guideVig,symbaroumAdventurePCPrefsV1:prefs,symbaroumAdventurePreferencesV1:{dailyChat:"all",...adventure},symbaroumAdventureOrientationV1:pending,symbaroumAdventureExpeditionV1:expeditionRecord,symbaroumAdventureOperationV1:operationRecord,symbaroumAdventureOperationBaseV1:operationBaseRecord};
  globalThis.game={system:{id:systemId},modules:new Map([[ID,{api:{getPoolsForConsole:async()=>pools,getCorruptionCatalog:async()=>d.corruption,tableFor:async k=>({name:k,results:pools[k].map(r=>({range:[r.l,r.u]}))}),pageFor:async cid=>({uuid:'JournalEntry.Journal.JournalEntryPage.'+cid.replace(/[^a-z0-9]/gi,'') }),getItemLinkForCard:cid=>process.env.AC_CAPTURE==='render'&&/^(Artifacts|Mystical Treasures|Curiosities|Books|Debris):/.test(cid)?itemLinkMarkup({uuid:'Item.Example'+cid.replace(/[^a-z0-9]/gi,'')}):'',linkEncounterActors,countEncounterActorMatches,decorateEncounterScaling,scalingConfig,placeItemLinkInHeader:process.env.AC_CAPTURE==='render'?itemHeader:(html)=>({html,placed:false}),getCardForConsole:async cid=>({cardId:cid,n:d.cards[cid].title,html:d.cards[cid].html})}}]]),user:{isGM:true,id:'GM',getFlag:(n,k)=>saved[k],setFlag:async(n,k,v)=>{if(k===failFlag)throw Error('Injected flag failure');flagWrites.push({key:k,value:structuredClone(v)});saved[k]=structuredClone(v)},update:async changes=>{const entries=Object.entries(changes).map(([path,value])=>[path.split('.').at(-1),value]);if(entries.some(([key])=>key===failFlag))throw Error('Injected flag failure');for(const [key,value] of entries){flagWrites.push({key,value:structuredClone(value),atomic:true});saved[key]=structuredClone(value);}}},actors:guideActors,messages,users:[{id:'GM',isGM:true,active:true}],world:{id:'TEST'}};
- globalThis.canvas={tokens:{controlled:[]}};globalThis.localStorage={getItem:()=>null,setItem(){}};
+ game.settings={get:()=>({masterEnabled:false}),set:async()=>{}};globalThis.canvas={tokens:{controlled:[]}};globalThis.localStorage={getItem:()=>null,setItem(){}};
  globalThis.foundry={applications:{api:{DialogV2:{confirm:async()=>confirm}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t}}}},utils:{getProperty:()=>undefined},applications:{api:{DialogV2:{confirm:async()=>confirm}},ux:{TextEditor:{implementation:{enrichHTML:async t=>t}}}}};
  globalThis.document={createElement:()=>({content:{firstElementChild:null,querySelectorAll:()=>[]},innerHTML:''})};
  globalThis.ui={notifications:{warn:()=>{},error:msg=>{throw Error(msg)}}};
@@ -299,8 +299,8 @@ console.log('PASS: standalone and combined Special Terrain/elemental message for
 const all=first('Orientation Success 5+ / Wild','All four events');
 const terr=first('Special Terrain / Wild','Vengeful Terrain');
 t=await setup({values:{orientationMode:'great'},dice:[['1d1000',all],['1d100',6],['1d6+2',7],['1d100',terr],['1d10',2],['1d8500+1500',1501],['1d4',2]]});
-const cueLog=[];const originalDispatch=globalThis.dispatchSound;globalThis.dispatchSound=async key=>{cueLog.push(key);};
-await t.run('daily');t.done();assert.deepEqual(cueLog,['orientationSuccess','ruinDiscovered','specialTerrain','enemyEncountered','travelDayAdvanced']);globalThis.dispatchSound=originalDispatch;assert.equal(t.site().remaining,7);assert.equal(t.site().region,'Wild');assert.equal(t.site().habitat,'forest');assert.equal(t.site().day,0);assert.ok(t.messages.at(-1).content.includes('END OF TRAVEL'));assert.ok(t.joined().includes('Maximum Finds: 7 | Remaining: 7'));assert.ok(!t.joined().includes('[[/roll 1d6+2]]'));assert.ok(!t.joined().includes('[[1d6+2]]'));
+const cueLog=[];const config=Object.fromEntries(Object.keys(sounds.EVENTS).map(key=>[key,{path:key,audience:"GM"}]));game.settings={get:()=>config,set:async(_ns,_setting,v)=>cueLog.push(v.path)};foundry.utils.randomID=()=>String(cueLog.length+1);sounds.beginDaySoundBatch();
+await t.run('daily');t.done();assert.deepEqual(cueLog,['travelDayAdvanced','orientationSuccess','ruinDiscovered','specialTerrain','enemyEncountered']);assert.equal(t.site().remaining,7);assert.equal(t.site().region,'Wild');assert.equal(t.site().habitat,'forest');assert.equal(t.site().day,0);assert.ok(t.messages.at(-1).content.includes('END OF TRAVEL'));assert.ok(t.joined().includes('Maximum Finds: 7 | Remaining: 7'));assert.ok(!t.joined().includes('[[/roll 1d6+2]]'));assert.ok(!t.joined().includes('[[1d6+2]]'));
 assert.ok(t.messages.at(-1).content.includes('Encounter · Enemies · Ruin · Special Terrain'));
 assert.ok(t.messages.at(-1).content.includes('Encounter · Enemies · Ruin · Special Terrain'));
 assert.ok(!t.joined().includes('Resolve cards, distance, rations and corruption'));
@@ -1448,19 +1448,19 @@ for(const [chance,die,trigger] of [[0,1,false],[100,100,true],[20,20,true],[20,2
 }
 console.log("PASS: standalone chance boundaries 0, 100, exact threshold; no expedition advance.");
 // Actual independently committed orientation failure → misfortune, saved reuse silent.
-const newCues=[];globalThis.dispatchSound=async key=>newCues.push(key);
-t=await setup({dice:[['1d20',20],['1d1000',1]]});await t.run('orient');t.done();
+const newCues=[];const soundCapture=out=>{game.settings={get:()=>config,set:async(_ns,_key,v)=>out.push(v.path)};foundry.utils.randomID=()=>String(out.length+1);};
+t=await setup({dice:[['1d20',20],['1d1000',1]]});soundCapture(newCues);await t.run('orient');t.done();
 assert.deepEqual(newCues,['orientationFailure','misfortune']);
-const reused=await setup({pending:t.saved.symbaroumAdventureOrientationV1,dice:[['1d1000',1]]});await reused.run('daily');reused.done();
-assert.deepEqual(newCues,['orientationFailure','misfortune','travelDayAdvanced']);globalThis.dispatchSound=originalDispatch;
+const reused=await setup({pending:t.saved.symbaroumAdventureOrientationV1,dice:[['1d1000',1]]});soundCapture(newCues);sounds.beginDaySoundBatch();await reused.run('daily');reused.done();
+assert.deepEqual(newCues,['orientationFailure','misfortune','travelDayAdvanced']);
 console.log("PASS: actual orientation failure, misfortune and saved-result reuse sound trigger order.");
 
-const dayCues=[];globalThis.dispatchSound=async (key,opts)=>dayCues.push([key,opts]);
-const down=await setup({});await down.recoverable("advanceDay");down.done();
-assert.deepEqual(dayCues.map(x=>x[0]),["downtimeDayAdvanced"]);
+const dayCues=[];
+const down=await setup({});soundCapture(dayCues);await down.recoverable("advanceDay");down.done();
+assert.deepEqual(dayCues,["downtimeDayAdvanced"]);
 dayCues.length=0;
 const search=await setup({site:{...site,day:0},adventure:{method:'manual',skipStationary:true},values:{success:'0'}});
-await search.run("searchDay");search.done();
-assert.deepEqual(dayCues.map(x=>x[0]).filter(k=>k.endsWith("DayAdvanced")),["searchDayAdvanced"]);
-globalThis.dispatchSound=originalDispatch;
+soundCapture(dayCues);sounds.beginDaySoundBatch();await search.run("searchDay");search.done();
+assert.deepEqual(dayCues.filter(k=>k.endsWith("DayAdvanced")),["searchDayAdvanced"]);
+
 console.log("PASS: one committed downtime/search sound, with mutually exclusive day type.");

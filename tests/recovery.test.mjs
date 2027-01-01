@@ -264,3 +264,128 @@ test("explicit claim denial produces exactly one cue; auto-closed claims remain 
   assert.equal(writes.filter(w=>w[2]?.path==="removed.ogg").length,1);
  }finally{game.settings.get=oldGet;game.settings.set=oldSet;mode="gm";}
 });
+
+test("committed AC and EC assignments deliver a single targeted receipt cue, including rare receipts",async()=>{
+ game.user=gm;mode="gm";
+ const oldGet=game.settings.get,oldSet=game.settings.set,oldCreate=a.createEmbeddedDocuments,writes=[];
+ const config={itemReceived:{path:"received.ogg",audience:"Player",volume:40},rareTreasureReceived:{path:"rare-received.ogg",audience:"Player",volume:55}};
+ game.settings.get=(ns,k)=>k==="soundEvents"?config:oldGet(ns,k);
+ game.settings.set=async(...args)=>writes.push(args);
+ a.createEmbeddedDocuments=async(...args)=>{const copies=await oldCreate(...args);for(const i of copies)i.uuid=a.uuid+".Item."+i.id;return copies;};
+ try{
+  for(const [source,category,path] of [[AC,"Curiosity","received.ogg"],[EC,"Curiosity","received.ogg"],[AC,"Artifact","rare-received.ogg"],[EC,"Artifact","rare-received.ogg"]]){
+   const key="receipt-cue:"+source+":"+category;
+   await recovery.reveal(source,{key,uuid:hidden.uuid,quantity:1,category});
+   const id=rec(source,key).id,before=writes.length;
+   await recovery.assign(source,id,a.uuid,1);await new Promise(setImmediate);
+   const grant=rec(source,key).grants[0],receipt=messages.find(m=>m.getFlag(source,"itemReceipt")?.grant===grant.id);
+   assert.ok(receipt);assert.match(receipt.content,/data-sym-receipt-item/);assert.match(receipt.content,/Open Item in Gear:/);assert.ok(receipt.content.includes(a.uuid+".Item."+grant.itemId));assert.ok(receipt.whisper.includes(p.id));assert.ok(!receipt.whisper.includes(other.id));
+   assert.equal(writes.length,before+1);const signal=writes.at(-1)[2];
+   assert.equal(signal.path,path);assert.deepEqual(signal.recipients,[p.id]);
+   assert.deepEqual(grant.receiptNotices,[grant.id]);
+   await recovery.retry(source,id);assert.equal(writes.length,before+1);
+  }
+  config.itemReceived.enabled=false;
+  await recovery.reveal(AC,{key:"receipt-disabled",uuid:hidden.uuid,quantity:1,category:"Curiosity"});
+  const id=rec(AC,"receipt-disabled").id,before=writes.length;
+  await recovery.assign(AC,id,a.uuid,1);
+  const grant=rec(AC,"receipt-disabled").grants[0],receipt=messages.find(m=>m.getFlag(AC,"itemReceipt")?.grant===grant.id);
+  assert.ok(receipt);assert.equal(writes.length,before);
+ }finally{game.settings.get=oldGet;game.settings.set=oldSet;a.createEmbeddedDocuments=oldCreate;}
+});
+
+import {resolveReceiptItem,openReceiptItem,bindReceiptLinks} from "../scripts/recovery.mjs";
+test("receipt name and thumbnail open only the recipient's actual embedded item, including old cards and replacements",async()=>{
+ const oldFrom=globalThis.fromUuid,oldUser=game.user,oldFoundry=globalThis.foundry;
+ const rendered=[],artwork=[];
+ const owner={documentName:"Actor",uuid:"Actor.ReceiptOwner",testUserPermission:u=>u.id===p.id,items:[]};
+ const outsider={documentName:"Actor",uuid:"Actor.ReceiptOther",testUserPermission:u=>u.id===other.id,items:[]};
+ const embedded=(actor,id,grant="g1",source=AC)=>({documentName:"Item",parent:actor,id,uuid:actor.uuid+".Item."+id,name:"Plain Ring",img:"ring.webp",getFlag:(ns,k)=>ns===source&&k===K?{grant}:undefined,sheet:{render:async force=>rendered.push([id,force])}});
+ const item=embedded(owner,"one"),lookalike=embedded(owner,"two","g2"),world={documentName:"Item",uuid:"Item.World",sheet:{render:()=>{throw Error("world item must never open");}}};
+ owner.items=[item,lookalike];
+ globalThis.fromUuid=async uuid=>[owner,outsider,item,lookalike,world].find(x=>x.uuid===uuid);
+ game.user=p;
+ const receipt={actorUuid:owner.uuid,grant:"g1",key:"g1"};
+ const message={author:gm,whisper:[gm.id,p.id],getFlag:(ns,k)=>ns===AC&&k==="itemReceipt"?receipt:undefined};
+ try{
+  assert.equal(await resolveReceiptItem(message,AC,item.uuid,p),item);
+  assert.equal(await openReceiptItem(message,AC,item.uuid,p),item);assert.deepEqual(rendered,[["one",true]]);
+  assert.equal(await resolveReceiptItem(message,AC,world.uuid,p),null);
+  assert.equal(await resolveReceiptItem(message,AC,item.uuid,other),null);
+  assert.equal(await resolveReceiptItem({...message,author:p},AC,item.uuid,p),null);
+  // The old UUID remains valid via a unique same-character grant after
+  // replacement; duplicate grants or transfers out of the actor cannot open.
+  const transformed=embedded(owner,"new");owner.items=[transformed,lookalike];
+  assert.equal(await resolveReceiptItem(message,AC,item.uuid,p),transformed);
+  const makeLink=(uuid,textContent)=>{const handlers={};return {dataset:{uuid},textContent,title:"",setAttribute(k,v){this[k]=v;},addEventListener(k,fn){handlers[k]=fn;},handlers,querySelector:()=>textContent?null:({alt:"Plain Ring"})};};
+  const title=makeLink(item.uuid,"Plain Ring"),art=makeLink(item.uuid,""),actorLink=makeLink(owner.uuid,"Owner");
+  const root={querySelectorAll:()=>[title,art,actorLink]};
+  bindReceiptLinks(message,root,AC);bindReceiptLinks(message,root,AC);
+  assert.equal(title.title,"Open Item in Gear: Plain Ring");assert.equal(art.title,"View Artwork: Plain Ring");assert.equal(title.tabIndex,0);assert.equal(actorLink.handlers.click,undefined);
+  const evt={preventDefault(){},stopPropagation(){},stopImmediatePropagation(){}};
+  globalThis.foundry={...oldFoundry,applications:{apps:{ImagePopout:class{constructor(data){artwork.push(data.src);}render(){}}}}};await title.handlers.click(evt);await art.handlers.click(evt);assert.deepEqual(rendered.slice(-1),[["new",true]]);assert.deepEqual(artwork,["ring.webp"]);
+  owner.items.push(embedded(owner,"duplicate"));assert.equal(await resolveReceiptItem(message,AC,item.uuid,p),null);
+  owner.items=[lookalike];outsider.items=[embedded(outsider,"moved")];assert.equal(await resolveReceiptItem(message,AC,item.uuid,p),null);
+  await assert.rejects(openReceiptItem(message,AC,item.uuid,p),/no longer in the recipient's gear/);
+  // Currency entries can be exact embedded documents without a recovery grant.
+  const coin=embedded(owner,"coin","",EC);owner.items.push(coin);const ecReceipt={author:gm,whisper:[p.id],getFlag:(ns,k)=>ns===EC&&k==="itemReceipt"?{actorUuid:owner.uuid,grant:"currency-award"}:undefined};
+  assert.equal(await resolveReceiptItem(ecReceipt,EC,coin.uuid,p),coin);
+ }finally{globalThis.fromUuid=oldFrom;game.user=oldUser;globalThis.foundry=oldFoundry;}
+});
+
+test("concealment removes linked disclosure and deferred cards, restores receipts and every discovery copy, leaves unrelated copies intact",async()=>{
+ game.user=gm;mode="gm";nonparty.items=collection([]);
+ const oldFrom=fromUuid,oldCreate=a.createEmbeddedDocuments,oldMessageCreate=ChatMessage.create;
+ a.createEmbeddedDocuments=async(...args)=>{const copies=await oldCreate(...args);for(const i of copies)i.uuid=a.uuid+".Item."+i.id;return copies;};
+ ChatMessage.create=async data=>{const m=await oldMessageCreate(data);m.delete=async()=>{const n=messages.indexOf(m);if(n>=0)messages.splice(n,1);};return m;};
+ try{
+  for(const source of [AC,EC]){
+   const identity={template:"cleanup:"+source,type:"equipment",
+    publicItem:{name:"Serpent Medallion",img:"icons/ordinary.webp",description:"An ordinary medallion.",value:"15",system:{number:1,cost:"15",description:"An ordinary medallion.",isArtifact:false,power:{}}},
+    trueItem:{name:"Serpent-Bite Medallion",img:"icons/secret.webp",classification:"Mystical Treasure",value:"100",system:{number:1,cost:"100",description:"Secret powers and true identity.",isArtifact:true,power:{0:{name:"Secret Power"}}}}};
+   const master=doc({uuid:"Item.Cleanup-"+source,documentName:"Item",name:identity.trueItem.name,img:identity.trueItem.img,system:identity.trueItem.system,flags:{[source]:{hiddenIdentity:identity}}});
+   globalThis.fromUuid=async uuid=>uuid===master.uuid?master:oldFrom(uuid);
+   const key="conceal-card-cleanup:"+source,msg=await recovery.reveal(source,{key,uuid:master.uuid,quantity:1,privateFind:false});
+   const id=rec(source,key).id;await recovery.assign(source,id,a.uuid,1);
+   const g=rec(source,key).grants[0],ref={source,id,grant:g.id};
+   const revealed=await recovery.transformPhysical(ref,true);
+   const receipt=messages.find(m=>m.getFlag(source,"itemReceipt")?.grant===g.id);
+   assert.ok(receipt);assert.match(receipt.content,/Serpent-Bite Medallion/);
+   // A duplicated discovery card with the exact recovery flag, an active
+   // deferred request, a player result, and a stale standalone success card.
+   const dup=await ChatMessage.create({content:"Serpent-Bite Medallion",flags:{[source]:{[K]:{id}}}});
+   const req=await ChatMessage.create({content:"Serpent-Bite Medallion"});req.author=p;
+   const ns=source===AC?EC:AC;
+   const j=doc({flags:{[ns]:{identificationRequestsV2:true,requests:{[req.id]:{id:req.id,receipt:ref,status:"awaitingRoll",itemUuid:revealed.uuid}}}}});journals.push(j);
+   const deferred=await ChatMessage.create({content:"Serpent-Bite Medallion",flags:{[ns]:{identificationDeferredPrompt:{id:req.id}}}});
+   const roll=await ChatMessage.create({content:"Serpent-Bite Medallion",flags:{[ns]:{identificationDeferredRoll:{id:req.id}}}});roll.author=p;
+   const notice=await ChatMessage.create({content:"Serpent-Bite Medallion",flags:{[source]:{identityNotice:{grant:g.id}}}});
+   const stale=await ChatMessage.create({content:'<a data-ident-doc="'+revealed.uuid+'" data-ident-source="'+source+'" data-ident-grant="'+g.id+'">Serpent-Bite Medallion</a>'});
+   const unrelated=await ChatMessage.create({content:"Serpent-Bite Medallion",flags:{[source]:{identityNotice:{grant:"different-grant"}}}});
+   const concealed=await recovery.transformPhysical(ref,false);
+   assert.equal(concealed.name,"Serpent Medallion");
+   for(const m of [req,deferred,roll,notice,stale])assert.ok(!messages.includes(m),m.id+" "+JSON.stringify(m.flags)+" "+m.content);
+   assert.ok(messages.includes(unrelated));assert.equal(j.getFlag(ns,"requests")[req.id].status,"invalid");
+   for(const m of [receipt,msg,dup]){assert.ok(messages.includes(m));assert.doesNotMatch(m.content,/Serpent-Bite Medallion|Secret Power|icons\/secret\.webp/);assert.match(m.content,/Serpent Medallion/);}
+   assert.ok(receipt.content.includes(concealed.uuid));
+   await recovery.transformPhysical(ref,false);assert.ok(messages.includes(unrelated));
+  }
+ }finally{globalThis.fromUuid=oldFrom;a.createEmbeddedDocuments=oldCreate;ChatMessage.create=oldMessageCreate;}
+});
+
+test("bulk and single discovery reveal cue once; approved player claim replaces pending with one owned receipt",async()=>{
+ game.user=gm;mode="approval";const oldGet=game.settings.get,oldSet=game.settings.set,oldCreate=a.createEmbeddedDocuments,writes=[];
+ game.settings.get=(ns,k)=>k==="soundEvents"?{itemsRevealed:{path:"revealed.ogg",audience:"All Players"},itemReceived:{path:"received.ogg",audience:"Player"}}:oldGet(ns,k);
+ game.settings.set=async(...args)=>writes.push(args);
+ a.createEmbeddedDocuments=async(...args)=>{const copies=await oldCreate(...args);for(const i of copies)i.uuid=a.uuid+".Item."+i.id;return copies;};
+ try{
+  for(const key of ["batch-cue-a","batch-cue-b"])await recovery.reveal(AC,{key,uuid:hidden.uuid,quantity:2,privateFind:true,batchScope:"cue-test"});
+  await recovery.shareBatch(AC,"cue-test");await recovery.shareBatch(AC,"cue-test");await new Promise(setImmediate);
+  assert.equal(writes.filter(w=>w[2]?.path==="revealed.ogg").length,1);
+  assert.deepEqual(writes.find(w=>w[2]?.path==="revealed.ogg")[2].recipients,[p.id,other.id]);
+  const r=rec(AC,"batch-cue-a"),claim=request(AC,r.id,a.uuid,2);claim.delete=async()=>messages.splice(messages.indexOf(claim),1);messages.push(claim);
+  await recovery.process(claim,p.id);const row=pendingRows(AC).find(x=>x.id.endsWith(claim.id));assert.ok(row);await row.actions.approve();await new Promise(setImmediate);
+  assert.ok(!messages.includes(claim));const receipts=messages.filter(m=>m.getFlag(AC,"itemReceipt")?.key==="claim:"+claim.id);
+  assert.equal(receipts.length,1);assert.match(receipts[0].content,/Item Claim — Approved/);assert.match(receipts[0].content,/Open Item in Gear/);assert.equal(writes.filter(w=>w[2]?.path==="received.ogg").length,1);
+ }finally{game.settings.get=oldGet;game.settings.set=oldSet;a.createEmbeddedDocuments=oldCreate;mode="gm";}
+});

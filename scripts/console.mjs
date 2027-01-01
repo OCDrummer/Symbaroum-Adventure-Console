@@ -6,7 +6,7 @@ import {notesMount,bindSessionNotes,archiveSessionNotes,refreshSessionNotes} fro
 import {pendingMount,bindPendingActions,guardDay,refreshPending,expandPending} from "./pending-actions.mjs";
 import {automaticActors,sortRoster,rosterMatches,droppedWorldActor,exclusionEdit,rosterPreview,previewHTML} from "./roster.mjs";
 import {deathRollMode,recoveryRollMode,deleteDeathCards,deathStatus,newDeathEpisode,upsertDeathCard,deathCue,DEATH_TEST_TOOLTIP,DEATH_TEST_TOOLTIP_HTML} from "./death-cards.mjs";
-import {dayAdvanceCue,conditionProgressed,soundSettingsHTML,bindSoundSettings,refreshSoundControls,playEvent as dispatchSound,discoveryCue} from "./sound-events.mjs";
+import {beginDaySoundBatch,endDaySoundBatch,dayAdvanceCue,conditionProgressed,soundSettingsHTML,bindSoundSettings,refreshSoundControls,playEvent as dispatchSound,discoveryCue} from "./sound-events.mjs";
 const playEvent=(key,options={})=>dispatchSound(key,{...options,source:"symbaroum-adventure-console"});
 import {reconcileDeathRecord,flushDeathSync} from "./death-sync.mjs";
 import {embedStigma,deleteStigma,stigmaLink,bindStigmaLinks} from "./stigma-items.mjs";
@@ -334,7 +334,7 @@ async function grouped(work){
    const msg=await chat(html,group.dice,true);
    for(const e of group.events)record({...e,messageId:msg?.id??null});
    await saveExpedition(true);
-   for(const e of group.events)if(e.soundEvent)await cueOnce(e.soundEvent,{actor:e.actorUuid?actorByUUID(e.actorUuid):null},e.soundToken);
+   let misfortunePlayed=false;for(const e of group.events)if(e.soundEvent&&(e.soundEvent!=="misfortune"||!misfortunePlayed&&(misfortunePlayed=true)))await cueOnce(e.soundEvent,{actor:e.actorUuid?actorByUUID(e.actorUuid):null},e.soundToken);
   }
   return result;
  }finally{chain=null;}
@@ -408,7 +408,7 @@ async function show(k,x,r,t,context='',search=null,extra=null){
  }
  const title=placement.placed?'':`<div style="font-size:14px;line-height:1.3;font-weight:bold;margin:3px 0;overflow-wrap:anywhere;white-space:normal">${titleTemplate.innerHTML}</div>`;
  const html=`<div data-ac-pool="${esc(k)}">${search?.html??''}${context?'<small>'+esc(context)+'</small>':''}${title}${itemLink}${placement.fallback??''}${body}${scaled.count?'<p style="font-size:11px"><b>Optional House Rule — Party Scaling:</b> '+esc(extra.scaling.label)+'. Green quantities are suggestions; click original dice once to roll and scale. Unique and conditional groups stay unchanged.</p>':''}${extra?.html??''}</div>`,dice=[search?.roll,r,extra?.roll].flat().filter(Boolean);
- const soundEvent=k==='Ruins'?'ruinDiscovered':/^Misfortunes \/ /i.test(k)&&!/^From Bad to Worse$/i.test(x.n)?'misfortune':/^Special Terrain \/ /i.test(k)?'specialTerrain':family==='Encounter'&&!/roll twice|^no encounter$/i.test(x.n)?(search?.enemyCue?'enemyEncountered':'encounterDiscovered'):!itemUUID&&/^(Artifacts|Mystical Treasures)$/.test(k)?(searchDiscovery?null:'rareTreasure'):null;
+ const soundEvent=k==='Ruins'?'ruinDiscovered':/^Misfortunes \/ /i.test(k)?'misfortune':/^Special Terrain \/ /i.test(k)?'specialTerrain':family==='Encounter'&&!/roll twice|^no encounter$/i.test(x.n)?(search?.enemyCue||search?.stationaryCue&&/<h3\b[^>]*>\s*Enemy Composition\s*<\/h3>\s*<table/i.test(x.html??'')?'enemyEncountered':'encounterDiscovered'):!itemUUID&&/^(Artifacts|Mystical Treasures)$/.test(k)?(searchDiscovery?null:'rareTreasure'):null;
  if(searchDiscovery&&/^(Artifacts|Mystical Treasures)$/.test(k))searchDiscovery.rare=true;
  const event={kind:'result',soundEvent,soundToken:String(cursor),pool:k,title:x.n,cardId:x.cardId,img:x.img??cardArt.get(x.cardId),total:r.total,context,source:search?.source??historySourceContext,actorUuid:search?.actorUuid??null};
  if(chain){
@@ -1111,7 +1111,7 @@ async function run(root,act,pool){
    const x=await sceneDraw({min,context,search,beforeShow:suggest});let scenes=[x];
    if(/roll twice/i.test(x.n)){
      scenes=[];const seen=new Set();
-     for(let i=0;i<2;i++){const next=await sceneDraw({min:rows[0].l,exclude:r=>/roll twice/i.test(r.n)||seen.has(r.l),context:'Additional compatible scene',search:search?.enemyCue?{enemyCue:true}:null,beforeShow:suggest});seen.add(next.l);scenes.push(next);}
+     for(let i=0;i<2;i++){const next=await sceneDraw({min:rows[0].l,exclude:r=>/roll twice/i.test(r.n)||seen.has(r.l),context:'Additional compatible scene',search:search?.enemyCue||search?.stationaryCue?{enemyCue:search.enemyCue,stationaryCue:search.stationaryCue}:null,beforeShow:suggest});seen.add(next.l);scenes.push(next);}
    }
    return x;
  };
@@ -1136,7 +1136,7 @@ async function run(root,act,pool){
    return first;
  });
  const requireStationaryTarget=()=>{const best=Object.hasOwn(root,'stationarySnapshot')?root.stationarySnapshot:selectedDiscreet(root),target=best?.v;if(!Number.isInteger(target)||target<1||target>20)throw Error('No valid Discreet target. Set a searching PC’s Discreet or enter a manual override.');return best;};
- const stationary=async(tester=null)=>{const manual=tester===null;if(!site)throw Error('Generate a ruin first.');const location=await siteContext(),best=tester??requireStationaryTarget(),target=best.v,r=await roll('1d20'),pass=r.total<=target;const banner=compactCard("Stationary Discreet","STATIONARY DISCREET TEST — "+(pass?"SUCCESS":"FAILURE"),(manual?'Manual':'Automatic')+' · '+esc(best.name??"GM target")+' · '+r.total+' vs '+target,{color:pass?'#596b40':'#865025',always:pass?'':'<b style="color:#8a511f">Encounter triggered.</b>'});if(pass)await chat(banner,r);else {await cueOnce('stationaryFailure');await habitat(true,manual?'Manual Stationary Discreet Test':'Automatic Stationary Discreet Test',{html:banner,roll:r},location);}return !pass;};
+ const stationary=async(tester=null)=>{const manual=tester===null;if(!site)throw Error('Generate a ruin first.');const location=await siteContext(),best=tester??requireStationaryTarget(),target=best.v,r=await roll('1d20'),pass=r.total<=target;const banner=compactCard("Stationary Discreet","STATIONARY DISCREET TEST — "+(pass?"SUCCESS":"FAILURE"),(manual?'Manual':'Automatic')+' · '+esc(best.name??"GM target")+' · '+r.total+' vs '+target,{color:pass?'#596b40':'#865025',always:pass?'':'<b style="color:#8a511f">Encounter triggered.</b>'});if(pass)await chat(banner,r);else {await cueOnce('stationaryFailure');await habitat(true,manual?'Manual Stationary Discreet Test':'Automatic Stationary Discreet Test',{html:banner,roll:r,stationaryCue:true},location);}return !pass;};
  const startSearchDay=async({participants=null,manualSuccesses=null}={})=>{
    progress('Resolving Site Search Day…');
    const day=(site.day??0)+1;
@@ -1305,6 +1305,7 @@ async function runRecoverable(root,act,pool){
    operation={id:id(),version:recoveryVersion,act,pool:pool??null,root:snapshotRoot(root),initial:{site:clone(site),pending:clone(pending),expedition:clone(expedition),prefs:clone(prefs)},events:[]};
  }
  cursor=0;replayLimit=operation.events.length;
+ const dayBatch=(["daily","master","search","searchActors","searchDay"].includes(operation.act)&&!prefs.manualDayCompletion||["advanceDay","completeDay"].includes(operation.act))&&beginDaySoundBatch();
  try{
    if(!await saveOperationBase())await saveOperation();progress(act==='resume'?'Resuming recorded operation…':'Starting operation…');
    await run(restoreRoot(operation.root),operation.act,operation.pool);
@@ -1314,7 +1315,7 @@ async function runRecoverable(root,act,pool){
  }catch(err){
    interrupted=operation.events.length?clone(operation):null;if(!interrupted)await clearOperation();site=game.user.getFlag(NS,'symbaroumAdventureSite')??null;pending=game.user.getFlag(NS,orientationKey)??null;expedition=migrateExpedition(parseFlag(expeditionKey,operation.initial.expedition));delete expedition.favorites;prefs=loadPrefs(game.user.getFlag(NS,settingsKey)??operation.initial.prefs);
    throw err;
- }finally{operation=null;cursor=0;replayLimit=0;}
+ }finally{if(dayBatch)await endDaySoundBatch();operation=null;cursor=0;replayLimit=0;}
  await archiveHistory();
 }
 async function openGuidePage(cardId){
@@ -1351,7 +1352,7 @@ async function incrementDay(kind){
  expedition.dayCounts[kind]++;expedition.dayCounts.consecutive=kind==='downtime'?expedition.dayCounts.consecutive+1:0;
  expedition.elapsedDays++;expedition.day++;expedition.pendingDay=null;pending=null;
  await savePending();await saveExpedition();
- await cueOnce(dayAdvanceCue(kind),{},"day-advance:"+expedition.elapsedDays);
+ const receipt="day-advance:"+expedition.elapsedDays;const played=operation?.soundReceipts?.includes(receipt);if(operation&&!played){(operation.soundReceipts??=[]).push(receipt);await saveOperation();}await endDaySoundBatch(played?null:dayAdvanceCue(kind),{source:NS});
 }
 async function finishGeneratedDay(kind){
  if(prefs.manualDayCompletion){await playDayDiscovery(kind);expedition.pendingDay={kind,day:currentDay()};pending=null;await savePending();await saveExpedition();return;}

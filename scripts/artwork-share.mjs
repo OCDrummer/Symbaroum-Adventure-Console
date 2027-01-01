@@ -1,6 +1,38 @@
 // Shared Foundry V13 native targeted image sharing. No chat or document rights change.
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const ARTWORK_TOOLTIP="Show Artwork to Players";
+export const HIDE_ARTWORK_TOOLTIP="Hide Artwork from Players";
+const artState=globalThis[Symbol.for("symbaroum.artwork.v1")]??={registered:new Set(),shown:new Map(),popouts:new Map()};
+globalThis[Symbol.for("symbaroum.artwork.v1")]=artState;
+const artKey=src=>{let h=14695981039346656037n;for(const c of String(src))h=BigInt.asUintN(64,(h^BigInt(c.codePointAt(0)))*1099511628211n);return h.toString(16);};
+export function trackSharedArtwork(app){
+ if(game.user?.isGM||(app?.title??app?.options?.window?.title)!=="Artwork"||!(app.options?.src??app.src))return;
+ const key=artKey(app.options?.src??app.src);let set=artState.popouts.get(key);if(!set){set=new Set();artState.popouts.set(key,set);}set.add(app);
+}
+export function receiveArtworkHide(signal){
+ if(!game.ready||!signal?.key||!signal.users?.includes(game.user?.id))return;
+ const set=artState.popouts.get(signal.key);if(!set)return;
+ artState.popouts.delete(signal.key);for(const app of set)void app.close?.();
+}
+export function registerArtworkSharing(source){
+ if(artState.registered.has(source))return;
+ artState.registered.add(source);
+ Hooks.once("init",()=>game.settings.register(source,"artworkHideSignal",{scope:"world",config:false,type:Object,default:{},onChange:receiveArtworkHide}));
+ if(artState.registered.size===1)Hooks.on("renderImagePopout",app=>trackSharedArtwork(app));
+}
+export async function hideArtwork(src){
+ if(!game.user?.isGM)return false;
+ const users=artState.shown.get(src);if(!users?.length)return false;
+ const source=[...artState.registered].find(s=>game.modules?.get(s)?.active);
+ if(!source)throw Error("Artwork sharing is not initialized.");
+ await game.settings.set(source,"artworkHideSignal",{id:foundry.utils.randomID(),key:artKey(src),users});
+ artState.shown.delete(src);return true;
+}
+function updateArtworkButton(button,src){
+ const shown=artState.shown.has(src),title=shown?HIDE_ARTWORK_TOOLTIP:ARTWORK_TOOLTIP;
+ button.title=title;button.dataset.tooltip=title;button.setAttribute("aria-label",title);button.innerHTML='<i class="fa-solid '+(shown?"fa-image-slash":"fa-image")+'" aria-hidden="true"></i>';
+}
+
 export const connectedPlayers=users=>Array.from(users?.contents??users??[]).filter(u=>u.active&&!u.isGM).sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
 export function artworkRecipientsHTML(players){return '<div style="display:grid;gap:8px"><label style="display:flex;align-items:center;gap:5px;font-weight:bold"><input type="checkbox" data-art-all checked> All Players</label><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:5px">'+players.map(u=>'<label style="display:flex;align-items:center;gap:4px;overflow-wrap:anywhere"><input type="checkbox" name="artRecipient" value="'+esc(u.id)+'" checked>'+esc(u.name)+'</label>').join("")+'</div></div>';}
 export async function shareArtwork(src){
@@ -13,7 +45,7 @@ export async function shareArtwork(src){
  if(!Array.isArray(selected))return;
  const users=connectedPlayers(game.users).filter(u=>selected.includes(u.id)).map(u=>u.id);if(!users.length)return;
  const popout=new foundry.applications.apps.ImagePopout({src,window:{title:"Artwork"}});
- popout.shareImage({image:src,users,title:"Artwork",showTitle:true});
+ popout.shareImage({image:src,users,title:"Artwork",showTitle:true});artState.shown.set(src,users);return users;
 }
 export function bindArtwork(root){
  if(!globalThis.game?.user?.isGM||!root?.querySelectorAll)return;
@@ -25,8 +57,9 @@ export function bindArtwork(root){
   // Exclude portraits and inline status icons; all dedicated illustration sections and cover artwork are eligible.
   if(!artwork&&!img.matches(".cover,[data-ac-transformation-art] img,[data-recovery-art] img,img[data-recovery-art]")&&!img.closest("[data-artwork],[data-ac-artwork], [data-recovery-art], .sym-managed-journal"))continue;
   if(img.dataset.artShareBound)continue;img.dataset.artShareBound="1";
-  const button=document.createElement("button");button.type="button";button.dataset.artShare="1";button.title=ARTWORK_TOOLTIP;button.setAttribute("aria-label",ARTWORK_TOOLTIP);button.dataset.tooltip=ARTWORK_TOOLTIP;button.innerHTML='<i class="fa-solid fa-image" aria-hidden="true"></i>';button.style.cssText="float:right;width:24px;min-width:24px;padding:0;margin:0 2px;line-height:20px";
-  button.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();shareArtwork(img.getAttribute("src")).catch(err=>ui.notifications.error(err.message));});
+  const button=document.createElement("button");button.type="button";button.dataset.artShare="1";button.title=ARTWORK_TOOLTIP;button.setAttribute("aria-label",ARTWORK_TOOLTIP);button.dataset.tooltip=ARTWORK_TOOLTIP;button.innerHTML='<i class="fa-solid fa-image" aria-hidden="true"></i>';button.style.cssText="float:right;width:18px;min-width:18px;height:18px;min-height:18px;padding:0;margin:0 2px;line-height:16px";
+  updateArtworkButton(button,img.getAttribute("src"));
+  button.addEventListener("click",async e=>{e.preventDefault();e.stopPropagation();const src=img.getAttribute("src");try{if(artState.shown.has(src))await hideArtwork(src);else await shareArtwork(src);for(const b of globalThis.document?.querySelectorAll?.("[data-art-share]")??[]){if(b.dataset.artSource===src)updateArtworkButton(b,src);}}catch(err){ui.notifications.error(err.message);}});button.dataset.artSource=img.getAttribute("src");
   if(artwork)sum.append(button);else img.before(button);
  }
 }

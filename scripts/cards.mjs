@@ -99,12 +99,63 @@ export function bindCards(root,messageId=null,source=null){
  }
  if(typeof bindArtwork==="function")bindArtwork(root);if(typeof standardizeActionIcons==="function")standardizeActionIcons(root);applyStates(root);
 }
+const MANAGED_CHAT="[data-sym-card],[data-recovery-root],[data-sym-root],[data-ac-card]";
+const CHAT_ROWS=".chat-message[data-message-id],[data-sym-managed-chat][data-message-id]";
+// Native deletion is authoritative. Reconcile only rendered module-owned
+// chat rows whose document is gone; never delete world documents or history.
+export function reconcileManagedChatRows(root,messages,{known=new Set(),deleted=new Set(),clear=false}={}){
+ if(!root?.querySelectorAll||typeof messages?.get!=="function")return 0;
+ let removed=0;
+ for(const row of root.querySelectorAll(CHAT_ROWS)){
+  const id=row.dataset.messageId;
+  if(!id||!(row.dataset.symManagedChat==="1"||row.querySelector?.(MANAGED_CHAT)))continue;
+  if(messages.get(id)){known.add(id);continue;}
+  if(!clear&&!deleted.has(id)&&!known.has(id))continue;
+  row.remove();known.delete(id);removed++;
+ }
+ return removed;
+}
+function installChatReconciliation(){
+ const known=new Set(),deleted=new Set(),observed=new WeakSet();
+ let timer=null,followup=null,clear=false;
+ const reconcile=()=>{
+  timer=null;
+  reconcileManagedChatRows(globalThis.document,globalThis.game?.messages,{known,deleted,clear});
+  clear=false;
+  if(deleted.size>512)deleted.clear();
+ };
+ const schedule=()=>{if(timer===null)timer=setTimeout(reconcile,0);};
+ const observe=()=>{
+  if(typeof MutationObserver!=="function")return;
+  for(const log of globalThis.document?.querySelectorAll?.("#chat-log,.chat-log")??[]){
+   if(observed.has(log))continue;observed.add(log);
+   new MutationObserver(schedule).observe(log,{childList:true});
+  }
+ };
+ Hooks.on("deleteChatMessage",(message,options)=>{
+  if(message?.id)deleted.add(message.id);
+  if(options?.deleteAll)clear=true;
+  schedule();
+  // A deferred native render can race the first cleanup on another client.
+  if(followup===null)followup=setTimeout(()=>{followup=null;schedule();},50);
+ });
+ for(const hook of ["renderChatLog","renderChatLogV2","renderChatPopout"])Hooks.on(hook,()=>{observe();schedule();});
+ Hooks.once("ready",()=>{observe();schedule();});
+ return (message,root)=>{
+  if(!root?.querySelector?.(MANAGED_CHAT))return;
+  const row=root.closest?.(".chat-message[data-message-id]")??(root.dataset?.messageId===message.id?root:null);
+  if(row?.dataset)row.dataset.symManagedChat="1";
+  if(game.messages?.get?.(message.id))known.add(message.id);
+  observe();schedule();
+ };
+}
 export function registerCards(){
  registerVisibility();
  if(globalThis.__symbaroumSharedCards)return;globalThis.__symbaroumSharedCards=true;
+ const trackChat=installChatReconciliation();
  const journal=(app,html)=>{const root=html?.[0]??html,doc=app.document??app.object,entry=doc?.documentName==="JournalEntryPage"?doc.parent:doc;if(!root?.querySelectorAll||!entry||![UI_AC,UI_EC].some(ns=>entry.flags?.[ns]||doc?.flags?.[ns]))return;root.classList?.add("sym-managed-journal");bindArtwork(root);standardizeActionIcons(root);};
  Hooks.on("renderJournalSheet",journal);Hooks.on("renderJournalEntrySheet",journal);
- Hooks.on("renderChatMessageHTML",(message,html)=>{const root=html?.[0]??html;queueMicrotask(()=>bindCards(root,message.id,message.flags?.[UI_EC]?UI_EC:message.flags?.[UI_AC]?UI_AC:/Encounter (Started|Phase|Completed|Suspended|Resumed|Abandoned)|Read Aloud/.test(root?.querySelector?.("[data-sym-root]")?.dataset.symRoot??"")?UI_EC:scope()));});
+ Hooks.on("renderChatMessageHTML",(message,html)=>{const root=html?.[0]??html;queueMicrotask(()=>{trackChat(message,root);bindCards(root,message.id,message.flags?.[UI_EC]?UI_EC:message.flags?.[UI_AC]?UI_AC:/Encounter (Started|Phase|Completed|Suspended|Resumed|Abandoned)|Read Aloud/.test(root?.querySelector?.("[data-sym-root]")?.dataset.symRoot??"")?UI_EC:scope());});});
 }
 export const CARD_TYPES=["Travel Start","Travel End","Search Start","Search End","Downtime Start","Downtime","Orientation","Stationary Discreet","Failed Searches","Encounter","Ruin","Misfortune","Terrain","Find","Condition","Corruption","Stigma","Transformation","Encounter Started","Encounter Suspended","Encounter Resumed","Encounter Completed","Encounter Abandoned","Encounter Phase","Read Aloud","Revealed Card","Item Recovery","Item Claim","Identification","Result"];
 export function cardSettingsHTML(types=CARD_TYPES){

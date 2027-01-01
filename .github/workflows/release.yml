@@ -19,7 +19,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Assemble collection and guide
+      - name: Assemble module and guide
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           python -m pip install markdown playwright openpyxl
           python tools/import-association-worksheet.py 'docs/Symbaroum Adventure Item Identity Associations.xlsx' --check
@@ -28,6 +30,10 @@ jobs:
           python tools/audit-next-catalog.py
           python tools/normalize-display-case.py
           node tools/format-value-data.mjs
+          mkdir -p "$RUNNER_TEMP/sound-pack"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/sound-pack/Sound-Collection.zip" https://github.com/OCDrummer/Symbaroum-Encounter-Console/releases/download/sound-collection-v1.0.0/Sound-Collection.zip
+          unzip -q "$RUNNER_TEMP/sound-pack/Sound-Collection.zip" -d .
+          python tools/verify-sound-pack.py
           python -m playwright install --with-deps chromium
           python tools/capture-identification.py
           python tools/audit-identification-browser.py
@@ -52,7 +58,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/catalog.json data/item-catalog.json docs/Pool_Probability_Audit.csv docs/Encounter_Occurrence.csv "docs/Symbaroum Adventure Encounter Tables.xlsx" tools/guide-v51.json assets/guide wiki assets/symbaroum/hidden-identity
+          git add scripts/sound-events.mjs data/catalog.json data/item-catalog.json docs/Pool_Probability_Audit.csv docs/Encounter_Occurrence.csv "docs/Symbaroum Adventure Encounter Tables.xlsx" tools/guide-v51.json assets/guide wiki assets/symbaroum/hidden-identity
           git diff --cached --quiet || git commit -m "Refresh illustrated stable GM handbook and catalog"
           git fetch origin main
           git merge --no-edit origin/main
@@ -66,7 +72,7 @@ jobs:
           version=$(node -p 'require("./module.json").version')
           tag="v$version"
           title="Symbaroum Adventure Console $version"
-          notes="$(cat docs/RELEASE-1.1.49.md)"
+          notes="$(cat docs/RELEASE-1.1.50.md)"
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" dist/* --draft --target "$(git rev-parse HEAD)" --title "$title" --notes "$notes"
           elif [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true ]; then

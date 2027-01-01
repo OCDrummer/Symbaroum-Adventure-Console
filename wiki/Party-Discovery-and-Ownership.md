@@ -39,7 +39,7 @@ The Adventure search-day cue is emitted on day completion, including manual comp
 
 ## 3. Receipt and identification
 
-The receiving actor's owners and GM receive a compact Item Received card with the acquired item's link, recipient, quantity and known value where applicable. A GM-only NPC has no player recipient. Open the item from the receipt or the recipient's sheet. A concealed item uses its ordinary name, artwork and receipt sound; it never gains an identifying player-facing badge or special cue merely because it has a hidden association.
+The receiving actor's owners and GM receive a compact Item Received card with the acquired item's link, recipient, quantity and known value where applicable. A GM-only NPC has no player recipient. Click the name or thumbnail on the receipt to open the actual embedded item in the recipient's gear. The link also follows a unique same-recipient replacement after identification; if the item has since been removed or transferred, it reports that the item is unavailable rather than opening the world template. The recipient's ownership is checked when opening. A concealed item uses its ordinary name, artwork and receipt sound; it never gains an identifying player-facing badge or special cue merely because it has a hidden association.
 
 | Sequence | What happens |
 |---|---|
@@ -66,3 +66,5 @@ Open the separate **Automatic Party Exclusions** section. Enter an exact Actor n
 ### Compact actor entry
 
 Both Party Roster and Automatic Party Exclusions use **Actor name or drag & drop token**. A directory Actor can also be dropped directly. Scene tokens resolve to their persistent Actor; exclusions use exact Actor names. For example, a header of **2 Excluded** with Party and Test listed underneath means only automatic selection ignores those names. An explicitly saved member remains in the roster. When integrated, either module can edit the same exclusion list.
+
+When the GM conceals an identified copy, the console restores the ordinary receipt and all matching discovery cards, removes associated identification-result and deferred-test cards, and invalidates outstanding identity requests for that exact physical grant. Other copies are unaffected. Unlinked legacy cards cannot be identified safely by name alone and may need manual deletion. Receipt sounds are not repeated.
